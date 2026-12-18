@@ -6,12 +6,12 @@ $l.Prefixes.Add("http://localhost:$port/")
 $l.Start()
 Write-Host "Juomapelit kaynnissa: http://localhost:$port/"
 Write-Host "Sulje tama ikkuna, kun haluat lopettaa."
-Start-Process "http://localhost:$port/biisivisa.html"
+Start-Process "http://localhost:$port/"
 $types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='text/css'; '.json'='application/json'; '.png'='image/png'; '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.webp'='image/webp'; '.ogg'='audio/ogg'; '.wav'='audio/wav'; '.svg'='image/svg+xml' }
 while ($l.IsListening) {
   $c = $l.GetContext()
   $p = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))
-  if ($p -eq '') { $p = 'biisivisa.html' }
+  if ($p -eq '') { $p = 'index.html' }
   $f = [IO.Path]::GetFullPath((Join-Path $root $p))
   if ($f.StartsWith($root) -and (Test-Path $f -PathType Leaf)) {
     $b = [IO.File]::ReadAllBytes($f)

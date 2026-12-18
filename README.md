@@ -2,6 +2,10 @@
 
 Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juontaja pelaa, katsojat vastaavat chatissa, ja väärin arvanneet päätyvät baaripöytään. Juomia tulee maltillisesti: tahti hoidetaan pelisuunnittelulla.
 
+## Alkuvalikko
+
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa tai Wiki-visa (näppäimet 1 ja 2). `Kaynnista.bat` avaa sen. Pelien yläpalkin Valikko-nappi palaa tänne, ja valikko muistaa viimeksi pelatun pelin.
+
 ## Biisivisa
 
 Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet siirtyvät baaripöytään omien juomiensa kanssa.

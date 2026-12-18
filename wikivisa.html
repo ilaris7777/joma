@@ -4549,8 +4549,9 @@ window.JomaVol = (() => {
   const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
-  const GAMES = [['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']];
-  const here = (location.pathname.split('/').pop() || 'biisivisa.html').toLowerCase();
+  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']]; // Valikko = alkuvalikko (index.html)
+  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  if (here !== 'index.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
   const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
   function mount() {
     document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1;

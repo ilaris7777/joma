@@ -49,6 +49,9 @@ def patch(path):
     # (Ilari 2026-12-18: ilaris-kanavalla juontajan chattivastausta ei tunnistettu; koskee kaikkia kanavia)
     rep("  if (S.channel && user === S.channel) return; // juontaja vastaa näppäimillä",
         "  if (S.channel && user === S.channel) { const hm = text.trim().toLowerCase().match(/^!?([abcd1234])(?![\\w])/); if (hm) hostLock('abcd'.includes(hm[1]) ? 'abcd'.indexOf(hm[1]) : +hm[1] - 1); return; } // juontaja vastaa näppäimillä tai chattiin")
+    # alkuvalikko (index.html): yläpalkkiin Valikko-nappi ja viimeksi pelattu peli muistiin
+    rep("""  const GAMES = [['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']];\n  const here = (location.pathname.split('/').pop() || 'biisivisa.html').toLowerCase();""",
+        """  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']]; // Valikko = alkuvalikko (index.html)\n  const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();\n  if (here !== 'index.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}""")
     if not wiki:  # uudet harhautukset
         a = t.index('// väärät vaihtoehdot: noin 30 eri harhautustapaa.'); b = t.index('\n\n\n/* ---------- !drink')
         t = t[:a] + open(os.path.join(HERE, '..', 'harhautus4.js'), encoding='utf-8').read().rstrip('\n') + t[b:]
