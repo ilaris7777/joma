@@ -684,6 +684,7 @@ body.testing #bar.preview .pub{bottom:86px}
 .pick.tip .pk-ic{color:var(--cy,#3ef0ff)}.pick.tip b{color:#fff}
 
 </style>
+<link rel="stylesheet" href="nirmo/nirmo.css">
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -754,6 +755,12 @@ body.testing #bar.preview .pub{bottom:86px}
       <button class="info" id="changeChat"><svg class="ic"><use href="#chat"/></svg><span><small>Twitch-kanava</small><b id="chName">Testitila</b></span><svg class="ic chev"><use href="#next"/></svg></button>
       <button class="info" id="setBtn"><svg class="ic"><use href="#sliders"/></svg><span><small>Asetukset</small><b id="setSum"></b></span><svg class="ic chev"><use href="#next"/></svg></button>
     </div>
+    <div id="nControl">
+      <img src="nirmo/pukki.webp" alt="">
+      <label for="nMode">Nirmo<small>AI-juontaja</small></label>
+      <select id="nMode"><option value="auto">Automaattinen</option><option value="nirmo">Mukana</option><option value="off">Pois</option></select>
+      <button id="nExample">Kokeile</button>
+    </div>
     <button id="startBtn" class="cta"><svg class="ic"><use href="#play"/></svg>Aloita peli</button>
     <div id="startMsg"></div>
   </div>
@@ -809,6 +816,14 @@ body.testing #bar.preview .pub{bottom:86px}
         <label>Etene itsestään <input type="checkbox" id="auto" role="switch"></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <p class="mute">Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Oletuksena juontaja vie peliä eteenpäin oikean alakulman isolla napilla (tai välilyönnillä). "Etene itsestään" etenee rauhallisella ajastimella, jonka P-näppäin pysäyttää.</p>
+        <h3>Nirmo</h3>
+        <label>Mykistä Nirmo <input type="checkbox" id="nMute" role="switch"></label>
+        <label>Peliselostus <input type="checkbox" id="nEvents" role="switch" checked></label>
+        <label>Käytä nimimerkkejä <input type="checkbox" id="nNames" role="switch" checked></label>
+        <label>Yläkulma <select id="nSide"><option value="left">Vasen</option><option value="right">Oikea</option></select></label>
+        <label id="nChatChoice" hidden>Lähetä Nirmolle osoitetut kysymykset kielimallille <input type="checkbox" id="nChat" role="switch"></label>
+        <p id="nStatus">Paikalliset vitsit · laitteen suomiääni tai tekstitys</p>
+        <p class="mute">Automaattinen tila aktivoituu #nirmo-kanavalla tai Nirmon vastatessa visaan. Pöydässä oikea kulma on varattu videolle. Komento !nirmo pois estää oman nimikuittauksen.</p>
         <button type="button" id="resetBtn">Nollaa tilastot</button>
       </div>
       <div class="pcol">
@@ -829,6 +844,16 @@ body.testing #bar.preview .pub{bottom:86px}
 </dialog>
 <div id="ov" class="hidden"></div>
 <section id="bar" aria-label="Väärin vastanneet"></section>
+<aside id="nCard" role="status" hidden>
+  <div class="nFace"><canvas id="nCanvas" width="480" height="270" hidden></canvas></div>
+  <div><small id="nLabel"></small><strong>nirmoAIsketsipukki</strong><p id="nText"></p></div>
+  <button id="nClose" title="Mykistä Nirmo" aria-label="Mykistä Nirmo">×</button>
+</aside>
+<script src="nirmo/putki.js"></script>
+<script src="nirmo/tunnistus.js"></script>
+<script src="nirmo/kuva.js"></script>
+<script src="nirmo/puhe.js"></script>
+<script src="nirmo/juontaja.js"></script>
 
 <div id="test" class="hidden">
   <div class="tt"><b>Testitila</b><span class="mute" id="testMin">pienennä</span></div>
@@ -1371,8 +1396,8 @@ $('host').prepend($('test'));
 $('testMin').onclick = () => { $('test').classList.toggle('min'); $('testMin').textContent = $('test').classList.contains('min') ? 'avaa' : 'pienennä'; };
 $('connectBtn').onclick = () => { $('testMode').checked = false; connect(); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
-$('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; status('Testitila'); toSetup(); };
-$('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
+$('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; clearTimeout(wsRetry); Nirmo.connect('', false); status('Testitila'); toSetup(); };
+$('changeChat').onclick = () => { Nirmo.connect('', false); $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
 $('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
 $('startBtn').onclick = start;
 
@@ -1382,7 +1407,7 @@ function status(t, on) { $('status').textContent = t; $('status').classList.togg
 function toSetup() { scrollTo(0, 0); document.body.classList.toggle('testing', isTest()); S.picks = loadPicks(); $('connect').classList.add('hidden'); $('setup').classList.remove('hidden'); $('test').classList.toggle('hidden', !isTest()); $('chName').textContent = S.channel ? '#' + S.channel : 'Testitila'; drawGenres(); }
 function connect() {
   const ch = $('channel').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)?twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
-  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry);
+  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); Nirmo.connect(ch, false);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (!ch) return status('Ei yhdistetty');
   status('Yhdistetään kanavaan #' + ch + '…');
@@ -1391,18 +1416,20 @@ function connect() {
   ws.onmessage = e => e.data.split('\r\n').forEach(line => {
     if (!line) return;
     if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
-    if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true); if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); return; }
+    if (/ 366 /.test(line)) { Nirmo.connect(ch, true); status('Yhdistetty chattiin #' + ch, true); if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); return; }
     const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
     if (!m) return;
     const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
-    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '');
+    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '', tags.id);
   });
-  ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+  ws.onclose = () => { Nirmo.connect(ch, false); status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
 }
-function onChat(user, name, text, uid) {
+function onChat(user, name, text, uid, messageId) {
   const hostU = S.channel && user === S.channel, raw = text.trim();
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i); // !juoma ei koskaan ole ääni
   if (dm) { S.tipSeen?.add(uid || user); return drinkCmd(hostU ? '__host' : (uid || user), hostU ? hostName() : name, dm[1] || ''); }
+  Nirmo.chat(hostU ? '__host' : (uid || user), raw, messageId);
+  if (/^!nirmo(?:aisketsipukki)?(?:\s|$)/i.test(raw)) return;
   if (!hostU && !user.startsWith('__')) noteNew(uid || user, name);
   const am = raw.match(/^!(?:vastaa|answer|v)\s+(.+)/i);
   if (am) return askAnswer(user, name, am[1]);
@@ -1418,6 +1445,7 @@ function onChat(user, name, text, uid) {
 }
 $('testIn').onkeydown = e => { if (e.key !== 'Enter') return; const v = $('testIn').value.trim(); const sp = v.indexOf(' '); if (sp > 0) onChat('t_' + v.slice(0, sp).toLowerCase(), v.slice(0, sp), v.slice(sp + 1)); $('testIn').value = ''; };
 const isTest = () => $('testMode').checked;
+const Nirmo = window.createNirmoHost({ phase: () => S.phase, roundIndex: () => S.qi, bar: () => Bar, isTest });
 function bots(kind) {
   if (!isTest()) return;
   if (kind === 'pick') { const ds = ['lonkero', 'kossu', 'kossuvissy', 'rommi kolalla', 'viski fantalla', 'gin sprite', 'tequila sunrise', 'west coast ipa', 'neipa', 'päärynäsidukka', 'punaviini', 'glögi', 'kilju', 'kahvi', 'pepsi max', 'vesi', 'Karhu', 'jallu', 'Guinness', 'b52', 'mojito', 'lakkalikööri', 'valkovenäläinen']; shuffle(BOTS).slice(0, window.__picks ?? 7).forEach((b, i) => setTimeout(() => onChat('b_' + b, b, (i % 4 ? '!juoma ' : '!drink ') + ds[Math.floor(Math.random() * ds.length)]), 2500 + i * 2200)); return; }
@@ -1504,6 +1532,7 @@ const streamDelay = () => +$('delay').value;
 /* ---------- pelin kulku ---------- */
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä kanava tai valitse testitila.'; return; }
+  Nirmo.start();
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); // pelin alku
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
@@ -1542,6 +1571,7 @@ function begin(genre) {
   S.qi++; loadSong();
 }
 function loadSong() {
+  Nirmo.interrupt();
   cancelWait(); clearLater();
   const s = S.queue.shift(); if (!s) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
@@ -1582,6 +1612,7 @@ function stop(ended) {
 }
 $('stopBtn').onclick = () => stop(false);
 function vote() {
+  Nirmo.interrupt();
   S.phase = 'vote'; S.voteStart = performance.now(); S.host = null;
   setP('Äänestys käynnissä', 'Tunnistitko biisin?', 'Vastaa chattiin a, b tai c.');
   $('opts').innerHTML = S.opts.map((o, i) => `<div class="opt" style="animation-delay:${i * .45}s"><div class="fill"></div><div class="l">${'ABC'[i]}</div><span>${esc(o)}</span><span class="pct"></span></div>`).join('');
@@ -1668,7 +1699,7 @@ function revealTally() {
     colEl(S.correct).classList.add('right'); sfx('ok');
     [0, 1, 2].forEach(i => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     $('tsub').innerHTML = `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>`;
-    revealStage(R); later(() => tvTo($('tvSlot')), 300);
+    revealStage(R); Nirmo.reveal(S.qi, seatPeople(), S.votes.has('nirmo') || S.votes.has('t_nirmo'), S.votes.size > 0); later(() => tvTo($('tvSlot')), 300);
     const D = S.drinkers, nd = D.wrong.length + (D.host ? 1 : 0);
     if (!nd) $('tsub').insertAdjacentHTML('beforeend', '<div style="color:var(--ok);font-weight:800;margin-top:6px">Kaikki osasivat! Kukaan ei juo tällä kierroksella.</div>');
     wait(10, nd ? toTable : () => next(), nd ? 'Juojat pöytään' : nextLbl());
@@ -1839,7 +1870,7 @@ function toTable() {
   S.dk = new Map(people.map(p => [p.u, { done: false, late: false, bonus: false, said: false }]));
   S.dkAt = new Map(); S.dkFirst = false; S.sayFor = new Map();
   setLvl(1);
-  Bar.show(people, { round: S.qi, final: fin, from, onPage: showSay, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
+  Bar.show(people, { round: S.qi, final: fin, from, onPage: () => { showSay(); Nirmo.onPage(); }, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
   later(hideOv, 650); later(() => tvTo($('barTv')), 1100); sfx('buzz');
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
   const ready = () => { later(planSays, 900); Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(10, drinkWarn, 'Juokaa!'); };
@@ -1865,7 +1896,7 @@ function bestPart() {
 function partOut() { fade(player?.getVolume?.() ?? 100, 0, .8, () => { try { player.pauseVideo(); } catch {} }); }
 // 10 s varoitusaika: juoma käteen, numero sykkii soivan biisin tahtiin
 function drinkWarn() {
-  if (S.phase !== 'drinkers') return; S.phase = 'drinkwarn';
+  if (S.phase !== 'drinkers') return; Nirmo.interrupt(); S.phase = 'drinkwarn';
   bestPart();
   $('bonusArea').innerHTML = '';
   $('pubTimer').classList.remove('hidden'); $('pubTimer').classList.add('wtime'); $('pub').classList.add('timing'); $('ptLbl').textContent = 'Juoma käteen';
@@ -1960,7 +1991,7 @@ function roulette(names, win, done) {
   spin();
 }
 function next() {
-  clearLater(); tvOff(); Bar.hide();
+  Nirmo.interrupt(); clearLater(); tvOff(); Bar.hide();
   if ((S.qi + 1) % 5 === 0 && S.qi + 1 < S.total && S.phase !== 'board') { showBoard('game', true); return wait(15, next2, 'Seuraava biisi'); }
   next2();
 }
@@ -1985,6 +2016,7 @@ function showBoard(sc, mid) {
 $('ov').onclick = e => { if (e.target.id !== 'againBtn' && leaveLoop()) return; const b = e.target.closest('[data-sc]'); if (!b) return; if (S.phase === 'end') return drawEnd(b.dataset.sc); showBoard(b.dataset.sc, S.phase === 'board'); };
 function end() {
   cancelWait(); clearLater(); tvOff(); Bar.hide(); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} });
+  Nirmo.remark('Siinä se oli! Pisteet on laskettu. Selitykset voi toimittaa kirjallisina.');
   S.ment = mentions();
   if (S.ment.list.length || S.ment.honor.length) { showMentions(S.ment, true); wait(25, () => drawEnd('game'), 'Lopputulokset'); }
   else drawEnd('game');
@@ -2032,7 +2064,7 @@ function drawEnd(sc, fromLoop) {
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();
 }
-function newGame() { stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; }
+function newGame() { Nirmo.clear(); stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; }
 
 /* ---------- taustakierto: jos peli jää pyörimään, näytetään kaikkien aikojen listoja ---------- */
 const LP = { t: null, i: 0 };

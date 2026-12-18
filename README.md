@@ -38,9 +38,21 @@ https://ilaris7777.github.io/joma/biisivisa.html toimii suoraan ilman asennusta.
 | `!juotu` | Kun lasi on tyhjä, nopein kuittaus palkitaan |
 | `!vastaa …` | Jos peli kysyy sinulta jotain |
 
+## Nirmo ja baariputki
+
+Valitse pelivalikosta **Nirmo → Mukana** tai paina **Kokeile**. Automaattinen tila aktivoituu, kun kanavana on `#nirmo` tai pelaaja `nirmo` vastaa visaan. Pukki esittelee itsensä nimellä **nirmoAIsketsipukki**. Se on fiktiivinen tekoälyjuontaja.
+
+- Kokeile testitilassa viestiä `Veera !nirmo kuka olet?`. Twitchissä pelkkä `!nirmo kuka olet?` riittää. Hahmo vastaa pelissä puheena tai tekstinä sopivan tauon aikana.
+- Kaksi peräkkäistä väärää arvausta tuottaa kahden baariputken. Oikea vastaus tai vastaamatta jäänyt ratkaistu kysymys katkaisee putken. Pöydän sivun vaihtaminen, bonus tai tuplafinaali ei kasvata sitä.
+- Katsojan `!nirmo pois` estää oman nimikuittauksen ja chat-vastaukset. `!nirmo päälle` sallii ne uudelleen. Juontaja voi mykistää hahmon, poistaa nimien käytön tai kytkeä peliselostuksen pois asetuksista.
+- GitHub Pages ja tavallinen käynnistin käyttävät valmiita paikallisia vitsejä. Peli käyttää laitteen paikallista suomiääntä, jos sellainen on saatavilla. Tekstitys toimii myös ilman ääntä.
+
+[Paikallinen kielimalli ja matala miesääni](nirmo/OHJE.md) · [Ohje Claudelle](CLAUDE.md)
+
 ## Kansiot
 
-- `biisivisa.html` – koko peli yhtenä tiedostona (biisilista mukana)
+- `biisivisa.html` – pelisivu ja biisilista
+- `nirmo/` – AI-juontaja, baariputket, testit ja valinnainen puhepalvelin
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
 - `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
