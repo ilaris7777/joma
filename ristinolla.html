@@ -178,7 +178,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
   <h1 class="big">Ristinolla</h1>
   <div class="modes" id="modes">
     <button class="mode sel" data-m="turnaus"><b>Turnaus</b><span>Chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 ja viisi suoraan. Muut veikkaavat voittajaa.</span></button>
-    <button class="mode soon" data-m="megaruksi" disabled><b>Megaruksi</b><span>Erikoisruudut ja kehittyvä hahmo, kuusi suoraan. Tulossa.</span></button>
+    <button class="mode" data-m="megaruksi"><b>Megaruksi</b><span>2 vs 2 -tiimit (!pelaa1 / !pelaa2), jokaisessa ruudussa erikoisuus, kehittyvä hahmo ja kyvyt. Viisi suoraan.</span></button>
   </div>
   <div class="card">
     <div><b>Twitch-kanava</b>, jonka chattiin yhdistetään</div>
@@ -346,6 +346,7 @@ function setRing(el, left, total) {
 $('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
 $('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; connect(); };
 $('go').onclick = () => connect();
+$('modes').onclick = e => { const b = e.target.closest('.mode'); if (b && b.dataset.m === 'megaruksi') location.href = 'megaruksi.html' + ($('channel').value.trim() ? '?kanava=' + encodeURIComponent($('channel').value.trim()) : '') + (TEST ? (location.search.includes('kanava') || $('channel').value.trim() ? '&' : '?') + 'testi' : ''); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }

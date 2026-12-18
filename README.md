@@ -88,7 +88,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 ## Ristinolla
 
-`ristinolla.html` (https://ilaris7777.github.io/joma/ristinolla.html). Pelin alussa valitaan tila: **Turnaus** (alla) tai **Megaruksi** (erikoisruudut, kuusi suoraan; suunnitteilla, tulee samaan peliin).
+`ristinolla.html` (https://ilaris7777.github.io/joma/ristinolla.html). Pelin alussa valitaan tila: **Turnaus** (alla) tai **Megaruksi** (`megaruksi.html`, avautuu tilavalinnasta).
 
 ### Turnaus
 
@@ -109,7 +109,8 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 - `biisivisa.html` – Biisivisa: pelisivu ja biisilista
 - `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
-- `ristinolla.html` – Ristinolla (Turnaus, myöhemmin Megaruksi) yhtenä tiedostona
+- `ristinolla.html` – Ristinolla, Turnaus-tila ja tilavalinta
+- `megaruksi.html` – Ristinollan Megaruksi-tila
 - `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
@@ -117,3 +118,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). `tyokalut/wikivisa/` – Wiki-visan Wikidata-haut, faktapankin tiivistys, kysymysgeneraattori ja rakennus. Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
 
 Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedostoja.
+
+## Megaruksi
+
+`megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
