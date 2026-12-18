@@ -1334,14 +1334,14 @@ globalThis.JuomaTags = {
   // Pass votes in accepted chronological order for just the resolved question.
   function wrong(votes, correct) {
     const key = letter(correct);
-    if (!/^[ABC]$/.test(key)) return [];
+    if (!/^[ABCD]$/.test(key)) return [];
     const latest = new Map();
     for (const v of votes) {
       if (!v || typeof v !== 'object') continue;
       const name = String(v.name ?? '').trim();
       const id = String(v.id ?? name).trim().toLowerCase();
       const answer = letter(v.answer);
-      if (id && name && /^[ABC]$/.test(answer)) latest.set(id,{...v,id,name,answer});
+      if (id && name && /^[ABCD]$/.test(answer)) latest.set(id,{...v,id,name,answer});
     }
     return [...latest.values()].filter(player => player.answer !== key);
   }
