@@ -32,6 +32,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .btn:disabled{opacity:.4;cursor:default}
 .btn kbd{font:800 12px var(--font);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
 #next{position:fixed;right:22px;bottom:20px;z-index:15}
+#next{overflow:hidden}#next .auto{position:absolute;left:0;bottom:0;height:4px;background:rgba(0,0,0,.35);width:0}
 #endNight{position:fixed;right:22px;bottom:84px;z-index:15;font-size:14px;padding:8px 14px;background:rgba(255,255,255,.08);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
 #connect .card{width:min(560px,100%);padding:28px;margin-top:16px;display:grid;gap:16px}
 #channel{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:700 20px var(--font)}
@@ -290,7 +291,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 
 <div class="card hidden" id="choice"></div>
 <div class="hidden" id="drinkPop"></div>
-<button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd></button>
+<button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd><i class="auto"></i></button>
 <button class="btn hidden" id="endNight">Lopeta ilta <kbd>L</kbd></button>
 <div id="toast"></div>
 
@@ -459,7 +460,14 @@ function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.game
 /* ---------- näkymät ---------- */
 const SECTIONS = ['connect', 'lobby', 'bet', 'play', 'result', 'end'];
 function show(id) { SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('endNight').classList.toggle('hidden', !['lobby', 'result'].includes(id) || !S.matchNo); }
-function nextBtn(label) { const b = $('next'); if (!label) return b.classList.add('hidden'); b.classList.remove('hidden'); b.firstChild.textContent = label + ' '; }
+let autoT = 0, armed = '';
+function nextBtn(label, auto) { // JOUHEVA: auto = ms, jonka jälkeen etenee itsestään (välilyönti heti)
+  const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); armed = ''; bar.style.transition = 'none'; bar.style.width = '0';
+  if (!label) return b.classList.add('hidden');
+  b.classList.remove('hidden'); b.firstChild.textContent = label + ' ';
+  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(advance, auto); }
+}
+function arm(key, label, ms) { if (armed === key) return; nextBtn(label, ms); armed = key; }
 function toast(html, ms = 3200) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function feed(html) { $('feed').innerHTML = html; }
 function setRing(el, left, total) {
@@ -1175,6 +1183,16 @@ function advance() {
   }
 }
 $('next').onclick = advance;
+setInterval(() => { // JOUHEVA: tulos → aula → seuraava matsi etenevät itsestään (ensimmäinen matsi aloitetaan napilla)
+  if (S.phase === 'result') { const L = S.resultDrinkers || [], k = 'r' + S.resTok;
+    if (!L.length) return arm(k, 'Seuraava matsi', 8000);
+    if (!S.drinkStart) return;
+    if (L.every(d => d.done)) return arm(k + 'ok', 'Seuraava matsi', 4000);
+    if (performance.now() - S.drinkStart > 45000) arm(k + 't', 'Seuraava matsi', 4000);
+    return; }
+  if (S.phase === 'lobby' && S.matchNo) { const k = 'l' + S.matchNo, ok = S.teams[0].length && S.teams[1].length;
+    if (ok) arm(k, 'Seuraava matsi', 15000); else if (armed === k) nextBtn('Seuraava matsi'); }
+}, 500);
 $('endNight').onclick = () => { if (['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd(); };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
