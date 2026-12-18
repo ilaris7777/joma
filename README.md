@@ -21,6 +21,12 @@ https://ilaris7777.github.io/joma/biisivisa.html toimii suoraan ilman asennusta.
 2. Kaksoisklikkaa `Kaynnista.bat`. Se käynnistää pienen paikallisen palvelimen osoitteeseen http://localhost:8642/ ja avaa pelin selaimeen. YouTube-soitin ei toimi suoraan tiedostosta, siksi palvelin tarvitaan.
 3. Sulje palvelinikkuna, kun lopetat.
 
+### Omaquu baaripöydässä
+
+Kun valittu kanava on **omaquu**, juontajan paikalla näkyy tonttuhahmo hänen oman lasinsa takana. Illan juontajalle kirjatut pelijuomat vaihtavat hahmon ilmettä viiden prosenttiyksikön askelin. Finaalin tupla etenee kaksi askelta. Viimeinen kuva jää näkyviin 20 askeleen jälkeen. Prosentti kuvaa vain kuvasarjan vaihetta. Sama animaatio toimii vedellä ja muilla alkoholittomilla valinnoilla.
+
+Pöydän selaus, lasin vaihto ja esikatselu eivät lisää laskuria. Pelin asetusten baariesikatselu näyttää alkukuvan Omaquun kanavalla. [Kokeile kaikkia 21 vaihetta](omaquu/esikatselu.html) selaimessa pelin omalla palvelimella. Ilman WebGL 2 -tukea tai kun liike on vähennetty, käytetään still-kuvia. Testit voi ajaa komennolla `node --test omaquu/testi.cjs`.
+
 ### Nirmo AI -juontaja
 
 Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä väärin vastanneille nimeltä (403 valmista repliikkiä, ei kielimallia). Nirmo ei koskaan puhu arvattavan biisin tai äänestyksen päälle.
@@ -81,8 +87,9 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 ## Kansiot
 
-- `biisivisa.html` – koko peli yhtenä tiedostona (biisilista mukana)
+- `biisivisa.html` – Biisivisa: pelisivu ja biisilista
 - `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
+- `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
 - `nirmo/` – Nirmo-hahmon kuvat ja ääninäytteet sekä `puhe/`: paikallinen puhepalvelu (`nirmo_puhe.py`, portti 8643) ja asennus (`Asenna-aani.bat`)
