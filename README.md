@@ -47,12 +47,45 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 | `!vastaa …` | Jos peli kysyy sinulta jotain |
 | `!nimi pois` | Nirmo ei sano nimeäsi baaripöydässä (`!nimi päälle` palauttaa) |
 
+## Wiki-visa
+
+Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärin vastanneet juovat samassa baaripöydässä kuin Biisivisassa.
+
+- Faktapankki: maat, kaupungit, Suomen kunnat, vuoret, joet, järvet, meret, tunnetut ihmiset, elokuvat, bändit, euroviisut, urheilu, sodat, hallitsijat, yritykset, alkuaineet, keksinnöt, planeetat ja avaruuslennot, ruoat ja juomat, liput ja vaakunat, kielet, automerkit ja -mallit, video- ja lautapelit, kirjat, eläimet.
+- 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` viiden kysymyksen välein).
+- Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) kolmella vaihtoehdolla tai kahden vaihtoehdon "Kumpi?"-kysymyksenä.
+- Jokaisessa kysymyksessä on "Vastaa chattiin" -laatikko, jossa näkyy vastausmuoto esimerkin kanssa.
+- Erikoiskierros joka 3., 4. tai 5. kysymys (asetuksista):
+  - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset, kauimpana olleet juovat.
+  - **Kuka olen?**: vihjeet paljastuvat vähitellen.
+  - **Suosiotaisto**: kumpi on tunnetumpi maailmalla.
+  - **Mihin lause kuuluu?**: lause Wikipedia-artikkelista, nimi peitettynä.
+  - **Järjestä** (`bdac`): neljä asiaa oikeaan järjestykseen, vähintään 2 oikeaa paikkaa pelastaa.
+  - **Valhe joukossa**: kaksi väitettä totta, yksi keksitty.
+  - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle.
+  - **Kuvan zoomaus**: kuva loitontuu vähitellen.
+  - **Yhteinen nimittäjä**: mikä yhdistää kolme asiaa.
+  - **Arvaa artikkeli**: Wikipedian johdanto paljastuu lause kerrallaan, chat arvaa nimen vapaasti (kirjoitusvirheet sallitaan).
+  - **Wiki-kilpajuoksu**: chat äänestää `!1`/`!2`/`!3`, mitä linkkiä pitkin edetään kohdeartikkeliin. Jos maaliin ei päästä kuudessa askeleessa, juontaja juo.
+- **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (seuraavassa väärin vastanneet juovat tuplasti), `!piilota` (yksi vaihtoehto piiloon juontajalta) tai `!kiire` (juontajalla 6 s aikaa).
+- Paljastuksessa Wikipedia-kortti: kuva ja suomenkielisen artikkelin alku haetaan suoraan Wikipediasta (vaatii nettiyhteyden, samoin Arvaa artikkeli ja kilpajuoksu).
+- Pisteet, finaali tuplana, pistetaulu, erityismaininnat ja yhteiset juomatilastot Biisivisan kanssa. Taustalla soi oma syntetisoitu biitti.
+
+Pelaa: https://ilaris7777.github.io/joma/wikivisa.html tai `Kaynnista.bat` → yläreunan Wiki-visa-nappi (http://localhost:8642/wikivisa.html).
+
+Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjestyksessä, vuosiluku- ja Lähimmäs-kierroksessa numerot + Enter (Backspace korjaa), Arvaa artikkeli: sano vastaus ääneen ja paina Enter (laskennassa 1 = oikein, 2 = väärin), välilyönti seuraava vaihe, M Nirmon mykistys.
+
+## Molemmissa peleissä
+
+- Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja äänenvoimakkuussäädin, joka säätää kaikkia pelin ääniä yhdessä (biisit, efektit, biitti, Nirmon puhe). Sama säädin on myös pelinäkymän yläkulmassa.
+
 ## Kansiot
 
 - `biisivisa.html` – koko peli yhtenä tiedostona (biisilista mukana)
+- `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
 - `nirmo/` – Nirmo-hahmon kuvat ja ääninäytteet sekä `puhe/`: paikallinen puhepalvelu (`nirmo_puhe.py`, portti 8643) ja asennus (`Asenna-aani.bat`)
-- `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
+- `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). `tyokalut/wikivisa/` – Wiki-visan Wikidata-haut, faktapankin tiivistys, kysymysgeneraattori ja rakennus. Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
 
 Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedostoja.

@@ -743,6 +743,48 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 @media(max-width:700px){.pnirmo .ngrid{grid-template-columns:1fr}}
 .chathelp .nm-help[hidden]{display:none}
 
+/* aloitusnäkymä mahtuu aina ruutuun: aihe/genreruudukko joustaa, Aloita-nappi ja ohjeet näkyvät (Ilari 2026-12-18) */
+@media (min-width:901px){
+  #setup{height:100vh;min-height:0;overflow:hidden}
+  #poster{min-height:0;height:100vh;padding-bottom:24px}
+  #poster .pbot{min-height:0;flex:0 1 auto;display:flex;flex-direction:column;overflow:hidden}
+  #poster .pbot>*{flex:none}
+  #poster .chathelp{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+  #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh,calc((100vh - 420px) * .55))}
+  #form{height:100vh;min-height:0;overflow:hidden;gap:12px;padding-top:22px;padding-bottom:18px}
+  #form>*{flex:none}
+  #genres{flex:1 1 0;min-height:0;overflow-y:auto;grid-auto-rows:minmax(46px,1fr);align-content:stretch;scrollbar-width:thin;padding:3px;margin:-3px}
+  #genres .gcard,#genres .gcard.wide{aspect-ratio:auto;height:100%}
+  #startBtn{box-shadow:0 10px 30px rgba(0,0,0,.55)}
+}
+@media (min-width:901px) and (max-height:820px){
+  #form .fhead h2{font-size:28px}
+  .fcards .info{padding-top:8px;padding-bottom:8px}
+  .chathelp{padding:10px 14px;gap:5px}.chathelp .ch-r,.chathelp span{font-size:13.5px}.chathelp code{font-size:13px;padding:2px 8px}
+  #poster p,#gdesc{font-size:16px}
+}
+@media (min-width:901px){.fcards .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcards .info span{min-width:0}}
+/* yläpalkki: pelinvalinta + äänenvoimakkuus */
+#poster .ptop{gap:14px}#poster .ptop .logo{order:0}#poster .ptop .jtop{order:1;margin-right:auto}#poster .ptop #fsBtn{order:2}
+.jtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:3}
+.jgames{display:flex;padding:3px;border-radius:999px;background:rgba(5,8,15,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.jgames a{padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px;color:#cfd8e6;text-decoration:none;white-space:nowrap}
+.jgames a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.jgames a.on{background:var(--cy,#50eedc);color:#04121a}
+.jvol{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(5,8,15,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.jvol button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.08);border:0;color:#fff;cursor:pointer}
+.jvol .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jvol .x{display:none}.jvol.muted .x{display:inline}.jvol.muted .w1,.jvol.muted .w2{display:none}.jvol.muted button{color:#ff8fa3}
+.jvol input{-webkit-appearance:none;appearance:none;width:110px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--cy,#50eedc) var(--p,80%),rgba(255,255,255,.2) var(--p,80%));cursor:pointer;margin:0}
+.jvol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.jvol input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.jvol b{font-size:12px;font-weight:800;color:#cfd8e6;min-width:38px;white-space:nowrap}
+.chead .jtop{margin-left:auto}.chead .jvol input{width:84px}
+@media (max-width:1100px) and (min-width:901px){.jvol b{display:none}.jvol input{width:80px}}
+@media (max-width:640px){.jgames a{padding:5px 10px;font-size:13px}.jvol input{width:70px}.jvol b{display:none}}
+.jvol input[type=range]{height:6px!important;min-height:0!important;padding:0!important;border:0!important;box-shadow:none!important;outline:0;flex:none}
+.jtop{flex-wrap:nowrap}#poster .ptop{flex-wrap:nowrap}
+@media (max-width:1300px) and (min-width:901px){.jvol b{display:none}.jvol input[type=range]{width:76px}.jgames a{padding:6px 11px;font-size:13px}}
 </style>
 </head>
 <body>
@@ -793,6 +835,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="ptop">
       <div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div>
       <button id="fsBtn" class="icon" title="Koko näyttö" aria-label="Koko näyttö"><svg class="ic"><use href="#expand"/></svg></button>
+      <div class="jtop"></div>
     </div>
     <div class="pbot">
       <div class="glabel"><span class="wv sm"><i></i><i></i><i></i><i></i><i></i></span><span class="kick" id="gidx"></span></div>
@@ -824,7 +867,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="bgA"></div><div class="shade"></div>
     <div id="ytBox"><div id="yt"></div></div>
     <div id="cover">
-      <div class="chead"><div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div></div>
+      <div class="chead"><div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div><div class="jtop" data-games="0"></div></div>
       <div id="disc"><div id="discIn"><canvas id="vis"></canvas><img id="vinyl" src="kuvat/vinyyli.webp" alt=""></div></div>
       <div class="tline"><span id="gname"></span><span id="pos"></span></div>
       <div id="wave"><div class="w"></div><div class="w on"></div></div>
@@ -1500,7 +1543,7 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   await ytApi;
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
-    events: { onReady: e => { e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
+    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
       onStateChange: e => { if (e.data === 0 && S.phase === 'listen') stop(true); },
       onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
 }
@@ -2939,6 +2982,38 @@ function sfx(kind) {
   } catch {}
 }
 }
+</script>
+<script>
+/* Yläpalkki: pelinvalinta ja koko pelin äänenvoimakkuus (Ilari 2026-12-18). Arvo yhteinen kaikille Joman peleille. */
+window.JomaVol = (() => {
+  const KEY = 'joma_aanenvoimakkuus';
+  let v = Math.min(100, Math.max(0, +(localStorage.getItem(KEY) ?? 80))), muted = localStorage.getItem(KEY + '_mute') === '1';
+  const ctxs = new Set(), yts = new Set(), f = () => muted ? 0 : (v / 100) ** 1.6; // käyrä: pienet arvot hiljaisempia, tuntuu tasaisemmalta
+  // kaikki WebAudio-äänet (efektit, biitti, Nirmon puhe) kulkevat pääsäätimen kautta
+  try {
+    const B = window.BaseAudioContext || window.AudioContext, d = Object.getOwnPropertyDescriptor(B.prototype, 'destination');
+    if (d?.get) Object.defineProperty(B.prototype, 'destination', { configurable: true, get() {
+      if (!this.__jm) { const real = d.get.call(this); this.__jm = this.createGain(); this.__jm.gain.value = f(); this.__jm.connect(real); ctxs.add(this); }
+      return this.__jm; } });
+  } catch {}
+  const wrapYT = p => { if (!p || p.__jw) return; p.__jw = 1; const rs = p.setVolume.bind(p); p.__lv = 100;
+    p.setVolume = x => { p.__lv = +x; rs(Math.round(+x * f())); }; p.getVolume = () => p.__lv; yts.add(p); };
+  const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
+    document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
+  const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
+  const GAMES = [['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']];
+  const here = (location.pathname.split('/').pop() || 'biisivisa.html').toLowerCase();
+  const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
+  function mount() {
+    document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1;
+      const games = el.dataset.games === '0' ? '' : `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}"${h === here ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+      el.innerHTML = games + `<div class="jvol" title="Koko pelin äänenvoimakkuus"><button type="button" aria-label="Mykistä tai palauta äänet">${ICO}</button><input type="range" min="0" max="100" step="1" aria-label="Äänenvoimakkuus"><b></b></div>`;
+      el.querySelector('input').addEventListener('input', e => set(+e.target.value, false));
+      el.querySelector('button').addEventListener('click', () => set(v || 60, !muted));
+    }); apply(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  return { wrapYT, mount, get: () => f(), set };
+})();
 </script>
 </body>
 </html>

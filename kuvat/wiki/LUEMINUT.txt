@@ -1,0 +1,3 @@
+Wiki-visan kuvat (ChatGPT, Ilari 2026-12-18). Aihekuvat ovat valinnaisia: peli käyttää niitä, jos tiedosto löytyy.
+mix.webp geo.webp fi.webp mus.webp film.webp sport.webp hist.webp ani.webp sci.webp cult.webp vote.webp (2:1, esim. 1774x887)
+Ilman kuvia aiheet näytetään värigradienteilla ja kuvakkeilla.
