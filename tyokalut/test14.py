@@ -10,7 +10,7 @@ async def main():
         pg.on('request',lambda r: posts.append(r.post_data) if r.url.endswith('/puhu') else None)
         await pg.route('https://www.youtube.com/iframe_api',lambda r:r.fulfill(body=MOCK,content_type='text/javascript'))
         await pg.clock.install()
-        await pg.goto('http://localhost:8765/biisivisa.html'); await pg.clock.run_for(1500)
+        await pg.goto('http://localhost:8765/biisivisa.html?testi'); await pg.clock.run_for(1500)
         await pg.click('#testBtn'); await pg.clock.run_for(1500)
         await pg.click('[data-g="Pop"]'); await pg.clock.run_for(800)
         await pg.click('#nirmoCard'); await pg.clock.run_for(500)

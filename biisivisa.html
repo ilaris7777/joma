@@ -812,6 +812,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 #rankBox .late{margin-top:8px;font-size:.85em;color:#ffb3a8}
 .pub.grp.ranked ol{width:min(50%,calc(var(--gc) * 15cqw))}
 @media(max-width:900px){#rankBox{top:auto;bottom:2%;transform:none;width:46%;max-height:40%}.pub.grp ol,.pub.grp.ranked ol{width:96%}}
+#voters .hostv{background:var(--cy);color:#04121a;font-weight:800}
 </style>
 <link rel="stylesheet" href="omaquu/omaquu.css">
 <script src="omaquu/liike.js"></script>
@@ -852,8 +853,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
       <div class="row" id="streamers"></div>
       <div class="row"><input id="channel" placeholder="tai kirjoita kanava / twitch.tv-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
       <div id="status">Ei yhdistetty</div>
-      <div class="or"><span>tai</span></div>
-      <button id="testBtn">Pelaa testitilassa ilman chattia</button>
+      <div class="or hidden" id="testOr"><span>tai</span></div>
+      <button id="testBtn" class="hidden">Pelaa testitilassa ilman chattia</button>
       <input type="checkbox" id="testMode" hidden>
     </div>
   </div>
@@ -1504,6 +1505,7 @@ $('host').prepend($('test'));
 $('testMin').onclick = () => { $('test').classList.toggle('min'); $('testMin').textContent = $('test').classList.contains('min') ? 'avaa' : 'pienennä'; };
 $('connectBtn').onclick = () => { $('testMode').checked = false; connect(); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+if (/[?&]testi\b/.test(location.search)) { $('testOr').classList.remove('hidden'); $('testBtn').classList.remove('hidden'); }
 $('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; S.joined = null; status('Testitila'); toSetup(); };
 $('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
 $('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
@@ -1542,7 +1544,7 @@ function onChat(user, name, text, uid) {
   const nmm = raw.match(/^!nimi\s+(pois|päälle|paalle|on|off)\s*$/i); // Nirmon nimikuittausten esto omalle nimelle
   if (nmm) return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1]));
   if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) { if (S.phase !== 'reveal') drinkChat(user, name, text); return; }
-  if (S.channel && user === S.channel) { const hm = text.trim().toLowerCase().match(/^!?([abcd1234])(?![\w])/); if (hm) hostLock('abcd'.includes(hm[1]) ? 'abcd'.indexOf(hm[1]) : +hm[1] - 1); return; } // juontaja vastaa näppäimillä tai chattiin
+  if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = text.trim().toLowerCase();
   if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (m && !S.gvotes.has(user)) { S.gvotes.set(user, +m[1] - 1); drawGVote(); } return; }
   if (S.phase !== 'vote' && S.phase !== 'grace') return;
@@ -1638,7 +1640,7 @@ const streamDelay = () => +$('delay').value;
 
 /* ---------- pelin kulku ---------- */
 function start() {
-  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä kanava tai valitse testitila.'; return; }
+  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin Twitch-kanava.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
@@ -1729,15 +1731,25 @@ function vote() {
     later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, streamDelay() * 1000);
   }, 1000);
 }
-function drawVoters() {
-  $('vcount').textContent = S.votes.size + ' vastannut';
-  $('voters').innerHTML = [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
+function drawVoters() { // juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
+  const h = S.host !== null && S.host !== undefined;
+  $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';
+  $('voters').innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
 }
 function hostLock(i) {
   if (S.phase !== 'vote' || S.host !== null || i >= S.opts.length) return;
   S.host = i; S.hostT = (performance.now() - S.voteStart) / 1000;
-  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on');
+  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on'); drawVoters();
 }
+// juontaja vastaa chattiin kuten muut: lasketaan juontajan vastaukseksi (näppäimet 1–4 toimivat edelleen)
+function hostChat(raw) {
+  const m = raw.toLowerCase().match(/^!?([abcd1234])(?![\w])/); if (!m) return;
+  const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1;
+  if (!['vote', 'grace'].includes(S.phase) || S.host !== null || i >= S.opts.length) return;
+  S.host = i; S.hostT = (performance.now() - S.voteStart) / 1000;
+  $('lock').textContent = '✓ Juontajan vastaus lukittu (chat)'; $('lock').classList.add('on'); drawVoters();
+}
+
 const pts = t => 100 + Math.round(50 * Math.max(0, 1 - t / VOTE_S));
 const PIC = { 'Kuuntele': 'headphones', 'Stop': 'stop', 'Valmistaudu': 'timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'music' };
 function setP(label, head, sub) {
