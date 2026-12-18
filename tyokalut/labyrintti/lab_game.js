@@ -26,7 +26,7 @@ const TYPES = {
   fog: { n: 'Sumu', q: 'Mikä reitti pääsee maaliin?', r: () => 'Kartta on sumussa. Valokeilat näyttävät vain palan kerrallaan.' },
   keys: { n: 'Avain ja ovi', q: 'Mikä reitti saa ovet auki ja pääsee maaliin?', r: () => 'Ovi aukeaa vain <b>samanvärisellä avaimella</b>, ja avain pitää päästä hakemaan ennen ovea.' },
   portals: { n: 'Portaalit', q: 'Mihin maaliin seikkailija päätyy?', r: () => '<b>Samanlaiset portaalit</b> ovat yhteydessä toisiinsa. Seuraa seikkailijaa lähdöstä maaliin.' },
-  wires: { n: 'Langat', q: 'Mikä lanka johtaa lamppuun?', r: () => 'Langat kulkevat ristiin, mutta eivät haaraudu. Seuraa lankaa alusta loppuun.' },
+  wires: { n: 'Langat', q: 'Mikä lanka johtaa lamppuun?', r: () => 'Vain <b>yksi langoista A–D</b> päättyy lamppuun. Muut lamput saavat virtansa harmaista langoista. Risteyksessä lanka jatkaa suoraan.' },
   mirror: { n: 'Käännetty reitti', q: 'Mikä reitti on sama kuin malli?', r: () => 'Mallia on <b>käännetty</b>, mutta ei peilattu. Kolmessa muussa on virhe.' }
 };
 const EASY = ['reach', 'shortest', 'wires', 'traps', 'coins'], FINALS = ['race', 'keys', 'portals', 'shift'];
@@ -193,6 +193,9 @@ function onChat(user, name, text, uid) {
   if (/^!sumu\b/i.test(raw)) return sabotage(user, name);
   if (S.phase !== 'play') return;
   const p = parseAnswer(raw); if (p < 0) return;
+  answer(user, name, p);
+}
+function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä
   const first = !S.ans.has(user);
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - V.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, miss: 0, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, host: isHost(user) });
@@ -267,7 +270,7 @@ function nextRound() {
   $('question').textContent = ty.q; $('rule').innerHTML = ty.r({ trap: ico('ansa-' + R.themeId, th.trap), coin: ico('kerattava-' + R.themeId, th.coin), racer: RACER.map((e, k) => ico(RACEIMG[k], e)) });
   const nb = numBase();
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
-  $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Jos Twitch estää saman kirjaimen kahdesti, käytä numeroa. Viimeisin vastaus jää voimaan.';
+  $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Jos Twitch estää saman kirjaimen kahdesti, käytä numeroa. Viimeisin vastaus jää voimaan. Juontaja voi vastata myös näppäimillä 1–4.'; $('hostPick').classList.add('hidden');
   $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('verdict').classList.add('hidden'); $('ring').classList.add('off'); setRing(TIME);
   V.R = R; V.th = th; V.hide = true; V.rev = null; V.elim = -1; V.mark = [null, null, null, null]; V.val = ['', '', '', '']; V.fogA = R.fog ? 1 : 0; V.gatePh = 0; V.done = false;
@@ -449,7 +452,7 @@ function paintMaze(c) {
 function paintWires(c) {
   const R = V.R, th = V.th, sc = V.sc; c.lineCap = 'round'; c.lineJoin = 'round';
   c.fillStyle = th.light ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.28)'; c.beginPath(); c.roundRect(X(.25), Y(.2), (R.W - .5) * sc, (R.H - .35) * sc, sc * .3); c.fill();
-  for (const pass of [0, 1]) for (const w of R.wires) { c.beginPath(); poly(c, w.pts); c.strokeStyle = pass ? th.wall : '#05080f'; c.lineWidth = sc * (pass ? .1 : .19); if (pass && th.glow) { c.shadowColor = th.glow; c.shadowBlur = sc * .12; } c.stroke(); c.shadowBlur = 0; }
+  for (const pass of [0, 1]) for (const w of R.wires) { c.beginPath(); poly(c, w.pts); c.strokeStyle = pass ? th.wall : '#05080f'; c.lineWidth = sc * (R.cs || .6) * (pass ? .17 : .34); if (pass && th.glow) { c.shadowColor = th.glow; c.shadowBlur = sc * .12; } c.stroke(); c.shadowBlur = 0; }
   R.wires.forEach(w => { if (w.label < 0) { c.beginPath(); c.arc(X(w.pts[0][0]), Y(.62), sc * .16, 0, 7); c.fillStyle = '#5b6680'; c.fill(); c.strokeStyle = '#05080f'; c.lineWidth = sc * .05; c.stroke(); } });
   R.sockets.forEach(s => {
     const x = X(s.x), y = Y(R.H - .62);
@@ -531,7 +534,7 @@ function revealFrame(c, now) {
       const o = V.mr.opt[it.i]; c.globalAlpha = .85; pathLine(c, o, R.truth[it.i], 'rgba(77,255,160,.55)', o.s * .12, p); c.globalAlpha = 1;
       if (done) { c.lineWidth = 4 * DPR; c.strokeStyle = it.ok ? '#4dffa0' : '#ff5a6e'; c.beginPath(); c.roundRect(o.x, o.y, o.s, o.s, o.s * .06); c.stroke(); }
     } else {
-      const d = it.L[it.L.length - 1] * p, w = R.mode === 'wires' ? sc * .16 : sc * (R.render === 'pipes' ? .3 : .3);
+      const d = it.L[it.L.length - 1] * p, w = R.mode === 'wires' ? sc * (R.cs || .6) * .3 : sc * (R.render === 'pipes' ? .3 : .3);
       c.globalAlpha = dim; c.lineCap = 'round'; c.lineJoin = 'round';
       for (const [color, lw, blur] of [['#05080f', w * 1.5, 0], [V.done && it.ok ? '#4dffa0' : col, w, sc * .5]]) {
         c.beginPath(); let pen = false, hx = it.pts[0][0], hy = it.pts[0][1];
@@ -559,7 +562,7 @@ function revealFrame(c, now) {
     }
     if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; it.ok ? sfx.ok() : sfx.bad(); } else if (it.hero) { V.mark[it.i] = 'ok'; sfx.ok(); } else sfx.pop(); }
   }
-  if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lamp), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
+  if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lit), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
   if (el >= rv.end && !V.done) { V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === R.correct ? 'ok' : 'bad'; sfx.win(); verdict(); }
 }
 function fogFrame(c, now) {
@@ -570,6 +573,41 @@ function fogFrame(c, now) {
   for (const l of V.lights) { const x = VW / 2 + w * .46 * Math.sin(t * l.wx + l.px), y = VH / 2 + h * .44 * Math.sin(t * l.wy + l.py), g = f.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.65, 'rgba(0,0,0,.95)'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x, y, rad, 0, 7); f.fill(); }
   c.globalAlpha = V.fogA * .985; c.drawImage(V.fog, 0, 0); c.globalAlpha = 1;
   if (R.mode === 'maze' && R.goal >= 0) { c.globalAlpha = V.fogA; glyph(c, 'maali-' + R.themeId, V.th.goal, X(R.G.cx[R.goal]), Y(R.G.cy[R.goal]), V.sc * .8); c.globalAlpha = 1; }
+}
+function goalSpots() { // kohteet, joihin katse pitää saada heti kierroksen alussa
+  const R = V.R, sc = V.sc;
+  if (R.mode === 'maze') {
+    if (R.goal >= 0) return [{ x: X(R.G.cx[R.goal]), y: Y(R.G.cy[R.goal]), r: sc * .9, t: 'MAALI' }];
+    const h = (R.icons || []).find(i => i.t === 'hero'); return h ? [{ x: X(R.G.cx[h.cell]), y: Y(R.G.cy[h.cell]), r: sc * .95, t: '' }] : [];
+  }
+  if (R.mode === 'wires') return R.sockets.filter(s => s.lamp).map(s => ({ x: X(s.x), y: Y(R.H - .62), r: sc * .5, t: '' }));
+  return [];
+}
+function goalRing(c, x, y, r, w, a) {
+  c.globalAlpha = clamp(a, 0, 1); c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = 'rgba(5,8,15,.85)'; c.lineWidth = w * 1.9; c.stroke();
+  c.strokeStyle = '#ffd24a'; c.shadowColor = '#ffd24a'; c.shadowBlur = w * 2.5; c.lineWidth = w; c.stroke(); c.shadowBlur = 0; c.globalAlpha = 1;
+}
+function goalFrame(c, now) { // alussa renkaat supistuvat maaliin ja muu kartta himmenee hetkeksi, sen jälkeen maalin ympärillä sykkii rengas
+  if (S.phase !== 'play') return; const spots = goalSpots(); if (!spots.length) return;
+  const t = (now - V.t0) / 1000 * SP, sc = V.sc, far = Math.min(VW, VH) * .45;
+  c.save(); c.lineCap = 'round';
+  if (t < 1.3 && spots.length === 1) {
+    const s = spots[0], a = .58 * Math.min(1, (1.3 - t) / .45) * Math.min(1, t / .12), g = c.createRadialGradient(s.x, s.y, s.r * 1.6, s.x, s.y, s.r * 5.5);
+    g.addColorStop(0, 'rgba(3,5,10,0)'); g.addColorStop(1, `rgba(3,5,10,${a})`); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  }
+  for (const s of spots) {
+    for (let j = 0; j < 3; j++) { const u = (t - j * .26) / .85; if (u <= 0 || u >= 1) continue; const e = 1 - Math.pow(1 - u, 3); goalRing(c, s.x, s.y, s.r + far * (1 - e), sc * (.09 + .1 * e), Math.min(1, u / .12) * (u > .85 ? (1 - u) / .15 : 1)); }
+    const on = clamp((t - .85) / .35, 0, 1);
+    if (on > 0) { goalRing(c, s.x, s.y, s.r * (1 + .07 * Math.sin(t * 5.5)), sc * .1, on); if (t > 1.5) { const p = (t - 1.5) % 2.2 / 2.2; goalRing(c, s.x, s.y, s.r * (1 + 1.4 * p), sc * .06, (1 - p) * .75); } }
+    if (s.t && t < 3.4) {
+      const a = Math.min(1, t / .2) * clamp((3.4 - t) / .5, 0, 1), pop = t < .35 ? 1 + .35 * (1 - t / .35) : 1, fs = Math.round(sc * .6 * pop);
+      c.font = `900 italic ${fs}px ${FONT}`; const w = c.measureText(s.t).width + fs * .9, h = fs * 1.45;
+      let y = s.y - s.r - h * .95; if (y < h * .7) y = s.y + s.r + h * .95; const x = clamp(s.x, w / 2 + 6, VW - w / 2 - 6);
+      c.globalAlpha = a; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#ffd24a'; c.shadowColor = '#ffd24a'; c.shadowBlur = fs * .6; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = '#06101c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.t, x, y + fs * .05); c.globalAlpha = 1;
+    }
+  }
+  c.restore();
 }
 function gatesFrame(c) {
   const R = V.R; if (!R.gates) return; const G = R.G, sc = V.sc;
@@ -588,7 +626,7 @@ function frame(now) {
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }
   cx.drawImage(V.stat, 0, 0);
-  gatesFrame(cx); fogFrame(cx, now); revealFrame(cx, now);
+  gatesFrame(cx); fogFrame(cx, now); goalFrame(cx, now); revealFrame(cx, now);
   for (let i = 0; i < 4; i++) drawBadge(cx, i, now);
 }
 requestAnimationFrame(frame);
@@ -684,8 +722,14 @@ function advance() {
 $('next').onclick = advance;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
+  // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan omalla nimellä kuten chatista
+  if (S.phase === 'play' && !e.repeat && S.channel) {
+    const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
+    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n); }
+  }
 });
+function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {

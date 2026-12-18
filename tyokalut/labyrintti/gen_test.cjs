@@ -3,7 +3,17 @@ require('./lab_gen.js'); const L = globalThis.LabGen;
 const geos = ['square', 'hex', 'circle']; let bad = 0; const stat = {};
 function solve(R) {
   const G = R.G;
-  if (R.mode === 'wires') { const lamp = R.sockets.findIndex(s => s.lamp); return R.wires.filter(w => w.label >= 0).map(w => w.end === lamp); }
+  if (R.mode === 'wires') { // lankojen pitää olla yksiselitteisiä: kaksi lankaa on lähekkäin vain kohtisuorassa risteyksessä
+    const cs = R.cs, S = [], grid = new Map(), key = (x, y) => Math.floor(x / cs) * 1000 + Math.floor(y / cs);
+    R.wires.forEach((w, wi) => { let acc = 0; for (let k = 1; k < w.pts.length; k++) { const a = w.pts[k - 1], b = w.pts[k], d = Math.hypot(b[0] - a[0], b[1] - a[1]); if (!d) continue; for (let u = 0; u < d; u += cs / 5) { const f = u / d; S.push({ x: a[0] + (b[0] - a[0]) * f, y: a[1] + (b[1] - a[1]) * f, tx: (b[0] - a[0]) / d, ty: (b[1] - a[1]) / d, w: wi, s: acc + u }); } acc += d; } });
+    S.forEach(p => { const k = key(p.x, p.y); if (!grid.has(k)) grid.set(k, []); grid.get(k).push(p); });
+    for (const p of S) for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) for (const q of grid.get(key(p.x + dx * cs, p.y + dy * cs)) || []) {
+      if (q.w === p.w && Math.abs(q.s - p.s) < cs * 1.2) continue;
+      if (Math.hypot(q.x - p.x, q.y - p.y) < cs * .4 && Math.abs(p.tx * q.tx + p.ty * q.ty) > .2) return [false, false, false, false]; // vierekkäin tai päällekkäin kulkevat langat
+    }
+    if (new Set(R.wires.map(w => w.end)).size !== R.wires.length || R.sockets.filter(s => s.lit).length !== 1) return [false, false, false, false];
+  }
+  if (R.mode === 'wires') return [0, 1, 2, 3].map(i => { const w = R.wires.filter(w => w.label === i); if (w.length !== 1) return false; const e = w[0].pts[w[0].pts.length - 1]; const s = R.sockets.slice().sort((a, b) => Math.abs(a.x - e[0]) - Math.abs(b.x - e[0]))[0]; return !!s.lamp; }); // langan pää geometriasta: lähin pistorasia
   if (R.mode === 'mirror') { const k = L.canon(R.ref); return R.opts.map(p => L.canon(p) === k); }
   const T = L.bfs(G, R.open, R.goal >= 0 ? R.goal : 0);
   const P = R.starts ? R.starts.map(s => L.pathTo(T, s)) : null;
