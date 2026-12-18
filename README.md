@@ -97,15 +97,15 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 - Ilmoittautuminen: kirjoita chattiin `!pelaa1` (`!pois` peruu ennen alkua). Juontaja aloittaa välilyönnillä, kun pelaajia on vähintään kaksi. Kaavio arvotaan, ylimääräiset saavat vapaakierroksen.
 - Kaavio näyttää, kuka pelaa seuraavaksi ja kuka valmistautuu sen jälkeen.
-- Ennen jokaista ottelua chat veikkaa voittajaa 15 s, sitten ottelu alkaa itsestään. Veikkausnumerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Juomakuittaukseksi käy `!juotu`, `juotu`, `kippis` tai `tyhjä`.
-- Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Siirtoaika 15 s.
+- Ennen jokaista ottelua chat veikkaa voittajaa (oletus 25 s), sitten ottelu alkaa itsestään. Veikkausnumerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Juomakuittaukseksi käy `!juotu`, `juotu`, `kippis` tai `tyhjä`.
+- Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Siirtoaika oletuksena 25 s.
 - Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
 - Asetuksissa siirtoaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
 
 ## Labyrintti
 
-`labyrintti.html` (https://ilaris7777.github.io/joma/labyrintti.html). 15 kierrosta, joka kierroksella uusi arvottu kartta, neljä reittiä A–D ja aina 15 sekuntia vastausaikaa. Vain yksi reitti on oikea. Aika ei riitä tarkistamiseen, joten välillä on pakko arvata.
+`labyrintti.html` (https://ilaris7777.github.io/joma/labyrintti.html). 15 kierrosta, joka kierroksella uusi arvottu kartta, neljä reittiä A–D ja vähän vastausaikaa (oletus 25 s, säädettävä 15–60 s aloitusruudulla). Vain yksi reitti on oikea. Aika ei riitä tarkistamiseen, joten välillä on pakko arvata.
 
 - **Kierrostyypit (12):** Umpikuja (mikä pääsee maaliin), Nopein reitti, Kilpajuoksu (eri nopeudet), Ansat, Keräily, Yksisuuntaiset, Siirtyvät seinät, Sumu, Avain ja ovi, Portaalit, Langat ja Käännetty reitti.
 - **Kartat:** ruudukko, kuusikulmiot tai ympyrä, seininä tai putkina. Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia, 10–15 lähes mahdottomia. Viimeinen kierros on tuplafinaali.
@@ -119,6 +119,15 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - **Juontaja:** välilyönti etenee. Pisteet 100 + nopeusbonus, Labyrintin tietäjälista on oma, juomatilastot yhteiset.
 
 Lähteet ovat kansiossa `tyokalut/labyrintti/`: `lab_gen.js` (karttageneraattorit), `lab_game.js`, `lab.css`, `body.html` ja `build.py`, joka kokoaa `labyrintti.html`:n (aja repon juuressa `python3 tyokalut/labyrintti/build.py`; juomien tunnistus kopioidaan `biisivisa.html`:stä ja kansion `kuvat/labyrintti/` kuvat otetaan mukaan nimen perusteella). `node gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa kartassa on täsmälleen yksi oikea vastaus. Testi: `labyrintti.html?testi` (window.LB.chat; lisäksi `nopea`, `tyyppi`, `teema`, `taso`, `muoto`).
+
+## Vastausaika ja striimin viive
+
+Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on reilusti aikaa ja aika on säädettävissä. Pelit muistavat valinnan.
+
+- **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (15–90 s, oletus 30 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
+- **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
+- **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
+- Striimin viive on yhteinen kaikille peleille (`joma_viive`), vastausaika pelikohtainen (`joma_aika_<peli>`).
 
 ## Molemmissa peleissä
 

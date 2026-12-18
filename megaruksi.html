@@ -218,8 +218,8 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
     <input id="channel" placeholder="kanavan nimi tai twitch.tv-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set">
-      <label>Vuoroaika <select id="setTurn"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
-      <label>Veikkausaika <select id="setBet"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label>Vuoroaika <select id="setTurn"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
+      <label>Veikkausaika <select id="setBet"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
     </div>
     <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
@@ -383,8 +383,8 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 const later = (f, ms) => S.timers.push(setTimeout(f, ms));
 const pname = u => S.names.get(u) || u;
 
-try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
-const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) { if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
 ['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
 const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
 
@@ -642,7 +642,7 @@ function beginTurn() {
   const T = S.T[curTeam()];
   if (T.skip) { T.skip = 0; feed(`<b>${esc(pname(curPlayer()))}</b> on jäässä, vuoro menee ohi.`); return endTurn(true); }
   let sec = turnSec();
-  if (S.effects.fast > S.turnNo) sec = Math.min(sec, 8);
+  if (S.effects.fast > S.turnNo) sec = Math.min(sec, Math.max(8, Math.round(turnSec() / 2)));
   if (T.short) { sec = Math.min(sec, 8); T.short = 0; }
   S.turnSec = sec; S.turnEnd = performance.now() + sec * 1000; S.turnId++;
   T.archUsed = -1;
@@ -851,19 +851,19 @@ function barDrink(team) {
   const opp = [...new Set(S.teams[team ^ 1])];
   if (opp.length === 1) { addDrink(opp[0], 'baaritiski'); return; }
   S.choiceQ.push(() => openChoice({
-    title: '🍺 Baaritiski: kuka vastustajista juo?', sub: `${esc(pname(curPlayer()))} valitsee`, voters: [curPlayer()], sec: 10,
+    title: '🍺 Baaritiski: kuka vastustajista juo?', sub: `${esc(pname(curPlayer()))} valitsee`, voters: [curPlayer()], sec: 15,
     opts: opp.map(u => ({ l: pname(u), d: 'juo huikan' })), done: i => addDrink(opp[i], 'baaritiski')
   }));
 }
 function itemChoice(team, opts, title, after) {
   openChoice({
-    title: `${MARK[team]} ${title}`, sub: `${TEAM[team]} valitsee (${S.teams[team].map(u => esc(pname(u))).join(', ')})`, voters: S.teams[team], sec: 10,
+    title: `${MARK[team]} ${title}`, sub: `${TEAM[team]} valitsee (${S.teams[team].map(u => esc(pname(u))).join(', ')})`, voters: S.teams[team], sec: 15,
     opts: opts.map(k => ({ l: ITEMS[k].n, d: ITEMS[k].d })), done: i => { addItem(team, opts[i]); after && after(opts[i ^ 1]); }
   });
 }
 function classVote(team) {
   openChoice({
-    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], sec: 15,
+    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], sec: 20,
     opts: CLASS_KEYS.map(k => ({ l: CLASSES[k].ic + ' ' + CLASSES[k].n, d: CLASSES[k].d + ': ' + CLASSES[k].ab[0].d })),
     done: i => { S.T[team].cls = CLASS_KEYS[i]; toast(`${CLASSES[CLASS_KEYS[i]].ic} ${TEAM[team]} on nyt <b>${CLASSES[CLASS_KEYS[i]].n}</b>!`, 4000); drawTeam(team); }
   });
@@ -916,13 +916,13 @@ const EVENTS = [
   { l: 'Sumu', d: 'lauta pimenee 2 vuoroksi, vain viimeisimmän siirron ympäristö näkyy', f: () => { S.fog = S.turnNo + 2; toast('🌫️ Sumu laskeutuu'); } },
   { l: 'Kultakuume', d: 'pienet ruudut antavat 2 XP:tä 4 vuoron ajan', f: () => { S.effects.gold = S.turnNo + 4; toast('💰 Kultakuume!'); } },
   { l: 'Vaihtokauppa', d: 'tiimit vaihtavat yhden satunnaisen esineen', f: () => { const [a, b] = S.T; if (a.bag.length && b.bag.length) { const i = rnd(a.bag.length), j = rnd(b.bag.length); [a.bag[i], b.bag[j]] = [b.bag[j], a.bag[i]]; toast('🔄 Vaihtokauppa tehty'); } else toast('🔄 Vaihtokauppa: jommaltakummalta puuttuu esineet'); } },
-  { l: 'Pikakierros', d: 'vuoroaika 8 s seuraavat 4 vuoroa', f: () => { S.effects.fast = S.turnNo + 4; toast('⏱️ Pikakierros!'); } },
+  { l: 'Pikakierros', d: 'puolitettu vuoroaika seuraavat 4 vuoroa', f: () => { S.effects.fast = S.turnNo + 4; toast('⏱️ Pikakierros!'); } },
   { l: 'Rauha', d: 'ei tapahdu mitään', f: () => toast('🕊️ Rauha') }
 ];
 function queueEvent() {
   const ev = shuffle([...EVENTS]).slice(0, 4);
   S.choiceQ.push(() => openChoice({
-    title: '🎲 Chat päättää: mitä tapahtuu?', sub: 'Katsojat äänestävät, pelaajat eivät.', exclude: [...S.teams[0], ...S.teams[1]], sec: 10,
+    title: '🎲 Chat päättää: mitä tapahtuu?', sub: 'Katsojat äänestävät, pelaajat eivät.', exclude: [...S.teams[0], ...S.teams[1]], sec: 15,
     opts: ev.map(e => ({ l: e.l, d: e.d })), def: ev.findIndex(e => e.l === 'Rauha'), done: i => { (ev[i] || ev[0]).f(); }
   }));
 }

@@ -1,4 +1,4 @@
-/* Labyrintti (Ilari 2026-12-18): joka kierros uusi generoitu kartta, neljä vaihtoehtoa A–D, 15 s, väärin vastanneet juovat. */
+/* Labyrintti (Ilari 2026-12-18): joka kierros uusi generoitu kartta, neljä vaihtoehtoa A–D, säädettävä vastausaika (oletus 25 s), väärin vastanneet juovat. */
 :root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.84);--th:#42f3ff;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}

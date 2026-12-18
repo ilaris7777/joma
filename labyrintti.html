@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Labyrintti – Juomapelit</title>
-<meta name="claude:search" content="Labyrintti: joka kierros uusi generoitu kartta ja neljä reittiä A–D, vain yksi on oikea, 15 sekuntia aikaa. Twitch-chat vastaa, väärin vastanneet juovat.">
+<meta name="claude:search" content="Labyrintti: joka kierros uusi generoitu kartta ja neljä reittiä A–D, vain yksi on oikea, vähän aikaa (säädettävä, oletus 25 s). Twitch-chat vastaa, väärin vastanneet juovat.">
 <script src="joma-yhteinen.js"></script>
 <style>
-/* Labyrintti (Ilari 2026-12-18): joka kierros uusi generoitu kartta, neljä vaihtoehtoa A–D, 15 s, väärin vastanneet juovat. */
+/* Labyrintti (Ilari 2026-12-18): joka kierros uusi generoitu kartta, neljä vaihtoehtoa A–D, säädettävä vastausaika (oletus 25 s), väärin vastanneet juovat. */
 :root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.84);--th:#42f3ff;color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -203,24 +203,25 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 <section id="connect" class="stage">
   <div class="kick" style="margin-top:3vh">Pelimuoto 4</div>
   <h1 class="big">Labyrintti</h1>
-  <p class="lead">Joka kierroksella syntyy uusi kartta ja neljä reittiä. Vain yksi on oikea, ja aikaa on 15 sekuntia. Väärin vastanneet juovat.</p>
+  <p class="lead">Joka kierroksella syntyy uusi kartta ja neljä reittiä. Vain yksi on oikea, ja aikaa on vähän. Väärin vastanneet juovat.</p>
   <div class="card">
     <input id="channel" placeholder="Twitch-kanavan nimi" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
+    <div class="set"><label>Vastausaika <select id="setTime"><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label><label title="Kuinka kauan vastauksia otetaan vielä vastaan ajan loputtua, koska chat näkee striimin viiveellä">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label></div>
     <div class="set"><label><input type="checkbox" id="setMiss" checked> Myös ne juovat, jotka eivät ehdi vastata</label></div>
     <button class="btn" id="go" style="justify-content:center">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
 <section id="lobby" class="stage hidden">
-  <div class="kick">15 kierrosta · 15 sekuntia · neljä reittiä</div>
+  <div class="kick">15 kierrosta · <span class="tSec">25</span> sekuntia · neljä reittiä</div>
   <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)"><img src="kuvat/labyrintti/labyrintti-ikoni.webp" alt="" style="height:1.1em;vertical-align:-.22em;margin-right:.18em">Labyrintti</h1>
   <div class="lobbyGrid">
     <div class="card how">
       <h2>Näin pelataan</h2>
       <ol class="steps">
         <li><span>Ruudulle syntyy <b>uusi kartta</b> ja kysymys, esimerkiksi mikä reitti pääsee maaliin tai mikä on nopein.</span></li>
-        <li><span>Aikaa on <b>15 sekuntia</b>. Vastaa chattiin kirjaimella <b>a, b, c</b> tai <b>d</b>. Kaikkea ei ehdi tarkistaa, joten joskus on pakko arvata.</span></li>
+        <li><span>Aikaa on <b><span class="tSec">25</span> sekuntia</b>. Vastaa chattiin kirjaimella <b>a, b, c</b> tai <b>d</b>. Kaikkea ei ehdi tarkistaa, joten joskus on pakko arvata.</span></li>
         <li><span>Peli näyttää jokaisen reitin vuorotellen ja paljastaa <b>oikean vastauksen</b>.</span></li>
         <li><span><b>Väärin vastanneet juovat</b>, ja niin juovat myös mukana olleet, jotka eivät ehtineet vastata. Viimeinen kierros on tuplafinaali.</span></li>
       </ol>
@@ -246,7 +247,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 <section id="play" class="stage hidden">
   <div class="phead">
     <div class="q"><div class="kick" id="kick"></div><h2 id="question"></h2><div id="rule"></div></div>
-    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>25</span></div>
   </div>
   <div class="pbody">
     <div id="cvWrap"><canvas id="cv"></canvas><div id="flash"></div><div id="intro" class="out"></div></div>
@@ -1171,7 +1172,7 @@ scope.LabGen = { make, seed, kinds: Object.keys(GEN), SPEEDS, bfs, pathTo, sideO
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
-const GAME_ID = 'labyrintti', ROUNDS = 15, TIME = 15; // Ilari: aina 15 s ja 15 kierrosta
+const GAME_ID = 'labyrintti', ROUNDS = 15; let TIME = 25; // vastausaika säädettävä (oletus 25 s striimiviiveen takia), 15 kierrosta
 const QS = new URLSearchParams(location.search), TEST = QS.has('testi'), SP = TEST ? +(QS.get('nopea') || 1) : 1; // testeissä ajan voi nopeuttaa
 const OPT = ['#42f3ff', '#ff72be', '#ffc94a', '#aa83ff'], LET = 'ABCD';
 const KUVAT = ["aloitus", "ansa-avaruus", "ansa-baari", "ansa-farao", "ansa-joulu", "ansa-neon", "ansa-sieni", "ansa-viemari", "ansa-vihko", "hahmo-auto", "hahmo-etana", "hahmo-juoksija", "hahmo-kavelija", "kerattava-avaruus", "kerattava-baari", "kerattava-farao", "kerattava-joulu", "kerattava-neon", "kerattava-sieni", "kerattava-viemari", "kerattava-vihko", "kyltti-juoma", "labyrintti-ikoni", "lamppu", "lamppu-pois", "maali-avaruus", "maali-baari", "maali-farao", "maali-joulu", "maali-neon", "maali-sieni", "maali-viemari", "maali-vihko", "seikkailija", "tausta-avaruus", "tausta-baari", "tausta-farao", "tausta-joulu", "tausta-neon", "tausta-sieni", "tausta-viemari", "tausta-vihko", "tyyppi-coins", "tyyppi-fog", "tyyppi-keys", "tyyppi-mirror", "tyyppi-oneway", "tyyppi-portals", "tyyppi-race", "tyyppi-reach", "tyyppi-shift", "tyyppi-shortest", "tyyppi-traps", "tyyppi-wires"]; // kuvat/labyrintti-kansiossa olevat valinnaiset kuvat (ilman päätettä); muuten piirretään koodilla
@@ -1318,6 +1319,14 @@ $('go').onclick = () => connect();
 $('channel').onkeydown = e => { if (e.key === 'Enter') { e.stopPropagation(); connect(); } };
 try { if (localStorage.getItem('labyrintti_miss') === '0') $('setMiss').checked = false; } catch {}
 $('setMiss').onchange = () => { try { localStorage.setItem('labyrintti_miss', $('setMiss').checked ? '1' : '0'); } catch {} };
+// vastausaika (pelikohtainen) ja striimin viive (yhteinen kaikille peleille) muistetaan
+const ldSel = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
+const applyTime = () => { TIME = +$('setTime').value || 25; document.querySelectorAll('.tSec').forEach(e => e.textContent = TIME); };
+ldSel('setTime', 'joma_aika_labyrintti'); ldSel('setDelay', 'joma_viive'); applyTime();
+$('setTime').onchange = () => { applyTime(); try { localStorage.setItem('joma_aika_labyrintti', $('setTime').value); } catch {} };
+$('setDelay').onchange = () => { try { localStorage.setItem('joma_viive', $('setDelay').value); } catch {} };
+if (TEST && QS.get('aika')) TIME = +QS.get('aika');
+const streamDelay = () => +$('setDelay').value || 0;
 $('typeChips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<span>${KUVAT.includes('tyyppi-' + k) ? `<img src="kuvat/labyrintti/tyyppi-${k}.webp" alt="">` : ''}${t.n}</span>`).join('');
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
@@ -1358,7 +1367,7 @@ function onChat(user, name, text, uid) {
   if (dm) return drinkCmd(user, name, (dm[1] || '').trim());
   if (/^!?(?:juotu|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user);
   if (/^!sumu\b/i.test(raw)) return sabotage(user, name);
-  if (S.phase !== 'play') return;
+  if (S.phase !== 'play' && S.phase !== 'grace') return; // grace: striimin viiveellä tulevat vastaukset
   const p = parseAnswer(raw); if (p < 0) return;
   answer(user, name, p);
 }
@@ -1466,10 +1475,13 @@ function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (sec !== V.lastSec) { V.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(sec); else if (sec > 0) sfx.pulse(); }
   if (R.gates) { const ph = Math.min(2, Math.floor(el / (TIME / 3))); if (ph !== V.gatePh) { V.gatePh = ph; sfx.shift(); flash(ph === 2 ? '⚠️ Viimeinen asento: tämä ratkaisee' : 'Seinät siirtyvät!', '', 2000); } }
   if (S.hint && V.elim < 0 && left <= 7) { const w = [0, 1, 2, 3].filter(i => i !== R.correct); V.elim = pick(w); sfx.ok(); flash(`💡 Vihje: ${LET[V.elim]} ei ole oikea`, 'cy', 2600); }
-  if (left <= 0) closeVotes();
+  if (left <= 0) { // aika loppui: odotetaan vielä striimin viiveen verran myöhässä tulevia vastauksia
+    const d = streamDelay(); if (!d) return closeVotes();
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); sfx.end(); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
+  }
 }
 function closeVotes() {
-  S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); sfx.end(); V.gatePh = 2;
+  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t), miss = [];
   if ($('setMiss').checked) for (const p of S.players.values()) if (!S.ans.has(p.user) && p.miss < 2) miss.push(p);
   for (const p of S.players.values()) p.miss = S.ans.has(p.user) ? 0 : p.miss + 1; // kaksi väliin jäänyttä kierrosta: katsotaan poistuneeksi

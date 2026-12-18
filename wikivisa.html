@@ -1114,13 +1114,13 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
         <h3><svg class="ic"><use href="#wiki"/></svg>Peli</h3>
         <label>Kysymyksiä <select id="count"><option>5</option><option>10</option><option selected>15</option><option>20</option></select></label>
         <label>Vaikeus <select id="pDiff"><option value="1">Helppo (tunnetuimmat aiheet)</option><option value="2">Normaali</option><option value="3">Vaikea (kaikki aiheet)</option></select></label>
-        <label>Vastausaika <select id="voteS"><option value="15">15 s</option><option value="20" selected>20 s</option><option value="25">25 s</option><option value="30">30 s</option></select></label>
+        <label>Vastausaika <select id="voteS"><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option><option value="30" selected>30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
         <label>Erikoiskierrokset <input type="checkbox" id="pSpecial" role="switch"></label>
         <label>Erikoiskierros joka <select id="pSpFreq"><option value="3">3. kysymys</option><option value="4">4. kysymys</option><option value="5">5. kysymys</option></select></label>
         <label>Chatin sabotaasi (!tuplaa, !piilota, !kiire) <input type="checkbox" id="pSabo" role="switch"></label>
         <label>Taustabiitti äänestykseen ja juomiseen <input type="checkbox" id="pBeat" role="switch"></label>
         <label>Biitin voimakkuus <select id="pBeatVol"><option value="15">Hiljainen</option><option value="35">Normaali</option><option value="60">Kova</option></select></label>
-        <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label>
+        <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8" selected>8 s</option><option value="10">10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option></select></label>
         <label>Etene itsestään <input type="checkbox" id="auto" role="switch"></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <p class="mute">Erikoiskierrokset: vuosilukuarvaus, Kuka olen?, suosiotaisto, Mihin lause kuuluu, Järjestä, Valhe joukossa, Kartta-arvaus, Kuvan zoomaus, Lähimmäs, Yhteinen nimittäjä, Arvaa artikkeli ja Wiki-kilpajuoksu. Oikeat vastaukset kerryttävät chatin pankkia, jolla chat voi sabotoida juontajaa. Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Oletuksena juontaja vie peliä eteenpäin oikean alakulman isolla napilla (tai välilyönnillä). "Etene itsestään" etenee rauhallisella ajastimella, jonka P-näppäin pysäyttää.</p>
@@ -2863,10 +2863,16 @@ function drawAuto() {
 }
 $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
+// vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
+(() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
+  ld('voteS', 'joma_aika_wikivisa'); ld('delay', 'joma_viive');
+  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_wikivisa', $('voteS').value); } catch {} });
+  $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
+  if (typeof setSum === 'function') setSum(); })();
 const streamDelay = () => +$('delay').value;
 
 /* ---------- pelin kulku ---------- */
-const VOTE_BASE = () => +($('voteS')?.value || 20);
+const VOTE_BASE = () => +($('voteS')?.value || 30);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin Twitch-kanava.'; return; }

@@ -956,7 +956,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
       <div class="pcol">
         <h3><svg class="ic"><use href="#music"/></svg>Peli</h3>
         <label>Kysymyksiä <select id="count"><option>5</option><option selected>10</option><option>12</option></select></label>
-        <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5" selected>5 s</option><option value="8">8 s</option><option value="12">12 s</option></select></label>
+        <label>Vastausaika <select id="voteS"><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option><option value="30" selected>30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
+        <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8" selected>8 s</option><option value="10">10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option></select></label>
         <label>Etene itsestään <input type="checkbox" id="auto" role="switch"></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
         <p class="mute">Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Oletuksena juontaja vie peliä eteenpäin oikean alakulman isolla napilla (tai välilyönnillä). "Etene itsestään" etenee rauhallisella ajastimella, jonka P-näppäin pysäyttää.</p>
@@ -1436,7 +1437,7 @@ function applyTheme(g) { // koko käyttöliittymän tunnelma vaihtuu genren muka
 }
 function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
-const VOTE_S = 20, MIN_LISTEN = 30, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
+let VOTE_S = 30; const MIN_LISTEN = 30, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
 const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; // tietäjät-lista on pelikohtainen
 // baarin asetukset (tallentuvat selaimeen)
 const PREF_KEY = 'biisivisa_asetukset';
@@ -1506,8 +1507,8 @@ $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 const stepGenre = d => { const all = ALLG(); S.genre = all[(all.indexOf(S.genre) + d + all.length) % all.length]; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
-function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · viive ${$('delay').value} s${$('auto').checked ? ' · itsestään' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
-['count', 'delay', 'auto'].forEach(id => $(id).addEventListener('change', setSum));
+function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${$('auto').checked ? ' · itsestään' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
+['count', 'delay', 'auto', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
   el.addEventListener('change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : +el.value; savePrefs(); setSum(); syncPrefs(); }); }
@@ -1654,7 +1655,14 @@ function drawAuto() {
 }
 $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
+// vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
+(() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
+  ld('voteS', 'joma_aika_biisivisa'); ld('delay', 'joma_viive');
+  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_biisivisa', $('voteS').value); } catch {} });
+  $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
+  if (typeof setSum === 'function') setSum(); })();
 const streamDelay = () => +$('delay').value;
+$('voteS').addEventListener('change', () => { VOTE_S = +$('voteS').value || 30; }); VOTE_S = +$('voteS').value || 30;
 
 /* ---------- pelin kulku ---------- */
 function start() {
