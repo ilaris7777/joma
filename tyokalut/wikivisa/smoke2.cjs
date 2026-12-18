@@ -20,7 +20,7 @@ const SHOT = '/tmp/wv/shots2/'; require('fs').mkdirSync(SHOT, { recursive: true 
     }
     return r.abort();
   });
-  await pg.goto('http://localhost:8650/wikivisa.html'); await pg.waitForTimeout(800);
+  await pg.goto('http://localhost:8650/wikivisa.html?testi'); await pg.waitForTimeout(800);
   await pg.click('#testBtn'); await pg.waitForTimeout(600);
   await pg.click(`.gcard[data-g="${topic}"]`); await pg.waitForTimeout(400);
   await pg.evaluate(`__wv.$('count').value = '10'; __wv.$('delay').value = '0'; window.__okP = .5; __wv.PREFS.spFreq = 1; __wv.S.bank = 20;`);

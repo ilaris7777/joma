@@ -9,7 +9,7 @@ async def main():
         pg.on('pageerror',lambda e:errs.append(str(e)))
         pg.on('request',lambda r: req.append(r.url) if '8643' in r.url else None)
         await pg.route('https://www.youtube.com/iframe_api',lambda r:r.fulfill(body=MOCK,content_type='text/javascript'))
-        await pg.goto('http://localhost:8765/biisivisa.html'); await pg.wait_for_timeout(1000)
+        await pg.goto('http://localhost:8765/biisivisa.html?testi'); await pg.wait_for_timeout(1000)
         await pg.click('#testBtn'); await pg.wait_for_timeout(600); await pg.click('[data-g="Pop"]'); await pg.wait_for_timeout(400)
         await pg.click('#setBtn'); await pg.wait_for_timeout(1500)
         print('OFF: tts requests', len(req), await pg.evaluate("document.getElementById('nStat').textContent"))

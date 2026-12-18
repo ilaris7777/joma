@@ -56,7 +56,7 @@ const streamDelay = () => +$('delay').value;
 const VOTE_BASE = () => +($('voteS')?.value || 20);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
 function start() {
-  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä kanava tai valitse testitila.'; return; }
+  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin Twitch-kanava.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
@@ -103,7 +103,7 @@ async function loadQuestion() {
   if (S.qi >= S.total) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
   const sp = isSpecial(S.qi) ? S.specials[(Math.floor((S.qi + 1) / SPF()) - 1) % S.specials.length] : null;
-  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.readAt = 0; S.race = null;
+  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.hostChatOk = false; S.readAt = 0; S.race = null;
   S.sabo = S.saboNext; S.saboNext = null; drawBank();
   let q = WQ.make(S.playGenre, sp) || WQ.make(S.playGenre) || WQ.make(MIX);
   if (!q) { toast('Kysymyksiä ei saatu luotua'); return end(); }
@@ -173,15 +173,33 @@ function vote() {
     later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, streamDelay() * 1000);
   }, 1000);
 }
-function drawVoters() {
-  $('vcount').textContent = S.votes.size + ' vastannut';
-  $('voters').innerHTML = [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
+function drawVoters() { // juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
+  const h = S.host !== null && S.host !== undefined;
+  $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';
+  $('voters').innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
 }
 function hostLock(i) {
   if (!['read', 'vote'].includes(S.phase) || S.host !== null || S.q?.kind !== 'abc' || i >= S.q.opts.length || rushOver()) return;
   S.host = i; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000;
-  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on');
+  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on'); drawVoters();
 }
+// juontaja vastaa chattiin kuten muut: kaikki vastausmuodot lasketaan juontajan vastaukseksi (näppäimet toimivat edelleen)
+function hostChat(raw) {
+  const q = S.q, t = raw.trim(), lt = t.toLowerCase();
+  if (!q || !['read', 'vote', 'grace'].includes(S.phase) || S.host !== null || rushOver()) return;
+  const now = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000;
+  const lock = (v, txt) => { S.host = v; S.hostT = now; $('lock').textContent = '✓ ' + txt + ' (chat)'; $('lock').classList.add('on'); drawVoters(); };
+  if (q.kind === 'abc') { const m = lt.match(/^!?([abcd1234])(?![\w])/); if (!m) return; const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i < q.opts.length) lock(i, 'Juontajan vastaus lukittu'); return; }
+  if (q.kind === 'year') {
+    let y;
+    if (q.num) { y = parseNum(t); if (y == null) return; }
+    else { const ym = t.match(/(?:^|[^\d])(\d{1,4})(?!\d)\s*(eaa|ekr|bc|eKr)?/i); if (!ym || (!ym[2] && ym[1].length < 3)) return; y = +ym[1] * (ym[2] ? -1 : 1); }
+    S.hostY = String(y); lock(y, `Juontajan ${q.num ? 'luku' : 'vuosi'} lukittu (piilossa)`); return;
+  }
+  if (q.kind === 'order') { const m = lt.replace(/[\s,\-]/g, '').match(/^!?([abcd]{4})$/); if (!m || new Set(m[1]).size < 4) return; S.hostY = m[1]; lock(m[1], 'Juontajan järjestys lukittu (piilossa)'); return; }
+  if (q.kind === 'free') { if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { S.hostOk = true; S.hostChatOk = true; lock(1, `Juontaja arvasi oikein chatissa (${now.toFixed(1)} s)`); sfx('ok'); } return; }
+}
+
 function hostYearKey(k) { // vuosilukuarvaus: numerot, askelpalautin ja Enter
   if (!['read', 'vote'].includes(S.phase) || S.q?.kind !== 'year' || S.host !== null || rushOver()) return false;
   if (/^[0-9]$/.test(k) && S.hostY.length < (S.q.num ? 9 : 4)) S.hostY += k;
@@ -489,7 +507,7 @@ function showTallyFree() {
   let t = 600; const step = Math.max(120, Math.min(380, 6000 / Math.max(1, ok.length + bad.length)));
   ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); sfx('tick'); }, t += step));
   bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); sfx('tick'); }, t += step));
-  later(() => { if (S.host !== null) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
+  later(() => { if (S.host !== null && !S.hostChatOk) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
     else wait(4, revealFree, 'Paljasta vastaus'); }, t + 500);
 }
 function revealFree() {

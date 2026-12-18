@@ -938,6 +938,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 #ov.race h2{font-size:clamp(32px,4.2vw,62px)}
 @media (max-width:900px){#afmt{grid-template-columns:1fr}}
 
+#voters .hostv{background:var(--cy);color:#04121a;font-weight:800}
 </style>
 <link rel="stylesheet" href="omaquu/omaquu.css">
 <script src="omaquu/liike.js"></script>
@@ -1001,8 +1002,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
       <div class="row" id="streamers"></div>
       <div class="row"><input id="channel" placeholder="tai kirjoita kanava / twitch.tv-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
       <div id="status">Ei yhdistetty</div>
-      <div class="or"><span>tai</span></div>
-      <button id="testBtn">Pelaa testitilassa ilman chattia</button>
+      <div class="or hidden" id="testOr"><span>tai</span></div>
+      <button id="testBtn" class="hidden">Pelaa testitilassa ilman chattia</button>
       <input type="checkbox" id="testMode" hidden>
     </div>
   </div>
@@ -2721,6 +2722,7 @@ $('host').prepend($('test'));
 $('testMin').onclick = () => { $('test').classList.toggle('min'); $('testMin').textContent = $('test').classList.contains('min') ? 'avaa' : 'pienennä'; };
 $('connectBtn').onclick = () => { $('testMode').checked = false; connect(); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+if (/[?&]testi\b/.test(location.search)) { $('testOr').classList.remove('hidden'); $('testBtn').classList.remove('hidden'); }
 $('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; S.joined = null; status('Testitila'); toSetup(); };
 $('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
 $('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
@@ -2760,7 +2762,7 @@ function onChat(user, name, text, uid) {
   if (nmm) return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1]));
   if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) { if (S.phase !== 'reveal') drinkChat(user, name, text); return; }
   if (saboCmd(user, name, raw)) return;
-  if (S.channel && user === S.channel) { const hm = text.trim().toLowerCase().match(/^!?([abcd1234])(?![\w])/); if (hm) hostLock('abcd'.includes(hm[1]) ? 'abcd'.indexOf(hm[1]) : +hm[1] - 1); return; } // juontaja vastaa näppäimillä tai chattiin
+  if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = text.trim().toLowerCase();
   if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (m && !S.gvotes.has(user)) { S.gvotes.set(user, +m[1] - 1); drawGVote(); } return; }
   if (S.phase === 'rvote') { raceVote(user, t); return; }
@@ -2849,7 +2851,7 @@ const streamDelay = () => +$('delay').value;
 const VOTE_BASE = () => +($('voteS')?.value || 20);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
 function start() {
-  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä kanava tai valitse testitila.'; return; }
+  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin Twitch-kanava.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
@@ -2896,7 +2898,7 @@ async function loadQuestion() {
   if (S.qi >= S.total) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
   const sp = isSpecial(S.qi) ? S.specials[(Math.floor((S.qi + 1) / SPF()) - 1) % S.specials.length] : null;
-  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.readAt = 0; S.race = null;
+  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.hostChatOk = false; S.readAt = 0; S.race = null;
   S.sabo = S.saboNext; S.saboNext = null; drawBank();
   let q = WQ.make(S.playGenre, sp) || WQ.make(S.playGenre) || WQ.make(MIX);
   if (!q) { toast('Kysymyksiä ei saatu luotua'); return end(); }
@@ -2966,15 +2968,33 @@ function vote() {
     later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, streamDelay() * 1000);
   }, 1000);
 }
-function drawVoters() {
-  $('vcount').textContent = S.votes.size + ' vastannut';
-  $('voters').innerHTML = [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
+function drawVoters() { // juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
+  const h = S.host !== null && S.host !== undefined;
+  $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';
+  $('voters').innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).map(v => `<span>${esc(v.name)}</span>`).join('');
 }
 function hostLock(i) {
   if (!['read', 'vote'].includes(S.phase) || S.host !== null || S.q?.kind !== 'abc' || i >= S.q.opts.length || rushOver()) return;
   S.host = i; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000;
-  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on');
+  $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on'); drawVoters();
 }
+// juontaja vastaa chattiin kuten muut: kaikki vastausmuodot lasketaan juontajan vastaukseksi (näppäimet toimivat edelleen)
+function hostChat(raw) {
+  const q = S.q, t = raw.trim(), lt = t.toLowerCase();
+  if (!q || !['read', 'vote', 'grace'].includes(S.phase) || S.host !== null || rushOver()) return;
+  const now = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000;
+  const lock = (v, txt) => { S.host = v; S.hostT = now; $('lock').textContent = '✓ ' + txt + ' (chat)'; $('lock').classList.add('on'); drawVoters(); };
+  if (q.kind === 'abc') { const m = lt.match(/^!?([abcd1234])(?![\w])/); if (!m) return; const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i < q.opts.length) lock(i, 'Juontajan vastaus lukittu'); return; }
+  if (q.kind === 'year') {
+    let y;
+    if (q.num) { y = parseNum(t); if (y == null) return; }
+    else { const ym = t.match(/(?:^|[^\d])(\d{1,4})(?!\d)\s*(eaa|ekr|bc|eKr)?/i); if (!ym || (!ym[2] && ym[1].length < 3)) return; y = +ym[1] * (ym[2] ? -1 : 1); }
+    S.hostY = String(y); lock(y, `Juontajan ${q.num ? 'luku' : 'vuosi'} lukittu (piilossa)`); return;
+  }
+  if (q.kind === 'order') { const m = lt.replace(/[\s,\-]/g, '').match(/^!?([abcd]{4})$/); if (!m || new Set(m[1]).size < 4) return; S.hostY = m[1]; lock(m[1], 'Juontajan järjestys lukittu (piilossa)'); return; }
+  if (q.kind === 'free') { if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { S.hostOk = true; S.hostChatOk = true; lock(1, `Juontaja arvasi oikein chatissa (${now.toFixed(1)} s)`); sfx('ok'); } return; }
+}
+
 function hostYearKey(k) { // vuosilukuarvaus: numerot, askelpalautin ja Enter
   if (!['read', 'vote'].includes(S.phase) || S.q?.kind !== 'year' || S.host !== null || rushOver()) return false;
   if (/^[0-9]$/.test(k) && S.hostY.length < (S.q.num ? 9 : 4)) S.hostY += k;
@@ -3282,7 +3302,7 @@ function showTallyFree() {
   let t = 600; const step = Math.max(120, Math.min(380, 6000 / Math.max(1, ok.length + bad.length)));
   ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); sfx('tick'); }, t += step));
   bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); sfx('tick'); }, t += step));
-  later(() => { if (S.host !== null) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
+  later(() => { if (S.host !== null && !S.hostChatOk) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
     else wait(4, revealFree, 'Paljasta vastaus'); }, t + 500);
 }
 function revealFree() {
@@ -3771,7 +3791,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   if (S.phase === 'loop') { e.preventDefault(); leaveLoop(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowLeft' ? -1 : 1; if (Bar.visible()) { e.preventDefault(); Bar.step(d); } else if (S.phase === 'setup' && !$('setup').classList.contains('hidden')) { e.preventDefault(); stepGenre(d); } return; }
-  if (hostWikiKey(e.key) || hostYearKey(e.key)) { e.preventDefault(); return; }
+  if (hostWikiKey(e.key) || hostYearKey(e.key)) { e.preventDefault(); drawVoters(); return; }
   if (e.code === 'Space') { e.preventDefault(); go(); }
   else if (e.key === 'p' || e.key === 'P') togglePause();
   else if ((e.key === 'j' || e.key === 'J') && S.dk?.get('__host') && ['drinkwarn', 'drinking', 'drinkdone'].includes(S.phase)) drinkChat(S.channel || '__h', hostName(), 'kippis');

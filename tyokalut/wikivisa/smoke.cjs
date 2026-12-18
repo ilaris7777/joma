@@ -6,7 +6,7 @@ const SHOT = '/tmp/wv/shots/'; require('fs').mkdirSync(SHOT, { recursive: true }
   const errs = [];
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => m.type() === 'error' && errs.push('CONSOLE ' + m.text().slice(0, 160)));
   await pg.route(u => !u.href.startsWith('http://localhost'), r => r.abort());
-  await pg.goto('http://localhost:8650/wikivisa.html'); await pg.waitForTimeout(800); await pg.screenshot({ path: SHOT + `${W}_00_connect.png` });
+  await pg.goto('http://localhost:8650/wikivisa.html?testi'); await pg.waitForTimeout(800); await pg.screenshot({ path: SHOT + `${W}_00_connect.png` });
   await pg.click('#testBtn'); await pg.waitForTimeout(600);
   await pg.click(`.gcard[data-g="${topic}"]`); await pg.waitForTimeout(400); await pg.screenshot({ path: SHOT + `${W}_01_setup.png` });
   await pg.evaluate(`__wv.$('count').value = '${count}'; __wv.$('delay').value = '0'; window.__okP = .5;`);

@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: H } }); const errs = [];
   pg.on('pageerror', e => errs.push(e.message));
   await pg.route(u => !u.href.startsWith('http://localhost'), r => r.abort());
-  await pg.goto(`http://localhost:8650/${f}.html`); await pg.click('#testBtn'); await pg.waitForTimeout(500);
+  await pg.goto(`http://localhost:8650/${f}.html?testi`); await pg.click('#testBtn'); await pg.waitForTimeout(500);
   await pg.evaluate(`__bv.$ ? (__bv.$('count').value='5', __bv.$('delay').value='0', __bv.$('bots').value='17') : 0; window.__okP = .05; window.__drinkP = .85; __bv.PREFS.tSecs = 3; __bv.PREFS.special = false;`);
   await pg.click('#startBtn');
   const seen = new Set(); let n = 0;
