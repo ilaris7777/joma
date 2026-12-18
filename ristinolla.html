@@ -206,7 +206,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
       <h3>Säännöt</h3>
       <table>
         <tr><td>!pelaa1</td><td>Liity turnaukseen (<code>!pois</code> peruu ennen alkua)</td></tr>
-        <tr><td>1 / 2</td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki</td></tr>
+        <tr><td>numero</td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki. Numerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin.</td></tr>
         <tr><td>j10</td><td>Oma siirto, kun on sinun vuorosi: sarake a–t ja rivi 1–20</td></tr>
         <tr><td>!juotu</td><td>Kun lasi on tyhjä</td></tr>
         <tr><td>!juoma …</td><td>Oma juoma näkyy nimen vieressä</td></tr>
@@ -223,11 +223,11 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 
 <section id="bet" class="stage hidden">
   <div class="kick" id="betRound">Ottelu</div>
-  <div class="ask">Kumpi voittaa? Kirjoita chattiin <code>1</code> tai <code>2</code></div>
+  <div class="ask" id="betAsk"></div>
   <div class="vs">
-    <div class="card side x"><div class="num">1</div><div class="nm" id="betA"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vA"></div></div>
+    <div class="card side x"><div class="num" id="numA">1</div><div class="nm" id="betA"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vA"></div></div>
     <div class="vsmid">VS<div class="ring" id="betRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
-    <div class="card side o"><div class="num">2</div><div class="nm" id="betB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
+    <div class="card side o"><div class="num" id="numB">2</div><div class="nm" id="betB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
   </div>
   <div class="must" id="must"></div>
 </section>
@@ -268,6 +268,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
 const GAME_ID = 'ristinolla', N = 20, WIN = 5, MAX_WARN = 3;
 const COLS = 'abcdefghijklmnopqrst';
+const BET_PAIRS = [[3, 4], [1, 2]]; // vuorottelu 1/2 ja 3/4, ensimmäinen ottelu saa 1/2
 const TEST = /[?&]testi\b/.test(location.search);
 const PREF_KEY = 'ristinolla_asetukset';
 
@@ -374,7 +375,7 @@ function onChat(user, name, text) {
   const raw = text.trim(), t = raw.toLowerCase();
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
   if (dm) { const v = (dm[1] || '').trim(); if (!v || /^pois$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v); return; }
-  if (/^!(?:juotu|kippis|skål|skool|done)\b/i.test(raw) || /^kippis\b/i.test(raw)) return drank(user, name);
+  if (/^!?(?:juotu|juotu!|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user, name);
   if (S.phase === 'lobby') {
     if (/^!pelaa ?1?$/i.test(raw) || /^!join$/i.test(raw)) return join(user, name);
     if (/^!pois$/i.test(raw)) return leave(user);
@@ -382,10 +383,11 @@ function onChat(user, name, text) {
   }
   if (/^!pelaa ?1?$/i.test(raw) && !S.players.has(user) && S.phase !== 'connect') return toast(`${esc(name)}: turnaus on jo alkanut, seuraavaan pääsee mukaan`);
   if (S.phase === 'bet') {
-    const m = t.match(/^!?([12])$/);
+    const m = t.match(/^!?(\d)(?!\d)/); // Twitch estää saman viestin kahdesti putkeen: numerot vaihtuvat otteluittain
     if (!m || !S.cur) return;
+    const pick = S.betPair.indexOf(+m[1]); if (pick < 0) return;
     if (user === S.cur.a || user === S.cur.b) return; // ottelijat eivät veikkaa omaa otteluaan
-    S.bets.set(user, { name, pick: +m[1] - 1 }); drawBets(); return;
+    S.bets.set(user, { name, pick }); drawBets(); return;
   }
   if (S.phase === 'play') {
     const who = [S.cur.a, S.cur.b][S.turn]; if (user !== who) return;
@@ -477,6 +479,9 @@ function toBracket() {
 function toBet() {
   const m = S.cur; if (Math.random() < .5) [m.a, m.b] = [m.b, m.a]; // aloittaja arvotaan
   S.phase = 'bet'; S.bets = new Map(); show('bet'); nextBtn('');
+  S.betPair = BET_PAIRS[(S.matchNo = (S.matchNo || 0) + 1) % BET_PAIRS.length];
+  $('numA').textContent = S.betPair[0]; $('numB').textContent = S.betPair[1];
+  $('betAsk').innerHTML = `Kumpi voittaa? Kirjoita chattiin <code>${S.betPair[0]}</code> tai <code>${S.betPair[1]}</code>`;
   $('betRound').textContent = roundName(m.r);
   $('betA').textContent = pname(m.a); $('betB').textContent = pname(m.b);
   S.betEnd = performance.now() + betSec() * 1000; drawBets(); betTick();
@@ -627,7 +632,7 @@ function toEnd() {
 }
 function reset() {
   clearTimers(); S.players = new Map(); S.order = []; S.rounds = []; S.cur = null; S.drinks = {}; S.betStats = new Map(); S.game = {};
-  fastest.name = ''; fastest.f = Infinity; toLobby();
+  fastest.name = ''; fastest.f = Infinity; S.matchNo = 0; toLobby();
 }
 
 /* ---------- juontaja ---------- */
