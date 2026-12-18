@@ -95,7 +95,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 - Ilmoittautuminen: kirjoita chattiin `!pelaa1` (`!pois` peruu ennen alkua). Juontaja aloittaa välilyönnillä, kun pelaajia on vähintään kaksi. Kaavio arvotaan, ylimääräiset saavat vapaakierroksen.
 - Kaavio näyttää, kuka pelaa seuraavaksi ja kuka valmistautuu sen jälkeen.
-- Ennen jokaista ottelua chat veikkaa voittajaa 15 s (`1` tai `2`), sitten ottelu alkaa itsestään.
+- Ennen jokaista ottelua chat veikkaa voittajaa 15 s, sitten ottelu alkaa itsestään. Veikkausnumerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Juomakuittaukseksi käy `!juotu`, `juotu`, `kippis` tai `tyhjä`.
 - Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Siirtoaika 15 s.
 - Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
