@@ -2,12 +2,16 @@
 
 Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juontaja pelaa, katsojat vastaavat chatissa, ja väärin arvanneet päätyvät baaripöytään. Juomia tulee maltillisesti: tahti hoidetaan pelisuunnittelulla.
 
+## Alkuvalikko
+
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa tai Wiki-visa (näppäimet 1 ja 2). `Kaynnista.bat` avaa sen. Pelien yläpalkin Valikko-nappi palaa tänne, ja valikko muistaa viimeksi pelatun pelin.
+
 ## Biisivisa
 
-Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C, ja väärin vastanneet siirtyvät baaripöytään omien juomiensa kanssa.
+Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet siirtyvät baaripöytään omien juomiensa kanssa.
 
 - 1 928 biisiä: 100 jokaisessa 16 genressä sekä Suomi-kategoria (540 suomalaista). Lisäksi Sekoitus ja Chat äänestää.
-- Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa).
+- Aina neljä vaihtoehtoa. Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa). Vaihtoehtojen rakenne ei paljasta oikeaa: joskus kaikki neljä ovat samalta artistilta, joskus kaksi harhautusta on samalta vieraalta artistilta tai jakaa saman nimen, ja oikea on yhtä usein missä tahansa roolissa (`tyokalut/harhautus4.js`).
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo) tai pelaa testitilassa boteilla.
 
@@ -39,14 +43,14 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 
 - Välilyönti: STOP / seuraava vaihe (iso nappi oikeassa alakulmassa)
 - S: +15 s eteenpäin
-- 1 / 2 / 3: juontajan oma vastaus
+- 1 / 2 / 3 / 4: juontajan oma vastaus. Juontaja (kanavan omistaja) voi vastata myös chattiin `a`–`d`, ja se lasketaan juontajan vastaukseksi.
 - Nuolet: baaripöydän sivut
 
 ### Chatin komennot
 
 | Komento | Mitä tekee |
 |---|---|
-| `a`, `b`, `c` | Vastaa, kun äänestys on auki |
+| `a`, `b`, `c`, `d` | Vastaa, kun äänestys on auki (myös `1`–`4`) |
 | `!juoma lonkero` (myös `!drink`) | Valitse oma juomasi, se näkyy nimikyltissäsi |
 | `!juoma pois` | Peli valitsee juoman taas itse |
 | `!juotu` | Kun lasi on tyhjä, nopein kuittaus palkitaan |
@@ -59,15 +63,16 @@ Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. 
 
 - Faktapankki: maat, kaupungit, Suomen kunnat, vuoret, joet, järvet, meret, tunnetut ihmiset, elokuvat, bändit, euroviisut, urheilu, sodat, hallitsijat, yritykset, alkuaineet, keksinnöt, planeetat ja avaruuslennot, ruoat ja juomat, liput ja vaakunat, kielet, automerkit ja -mallit, video- ja lautapelit, kirjat, eläimet.
 - 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` viiden kysymyksen välein).
-- Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) kolmella vaihtoehdolla tai kahden vaihtoehdon "Kumpi?"-kysymyksenä.
+- Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) neljällä vaihtoehdolla.
+- Aina neljä vaihtoehtoa A–D. Harhautukset valitaan oveliksi (samannäköiset nimet, saman alueen ja aikakauden kohteet), vuosikysymyksissä oikean vuoden paikka järjestyksessä arvotaan ja joukossa voi olla numeroiden vaihto (1987 ↔ 1978).
 - Jokaisessa kysymyksessä on "Vastaa chattiin" -laatikko, jossa näkyy vastausmuoto esimerkin kanssa.
 - Erikoiskierros joka 3., 4. tai 5. kysymys (asetuksista):
   - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset, kauimpana olleet juovat.
   - **Kuka olen?**: vihjeet paljastuvat vähitellen.
-  - **Suosiotaisto**: kumpi on tunnetumpi maailmalla.
+  - **Suosiotaisto**: mikä on tunnetuin maailmalla.
   - **Mihin lause kuuluu?**: lause Wikipedia-artikkelista, nimi peitettynä.
   - **Järjestä** (`bdac`): neljä asiaa oikeaan järjestykseen, vähintään 2 oikeaa paikkaa pelastaa.
-  - **Valhe joukossa**: kaksi väitettä totta, yksi keksitty.
+  - **Valhe joukossa**: kolme väitettä totta, yksi keksitty.
   - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle.
   - **Kuvan zoomaus**: kuva loitontuu vähitellen.
   - **Yhteinen nimittäjä**: mikä yhdistää kolme asiaa.

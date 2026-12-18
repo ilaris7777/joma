@@ -8,3 +8,7 @@
 
 Testit: `node test_q.cjs` (kaikki tyypit ja aiheet), `node smoke.cjs <leveys> <aihe> <määrä> [erikoiskierrokset]` (Playwright, testitila boteilla).
 Polut viittaavat rakennusympäristöön (/tmp/wv, /tmp/wvs).
+
+## Neljä vaihtoehtoa (2026-12-18)
+
+`../yhteiset/apply_abcd.py` muuttaa valmiit `biisivisa.html`- ja `wikivisa.html`-tiedostot neljän vaihtoehdon peleiksi (A–D, näppäimet 1–4, juontajan chattivastaus) ja vaihtaa Biisivisaan harhautuslogiikan `../harhautus4.js`. Aja se viimeisenä: `wikivisa.py` odottaa yhä alkuperäistä kolmen vaihtoehdon `src.html`:ää. `wiki_q.js` ja `wiki_game.js` ovat jo neljän vaihtoehdon versioita.
