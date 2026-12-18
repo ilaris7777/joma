@@ -163,25 +163,14 @@ $('typeChips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<span>${KUVAT.
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
 function connect() {
-  const ch = $('channel').value.trim().toLowerCase().replace(/^.*twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
+  const ch = JomaChat.parse($('channel').value);
   if (!ch) { $('channel').focus(); return; }
   $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); window.JomaNav?.setChannel(ch);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (S.phase === 'connect') toLobby();
   if (TEST) { status('Testi #' + ch, true); return; }
   status('Yhdistetään kanavaan #' + ch + '…');
-  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); };
-  ws.onmessage = e => e.data.split('\r\n').forEach(line => {
-    if (!line) return;
-    if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
-    if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true); return; }
-    const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
-    if (!m) return;
-    const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
-    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '');
-  });
-  ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+  ws = JomaChat.open(ch, { chat: onChat, status });
 }
 const isHost = u => !!S.channel && u === S.channel;
 const numBase = () => S.round % 2 ? 5 : 1; // numerot vuorottelevat 1–4 ja 5–8, koska Twitch estää saman viestin kahdesti peräkkäin

@@ -6,7 +6,9 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 `index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti (näppäimet 1–4). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
-Peliä vaihdettaessa viimeksi käytetty Twitch-kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on tiedostossa `joma-yhteinen.js`.
+**Twitch ja Kick:** jokaisen pelin alkuruudussa valitaan chat: Twitch, Kick tai Molemmat (sama kanavanimi molemmissa, pikanapit ilaris, omaquu ja nirmo toimivat kaikilla). Valinta muistetaan (`joma_alusta`). Myös kick.com-osoitteen voi liittää kenttään. Kickissä kanavan omistaja tunnistetaan juontajaksi kuten Twitchissä. Yhteinen koodi on `joma-yhteinen.js`:ssä (`JomaChat`).
+
+Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on tiedostossa `joma-yhteinen.js`.
 
 ## Biisivisa
 

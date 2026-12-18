@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juomapelit</title>
-<meta name="claude:search" content="Juomapelien alkuvalikko: valitse pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti. Twitch-chat vastaa, väärin vastanneet siirtyvät baaripöytään.">
+<meta name="claude:search" content="Juomapelien alkuvalikko: valitse pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti. Twitch- tai Kick-chat vastaa, väärin vastanneet siirtyvät baaripöytään.">
 <link rel="preload" as="image" href="kuvat/wiki/aloitus.webp">
 <style>
 /* Alkuvalikko (Ilari 2026-12-18): valitaan pelimuoto. Sama tumma neon-tyyli ja kuvat kuin peleissä. */
@@ -67,7 +67,7 @@ footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1p
 <div class="scene" aria-hidden="true"></div>
 <main>
   <header>
-    <div class="kick">Twitch-chatin juomapelit</div>
+    <div class="kick">Twitch- ja Kick-chatin juomapelit</div>
     <h1>Juomapelit</h1>
     <p>Valitse pelimuoto. Chat vastaa, veikkaa ja pelaa, ja väärin arvanneet juovat oman juomansa.</p>
   </header>
@@ -122,7 +122,7 @@ footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1p
     </a>
   </section>
   <ul class="how" aria-label="Näin pelaat">
-    <li><b>1</b><span><strong>Valitse peli</strong> ja Twitch-kanava, jonka chattiin yhdistetään.</span></li>
+    <li><b>1</b><span><strong>Valitse peli</strong> ja kanava, jonka chattiin yhdistetään: Twitch, Kick tai molemmat.</span></li>
     <li><b>2</b><span><strong>Chat vastaa</strong> kirjaimella a, b, c tai d. Juontaja vastaa näppäimillä 1–4 tai chattiin.</span></li>
     <li><b>3</b><span><strong>Väärin vastanneet juovat</strong>: oma juoma valitaan chatissa komennolla <code>!juoma</code>.</span></li>
   </ul>
