@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Megaruksi – Ristinolla – Juomapelit</title>
+<style>
+/* Megaruksi (Ilari 2026-12-18): Ristinollan toinen tila. 2vs2-tiimit chatista (!pelaa1 / !pelaa2), 20×20 lauta,
+   viisi suoraan (Ilari 2026-12-18: 5 suoraa, ei 2×2-paloja). Jokaisessa ruudussa erikoisuus, joka tapahtuu heti vallattaessa.
+   Tiimin hahmo kerää XP:tä, nousee tasoja ja saa luokan kykyjä. Valintanumerot vuorottelevat 1/2 ↔ 3/4. */
+:root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--red:#ff5a6e;--blue:#5aa9ff;--panel:rgba(12,17,32,.82);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:#05080f radial-gradient(ellipse 80% 60% at 50% 0%,#14203d,#05080f 70%) fixed;min-height:100vh;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(66,243,255,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(170,131,255,.05) 1px,transparent 1px) 0 0/48px 48px;mask:radial-gradient(ellipse at 50% 40%,#000,transparent 75%)}
+button{font:inherit;color:inherit;cursor:pointer}
+code,kbd{font-family:ui-monospace,Consolas,monospace}
+.hidden{display:none!important}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(5,8,15,.7);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+#top a{color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+#top .t{font-weight:900;font-style:italic;letter-spacing:-.02em;font-size:20px;background:linear-gradient(100deg,#fff,var(--gold) 50%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .sp{flex:1}
+#status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+#status:before{content:"";width:9px;height:9px;border-radius:50%;background:#555}
+#status.on:before{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+#vol{width:110px;accent-color:var(--cy)}
+.stage{position:fixed;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;padding:clamp(12px,2vh,26px) clamp(12px,2vw,30px)}
+h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--gold) 55%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);text-align:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:18px;color:#06101c;background:linear-gradient(110deg,var(--gold),var(--pu));box-shadow:0 10px 30px rgba(255,201,74,.25)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn kbd{font:800 12px var(--font);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
+#next{position:fixed;right:22px;bottom:20px;z-index:15}
+#endNight{position:fixed;right:22px;bottom:84px;z-index:15;font-size:14px;padding:8px 14px;background:rgba(255,255,255,.08);color:var(--ink);box-shadow:none;border:1px solid var(--line)}
+#connect .card{width:min(560px,100%);padding:28px;margin-top:16px;display:grid;gap:16px}
+#channel{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:700 20px var(--font)}
+.streams{display:flex;gap:10px;flex-wrap:wrap}
+.stream{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800}
+.stream:hover{border-color:var(--gold)}
+.set{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:#d7e1f2}
+.set select{background:#0b1222;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.set label{display:flex;gap:6px;align-items:center}
+/* aula */
+.lobbyGrid{display:grid;grid-template-columns:1fr 1fr 380px;gap:18px;width:min(1400px,100%);flex:1;min-height:0;margin-top:14px}
+.team{padding:20px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.team h2{margin:0;font-size:clamp(26px,2.8vw,40px);font-weight:900;font-style:italic}
+.team.t0 h2{color:var(--cy)}.team.t1 h2{color:var(--pink)}
+.team h2 code{color:var(--gold);font-style:normal;font-size:.7em}
+.slot{padding:12px 16px;border-radius:12px;border:1px dashed var(--line);font-weight:800;font-size:20px;color:var(--mute)}
+.slot.f{border-style:solid;color:var(--ink);background:rgba(255,255,255,.06);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.team.t0 .slot.f{border-color:rgba(66,243,255,.5)}.team.t1 .slot.f{border-color:rgba(255,114,190,.5)}
+.queue{font-size:14px;color:var(--mute);margin-top:auto}
+.queue b{color:#d7e1f2}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.help{padding:18px;font-size:14px;line-height:1.45;color:#d7e1f2;overflow:auto}
+.help h3{margin:0 0 8px;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--gold)}
+.help table{border-collapse:collapse;width:100%}
+.help td{padding:5px 4px;border-top:1px solid var(--line);vertical-align:top}
+.help td:first-child{white-space:nowrap;font-weight:800;color:var(--gold);padding-right:10px}
+.help p{margin:10px 0 0;font-size:13px;color:var(--mute)}
+/* veikkaus */
+#bet{gap:16px}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,40px);align-items:stretch;width:min(1200px,100%)}
+.side{padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.side .num{font-size:clamp(50px,7vw,96px);font-weight:900;line-height:1}
+.side.t0 .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.t1 .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
+.side .nm{font-size:clamp(22px,2.6vw,36px);font-weight:900;font-style:italic;word-break:break-word}
+.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:30vh;overflow:auto}
+.side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
+.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:900;font-style:italic;font-size:42px;color:var(--mute)}
+.ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
+.ask code{color:var(--gold);font-size:1.1em}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:rgba(255,255,255,.1)}.ring .fg{stroke:var(--gold);stroke-linecap:round}
+.ring.low .fg{stroke:var(--bad)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:32px}
+/* peli */
+#play{flex-direction:row;align-items:stretch;gap:clamp(10px,1.4vw,22px);justify-content:center;padding-top:10px}
+.tside{width:clamp(230px,21vw,340px);display:flex;flex-direction:column;gap:10px;min-height:0}
+.tcard{padding:14px;display:flex;flex-direction:column;gap:8px;transition:box-shadow .3s,border-color .3s;flex:1;min-height:0;overflow:hidden}
+.tcard.turn.t0{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy),0 0 40px rgba(66,243,255,.3)}
+.tcard.turn.t1{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 40px rgba(255,114,190,.3)}
+.thead{display:flex;align-items:center;gap:10px}
+.thead .mk{font-size:44px;font-weight:900;line-height:1;width:48px;text-align:center}.t1 .thead .mk{font-size:34px}
+.t0 .thead .mk{color:var(--cy)}.t1 .thead .mk{color:var(--pink)}
+.thead .tn{font-size:22px;font-weight:900;font-style:italic}
+.thead .cls{font-size:13px;color:var(--gold);font-weight:800}
+.hero{display:flex;align-items:center;gap:12px}
+.avatar{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:42px;background:rgba(255,255,255,.06);border:1px solid var(--line);position:relative;transition:transform .4s}
+.avatar.lv{animation:lvup 1.2s ease-out}
+@keyframes lvup{30%{transform:scale(1.35) rotate(-8deg);box-shadow:0 0 50px var(--gold)}}
+.avatar[data-f="v"]{box-shadow:0 0 22px rgba(255,90,110,.45)}.avatar[data-f="t"]{box-shadow:0 0 22px rgba(90,169,255,.5)}.avatar[data-f="o"]{box-shadow:0 0 22px rgba(255,201,74,.5)}
+.lvl{font-size:13px;color:var(--mute);font-weight:700;flex:1}
+.lvl b{font-size:24px;color:var(--ink)}
+.xpbar{height:9px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin-top:5px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--pu));transition:width .4s}
+.fams{display:flex;gap:6px;margin-top:6px;font-size:12px;font-weight:800}
+.fams span{padding:2px 7px;border-radius:6px;background:rgba(255,255,255,.06)}
+.fams .v{color:var(--red)}.fams .t{color:var(--blue)}.fams .o{color:var(--gold)}
+.plrs{display:flex;flex-direction:column;gap:5px}
+.plr{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:10px;background:rgba(255,255,255,.04);font-weight:800;font-size:16px}
+.plr.now{background:rgba(255,201,74,.16);outline:1px solid var(--gold)}
+.plr small{margin-left:auto;color:var(--mute);font-weight:700;font-size:12px}
+.plr .ring{width:34px;height:34px}.plr .ring span{font-size:13px}.plr .ring circle{stroke-width:10}
+.sec{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute);font-weight:800;margin-top:2px}
+.abil,.bag{display:flex;flex-direction:column;gap:4px;font-size:13px}
+.abil div{padding:5px 8px;border-radius:8px;background:rgba(255,255,255,.05);line-height:1.3}
+.abil div b{color:var(--gold)}.abil div.cd{opacity:.55}.abil div.rdy{outline:1px solid rgba(255,201,74,.5)}
+.abil .lock{opacity:.35}
+.bag{flex-direction:row;flex-wrap:wrap}
+.bag span{padding:4px 8px;border-radius:8px;background:rgba(170,131,255,.16);border:1px solid rgba(170,131,255,.4);font-weight:800}
+.bag code{color:var(--gold)}
+.bag .empty{color:var(--mute);font-weight:600;background:none;border:0;padding:4px 0}
+.cheer{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
+.cheer i{display:block;height:100%;background:var(--ok);transition:width .3s}
+.center{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+#banner{font-size:clamp(17px,1.8vw,26px);font-weight:900;text-align:center;min-height:1.3em}
+#banner .t0{color:var(--cy)}#banner .t1{color:var(--pink)}#banner code{color:var(--gold)}
+#rules{font-size:13px;color:var(--mute);text-align:center}
+#rules b{color:var(--gold)}
+#bw{position:relative}
+#board{--c:calc(min((100vh - 200px) / 21,(100vw - 2 * clamp(230px,21vw,340px) - 90px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.92);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#board .lb{display:grid;place-items:center;font-size:calc(var(--c) * .4);font-weight:800;color:var(--mute)}
+#board .lb.hot{color:var(--gold)}
+.c{position:relative;display:grid;place-items:center;border-right:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);background:#111a38}
+.c.big{background:#1a2350}
+.c.big.bt{border-top:2px solid var(--pu)}.c.big.bb{border-bottom:2px solid var(--pu)}.c.big.bl{border-left:2px solid var(--pu)}.c.big.br{border-right:2px solid var(--pu)}
+.c.rock{background:#3a3f52}
+.c.rock:after{content:"▲";color:#8a90a8;font-size:calc(var(--c)*.36)}
+.c .ic{font-weight:800;font-size:calc(var(--c)*.3);opacity:.62;pointer-events:none}
+.c .ic.m,.c .ic.b{opacity:1;border-radius:50%;width:calc(var(--c)*.68);height:calc(var(--c)*.68);display:grid;place-items:center;color:#0a1024;font-size:calc(var(--c)*.28)}
+.c .ic.b{width:calc(var(--c)*.86);height:calc(var(--c)*.86);font-size:calc(var(--c)*.34);box-shadow:0 0 calc(var(--c)*.3) currentColor}
+.c .ic.fv{color:var(--red)}.c .ic.ft{color:var(--blue)}.c .ic.fo{color:var(--gold)}
+.c .ic.m.fv,.c .ic.b.fv{background:var(--red);color:#0a1024}.c .ic.m.ft,.c .ic.b.ft{background:var(--blue);color:#0a1024}.c .ic.m.fo,.c .ic.b.fo{background:var(--gold);color:#0a1024}
+.c .dir{position:absolute;top:0;right:2px;font-size:calc(var(--c)*.3);font-weight:900;line-height:1}
+.c .mk{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*.78);line-height:1}
+.c.o1 .mk{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
+.c.o2 .mk{font-size:calc(var(--c)*.56);color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
+.c.sh:before{content:"";position:absolute;inset:2px;border-radius:4px;border:2px solid rgba(90,169,255,.8);box-shadow:inset 0 0 8px rgba(90,169,255,.5)}
+.c.res0{background:repeating-linear-gradient(45deg,rgba(66,243,255,.18) 0 4px,transparent 4px 8px),#111a38}
+.c.res1{background:repeating-linear-gradient(45deg,rgba(255,114,190,.18) 0 4px,transparent 4px 8px),#111a38}
+.c.portal{box-shadow:inset 0 0 0 2px var(--gold)}
+.c.last{animation:land .5s cubic-bezier(.2,1.5,.4,1)}
+.c.last:after{content:"";position:absolute;inset:0;background:rgba(255,201,74,.22)}
+@keyframes land{from{transform:scale(1.6)}}
+.c.fx{animation:fx .7s ease-out}
+@keyframes fx{0%{box-shadow:inset 0 0 0 40px rgba(255,201,74,.7)}100%{box-shadow:inset 0 0 0 0 rgba(255,201,74,0)}}
+.c.boom{animation:boom .8s ease-out}
+@keyframes boom{0%{box-shadow:inset 0 0 0 40px rgba(255,90,110,.9)}100%{box-shadow:none}}
+.c.win:after{content:"";position:absolute;inset:0;background:rgba(77,255,160,.35);animation:winb .6s ease-in-out infinite alternate}
+@keyframes winb{to{background:rgba(77,255,160,.6)}}
+.c.split{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;background:#111a38;box-shadow:inset 0 0 0 1.5px var(--cy)}
+.c.split .q{display:grid;place-items:center;border-right:1px solid rgba(66,243,255,.5);border-bottom:1px solid rgba(66,243,255,.5);font-size:calc(var(--c)*.2);font-weight:800}
+.c.split .q:nth-child(2n){border-right:0}.c.split .q:nth-child(n+3){border-bottom:0}
+.c.split .q.fv{color:var(--red)}.c.split .q.ft{color:var(--blue)}.c.split .q.fo{color:var(--gold)}
+.c.split .q.o1{background:rgba(66,243,255,.55);color:#06101c}.c.split .q.o2{background:rgba(255,114,190,.55);color:#06101c}
+.fog .c:not(.vis){filter:brightness(.12)}
+#feed{font-size:14px;color:#d7e1f2;min-height:1.4em;text-align:center;max-width:820px}
+#feed b{color:var(--gold)}
+/* valintaikkuna */
+#choice{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;width:min(760px,92vw);padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 30px 90px rgba(0,0,0,.8)}
+#choice h2{margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:900;text-align:center}
+#choice .sub{font-size:15px;color:var(--mute);text-align:center}
+#choice .opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;width:100%}
+#choice .opt{padding:12px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--line);text-align:center}
+#choice .opt .n{font-size:40px;font-weight:900;color:var(--gold);line-height:1}
+#choice .opt .l{font-weight:900;font-size:18px;margin-top:4px}
+#choice .opt .d{font-size:13px;color:var(--mute);margin-top:4px;line-height:1.35}
+#choice .opt .v{font-size:13px;color:var(--ok);font-weight:800;margin-top:4px}
+/* tulos */
+#result{gap:16px}
+.winner{font-size:clamp(36px,5vw,72px);font-weight:900;font-style:italic;text-align:center;line-height:1.05}
+.winner small{display:block;font-size:.32em;letter-spacing:.24em;text-transform:uppercase;color:var(--ok);font-style:normal}
+.drinkBox{width:min(1100px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
+.drinkBox h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}
+.drinkBox h2 code{color:var(--gold)}
+#dlist{display:flex;flex-wrap:wrap;gap:10px}
+.dr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,90,110,.1);border:1px solid rgba(255,90,110,.4);font-weight:800;font-size:18px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.dr small{font-weight:600;font-size:12px;color:var(--mute)}
+.dr.done{background:rgba(77,255,160,.12);border-color:rgba(77,255,160,.5)}
+.dr.done:after{content:"✓";color:var(--ok)}
+.rinfo{font-size:16px;color:#d7e1f2;text-align:center;max-width:1000px}
+.rinfo b{color:var(--gold)}
+#toast{position:fixed;left:20px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#toast div{padding:10px 18px;border-radius:12px;background:rgba(10,14,26,.94);border:1px solid var(--line);font-weight:800;font-size:17px;animation:pop .4s both;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:560px}
+#drinkPop{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);z-index:26;padding:16px 26px;border-radius:18px;background:rgba(40,8,16,.95);border:2px solid var(--bad);font-size:clamp(20px,2.2vw,30px);font-weight:900;text-align:center;box-shadow:0 0 60px rgba(255,90,110,.5);animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+#drinkPop code{color:var(--gold)}
+/* loppu */
+#end{gap:16px}
+.endGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1200px,100%)}
+.endGrid .card{padding:18px}
+.endGrid h3{margin:0 0 10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+.endGrid ol{margin:0;padding-left:22px;font-size:17px;line-height:1.6}
+.endGrid li b{color:var(--gold)}
+.endGrid .empty{color:var(--mute);font-size:14px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <a href="ristinolla.html" id="back" title="Takaisin Ristinollaan">← Ristinolla</a>
+  <span class="t">Megaruksi</span>
+  <span class="sp"></span>
+  <span id="status">Ei yhdistetty</span>
+  <input id="vol" type="range" min="0" max="100" value="70" title="Äänenvoimakkuus">
+</div>
+
+<section id="connect" class="stage">
+  <div class="kick">Ristinolla · tila 2</div>
+  <h1 class="big">Megaruksi</h1>
+  <div class="card">
+    <div><b>Twitch-kanava</b>, jonka chattiin yhdistetään</div>
+    <input id="channel" placeholder="kanavan nimi tai twitch.tv-osoite" autocomplete="off" spellcheck="false">
+    <div class="streams" id="streamers"></div>
+    <div class="set">
+      <label>Vuoroaika <select id="setTurn"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label>Veikkausaika <select id="setBet"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
+    </div>
+    <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
+  </div>
+</section>
+
+<section id="lobby" class="stage hidden">
+  <div class="kick">Ilmoittautuminen on auki</div>
+  <h1 class="big" style="font-size:clamp(36px,4.6vw,66px)">Megaruksi 2 vs 2</h1>
+  <div class="lobbyGrid">
+    <div class="card team t0"><h2>✕ Ristit <code>!pelaa1</code></h2><div id="slots0"></div><div class="queue" id="q0"></div></div>
+    <div class="card team t1"><h2><span style="font-size:.75em">◯</span> Nollat <code>!pelaa2</code></h2><div id="slots1"></div><div class="queue" id="q1"></div></div>
+    <div class="card help">
+      <h3>Näin pelataan</h3>
+      <table>
+        <tr><td>!pelaa1 / !pelaa2</td><td>Liity Risteihin tai Nolliin (2 pelaa, muut jonoon). <code>!pois</code> peruu.</td></tr>
+        <tr><td>c4</td><td>Oma siirto omalla vuorolla. Jaettuun ruutuun <code>c4a</code>–<code>c4d</code>.</td></tr>
+        <tr><td>pommi d5</td><td>Esine omalla vuorolla (näkyy repussa)</td></tr>
+        <tr><td>kyky h7</td><td>Hahmon kyky, kun se on ladattu</td></tr>
+        <tr><td>numero</td><td>Veikkaus ja äänestykset: numerot näkyvät ruudulla ja vaihtuvat</td></tr>
+        <tr><td>!tsemppaa 1/2</td><td>Katsoja täyttää tiimin tsemppimittaria</td></tr>
+        <tr><td>!juotu</td><td>Kun lasi on tyhjä</td></tr>
+      </table>
+      <p><b>Viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Jokainen ruutu tekee jotain heti, kun sen valtaa. Vallatut ruudut kasvattavat tiimin hahmoa: tasoilla tulee kykyjä, jotka muuttavat lautaa. Häviäjät ja väärin veikanneet juovat. Väliin jäänyt vuoro = varoitus, kolmannesta juodaan ja jonosta tulee vaihtopelaaja.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bet" class="stage hidden">
+  <div class="kick" id="betRound">Matsi</div>
+  <div class="ask" id="betAsk"></div>
+  <div class="vs">
+    <div class="card side t0"><div class="num" id="betN0">1</div><div class="nm" id="betA"></div><div class="vlist" id="vA"></div></div>
+    <div class="vsmid">VS<div class="ring" id="betRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
+    <div class="card side t1"><div class="num" id="betN1">2</div><div class="nm" id="betB"></div><div class="vlist" id="vB"></div></div>
+  </div>
+  <div class="rinfo">Pelaajat eivät veikkaa omaa matsiaan.</div>
+</section>
+
+<section id="play" class="stage hidden">
+  <div class="tside"><div class="card tcard t0" id="tc0"></div></div>
+  <div class="center">
+    <div id="banner"></div>
+    <div id="bw"><div id="board"></div></div>
+    <div id="rules"></div>
+    <div id="feed"></div>
+  </div>
+  <div class="tside"><div class="card tcard t1" id="tc1"></div></div>
+</section>
+
+<section id="result" class="stage hidden">
+  <div class="winner" id="winner"></div>
+  <div class="rinfo" id="rInfo"></div>
+  <div class="card drinkBox">
+    <h2>Juomaan! Kirjoita <code>!juotu</code>, kun lasi on tyhjä</h2>
+    <div id="dlist"></div>
+  </div>
+</section>
+
+<section id="end" class="stage hidden">
+  <div class="kick">Ilta on päättynyt</div>
+  <h1 class="big" style="font-size:clamp(34px,4.4vw,60px)">Megaruksin mestarit</h1>
+  <div class="endGrid" id="endGrid"></div>
+</section>
+
+<div class="card hidden" id="choice"></div>
+<div class="hidden" id="drinkPop"></div>
+<button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd></button>
+<button class="btn hidden" id="endNight">Lopeta ilta <kbd>L</kbd></button>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const GAME_ID = 'megaruksi', N = 20, COLS = 'abcdefghijklmnopqrst';
+const EVENT_EVERY = 10, MAX_WARN = 3;
+const LEVELS = [0, 4, 9, 15, 22]; // XP tasoille 1–5
+const TEST = /[?&]testi\b/.test(location.search);
+const PREF_KEY = 'megaruksi_asetukset';
+const TEAM = ['Ristit', 'Nollat'], MARK = ['✕', '◯'];
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cname = k => COLS[k % N].toUpperCase() + (Math.floor(k / N) + 1);
+
+/* ---------- ruutujen erikoisuudet ---------- */
+// f: v = voima, t = taika, o = onni; s: s/m/b koko
+const FX = {
+  Ko: { n: 'Kolikko', f: 'o', s: 's', d: '+1 XP lisää' },
+  Ki: { n: 'Kilpi', f: 't', s: 's', d: 'tämä merkki ei poistu eikä muutu' },
+  Kr: { n: 'Kiire', f: 't', s: 's', d: 'vastustajan seuraavalla vain 8 s' },
+  Va: { n: 'Varaus', f: 't', s: 's', d: 'nuolen ruutu kielletty vastustajalta 4 vuoroa', dir: 1 },
+  Kv: { n: 'Kivikasvu', f: 'v', s: 's', d: 'nuolen tyhjä ruutu muuttuu kiveksi', dir: 1 },
+  To: { n: 'Tönäisy', f: 'v', s: 's', d: 'viereinen vastustajan merkki siirtyy ruudun poispäin' },
+  Is: { n: 'Isku', f: 'v', s: 'm', d: 'nuolen vastustajan merkki poistuu', dir: 1 },
+  Ha: { n: 'Haara', f: 't', s: 'm', d: 'nuolen tyhjään ruutuun tulee myös oma merkki', dir: 1 },
+  Ar: { n: 'Arkku', f: 'o', s: 'm', d: 'valitse 1 kahdesta esineestä' },
+  Po: { n: 'Portaali', f: 'o', s: 'm', d: 'merkki ilmestyy myös portaalin parille' },
+  Ba: { n: 'Baaritiski', f: 'o', s: 'm', d: 'valitse vastustajasta juoja' },
+  Ku: { n: 'Kirottu', f: 'o', s: 'm', d: 'juot itse huikan, +2 XP' },
+  Rä: { n: 'Räjähdys', f: 'v', s: 'b', d: 'vastustajan merkit 3×3-alueelta poistuvat' },
+  Kä: { n: 'Käännytys', f: 't', s: 'b', d: 'viereinen vastustajan merkki muuttuu omaksi' },
+  Li: { n: 'Lisävuoro', f: 'o', s: 'b', d: 'heti uusi siirto' },
+  Ja: { n: 'Jackpot', f: 'o', s: 'b', d: 'hahmo nousee tason' }
+};
+const SMALL = [['Ko', 50], ['Ki', 50], ['Kr', 45], ['Va', 45], ['Kv', 45], ['To', 33]];
+const pickW = w => { let s = w.reduce((a, b) => a + b[1], 0), r = Math.random() * s; for (const [k, v] of w) if ((r -= v) < 0) return k; return w[0][0]; };
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], ARROW = ['→', '↓', '←', '↑'];
+
+/* ---------- esineet ---------- */
+const ITEMS = {
+  pommi: { n: 'Pommi', u: 'pommi d5', d: 'tyhjentää 3×3-alueen merkeistä' },
+  tupla: { n: 'Tuplasiirto', u: 'tupla e5 f6', d: 'kaksi merkkiä yhdellä vuorolla' },
+  varasta: { n: 'Varastus', u: 'varasta g7', d: 'vastustajan merkki omaksi (ei 5 suoran osaa)' },
+  kilpi: { n: 'Kilpi', u: 'kilpi h8', d: 'omat merkit 3×3-alueella suojaan 8 vuoroksi' },
+  kivi: { n: 'Kivi', u: 'kivi j10', d: 'tyhjä ruutu kiveksi' },
+  tyonna: { n: 'Työntö', u: 'tyonna c4 c5', d: 'siirrä oma merkki viereiseen tyhjään' },
+  jaadyta: { n: 'Jäädytys', u: 'jaadyta', d: 'vastustajan seuraava menettää vuoronsa' },
+  peili: { n: 'Peili', u: 'peili', d: 'torjuu vastustajan seuraavan hyökkäyksen (ilmainen)', free: 1 },
+  aika: { n: 'Aikapullo', u: 'aika', d: '+10 s tähän vuoroon (ilmainen)', free: 1 }
+};
+const COMMON = ['pommi', 'kivi', 'tyonna', 'aika', 'kilpi'], RARE = ['tupla', 'varasta', 'jaadyta', 'peili', 'kilpi'];
+const FAM_REWARD = { v: ['pommi', 'tyonna'], t: ['peili', 'jaadyta'], o: null };
+
+/* ---------- luokat ---------- */
+const CLASSES = {
+  ritari: { n: 'Ritari', ic: '🛡️', d: 'puolustus', ab: [
+    { n: 'Kilpimuuri', p: 1, d: 'omat merkit 4 suoran osana eivät poistu eivätkä muutu' },
+    { n: 'Torju', cd: 6, free: 1, u: 'kyky h7', d: 'kivi mihin tahansa, saat silti siirtää' },
+    { n: 'Linnoitus', p: 1, d: 'isku, räjähdys, tönäisy ja käännytys eivät osu omiin' },
+    { n: 'Ajan kelaus', once: 1, u: 'kyky', d: 'vastustajan edellinen siirto perutaan' }] },
+  velho: { n: 'Velho', ic: '🧙', d: 'hyökkäys', ab: [
+    { n: 'Tulipallo', cd: 6, u: 'kyky h7', d: 'poistaa vastustajan merkin mistä tahansa' },
+    { n: 'Ketjusalama', p: 1, d: 'tulipallo poistaa myös viereisen vastustajan merkin' },
+    { n: 'Voimistus', p: 1, d: 'voimaruudut toimivat tuplana' },
+    { n: 'Meteorisade', once: 1, u: 'kyky a1 b2 c3', d: '3 räjähdystä valitsemiisi kohtiin' }] },
+  varas: { n: 'Varas', ic: '🦹', d: 'huijaus', ab: [
+    { n: 'Näppärä', p: 1, d: 'vastustajan arkusta saat hylätyn esineen' },
+    { n: 'Taskuvaras', cd: 6, u: 'kyky g7', d: 'vastustajan merkki omaksi (ei 5 suoran osaa)' },
+    { n: 'Varjo', p: 1, d: 'taskuvaras ei vie vuoroa' },
+    { n: 'Suurvarkaus', once: 1, u: 'kyky g7 h8', d: '2 vastustajan merkkiä omiksi' }] },
+  rakentaja: { n: 'Rakentaja', ic: '🧱', d: 'kontrolli', ab: [
+    { n: 'Muurari', cd: 4, free: 1, u: 'kyky j10', d: 'kivi mihin tahansa, ei vie vuoroa' },
+    { n: 'Portaalinvetäjä', cd: 8, u: 'kyky a1 t20', d: 'oma portaalipari kahteen tyhjään ruutuun' },
+    { n: 'Arkkitehti', p: 1, u: 'siirra c4 c5', d: 'siirrä oma merkki viereiseen joka vuoro siirron lisäksi' },
+    { n: 'Muuri', once: 1, u: 'kyky c4 h4', d: 'enintään 6 ruudun kivirivi suoraan linjaan' }] }
+};
+const CLASS_KEYS = ['ritari', 'velho', 'varas', 'rakentaja'];
+
+/* ---------- tila ---------- */
+const S = {
+  channel: '', phase: 'connect', teams: [[], []], queue: [[], []], names: new Map(), warn: new Map(),
+  matchNo: 0, bets: new Map(), betEnd: 0, betNums: [1, 2], flip: 0,
+  pieces: [], cellP: [], T: null, order: [], ti: 0, turnNo: 0, moves: 0, turnEnd: 0, turnId: 0, paused: 0,
+  choiceQ: [], choice: null, line: null, ended: false, matchDrinks: [], drinkers: [], drinkStart: 0,
+  drinks: {}, betStats: new Map(), game: {}, juomat: new Map(), timers: [], effects: {}, cheers: new Map(), hist: [], fog: 0, wins: {}
+};
+const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+const later = (f, ms) => S.timers.push(setTimeout(f, ms));
+const pname = u => S.names.get(u) || u;
+
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
+const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
+
+/* ---------- ääni ---------- */
+const VKEY = 'joma_aanenvoimakkuus';
+$('vol').value = localStorage.getItem(VKEY) ?? 70;
+$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
+let ac = null;
+function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0) {
+  try {
+    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
+    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
+    o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch {}
+}
+const sfx = {
+  join: () => { beep(520, .1); beep(780, .14, 'sine', .18, .08); },
+  move: x => beep(x ? 440 : 330, .09, 'triangle', .22),
+  tick: () => beep(1200, .04, 'square', .05),
+  fx: () => { beep(660, .08, 'triangle', .14); beep(990, .1, 'triangle', .12, .06); },
+  boom: () => { beep(90, .45, 'sawtooth', .22); beep(60, .5, 'square', .12, .05); },
+  lvl: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .18, 'triangle', .18, i * .07)),
+  warn: () => { beep(220, .25, 'sawtooth', .12); beep(180, .3, 'sawtooth', .12, .2); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, .25, 'triangle', .2, i * .12)),
+  drink: () => beep(880, .08, 'sine', .15)
+};
+
+/* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
+const KEY = 'juomapelit_v1';
+const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const chKey = () => S.channel || 'testi';
+function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function record(rows) {
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
+  for (const r of rows) {
+    for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
+    if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
+  }
+  dbSave(d);
+}
+function recordKip(name, f) {
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
+  const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
+  for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
+  dbSave(d);
+  return best < Infinity && f < best;
+}
+function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; dbSave(d); S.wins[name] = (S.wins[name] || 0) + 1; }
+
+/* ---------- näkymät ---------- */
+const SECTIONS = ['connect', 'lobby', 'bet', 'play', 'result', 'end'];
+function show(id) { SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('endNight').classList.toggle('hidden', !['lobby', 'result'].includes(id) || !S.matchNo); }
+function nextBtn(label) { const b = $('next'); if (!label) return b.classList.add('hidden'); b.classList.remove('hidden'); b.firstChild.textContent = label + ' '; }
+function toast(html, ms = 3200) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
+function feed(html) { $('feed').innerHTML = html; }
+function setRing(el, left, total) {
+  if (!el) return; const c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, left) / total);
+  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5);
+}
+const ringHtml = n => `<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>${n}</span></div>`;
+
+/* ---------- chat ---------- */
+$('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+$('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; connect(); };
+$('go').onclick = () => connect();
+$('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+{ const k = new URLSearchParams(location.search).get('kanava'); if (k) $('channel').value = k; }
+let ws = null, wsRetry = 0;
+function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
+function connect() {
+  const ch = $('channel').value.trim().toLowerCase().replace(/^.*twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
+  if (!ch) { $('channel').focus(); return; }
+  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); savePrefs();
+  $('back').href = 'ristinolla.html?kanava=' + encodeURIComponent(ch);
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  if (S.phase === 'connect') toLobby();
+  if (TEST) { status('Testi #' + ch, true); return; }
+  status('Yhdistetään kanavaan #' + ch + '…');
+  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + rnd(80000))); ws.send('JOIN #' + ch); };
+  ws.onmessage = e => e.data.split('\r\n').forEach(line => {
+    if (!line) return;
+    if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
+    if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true); return; }
+    const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
+    if (!m) return;
+    const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
+    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3]);
+  });
+  ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+}
+const inMatch = u => S.teams[0].includes(u) || S.teams[1].includes(u);
+const teamOf = u => S.teams[0].includes(u) ? 0 : S.teams[1].includes(u) ? 1 : -1;
+const firstNum = t => { const m = t.match(/^!?(\d)(?!\d)/); return m ? +m[1] : null; };
+
+function onChat(user, name, text) {
+  const raw = text.trim().replace(/[\u{E0000}-\u{E007F}\u200b-\u200d]/gu, '').trim(), t = raw.toLowerCase();
+  S.names.set(user, name);
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
+  if (dm) { const v = (dm[1] || '').trim(); if (!v || /^pois$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v); return; }
+  if (/^!?(?:juotu|juotu!|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user, name);
+  const jm = t.match(/^!(?:pelaa|join)\s*([12])?\b/);
+  if (jm) return join(user, name, jm[1] ? +jm[1] - 1 : -1);
+  if (/^!pois\b/.test(t)) return leave(user);
+  const cm = t.match(/^!tsemppaa\s*([12])/);
+  if (cm) return cheer(user, +cm[1] - 1);
+  if (S.choice) { const n = firstNum(t); if (n != null && choiceVote(user, n)) return; }
+  if (S.phase === 'bet') {
+    const n = firstNum(t); if (n == null || inMatch(user)) return;
+    const i = S.betNums.indexOf(n); if (i < 0) return;
+    S.bets.set(user, { name, pick: i }); drawBets(); return;
+  }
+  if (S.phase === 'play' && !S.choice && !S.ended) {
+    if (user !== curPlayer()) return;
+    command(t);
+  }
+}
+
+/* ---------- aula ja jono ---------- */
+function toLobby() { S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn(S.matchNo ? 'Seuraava matsi' : 'Aloita matsi'); }
+function join(user, name, want) {
+  if (inMatch(user) || S.queue[0].includes(user) || S.queue[1].includes(user)) return;
+  S.names.set(user, name);
+  let t = want;
+  if (t < 0) t = (S.teams[0].length + S.queue[0].length) <= (S.teams[1].length + S.queue[1].length) ? 0 : 1;
+  if (S.phase === 'lobby' && S.teams[t].length < 2) S.teams[t].push(user); else S.queue[t].push(user);
+  sfx.join();
+  if (S.phase === 'lobby') drawLobby(true); else toast(`${esc(name)} jonossa: ${TEAM[t]}`);
+}
+function leave(user) {
+  if (S.phase !== 'lobby' && inMatch(user)) return;
+  for (const a of [...S.teams, ...S.queue]) { const i = a.indexOf(user); if (i >= 0) a.splice(i, 1); }
+  fillFromQueue(); if (S.phase === 'lobby') drawLobby();
+}
+function fillFromQueue() {
+  for (const t of [0, 1]) {
+    while (S.teams[t].length < 2 && S.queue[t].length) S.teams[t].push(S.queue[t].shift());
+    const o = t ^ 1; // tyhjä tiimi täytetään toisen tiimin jonosta
+    while (S.teams[t].length < 1 && S.queue[o].length) S.teams[t].push(S.queue[o].shift());
+  }
+}
+function drawLobby(anim) {
+  fillFromQueue();
+  for (const t of [0, 1]) {
+    $('slots' + t).innerHTML = [0, 1].map(i => { const u = S.teams[t][i]; return u ? `<div class="slot f" style="${anim ? '' : 'animation:none'}">${esc(pname(u))}</div>` : `<div class="slot">Vapaa paikka</div>`; }).join('');
+    $('q' + t).innerHTML = S.queue[t].length ? `Jonossa: <b>${S.queue[t].map(u => esc(pname(u))).join(', ')}</b>` : 'Jono tyhjä';
+  }
+  $('next').disabled = !(S.teams[0].length && S.teams[1].length);
+}
+
+/* ---------- veikkaus ---------- */
+function toBet() {
+  S.phase = 'bet'; S.matchNo++; S.bets = new Map(); show('bet'); nextBtn(null);
+  S.betNums = S.matchNo % 2 ? [1, 2] : [3, 4];
+  $('betRound').textContent = 'Matsi ' + S.matchNo;
+  $('betAsk').innerHTML = `Kumpi voittaa? Kirjoita chattiin <code>${S.betNums[0]}</code> tai <code>${S.betNums[1]}</code>`;
+  $('betN0').textContent = S.betNums[0]; $('betN1').textContent = S.betNums[1];
+  $('betA').innerHTML = '✕ Ristit<br><small style="font-size:.6em">' + S.teams[0].map(u => esc(pname(u))).join(' & ') + '</small>';
+  $('betB').innerHTML = '◯ Nollat<br><small style="font-size:.6em">' + S.teams[1].map(u => esc(pname(u))).join(' & ') + '</small>';
+  drawBets(); S.betEnd = performance.now() + betSec() * 1000; betTick(S.matchNo);
+}
+function drawBets() {
+  const v = [[], []]; S.bets.forEach(b => v[b.pick].push(b.name));
+  $('vA').innerHTML = v[0].map(n => `<span>${esc(n)}</span>`).join(''); $('vB').innerHTML = v[1].map(n => `<span>${esc(n)}</span>`).join('');
+}
+function betTick(m) {
+  if (S.phase !== 'bet' || m !== S.matchNo) return;
+  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), left, betSec());
+  if (left <= 0) return startMatch();
+  requestAnimationFrame(() => betTick(m));
+}
+
+/* ---------- laudan generointi (säännöt suunnitelmasta) ---------- */
+function genBoard() {
+  const P = [], cp = Array(N * N).fill(-1);
+  const mir = ([x, y]) => [N - 1 - x, N - 1 - y];
+  const edge = (x, y) => Math.min(x, y, N - 1 - x, N - 1 - y);
+  const free = cells => cells.every(([x, y]) => x >= 0 && y >= 0 && x < N && y < N && cp[y * N + x] < 0);
+  function place(cells, kind) {
+    const m = cells.map(mir), all = cells.concat(m);
+    if (new Set(all.map(c => c + '')).size < all.length || !free(all)) return false;
+    if (kind !== 'one') for (const [x, y] of all) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && cp[Y * N + X] >= 0 && P[cp[Y * N + X]].kind !== 'one') return false;
+    }
+    const ids = [];
+    for (const set of [cells, m]) { const id = P.length; P.push({ id, kind, cells: set.map(([x, y]) => y * N + x), owner: 0, q: [0, 0, 0, 0] }); set.forEach(([x, y]) => cp[y * N + x] = id); ids.push(id); }
+    P[ids[0]].mate = ids[1]; P[ids[1]].mate = ids[0];
+    return true;
+  }
+  const shapes = { sq: [[0, 0], [1, 0], [0, 1], [1, 1]], h: [[0, 0], [1, 0]], v: [[0, 0], [0, 1]], L: [[0, 0], [0, 1], [1, 1]], J: [[1, 0], [0, 1], [1, 1]] };
+  const centers = [], far = (x, y, d) => centers.every(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) >= d);
+  function tryZ(n, sh) { let k = 0, t = 0; while (k < n && t < 20000) { t++; const x = rnd(N), y = rnd(N); const cells = shapes[sh].map(([a, b]) => [x + a, y + b]); if (!cells.every(([a, b]) => edge(a, b) >= 2)) continue; if (!(far(x, y, 4) && far(N - 1 - x, N - 1 - y, 4))) continue; if (place(cells, 'big')) { k++; centers.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  tryZ(2, 'h'); tryZ(2, 'v'); tryZ(1, 'L'); tryZ(1, 'J');
+  { let k = 0, t = 0; const sp = []; while (k < 6 && t < 20000) { t++; const x = 6 + rnd(8), y = 6 + rnd(8); if (sp.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < 2)) continue; if (place([[x, y]], 'split')) { k++; sp.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  { let k = 0, t = 0; const rk = []; while (k < 6 && t < 20000) { t++; const x = rnd(N), y = rnd(N); if (x >= 6 && x <= 13 && y >= 6 && y <= 13) continue; if (rk.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < 3)) continue; if (place([[x, y]], 'rock')) { k++; rk.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (cp[y * N + x] < 0) { const [mx, my] = mir([x, y]); if (cp[my * N + mx] >= 0) continue; place([[x, y]], 'one'); }
+  // vaikutukset
+  const pairs = []; P.forEach(p => { if (p.id < p.mate) pairs.push([p, P[p.mate]]); });
+  const ctr = p => { const xs = p.cells.map(k => k % N), ys = p.cells.map(k => Math.floor(k / N)); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+  const setE = (pr, e) => { const d = rnd(4); pr[0].e = e; pr[0].d = d; pr[1].e = e; pr[1].d = (d + 2) % 4; };
+  const placed = [];
+  const ok = (pr, c, big) => { const [x, y] = ctr(pr[0]); return placed.every(q => { const dd = Math.min(...q.pr.map(p => { const [a, b] = ctr(p); return Math.max(Math.abs(a - x), Math.abs(b - y)); })); return dd >= (q.big && big ? 5 : (q.big || big) ? 2 : (q.c === c ? 3 : 1)); }); };
+  const bigList = shuffle(['Rä', 'Rä', 'Rä', 'Kä', 'Kä', 'Li', 'Li', 'Ja']);
+  const medList = shuffle([].concat(Array(10).fill('Is'), Array(10).fill('Ha'), Array(8).fill('Ar'), Array(3).fill('Po'), Array(3).fill('Ba'), Array(3).fill('Ku')));
+  for (const pr of shuffle(pairs.filter(p => p[0].kind === 'big'))) { const c = bigList.length && Math.random() < .6 ? bigList.pop() : medList.pop(); setE(pr, c); placed.push({ pr, c, big: FX[c].s === 'b' }); }
+  const singles = shuffle(pairs.filter(p => p[0].kind === 'one'));
+  const ed = p => edge(p.cells[0] % N, Math.floor(p.cells[0] / N));
+  for (const c of bigList) { const pr = singles.find(p => !p[0].e && ed(p[0]) >= 3 && ok(p, c, true)); if (pr) { setE(pr, c); placed.push({ pr, c, big: true }); } }
+  for (const c of medList) { const pr = singles.find(p => !p[0].e && ed(p[0]) >= 1 && ok(p, c, false)); if (pr) { setE(pr, c); placed.push({ pr, c, big: false }); } }
+  for (const pr of singles) if (!pr[0].e) setE(pr, pickW(SMALL));
+  for (const pr of pairs) if (pr[0].kind === 'split') { const e = [0, 1, 2, 3].map(() => pickW(SMALL)); pr[0].e = e; pr[1].e = [e[3], e[2], e[1], e[0]]; const d = rnd(4); pr[0].d = d; pr[1].d = (d + 2) % 4; }
+  // portaalit: Po-ruudut parittain peilikuvansa kanssa
+  P.forEach(p => { if (p.e === 'Po') p.portal = p.mate; });
+  S.pieces = P; S.cellP = cp;
+}
+
+/* ---------- matsi ---------- */
+function newTeam(t) { return { t, xp: 0, lvl: 1, fam: { v: 0, t: 0, o: 0 }, famGot: { v: 0, t: 0, o: 0 }, cls: null, bag: [], cd: {}, used: {}, cheer: 0, skip: 0, short: 0, mirror: 0, archUsed: -1, lvlUpShown: 1 }; }
+function startMatch() {
+  S.phase = 'play'; show('play'); nextBtn(null);
+  genBoard(); S.T = [newTeam(0), newTeam(1)];
+  const a = S.teams[0], b = S.teams[1];
+  S.order = [a[0], b[0], a[1] || a[0], b[1] || b[0]];
+  S.ti = 0; S.turnNo = 0; S.moves = 0; S.line = null; S.ended = false; S.matchDrinks = []; S.choiceQ = []; S.choice = null;
+  S.effects = {}; S.cheers = new Map(); S.hist = []; S.fog = 0; S.reserved = new Map(); S.lastMove = null;
+  buildBoard(); drawAll(); feed('Kirjoita koordinaatti, esim. <b>j10</b>. Ruudun erikoisuus tapahtuu heti.');
+  beginTurn();
+}
+const curPlayer = () => S.order[S.ti % 4];
+const curTeam = () => (S.ti % 4) % 2; // 0,1,0,1
+const winLen = () => 5;
+
+function beginTurn() {
+  if (S.ended) return;
+  const T = S.T[curTeam()];
+  if (T.skip) { T.skip = 0; feed(`<b>${esc(pname(curPlayer()))}</b> on jäässä, vuoro menee ohi.`); return endTurn(true); }
+  let sec = turnSec();
+  if (S.effects.fast > S.turnNo) sec = Math.min(sec, 8);
+  if (T.short) { sec = Math.min(sec, 8); T.short = 0; }
+  S.turnSec = sec; S.turnEnd = performance.now() + sec * 1000; S.turnId++;
+  T.archUsed = -1;
+  drawAll(); turnTick(S.turnId);
+}
+let lastSec = -1;
+function turnTick(id) {
+  if (S.phase !== 'play' || id !== S.turnId || S.ended) return;
+  if (S.choice) return requestAnimationFrame(() => turnTick(id));
+  const left = (S.turnEnd - performance.now()) / 1000;
+  setRing(document.querySelector('.plr.now .ring'), left, S.turnSec);
+  const s = Math.ceil(left); if (s !== lastSec && s <= 5 && s > 0) sfx.tick(); lastSec = s;
+  if (left <= 0) return timeout();
+  requestAnimationFrame(() => turnTick(id));
+}
+function timeout() {
+  const u = curPlayer(); const w = (S.warn.get(u) || 0) + 1; S.warn.set(u, w); sfx.warn();
+  feed(`<b>${esc(pname(u))}</b> ei ehtinyt siirtää. Varoitus ${w}/${MAX_WARN}.`);
+  if (w >= MAX_WARN) {
+    S.warn.set(u, 0); addDrink(u, 'kolmas varoitus');
+    const t = teamOf(u), q = S.queue[t].length ? S.queue[t] : S.queue[t ^ 1];
+    if (q.length) { const sub = q.shift(); S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee vaihtoon ${esc(pname(u))}n tilalle`); }
+  }
+  endTurn(true);
+}
+function endTurn(noMoveCount) {
+  if (S.ended) return;
+  S.turnNo++; S.ti++;
+  for (const T of S.T) for (const k in T.cd) if (T.cd[k] > 0) T.cd[k]--;
+  if (S.turnNo % EVENT_EVERY === 0) queueEvent();
+  runChoices(() => beginTurn());
+}
+
+/* ---------- komennot ---------- */
+function parseCell(s) {
+  const m = s.match(/^([a-t])\s*(\d{1,2})([a-d])?$/) || s.match(/^(\d{1,2})\s*([a-t])([a-d])?$/);
+  if (!m) return null;
+  const [l, n] = /\d/.test(m[1]) ? [m[2], m[1]] : [m[1], m[2]];
+  const x = COLS.indexOf(l), y = +n - 1; if (x < 0 || y < 0 || y >= N) return null;
+  return { k: y * N + x, q: m[3] ? 'abcd'.indexOf(m[3]) : -1 };
+}
+const cellsIn = str => (str.match(/[a-t]\s*\d{1,2}[a-d]?/g) || []).map(s => parseCell(s.replace(/\s/g, ''))).filter(Boolean);
+function command(t) {
+  const team = curTeam(), T = S.T[team];
+  const one = parseCell(t.replace(/\s+/g, ''));
+  if (one && !/^(kyky|siirra|siirrä)/.test(t)) return doMove(one.k, one.q);
+  const w = t.split(/\s+/)[0].replace('ä', 'a').replace('ö', 'o').replace('ä', 'a');
+  const ar = cellsIn(t.slice(w.length));
+  if (w === 'kyky') return useAbility(T, ar);
+  if (w === 'siirra' || w === 'siirrä') return arch(T, ar);
+  const key = { pommi: 'pommi', tupla: 'tupla', varasta: 'varasta', kilpi: 'kilpi', kivi: 'kivi', tyonna: 'tyonna', tyonto: 'tyonna', jaadyta: 'jaadyta', jaadytys: 'jaadyta', peili: 'peili', aika: 'aika', aikapullo: 'aika' }[w];
+  if (key) return useItem(T, key, ar);
+}
+
+/* ---------- lauta-apurit ---------- */
+const P = k => S.pieces[S.cellP[k]];
+function ownerCell(k) { const p = P(k); if (!p || p.kind === 'rock') return -1; if (p.kind === 'split') { const c = [0, 0, 0]; p.q.forEach(o => c[o]++); return c[1] >= 3 ? 1 : c[2] >= 3 ? 2 : 0; } return p.owner; }
+const isEmpty = p => p.kind !== 'rock' && (p.kind === 'split' ? p.q.every(o => !o) : !p.owner);
+function lineLenAt(k, o) {
+  let best = 0; const x = k % N, y = Math.floor(k / N);
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) { let n = 1; for (const s of [1, -1]) { let cx = x + dx * s, cy = y + dy * s; while (cx >= 0 && cy >= 0 && cx < N && cy < N && ownerCell(cy * N + cx) === o) { n++; cx += dx * s; cy += dy * s; } } best = Math.max(best, n); }
+  return best;
+}
+const pieceLine = (p, o) => Math.max(...p.cells.map(k => lineLenAt(k, o)));
+function protectedP(p, src) {
+  const o = p.kind === 'split' ? 0 : p.owner; if (!o && p.kind !== 'split') return false;
+  if (p.shield || (p.shUntil || 0) > S.turnNo) return true;
+  const T = S.T[(o || 1) - 1];
+  if (T.cls === 'ritari' && T.lvl >= 2 && pieceLine(p, o) >= 4) return true;
+  if (T.cls === 'ritari' && T.lvl >= 4 && src === 'square') return true;
+  return false;
+}
+function mirrorBlock(victimTeam) { const T = S.T[victimTeam]; if (T.mirror) { T.mirror = 0; toast(`🪞 ${TEAM[victimTeam]}: peili torjui hyökkäyksen!`); return true; } return false; }
+function setOwner(p, o, team, q) {
+  if (p.kind === 'split') { if (q >= 0) p.q[q] = o; else p.q = p.q.map(v => v === team + 1 || !o ? o : v); }
+  else p.owner = o;
+}
+function removeMark(p, attacker, src) { // poistaa vastustajan merkin, palauttaa true jos onnistui
+  const vo = 2 - attacker; // vastustajan omistaja-arvo
+  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src)) return false; p.q = p.q.map(v => v === vo ? 0 : v); flash(p, 'boom'); return true; }
+  if (p.owner !== vo || protectedP(p, src)) return false;
+  p.owner = 0; flash(p, 'boom'); return true;
+}
+function convertMark(p, attacker, src, ignoreLine) {
+  const vo = 2 - attacker, mo = attacker + 1;
+  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src)) return false; p.q = p.q.map(v => v === vo ? mo : v); flash(p, 'fx'); return true; }
+  if (p.owner !== vo || protectedP(p, src)) return false;
+  if (!ignoreLine && pieceLine(p, vo) >= 5) return false;
+  p.owner = mo; flash(p, 'fx'); return true;
+}
+function makeRock(p) { if (p.kind !== 'one' || !isEmpty(p)) return false; p.kind = 'rock'; p.e = null; flash(p, 'fx'); return true; }
+const pieceAt = (x, y) => x >= 0 && y >= 0 && x < N && y < N ? P(y * N + x) : null;
+function neighborDir(p, d) { const [dx, dy] = DIRS[d]; let best = null, bv = -99; for (const k of p.cells) { const x = k % N, y = Math.floor(k / N), v = x * dx + y * dy; if (v > bv) { bv = v; best = [x, y]; } } const q = pieceAt(best[0] + dx, best[1] + dy); return q && q !== p ? q : null; }
+function neighbors(p) { const s = new Set(); for (const k of p.cells) { const x = k % N, y = Math.floor(k / N); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = pieceAt(x + dx, y + dy); if (q && q !== p) s.add(q); } } return [...s]; }
+function area3(k) { const x = k % N, y = Math.floor(k / N), s = new Set(); for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { const q = pieceAt(x + dx, y + dy); if (q) s.add(q); } return [...s]; }
+const oppMarks = (list, team) => list.filter(q => q.kind === 'split' ? q.q.includes(2 - team) : q.owner === 2 - team);
+const bestTarget = (list, team) => list.sort((a, b) => pieceLine(b, 2 - team) - pieceLine(a, 2 - team))[0];
+
+/* ---------- siirto ---------- */
+function doMove(k, q, opts = {}) {
+  const team = curTeam(), T = S.T[team], p = P(k);
+  if (!p) return;
+  if (p.kind === 'rock') return feed(`${cname(k)} on kivi.`);
+  const res = S.reserved.get(p.id); if (res && res.team !== team && res.until > S.turnNo) return feed(`${cname(k)} on varattu vastustajalle vielä hetken.`);
+  if (p.kind === 'split') {
+    if (q < 0) q = p.q.indexOf(0);
+    if (q < 0 || p.q[q]) return feed(`${cname(k)}: valitse vapaa neljännes (a–d).`);
+  } else if (p.owner) return feed(`${cname(k)} on jo vallattu.`);
+  snapshot();
+  setOwner(p, team + 1, team, q);
+  S.moves++; S.lastMove = { team, pieces: [p.id] };
+  sfx.move(team === 0); flash(p, 'last'); markLast(p);
+  feed(`<b>${esc(pname(curPlayer()))}</b>: ${cname(k)}${p.kind === 'split' ? 'abcd'[q] : ''}`);
+  capture(p, team, p.kind === 'split' ? p.e[q] : p.e);
+  if (p.portal != null) { const m = S.pieces[p.portal]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); S.lastMove.pieces.push(m.id); flash(m, 'fx'); toast('🌀 Portaali: merkki myös ' + cname(m.cells[0])); capture(m, team, null); } }
+  for (const pp of (S.userPortals || [])) if (pp.team === team && (pp.a === p.id || pp.b === p.id)) { const m = S.pieces[pp.a === p.id ? pp.b : pp.a]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); flash(m, 'fx'); toast('🌀 Oma portaali: merkki myös ' + cname(m.cells[0])); } }
+  drawAll();
+  if (checkWin()) return;
+  if (opts.noEnd) return;
+  if (S.extra) { S.extra = 0; toast(`⚡ ${esc(pname(curPlayer()))} saa lisävuoron!`); return runChoices(() => beginTurn()); }
+  endTurn();
+}
+function capture(p, team, code) {
+  const T = S.T[team];
+  let xp = 1; if (S.effects.gold > S.turnNo && (!code || FX[code].s === 's')) xp = 2;
+  gainXP(team, xp);
+  if (!code) return;
+  const fx = FX[code]; T.fam[fx.f]++;
+  if (T.fam[fx.f] % 4 === 0) famReward(team, fx.f);
+  const dbl = T.cls === 'velho' && T.lvl >= 4 && fx.f === 'v' ? 2 : 1;
+  const opp = team ^ 1;
+  const say = s => toast(`<b style="color:var(--${fx.f === 'v' ? 'red' : fx.f === 't' ? 'blue' : 'gold'})">${fx.n}</b>: ${s}`);
+  switch (code) {
+    case 'Ko': gainXP(team, 1); say('+1 XP'); break;
+    case 'Ki': p.shield = 1; say('merkki on nyt suojattu'); break;
+    case 'Kr': S.T[opp].short = 1; say('vastustajan seuraavalla vain 8 s'); break;
+    case 'Va': { const n = neighborDir(p, p.d); if (n && isEmpty(n)) { S.reserved.set(n.id, { team, until: S.turnNo + 5 }); say(cname(n.cells[0]) + ' kielletty vastustajalta'); } break; }
+    case 'Kv': { let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && makeRock(n)) c++; else break; } if (c) say(c + ' kivi' + (c > 1 ? 'ä' : '')); break; }
+    case 'To': { let c = 0; for (let i = 0; i < dbl; i++) { if (push(p, team)) c++; } if (c) say('vastustajan merkki tönäistiin'); break; }
+    case 'Is': { if (mirrorBlock(opp)) break; let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && removeMark(n, team, 'square')) c++; } if (c) { sfx.boom(); say(c + ' vastustajan merkki' + (c > 1 ? 'ä' : '') + ' poistui'); } break; }
+    case 'Ha': { const n = neighborDir(p, p.d); if (n && n.kind === 'one' && isEmpty(n)) { setOwner(n, team + 1, team, -1); flash(n, 'fx'); say('lisämerkki ' + cname(n.cells[0])); gainXP(team, 1); } break; }
+    case 'Ar': chest(team, false); break;
+    case 'Po': break;
+    case 'Ba': barDrink(team); break;
+    case 'Ku': gainXP(team, 2); addDrink(curPlayer(), 'kirottu ruutu'); say('juo huikka, +2 XP'); break;
+    case 'Rä': { if (mirrorBlock(opp)) break; let c = 0; for (const q of area3(p.cells[0])) if (removeMark(q, team, 'square')) c++; sfx.boom(); say(c + ' vastustajan merkkiä räjähti'); break; }
+    case 'Kä': { if (mirrorBlock(opp)) break; const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square')), team); if (t2 && convertMark(t2, team, 'square', true)) say(cname(t2.cells[0]) + ' muuttui omaksi'); break; }
+    case 'Li': S.extra = 1; say('lisävuoro!'); break;
+    case 'Ja': { const need = LEVELS[Math.min(T.lvl, 4)] - T.xp; if (T.lvl < 5) gainXP(team, Math.max(1, need)); say('taso ylös!'); break; }
+  }
+}
+function push(p, team) {
+  const cands = oppMarks(neighbors(p), team).filter(q => q.kind === 'one' && !protectedP(q, 'square'));
+  for (const q of cands.sort((a, b) => pieceLine(b, 2 - team) - pieceLine(a, 2 - team))) {
+    const [px, py] = [p.cells[0] % N, Math.floor(p.cells[0] / N)], [qx, qy] = [q.cells[0] % N, Math.floor(q.cells[0] / N)];
+    const t = pieceAt(qx + Math.sign(qx - px), qy + Math.sign(qy - py));
+    if (t && t.kind === 'one' && isEmpty(t)) { if (S.T[team ^ 1].mirror) { mirrorBlock(team ^ 1); return false; } t.owner = q.owner; t.shield = q.shield; q.owner = 0; q.shield = 0; flash(t, 'fx'); return true; }
+  }
+  return false;
+}
+function checkWin() {
+  const L = winLen(); const team = curTeam();
+  for (const o of [team + 1, 2 - team]) for (let k = 0; k < N * N; k++) {
+    if (ownerCell(k) !== o) continue; const x = k % N, y = Math.floor(k / N);
+    for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+      const px = x - dx, py = y - dy; if (px >= 0 && py >= 0 && px < N && py < N && ownerCell(py * N + px) === o) continue;
+      const cells = [k]; let cx = x + dx, cy = y + dy; while (cx >= 0 && cy >= 0 && cx < N && cy < N && ownerCell(cy * N + cx) === o) { cells.push(cy * N + cx); cx += dx; cy += dy; }
+      if (cells.length >= L) { S.line = cells; finish(o - 1, L + ' suoraan'); return true; }
+    }
+  }
+  if (S.pieces.every(p => !isEmpty(p) || p.kind === 'rock')) { const w = S.T[0].xp === S.T[1].xp ? rnd(2) : S.T[0].xp > S.T[1].xp ? 0 : 1; finish(w, 'lauta täynnä, enemmän XP:tä'); return true; }
+  return false;
+}
+
+/* ---------- XP, tasot, palkinnot ---------- */
+function gainXP(team, n) {
+  const T = S.T[team]; T.xp += n;
+  while (T.lvl < 5 && T.xp >= LEVELS[T.lvl]) { T.lvl++; levelUp(team); }
+}
+function levelUp(team) {
+  const T = S.T[team]; sfx.lvl(); toast(`⭐ ${TEAM[team]} nousi tasolle <b>${T.lvl}</b>!`, 4000);
+  const av = document.querySelector(`#tc${team} .avatar`); if (av) { av.classList.remove('lv'); void av.offsetWidth; av.classList.add('lv'); }
+  if (T.lvl === 2 && !T.cls) S.choiceQ.push(() => classVote(team));
+  if (T.lvl === 3) S.choiceQ.push(() => chest(team, true, 'Taso 3: valitse esine'));
+  if (T.lvl === 5) toast(`🔥 ${TEAM[team]}: huipentuma käytettävissä! <code>kyky</code>`, 5000);
+}
+function famReward(team, f) {
+  if (f === 'o') { addItem(team, (Math.random() < .3 ? RARE : COMMON)[rnd(5)], 'Onni-palkinto'); return; }
+  const [a, b] = FAM_REWARD[f];
+  S.choiceQ.push(() => itemChoice(team, [a, b], (f === 'v' ? 'Voima' : 'Taika') + '-palkinto: valitse esine'));
+}
+function addItem(team, key, why) {
+  const T = S.T[team], max = T.lvl >= 4 ? 4 : 3;
+  if (T.bag.length >= max) { toast(`${TEAM[team]}: reppu täynnä, ${ITEMS[key].n} jäi saamatta`); return; }
+  T.bag.push(key); toast(`🎒 ${TEAM[team]} sai: <b>${ITEMS[key].n}</b>${why ? ' (' + why + ')' : ''}`);
+  drawTeam(team);
+}
+function chest(team, rare, title) {
+  const pool = shuffle([...(rare ? RARE : Math.random() < .25 ? RARE : COMMON)]);
+  const opts = [pool[0], pool.find(x => x !== pool[0])];
+  S.choiceQ.push(() => itemChoice(team, opts, title || 'Arkku: valitse esine', rejected => {
+    const opp = S.T[team ^ 1]; if (opp.cls === 'varas' && opp.lvl >= 2 && !title) addItem(team ^ 1, rejected, 'Näppärä');
+  }));
+}
+function barDrink(team) {
+  const opp = [...new Set(S.teams[team ^ 1])];
+  if (opp.length === 1) { addDrink(opp[0], 'baaritiski'); return; }
+  S.choiceQ.push(() => openChoice({
+    title: '🍺 Baaritiski: kuka vastustajista juo?', sub: `${esc(pname(curPlayer()))} valitsee`, voters: [curPlayer()], sec: 10,
+    opts: opp.map(u => ({ l: pname(u), d: 'juo huikan' })), done: i => addDrink(opp[i], 'baaritiski')
+  }));
+}
+function itemChoice(team, opts, title, after) {
+  openChoice({
+    title: `${MARK[team]} ${title}`, sub: `${TEAM[team]} valitsee (${S.teams[team].map(u => esc(pname(u))).join(', ')})`, voters: S.teams[team], sec: 10,
+    opts: opts.map(k => ({ l: ITEMS[k].n, d: ITEMS[k].d })), done: i => { addItem(team, opts[i]); after && after(opts[i ^ 1]); }
+  });
+}
+function classVote(team) {
+  openChoice({
+    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], sec: 15,
+    opts: CLASS_KEYS.map(k => ({ l: CLASSES[k].ic + ' ' + CLASSES[k].n, d: CLASSES[k].d + ': ' + CLASSES[k].ab[0].d })),
+    done: i => { S.T[team].cls = CLASS_KEYS[i]; toast(`${CLASSES[CLASS_KEYS[i]].ic} ${TEAM[team]} on nyt <b>${CLASSES[CLASS_KEYS[i]].n}</b>!`, 4000); drawTeam(team); }
+  });
+}
+
+/* ---------- valinnat (numerot vuorottelevat) ---------- */
+function openChoice(c) {
+  S.flip ^= 1; const base = S.flip ? 1 : (c.opts.length > 2 ? 5 : 3);
+  c.nums = c.opts.map((_, i) => base + i); c.votes = new Map(); c.end = performance.now() + c.sec * 1000; c.id = (S.choiceId = (S.choiceId || 0) + 1);
+  S.choice = c; S.pausedLeft = S.turnEnd - performance.now(); drawChoice(); choiceTick(c.id);
+}
+function choiceVote(user, n) {
+  const c = S.choice; const i = c.nums.indexOf(n); if (i < 0) return false;
+  if (c.voters && !c.voters.includes(user)) return false;
+  if (c.exclude && c.exclude.includes(user)) return false;
+  c.votes.set(user, i); drawChoice();
+  if (c.voters && c.voters.length && c.voters.every(v => c.votes.has(v))) closeChoice();
+  return true;
+}
+function choiceTick(id) {
+  const c = S.choice; if (!c || c.id !== id) return;
+  const left = (c.end - performance.now()) / 1000; setRing($('chRing'), left, c.sec);
+  if (left <= 0) return closeChoice();
+  requestAnimationFrame(() => choiceTick(id));
+}
+function closeChoice() {
+  const c = S.choice; if (!c) return;
+  const cnt = c.opts.map(() => 0); c.votes.forEach(i => cnt[i]++);
+  const max = Math.max(...cnt); let win;
+  if (max === 0) win = c.def ?? rnd(c.opts.length);
+  else { const tops = cnt.map((v, i) => v === max ? i : -1).filter(i => i >= 0); const cv = c.votes.get(curPlayer()); win = tops.length > 1 && tops.includes(cv) ? cv : tops[rnd(tops.length)]; }
+  S.choice = null; $('choice').classList.add('hidden');
+  S.turnEnd = performance.now() + Math.max(3000, S.pausedLeft || 0);
+  c.done(win); drawAll();
+  const next = S.afterChoices; if (S.choiceQ.length) S.choiceQ.shift()(); else if (next) { S.afterChoices = null; next(); }
+}
+function runChoices(then) { if (S.ended) return; if (S.choiceQ.length) { S.afterChoices = then; S.choiceQ.shift()(); } else then(); }
+function drawChoice() {
+  const c = S.choice; if (!c) return; const cnt = c.opts.map(() => 0); c.votes.forEach(i => cnt[i]++);
+  $('choice').classList.remove('hidden');
+  $('choice').innerHTML = `<h2>${c.title}</h2><div class="sub">${c.sub || ''} Kirjoita numero chattiin.</div>
+    <div class="opts">${c.opts.map((o, i) => `<div class="opt"><div class="n">${c.nums[i]}</div><div class="l">${esc(o.l)}</div><div class="d">${esc(o.d || '')}</div><div class="v">${cnt[i] ? cnt[i] + ' ääni' + (cnt[i] > 1 ? 'ä' : '') : ''}</div></div>`).join('')}</div>${ringHtml(c.sec)}`;
+  $('choice').querySelector('.ring').id = 'chRing';
+}
+
+/* ---------- tapahtumat (katsojat äänestävät) ---------- */
+const EVENTS = [
+  { l: 'Meteori', d: 'räjähdys satunnaiseen kohtaan (kaikki merkit)', f: () => { const k = rnd(N * N); for (const q of area3(k)) { if (q.kind !== 'rock' && !protectedP(q, 'event')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } } sfx.boom(); toast('☄️ Meteori iski kohtaan ' + cname(k)); } },
+  { l: 'Arkkusade', d: '3 tyhjää ruutua muuttuu arkuiksi', f: () => { const e = shuffle(S.pieces.filter(p => p.kind === 'one' && isEmpty(p) && p.e !== 'Ar')).slice(0, 3); e.forEach(p => { p.e = 'Ar'; flash(p, 'fx'); }); buildBoard(); toast('🎁 Arkkusade!'); } },
+  { l: 'Sumu', d: 'lauta pimenee 2 vuoroksi, vain viimeisimmän siirron ympäristö näkyy', f: () => { S.fog = S.turnNo + 2; toast('🌫️ Sumu laskeutuu'); } },
+  { l: 'Kultakuume', d: 'pienet ruudut antavat 2 XP:tä 4 vuoron ajan', f: () => { S.effects.gold = S.turnNo + 4; toast('💰 Kultakuume!'); } },
+  { l: 'Vaihtokauppa', d: 'tiimit vaihtavat yhden satunnaisen esineen', f: () => { const [a, b] = S.T; if (a.bag.length && b.bag.length) { const i = rnd(a.bag.length), j = rnd(b.bag.length); [a.bag[i], b.bag[j]] = [b.bag[j], a.bag[i]]; toast('🔄 Vaihtokauppa tehty'); } else toast('🔄 Vaihtokauppa: jommaltakummalta puuttuu esineet'); } },
+  { l: 'Pikakierros', d: 'vuoroaika 8 s seuraavat 4 vuoroa', f: () => { S.effects.fast = S.turnNo + 4; toast('⏱️ Pikakierros!'); } },
+  { l: 'Rauha', d: 'ei tapahdu mitään', f: () => toast('🕊️ Rauha') }
+];
+function queueEvent() {
+  const ev = shuffle([...EVENTS]).slice(0, 4);
+  S.choiceQ.push(() => openChoice({
+    title: '🎲 Chat päättää: mitä tapahtuu?', sub: 'Katsojat äänestävät, pelaajat eivät.', exclude: [...S.teams[0], ...S.teams[1]], sec: 10,
+    opts: ev.map(e => ({ l: e.l, d: e.d })), def: ev.findIndex(e => e.l === 'Rauha'), done: i => { (ev[i] || ev[0]).f(); }
+  }));
+}
+function cheer(user, t) {
+  if (S.phase !== 'play' || inMatch(user)) return;
+  const last = S.cheers.get(user); const slot = Math.floor(S.turnNo / EVENT_EVERY); if (last === slot) return; S.cheers.set(user, slot);
+  const T = S.T[t], behind = T.xp < S.T[t ^ 1].xp; T.cheer += behind ? 2 : 1;
+  if (T.cheer >= 6) { T.cheer = 0; addItem(t, (Math.random() < .3 ? RARE : COMMON)[rnd(5)], 'chatin tsemppi'); }
+  drawTeam(t);
+}
+
+/* ---------- esineiden käyttö ---------- */
+function useItem(T, key, ar) {
+  const i = T.bag.indexOf(key); if (i < 0) return feed(`${TEAM[T.t]}: repussa ei ole esinettä ${ITEMS[key].n}.`);
+  const team = T.t, opp = team ^ 1, it = ITEMS[key];
+  const tgt = ar[0] ? P(ar[0].k) : null;
+  const ok = (() => {
+    switch (key) {
+      case 'pommi': if (!tgt) return false; if (mirrorBlock(opp)) return true; for (const q of area3(ar[0].k)) if (q.kind !== 'rock' && !protectedP(q, 'item')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } sfx.boom(); return true;
+      case 'tupla': { if (ar.length < 2) return false; const [a, b] = ar; const pa = P(a.k), pb = P(b.k); if (!pa || !pb || pa === pb || !isEmpty(pa) || !isEmpty(pb)) return false; T.bag.splice(i, 1); doMove(a.k, a.q, { noEnd: 1 }); if (S.ended) return 'done'; doMove(b.k, b.q); return 'done'; }
+      case 'varasta': if (!tgt) return false; if (mirrorBlock(opp)) return true; return convertMark(tgt, team, 'item');
+      case 'kilpi': if (!tgt) return false; for (const q of area3(ar[0].k)) if ((q.kind === 'split' ? q.q.includes(team + 1) : q.owner === team + 1)) { q.shUntil = S.turnNo + 8; flash(q, 'fx'); } return true;
+      case 'kivi': return tgt ? makeRock(tgt) : false;
+      case 'tyonna': return ar.length >= 2 && moveOwn(team, ar[0].k, ar[1].k);
+      case 'jaadyta': if (mirrorBlock(opp)) return true; S.T[opp].skip = 1; return true;
+      case 'peili': T.mirror = 1; return true;
+      case 'aika': S.turnEnd += 10000; S.turnSec += 10; return true;
+    }
+  })();
+  if (ok === 'done') return;
+  if (!ok) return feed(`${it.n}: kirjoita esim. <b>${it.u}</b> (kohde ei kelpaa).`);
+  T.bag.splice(T.bag.indexOf(key), 1); toast(`🎒 ${esc(pname(curPlayer()))} käytti: <b>${it.n}</b>`); drawAll();
+  if (checkWin()) return;
+  if (!it.free) endTurn();
+}
+function moveOwn(team, from, to) {
+  const a = P(from), b = P(to); if (!a || !b || a.kind !== 'one' || b.kind !== 'one' || a.owner !== team + 1 || !isEmpty(b)) return false;
+  const ax = from % N, ay = Math.floor(from / N), bx = to % N, by = Math.floor(to / N); if (Math.max(Math.abs(ax - bx), Math.abs(ay - by)) !== 1) return false;
+  b.owner = a.owner; b.shield = a.shield; a.owner = 0; a.shield = 0; flash(b, 'fx'); return true;
+}
+function arch(T, ar) {
+  if (T.cls !== 'rakentaja' || T.lvl < 4) return feed('Siirto vaatii Rakentajan tason 4 (Arkkitehti).');
+  if (T.archUsed === S.turnNo) return feed('Arkkitehti on jo käytetty tällä vuorolla.');
+  if (ar.length < 2 || !moveOwn(T.t, ar[0].k, ar[1].k)) return feed('Arkkitehti: kirjoita esim. <b>siirra c4 c5</b> (oma merkki viereiseen tyhjään).');
+  T.archUsed = S.turnNo; drawAll(); checkWin();
+}
+
+/* ---------- kyvyt ---------- */
+function activeAbility(T) {
+  if (!T.cls) return null; const ab = CLASSES[T.cls].ab;
+  if (T.lvl >= 5 && !T.used.ult) return { a: ab[3], i: 3 };
+  for (let i = Math.min(T.lvl, 4) - 2; i >= 0; i--) if (!ab[i].p && !ab[i].once) return { a: ab[i], i };
+  return null;
+}
+function useAbility(T, ar) {
+  if (!T.cls) return feed('Hahmolla ei ole vielä kykyä (taso 2).');
+  const team = T.t, opp = team ^ 1, ab = CLASSES[T.cls].ab;
+  // huipentuma, jos käytettävissä ja kohteiden määrä sopii; muuten tavallinen kyky
+  const ultOk = T.lvl >= 5 && !T.used.ult;
+  const want = { ritari: 0, velho: 3, varas: 2, rakentaja: 2 }[T.cls];
+  let use = null;
+  if (ultOk && (T.cls === 'ritari' ? ar.length === 0 : ar.length >= want)) use = 3;
+  else { const reg = { ritari: 1, velho: 0, varas: 1, rakentaja: T.lvl >= 3 && ar.length >= 2 ? 1 : 0 }[T.cls]; if (T.lvl >= reg + 2) use = reg; }
+  if (use == null) return feed('Kyky ei ole vielä käytössä.');
+  const a = ab[use]; const key = 'a' + use;
+  if (use < 3 && (T.cd[key] || 0) > 0) return feed(`${a.n} latautuu vielä ${T.cd[key]} vuoroa.`);
+  const tg = n => ar[n] ? P(ar[n].k) : null;
+  let ok = false, free = !!a.free;
+  if (T.cls === 'ritari') {
+    if (use === 1) ok = tg(0) ? makeRock(tg(0)) : false;
+    if (use === 3) { const lm = S.lastMove; if (lm && lm.team === opp) { lm.pieces.forEach(id => { const p = S.pieces[id]; if (p.kind === 'split') p.q = p.q.map(v => v === opp + 1 ? 0 : v); else if (p.owner === opp + 1) p.owner = 0; flash(p, 'boom'); }); ok = true; S.lastMove = null; } }
+  } else if (T.cls === 'velho') {
+    if (use === 0) { const p = tg(0); if (p) { if (mirrorBlock(opp)) ok = true; else if (removeMark(p, team, 'ability')) { ok = true; sfx.boom(); if (T.lvl >= 3) { const n = bestTarget(oppMarks(neighbors(p), team), team); if (n) removeMark(n, team, 'ability'); } } } }
+    if (use === 3) { if (mirrorBlock(opp)) ok = true; else { ar.slice(0, 3).forEach(c => area3(c.k).forEach(q => removeMark(q, team, 'ability'))); sfx.boom(); ok = true; } }
+  } else if (T.cls === 'varas') {
+    if (use === 1) { const p = tg(0); if (p) { if (mirrorBlock(opp)) ok = true; else ok = convertMark(p, team, 'ability'); } if (T.lvl >= 4) free = true; }
+    if (use === 3) { if (mirrorBlock(opp)) ok = true; else { let c = 0; ar.slice(0, 2).forEach(x => { if (convertMark(P(x.k), team, 'ability', true)) c++; }); ok = c > 0; } }
+  } else if (T.cls === 'rakentaja') {
+    if (use === 0) ok = tg(0) ? makeRock(tg(0)) : false;
+    if (use === 1) { const a1 = tg(0), b1 = tg(1); if (a1 && b1 && a1 !== b1 && a1.kind === 'one' && b1.kind === 'one' && isEmpty(a1) && isEmpty(b1)) { (S.userPortals ??= []).push({ team, a: a1.id, b: b1.id }); a1.uport = b1.uport = team + 1; ok = true; } }
+    if (use === 3 && ar.length >= 2) { const [s, e] = ar; const sx = s.k % N, sy = Math.floor(s.k / N), ex = e.k % N, ey = Math.floor(e.k / N); const dx = Math.sign(ex - sx), dy = Math.sign(ey - sy), len = Math.max(Math.abs(ex - sx), Math.abs(ey - sy)) + 1; if ((dx === 0 || dy === 0 || Math.abs(ex - sx) === Math.abs(ey - sy)) && len <= 6) { for (let i = 0; i < len; i++) { const p = pieceAt(sx + dx * i, sy + dy * i); if (p) makeRock(p); } ok = true; } }
+  }
+  if (!ok) return feed(`${a.n}: kirjoita esim. <b>${a.u}</b> (kohde ei kelpaa).`);
+  if (use === 3) T.used.ult = 1; else T.cd[key] = a.cd;
+  toast(`${CLASSES[T.cls].ic} ${esc(pname(curPlayer()))}: <b>${a.n}</b>!`, 3500); drawAll();
+  if (checkWin()) return;
+  if (!free) endTurn();
+}
+
+/* ---------- historia (ajan kelaus käyttää viimeisintä siirtoa) ---------- */
+function snapshot() { /* kevyt: viimeisin siirto tallennetaan S.lastMove:en */ }
+
+/* ---------- piirto ---------- */
+function buildBoard() {
+  const b = $('board'); let h = '<div class="lb"></div>';
+  for (let x = 0; x < N; x++) h += `<div class="lb" id="cx${x}">${COLS[x].toUpperCase()}</div>`;
+  for (let y = 0; y < N; y++) { h += `<div class="lb" id="ry${y}">${y + 1}</div>`; for (let x = 0; x < N; x++) h += `<div class="c" id="c${y * N + x}"></div>`; }
+  b.innerHTML = h; drawBoard();
+}
+function drawBoard() {
+  const fogOn = S.fog > S.turnNo && S.lastMove; $('board').classList.toggle('fog', !!fogOn);
+  let vis = null; if (fogOn) { const k = S.pieces[S.lastMove.pieces[0]].cells[0], x0 = k % N, y0 = Math.floor(k / N); vis = (x, y) => Math.abs(x - x0) <= 3 && Math.abs(y - y0) <= 3; }
+  for (let k = 0; k < N * N; k++) {
+    const el = $('c' + k), p = P(k), x = k % N, y = Math.floor(k / N); if (!el || !p) continue;
+    const cls = ['c']; let h = '';
+    if (p.kind === 'rock') cls.push('rock');
+    else if (p.kind === 'split') {
+      cls.push('split'); h = p.q.map((o, i) => `<div class="q f${FX[p.e[i]].f}${o ? ' o' + o : ''}">${o ? MARK[o - 1] : p.e[i]}</div>`).join('');
+      const o = ownerCell(k); if (o) cls.push('o' + o);
+    } else {
+      if (p.kind === 'big') { cls.push('big'); const has = (xx, yy) => xx >= 0 && yy >= 0 && xx < N && yy < N && S.cellP[yy * N + xx] === p.id; if (!has(x, y - 1)) cls.push('bt'); if (!has(x, y + 1)) cls.push('bb'); if (!has(x - 1, y)) cls.push('bl'); if (!has(x + 1, y)) cls.push('br'); }
+      const main = p.cells[0] === k || (p.kind === 'big' && p.cells.length === 3 && p.cells[1] === k);
+      const showIc = p.kind === 'big' ? (p.cells.length === 3 ? p.cells[1] === k : p.cells[0] === k) : true;
+      if (p.owner) { cls.push('o' + p.owner); h = `<div class="mk">${MARK[p.owner - 1]}</div>`; }
+      else if (p.e && showIc) { const fx = FX[p.e]; h = `<div class="ic ${fx.s} f${fx.f}">${p.e}</div>` + (fx.dir ? `<div class="dir" style="color:var(--${fx.f === 'v' ? 'red' : 'blue'})">${ARROW[p.d]}</div>` : ''); }
+      if (p.shield || (p.shUntil || 0) > S.turnNo) cls.push('sh');
+      if (p.e === 'Po' || p.uport) cls.push('portal');
+      const r = S.reserved && S.reserved.get(p.id); if (r && r.until > S.turnNo && !p.owner) cls.push('res' + r.team);
+      void main;
+    }
+    if (S.line && S.line.includes(k)) cls.push('win');
+    if (S.lastMove && S.lastMove.pieces.includes(p.id)) cls.push('last');
+    if (vis && vis(x, y)) cls.push('vis');
+    if (el.dataset.f) { cls.push(el.dataset.f); }
+    el.className = cls.join(' '); el.innerHTML = h;
+  }
+}
+function flash(p, c) { if (c === 'last') return; for (const k of p.cells) { const el = $('c' + k); if (el) { el.dataset.f = c; setTimeout(() => { delete el.dataset.f; el.classList.remove(c); }, 800); } } }
+function markLast(p) { for (let i = 0; i < N; i++) { $('cx' + i)?.classList.remove('hot'); $('ry' + i)?.classList.remove('hot'); } const k = p.cells[0]; $('cx' + (k % N))?.classList.add('hot'); $('ry' + Math.floor(k / N))?.classList.add('hot'); }
+function drawTeam(t) {
+  const T = S.T[t]; if (!T) return; const el = $('tc' + t); const turn = curTeam() === t && !S.ended;
+  el.classList.toggle('turn', turn);
+  const C = T.cls ? CLASSES[T.cls] : null;
+  const fam = Object.entries(T.fam).sort((a, b) => b[1] - a[1])[0];
+  const next = T.lvl < 5 ? LEVELS[T.lvl] : null, prev = LEVELS[T.lvl - 1];
+  const pct = next ? Math.min(100, (T.xp - prev) / (next - prev) * 100) : 100;
+  const plist = [...new Set(S.teams[t])].map(u => { const now = curPlayer() === u && turn; const w = S.warn.get(u) || 0; return `<div class="plr${now ? ' now' : ''}">${esc(pname(u))}${S.juomat.get(u) ? ` <small>🍺 ${esc(S.juomat.get(u))}</small>` : ''}${w ? ` <small>⚠ ${w}/${MAX_WARN}</small>` : ''}${now ? ringHtml(S.turnSec || 15) : ''}</div>`; }).join('');
+  let abil = '';
+  if (C) abil = C.ab.map((a, i) => { const lv = i + 2, have = T.lvl >= lv; const cd = T.cd['a' + i] || 0; const st = !have ? 'lock' : a.once ? (T.used.ult ? 'cd' : 'rdy') : a.p ? '' : cd ? 'cd' : 'rdy';
+    return `<div class="${st}"><b>T${lv} ${a.n}</b>${a.u && have ? ` <code>${a.u}</code>` : ''}${cd && have ? ` · latautuu ${cd}` : ''}<br>${a.d}</div>`; }).join('');
+  else abil = `<div>Taso 2 (${LEVELS[1]} XP): tiimi valitsee luokan: 🛡️ Ritari, 🧙 Velho, 🦹 Varas tai 🧱 Rakentaja.</div>`;
+  el.innerHTML = `<div class="thead"><div class="mk">${MARK[t]}</div><div><div class="tn">${TEAM[t]}</div><div class="cls">${C ? C.ic + ' ' + C.n : 'Ei luokkaa vielä'}</div></div></div>
+    <div class="hero"><div class="avatar" data-f="${fam[1] ? fam[0] : ''}">${C ? C.ic : '🙂'}</div><div class="lvl">Taso <b>${T.lvl}</b> · ${T.xp} XP${next ? ' / ' + next : ' (max)'}<div class="xpbar"><i style="width:${pct}%"></i></div>
+    <div class="fams"><span class="v">Voima ${T.fam.v}</span><span class="t">Taika ${T.fam.t}</span><span class="o">Onni ${T.fam.o}</span></div></div></div>
+    <div class="plrs">${plist}</div>
+    <div class="sec">Reppu${T.mirror ? ' · 🪞 peili päällä' : ''}</div><div class="bag">${T.bag.length ? T.bag.map(k => `<span title="${ITEMS[k].d}">${ITEMS[k].n} <code>${ITEMS[k].u}</code></span>`).join('') : '<span class="empty">Tyhjä</span>'}</div>
+    <div class="sec">Kyvyt</div><div class="abil">${abil}</div>
+    <div class="sec">Chatin tsemppi <code style="color:var(--gold)">!tsemppaa ${t + 1}</code></div><div class="cheer"><i style="width:${T.cheer / 6 * 100}%"></i></div>`;
+}
+function drawAll() {
+  if (!S.T) return; drawBoard(); drawTeam(0); drawTeam(1);
+  const t = curTeam();
+  if (!S.ended) $('banner').innerHTML = `Vuorossa <span class="t${t}">${MARK[t]} ${esc(pname(curPlayer()))}</span> (${TEAM[t]})`;
+  $('rules').innerHTML = `Voittoon <b>5 suoraan</b> (vaaka, pysty tai vino) · siirtoja ${S.moves} · tapahtuma ${EVENT_EVERY - S.turnNo % EVENT_EVERY} vuoron päästä`;
+}
+
+/* ---------- juomat ---------- */
+function addDrink(u, why) {
+  S.matchDrinks.push({ id: u, name: pname(u), why });
+  const pop = $('drinkPop'); pop.innerHTML = `🍺 <b>${esc(pname(u))}</b> juo huikan! <small style="font-weight:700;color:var(--mute)">(${esc(why)})</small><br><span style="font-size:.6em">Kirjoita <code>!juotu</code></span>`;
+  pop.classList.remove('hidden'); pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = '';
+  clearTimeout(addDrink.t); addDrink.t = setTimeout(() => pop.classList.add('hidden'), 4000);
+  S.drinkers.push({ id: u, name: pname(u), why, done: false, t0: performance.now() });
+  S.drinks[pname(u)] = (S.drinks[pname(u)] || 0) + 1; record([{ name: pname(u), p: 0, d: 1, a: 0 }]);
+}
+const fastest = { name: '', f: Infinity };
+function drank(user, name) {
+  const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
+  d.done = true; const f = Math.round((performance.now() - (d.t0 || S.drinkStart)) / 100) / 10; sfx.drink();
+  const rec = recordKip(d.name, f);
+  if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }
+  toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${f.toFixed(1)} s:ssa`);
+  if (S.phase === 'result') drawDrinkers();
+}
+
+/* ---------- matsin loppu ---------- */
+function finish(wt, how) {
+  S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; $('choice').classList.add('hidden');
+  sfx.win(); drawAll();
+  $('banner').innerHTML = `<span class="t${wt}">${MARK[wt]} ${TEAM[wt]}</span> voitti (${esc(how)})!`;
+  later(() => toResult(wt, how), 3500);
+}
+function toResult(wt, how) {
+  S.phase = 'result'; show('result'); nextBtn('Seuraava matsi');
+  const win = [...new Set(S.teams[wt])], lose = [...new Set(S.teams[wt ^ 1])];
+  $('winner').innerHTML = `<small>Matsin voittaja · ${esc(how)}</small>${MARK[wt]} ${TEAM[wt]}: ${win.map(u => esc(pname(u))).join(' & ')}`;
+  win.forEach(u => recordWin(pname(u)));
+  const rows = [];
+  const startIdx = S.drinkers.length;
+  lose.forEach(u => addDrinkQuiet(u, 'hävisi matsin'));
+  const right = [], wrong = [];
+  S.bets.forEach((b, u) => { const ok = b.pick === wt; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok && $('setBetDrink').checked) addDrinkQuiet(u, 'veikkasi väärin'); });
+  record(rows);
+  S.resultDrinkers = S.drinkers.slice(startIdx).concat(S.drinkers.slice(0, startIdx).filter(d => !d.done));
+  S.drinkStart = performance.now();
+  $('rInfo').innerHTML = (S.bets.size ? `Oikein veikkasi <b>${right.length}/${S.bets.size}</b>${right.length ? ': ' + right.map(esc).join(', ') : ''}. ` : '') + `Hahmot: ${S.T.map((T, i) => `${TEAM[i]} taso ${T.lvl}${T.cls ? ' ' + CLASSES[T.cls].n : ''}`).join(', ')}. Voittajat jatkavat, häviäjät jonon perälle.`;
+  drawDrinkers(true);
+  // voittajat jäävät, häviäjät jonon perälle ja jonosta uudet
+  const lt = wt ^ 1; const out = S.teams[lt]; S.teams[lt] = []; S.queue[lt].push(...out); fillFromQueue();
+}
+function addDrinkQuiet(u, why) { S.drinkers.push({ id: u, name: pname(u), why, done: false, t0: performance.now() }); S.drinks[pname(u)] = (S.drinks[pname(u)] || 0) + 1; record([{ name: pname(u), p: 0, d: 1, a: 0 }]); }
+function drawDrinkers(anim) {
+  const list = S.resultDrinkers || [];
+  $('dlist').innerHTML = list.length ? list.map((d, i) => { const dr = S.juomat.get(d.id); return `<span class="dr${d.done ? ' done' : ''}" style="${anim ? `animation-delay:${i * .12}s` : 'animation:none'}">${esc(d.name)}${dr ? ` <small>🍺 ${esc(dr)}</small>` : ''} <small>${esc(d.why)}</small></span>`; }).join('') : '<span style="color:var(--mute)">Ei juojia.</span>';
+}
+
+/* ---------- loppu ---------- */
+function toEnd() {
+  S.phase = 'end'; show('end'); nextBtn('Uusi ilta');
+  const bets = [...S.betStats.values()].filter(b => b.c).sort((a, b) => b.c - a.c || a.a - b.a).slice(0, 5);
+  const drinks = Object.entries(S.drinks).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const c = db()[chKey()] || {}, wins = Object.entries(c.games?.[GAME_ID]?.wins || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const fast = Object.entries(c.all || {}).filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f).slice(0, 5);
+  const tonight = Object.entries(S.wins).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
+  $('endGrid').innerHTML =
+    `<div class="card"><h3>Illan voittajat</h3>${list(tonight, ([n, v]) => `<li>${esc(n)} <b>${v}</b></li>`, '–')}<h3 style="margin-top:14px">Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${b.c}/${b.a}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
+    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${v}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fastest.f.toFixed(1)} s</p>` : ''}</div>` +
+    `<div class="card"><h3>Kaikkien aikojen voitot</h3>${list(wins, ([n, v]) => `<li>${esc(n)} <b>${v}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${v.f.toFixed(1)} s</b></li>`, '')}` : ''}</div>`;
+}
+function resetNight() { clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = {}; S.betStats = new Map(); S.game = {}; S.wins = {}; S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
+
+/* ---------- juontaja ---------- */
+function advance() {
+  switch (S.phase) {
+    case 'lobby': fillFromQueue(); if (S.teams[0].length && S.teams[1].length) toBet(); break;
+    case 'result': toLobby(); break;
+    case 'end': resetNight(); break;
+  }
+}
+$('next').onclick = advance;
+$('endNight').onclick = () => { if (['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd(); };
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
+  if ((e.key === 'l' || e.key === 'L') && ['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd();
+});
+if (TEST) window.MR = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, P, cname, curPlayer, curTeam, FX, closeChoice, toEnd };
+})();
+</script>
+</body>
+</html>
