@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Juomapelit</title>
-<meta name="claude:search" content="Juomapelien alkuvalikko: valitse pelimuoto: Biisivisa, Wiki-visa tai Ristinolla. Twitch-chat vastaa, väärin vastanneet siirtyvät baaripöytään.">
+<meta name="claude:search" content="Juomapelien alkuvalikko: valitse pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti. Twitch-chat vastaa, väärin vastanneet siirtyvät baaripöytään.">
 <link rel="preload" as="image" href="kuvat/wiki/aloitus.webp">
 <style>
 /* Alkuvalikko (Ilari 2026-12-18): valitaan pelimuoto. Sama tumma neon-tyyli ja kuvat kuin peleissä. */
@@ -15,15 +15,17 @@ body{font-family:var(--font);color:var(--ink);background:#05080f;min-height:100v
 .scene{position:fixed;inset:0;z-index:0;background:url("kuvat/wiki/aloitus.webp") center 40%/cover no-repeat;filter:saturate(1.1);transform:scale(1.04);animation:drift 30s ease-in-out infinite alternate}
 .scene:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 55% at 50% 35%,rgba(5,8,15,.25),rgba(5,8,15,.82) 70%),linear-gradient(180deg,rgba(5,8,15,.55),rgba(5,8,15,.35) 30%,rgba(5,8,15,.92))}
 @keyframes drift{to{transform:scale(1.09) translate(-1%,-1%)}}
-main{position:relative;z-index:1;flex:1;width:min(1480px,100%);margin:0 auto;padding:clamp(20px,4vh,48px) clamp(16px,3vw,40px) 28px;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
+main{position:relative;z-index:1;flex:1;width:min(1800px,100%);margin:0 auto;padding:clamp(20px,4vh,48px) clamp(16px,3vw,40px) 28px;display:flex;flex-direction:column;gap:clamp(16px,3vh,32px)}
 header{text-align:center}
 .kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--cy)}
 h1{margin:.15em 0 .1em;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(44px,7.4vw,104px);background:linear-gradient(100deg,#fff 30%,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
 header p{margin:0 auto;max-width:640px;color:#d7e1f2;font-size:clamp(15px,1.5vw,19px);text-shadow:0 2px 10px #000}
-.games{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
+.games{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
 .game{--a:var(--pink);--b:var(--cy);position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:clamp(18px,2.4vw,30px);border-radius:22px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(18,24,42,.86),rgba(8,12,24,.9));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(8px);overflow:hidden;outline:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;animation:up .7s cubic-bezier(.2,.8,.2,1) both}
 .game.wiki{--a:var(--gold);--b:var(--cy);animation-delay:.12s}
 .game.ttt{--a:var(--cy);--b:var(--pu);animation-delay:.24s}
+.game.maze{--a:var(--pu);--b:var(--pink);animation-delay:.36s}
+.game.maze .art img{animation:spin 40s linear infinite}
 .game.ttt .art svg{width:100%;height:100%;filter:drop-shadow(0 12px 28px rgba(0,0,0,.6));animation:bob 4s ease-in-out infinite alternate}
 .game:before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 34%,transparent),transparent 65%);opacity:.55;transition:opacity .3s}
 .game:hover,.game:focus-visible,.game.sel{transform:translateY(-6px);border-color:color-mix(in srgb,var(--a) 70%,transparent);box-shadow:0 30px 70px rgba(0,0,0,.6),0 0 0 1px color-mix(in srgb,var(--a) 60%,transparent),0 0 46px color-mix(in srgb,var(--a) 30%,transparent)}
@@ -53,6 +55,8 @@ header p{margin:0 auto;max-width:640px;color:#d7e1f2;font-size:clamp(15px,1.5vw,
 footer{position:relative;z-index:1;text-align:center;padding:0 16px 18px;color:var(--mute);font-size:12.5px}
 footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe7f4}
 @media (max-width:900px){.how{grid-template-columns:1fr}.how li{padding:10px 14px}}
+@media (min-width:1151px){.games .art{width:clamp(60px,5.6vw,112px)}.games .name h2{font-size:clamp(22px,2.15vw,40px)}.games .game{padding:clamp(14px,1.5vw,28px)}.games .top{gap:clamp(8px,1vw,20px)}.games .go{font-size:clamp(14px,1.15vw,20px);padding:12px 14px}}
+@media (max-width:1150px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1000px){.games{grid-template-columns:1fr}}
 @media (max-width:700px){.games{grid-template-columns:1fr}.art{width:84px}.desc{font-size:14px}}
 @media (max-height:760px) and (min-width:701px){main{gap:14px;padding-top:16px}h1{font-size:clamp(40px,6vw,72px)}.art{width:clamp(80px,9vw,112px)}.how li{padding:9px 14px}}
@@ -104,6 +108,18 @@ footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1p
       </div>
       <span class="go">Pelaa ristinollaa <span><kbd>3</kbd> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
     </a>
+    <a class="game maze" href="labyrintti.html" data-k="4">
+      <span class="last" hidden>Viimeksi pelattu</span>
+      <div class="top">
+        <div class="art"><img src="kuvat/labyrintti/labyrintti-ikoni.webp" alt=""></div>
+        <div class="name"><small>Pelimuoto 4</small><h2>Labyrintti</h2></div>
+      </div>
+      <div>
+        <p class="desc">Joka kierros uusi generoitu kartta ja neljä reittiä, joista vain yksi on oikea. Aikaa on 15 sekuntia, joten kaikkea ei ehdi tarkistaa.</p>
+        <ul class="chips" style="margin-top:12px"><li>12 kierrostyyppiä</li><li>8 teemaa</li><li>Sumu ja portaalit</li></ul>
+      </div>
+      <span class="go">Pelaa Labyrinttia <span><kbd>4</kbd> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></span>
+    </a>
   </section>
   <ul class="how" aria-label="Näin pelaat">
     <li><b>1</b><span><strong>Valitse peli</strong> ja Twitch-kanava, jonka chattiin yhdistetään.</span></li>
@@ -111,7 +127,7 @@ footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1p
     <li><b>3</b><span><strong>Väärin vastanneet juovat</strong>: oma juoma valitaan chatissa komennolla <code>!juoma</code>.</span></li>
   </ul>
 </main>
-<footer>Näppäimet: <kbd>1</kbd> Biisivisa · <kbd>2</kbd> Wiki-visa · <kbd>3</kbd> Ristinolla · <kbd>←</kbd> <kbd>→</kbd> ja <kbd>Enter</kbd>. Pelin sisältä pääset aina takaisin tänne vasemman yläkulman Valikko-napista. Kanava, juomat ja <code>!juoma</code>-valinnat säilyvät, kun vaihdat peliä.</footer>
+<footer>Näppäimet: <kbd>1</kbd> Biisivisa · <kbd>2</kbd> Wiki-visa · <kbd>3</kbd> Ristinolla · <kbd>4</kbd> Labyrintti · <kbd>←</kbd> <kbd>→</kbd> ja <kbd>Enter</kbd>. Pelin sisältä pääset aina takaisin tänne vasemman yläkulman Valikko-napista. Kanava, juomat ja <code>!juoma</code>-valinnat säilyvät, kun vaihdat peliä.</footer>
 <script>
 (() => {
   const cards = [...document.querySelectorAll('.game')], KEY = 'joma_viimeisin_peli';

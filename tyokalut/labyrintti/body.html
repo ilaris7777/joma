@@ -1,0 +1,86 @@
+<div id="top">
+  <a href="index.html" id="menuBtn" title="Takaisin alkuvalikkoon: vaihda peliä, juomat pysyvät muistissa">← Valikko</a>
+  <span class="t">Labyrintti</span>
+  <span id="roundTag"></span>
+  <span class="sp"></span>
+  <span id="status">Ei yhdistetty</span>
+  <input id="vol" type="range" min="0" max="100" value="70" title="Äänenvoimakkuus">
+</div>
+
+<section id="connect" class="stage">
+  <div class="kick" style="margin-top:3vh">Pelimuoto 4</div>
+  <h1 class="big">Labyrintti</h1>
+  <p class="lead">Joka kierroksella syntyy uusi kartta ja neljä reittiä. Vain yksi on oikea, ja aikaa on 15 sekuntia. Väärin vastanneet juovat.</p>
+  <div class="card">
+    <input id="channel" placeholder="Twitch-kanavan nimi" autocomplete="off" spellcheck="false">
+    <div class="streams" id="streamers"></div>
+    <div class="set"><label><input type="checkbox" id="setMiss" checked> Myös ne juovat, jotka eivät ehdi vastata</label></div>
+    <button class="btn" id="go" style="justify-content:center">Yhdistä chattiin <kbd>Enter</kbd></button>
+  </div>
+</section>
+
+<section id="lobby" class="stage hidden">
+  <div class="kick">15 kierrosta · 15 sekuntia · neljä reittiä</div>
+  <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)"><img src="kuvat/labyrintti/labyrintti-ikoni.webp" alt="" style="height:1.1em;vertical-align:-.22em;margin-right:.18em">Labyrintti</h1>
+  <div class="lobbyGrid">
+    <div class="card how">
+      <h2>Näin pelataan</h2>
+      <ol class="steps">
+        <li><span>Ruudulle syntyy <b>uusi kartta</b> ja kysymys, esimerkiksi mikä reitti pääsee maaliin tai mikä on nopein.</span></li>
+        <li><span>Aikaa on <b>15 sekuntia</b>. Vastaa chattiin kirjaimella <b>a, b, c</b> tai <b>d</b>. Kaikkea ei ehdi tarkistaa, joten joskus on pakko arvata.</span></li>
+        <li><span>Peli näyttää jokaisen reitin vuorotellen ja paljastaa <b>oikean vastauksen</b>.</span></li>
+        <li><span><b>Väärin vastanneet juovat</b>, ja niin juovat myös mukana olleet, jotka eivät ehtineet vastata. Viimeinen kierros on tuplafinaali.</span></li>
+      </ol>
+      <h2>Kierrostyypit</h2>
+      <div class="types" id="typeChips"></div>
+      <p class="hint">Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia ja 10–15 lähes mahdottomia. Teema ja kartan muoto arvotaan.</p>
+    </div>
+    <div class="card help">
+      <h2>Chat-komennot</h2>
+      <table>
+        <tr><td>a b c d</td><td>Vastaus. Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
+        <tr><td>!juoma …</td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
+        <tr><td>!juotu</td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
+        <tr><td>!sumu</td><td>Sabotaasi kerran pelissä: kun kolme katsojaa kirjoittaa tämän, seuraava kartta peittyy sumuun.</td></tr>
+      </table>
+      <h2>Paikalla chatissa</h2>
+      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>
+      <div id="lobbyTop" class="board" style="padding:0"></div>
+    </div>
+  </div>
+</section>
+
+<section id="play" class="stage hidden">
+  <div class="phead">
+    <div class="q"><div class="kick" id="kick"></div><h2 id="question"></h2><div id="rule"></div></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div>
+  </div>
+  <div class="pbody">
+    <div id="cvWrap"><canvas id="cv"></canvas><div id="flash"></div><div id="intro" class="out"></div></div>
+    <aside>
+      <div class="fmt"><h3>Vastaa chattiin</h3><div class="keys" id="keys"></div><p id="fmtNote"></p></div>
+      <div id="votes"><h3><span id="vTitle">Vastanneet</span><b id="vCount">0</b></h3><div id="vlist"></div><div id="groups" class="hidden" style="display:flex;flex-direction:column;gap:6px"></div></div>
+      <div id="verdict" class="hidden"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="bar" class="stage hidden">
+  <div class="barHead"><div class="kick" id="barKick" style="color:var(--gold)"></div><h2 id="barTitle"></h2><p id="barSub"></p></div>
+  <div id="clock" class="hidden">0,0 s</div>
+  <div id="count"></div>
+  <div id="allok" class="hidden"><div><h1 class="big">Kaikki oikein!</h1><p style="font-size:22px;color:#ffe7b8;font-weight:700">Kukaan ei juo tällä kierroksella.</p></div></div>
+  <div id="seats"></div>
+  <div id="feed"></div>
+  <div id="sabo" class="hidden"></div>
+</section>
+
+<section id="end" class="stage hidden">
+  <div class="kick">Peli päättyi · Erityismaininnat</div>
+  <h1 class="big" style="font-size:clamp(34px,4.4vw,64px)" id="endTitle">Labyrintti selvitetty</h1>
+  <div class="endGrid" id="awards"></div>
+  <div class="boards" id="boards"></div>
+</section>
+
+<button class="btn hidden" id="next"><span>Seuraava</span> <kbd>Välilyönti</kbd><i class="auto"></i></button>
+<div id="toast"></div>

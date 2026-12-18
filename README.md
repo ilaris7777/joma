@@ -4,9 +4,9 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 ## Alkuvalikko
 
-`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa tai Ristinolla (näppäimet 1–3). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti (näppäimet 1–4). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
-Peliä vaihdettaessa viimeksi käytetty Twitch-kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa ja Megaruksissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on tiedostossa `joma-yhteinen.js`.
+Peliä vaihdettaessa viimeksi käytetty Twitch-kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on tiedostossa `joma-yhteinen.js`.
 
 ## Biisivisa
 
@@ -103,6 +103,21 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
 - Asetuksissa siirtoaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
 
+## Labyrintti
+
+`labyrintti.html` (https://ilaris7777.github.io/joma/labyrintti.html). 15 kierrosta, joka kierroksella uusi arvottu kartta, neljä reittiä A–D ja aina 15 sekuntia vastausaikaa. Vain yksi reitti on oikea. Aika ei riitä tarkistamiseen, joten välillä on pakko arvata.
+
+- **Kierrostyypit (12):** Umpikuja (mikä pääsee maaliin), Nopein reitti, Kilpajuoksu (eri nopeudet), Ansat, Keräily, Yksisuuntaiset, Siirtyvät seinät, Sumu, Avain ja ovi, Portaalit, Langat ja Käännetty reitti.
+- **Kartat:** ruudukko, kuusikulmiot tai ympyrä, seininä tai putkina. Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia, 10–15 lähes mahdottomia. Viimeinen kierros on tuplafinaali.
+- **Teemat (8):** neon, baari, viemäri, avaruus, joulu, ruutuvihko, farao ja sienimetsä. Teema arvotaan ja vaihtuu kahden kierroksen välein.
+- **Vastaaminen:** `a`–`d` tai numero. Numerot vuorottelevat (parittomilla kierroksilla 1–4, parillisilla 5–8), koska Twitch estää saman viestin kahdesti. Juontaja vastaa omassa chatissaan kuten muut.
+- **Ratkaisu:** jokainen reitti näytetään vuorotellen, ja matka, aika tai saalis näkyy reitin vieressä, kun sillä on merkitystä.
+- **Juominen:** väärin vastanneet juovat, samoin mukana olleet, jotka eivät ehtineet vastata. Juontaja saa bonusjuoman, jos on itse oikeassa ja alle viidesosa katsojista osui. Juomapöydässä `!juotu` kuittaa, ja `!juoma lonkero` valitsee oman juoman (yhteinen kaikille peleille).
+- **Chatin sabotaasi:** kun kolme katsojaa kirjoittaa `!sumu`, seuraava kartta peittyy sumuun (kerran pelissä). Jos kaksi kierrosta peräkkäin menee huonosti, peli poistaa yhden väärän reitin kesken kierroksen.
+- **Juontaja:** välilyönti etenee. Pisteet 100 + nopeusbonus, Labyrintin tietäjälista on oma, juomatilastot yhteiset.
+
+Lähteet ovat kansiossa `tyokalut/labyrintti/`: `lab_gen.js` (karttageneraattorit), `lab_game.js`, `lab.css`, `body.html` ja `build.py`, joka kokoaa `labyrintti.html`:n (aja repon juuressa `python3 tyokalut/labyrintti/build.py`; juomien tunnistus kopioidaan `biisivisa.html`:stä ja kansion `kuvat/labyrintti/` kuvat otetaan mukaan nimen perusteella). `node gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa kartassa on täsmälleen yksi oikea vastaus. Testi: `labyrintti.html?testi` (window.LB.chat; lisäksi `nopea`, `tyyppi`, `teema`, `taso`, `muoto`).
+
 ## Molemmissa peleissä
 
 - Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja äänenvoimakkuussäädin, joka säätää kaikkia pelin ääniä yhdessä (biisit, efektit, biitti, Nirmon puhe). Sama säädin on myös pelinäkymän yläkulmassa.
@@ -113,6 +128,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
 - `ristinolla.html` – Ristinolla, Turnaus-tila ja tilavalinta
 - `megaruksi.html` – Ristinollan Megaruksi-tila
+- `labyrintti.html` – Labyrintti yhtenä tiedostona (kuvat kansiossa `kuvat/labyrintti/`)
 - `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
