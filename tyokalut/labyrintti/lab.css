@@ -179,3 +179,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #hostPick b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#06101c;font-weight:900}
 #hostPick.pop{animation:pop .3s both}
 #hostPick .o0{background:#42f3ff}#hostPick .o1{background:#ff72be}#hostPick .o2{background:#ffc94a}#hostPick .o3{background:#aa83ff}
+/* juomapöytä = joma-baari.js (bare): täyttää osion, otsikko pysyy päällä */
+#seats{inset:0;bottom:0;padding:0;display:block;pointer-events:none}
+#seats .jb{position:absolute;inset:0;--jb-bottom:clamp(54px,9vh,110px)}
+#bar .barHead,#count,#clock,#feed,#sabo,#allok{z-index:3}

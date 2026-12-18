@@ -162,8 +162,13 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .endGrid .empty{color:var(--mute);font-size:14px}
 @media (max-width:900px){.lobbyGrid{grid-template-columns:1fr}.endGrid{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.pubHost{flex:1;min-height:340px;width:min(1500px,100%);display:flex}
+.pubHost .jb{flex:1}
+@media(max-height:860px){.pubHost{margin-bottom:58px}}
+#drinkPop img{height:1.9em;vertical-align:-.55em;margin-right:.3em;filter:drop-shadow(0 4px 8px #000)}
 </style>
 <script src="joma-yhteinen.js"></script>
+<script src="joma-baari.js"></script>
 </head>
 <body>
 <div id="top">
@@ -246,10 +251,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 <section id="result" class="stage hidden">
   <div class="winner" id="winner"></div>
   <div class="warns" id="rWarn"></div>
-  <div class="card drinkBox">
-    <h2>Juomaan! Kirjoita <code>!juotu</code>, kun lasi on tyhjä</h2>
-    <div id="dlist"></div>
-  </div>
+  <div class="pubHost" id="pubHost"></div>
 </section>
 
 <section id="end" class="stage hidden">
@@ -608,15 +610,28 @@ function toResult(w, l, how) {
   S.drinkStart = performance.now(); drawDrinkers(true);
 }
 function outList() { const o = S.order.filter(u => S.players.get(u).out).map(u => esc(pname(u))); return o.length ? `<span class="out">Pudonneet varoituksilla: ${o.join(', ')}</span>` : ''; }
-function drawDrinkers(anim) {
-  $('dlist').innerHTML = S.drinkers.map((d, i) => { const dr = S.juomat.get(d.id); return `<span class="dr${d.done ? ' done' : ''}" style="${anim ? `animation-delay:${i * .12}s` : 'animation:none'}">${esc(d.name)}${dr ? ` <small>🍺 ${esc(dr)}</small>` : ''} <small>${esc(d.why)}</small></span>`; }).join('');
+/* kuvallinen baaripöytä (joma-baari.js): sama kuin Biisivisassa, omat !juoma-juomat lasissa */
+let pub = null;
+function pubPeople(list) {
+  const P = S.juomat.all();
+  return list.map(d => { const host = !!S.channel && d.id === S.channel;
+    return { id: d.id, name: d.name, why: d.why, done: d.done, f: d.f, host, token: host ? '★' : /veikka/.test(d.why) ? '?' : '✗', tokBg: /veikka/.test(d.why) ? '' : 'linear-gradient(130deg,#ff9aa8,#ff3b5c)',
+      drink: S.juomat.get(d.id) || (host ? P.__host?.d || '' : '') }; });
 }
+function drawDrinkers(anim) {
+  const list = S.drinkers;
+  pub ??= JomaBaari.create($('pubHost'), { line: 'Ristinollaturnaus', title: 'Juomaan!', sub: 'Kirjoita <code>!juotu</code> chattiin, kun lasi on tyhjä' });
+  const people = pubPeople(list);
+  pub.text({ line: 'Ristinollaturnaus · kierros ' + ((S.cur?.r ?? 0) + 1), title: people.length ? 'Juomaan!' : 'Kukaan ei juo', sub: people.length ? 'Kirjoita <code>!juotu</code> chattiin, kun lasi on tyhjä' : 'Tällä kertaa kaikki selvisivät kuivin suin.' });
+  if (anim) pub.set(people, { round: (S.cur?.r || 0) * 7 + (S.cur?.i || 0) }); else pub.update(people);
+}
+
 const fastest = { name: '', f: Infinity };
 function drank(user, name) {
   if (S.phase !== 'result') return;
   const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
   if (performance.now() - S.drinkStart < 2000) return; // kuittaus vasta juomisen alettua: alle 2 s on kirjoitettu ennen tätä vaihetta
-  d.done = true; const f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
+  d.done = true; const f = Math.round((performance.now() - S.drinkStart) / 100) / 10; d.f = f; sfx.drink();
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }
   toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${f.toFixed(1)} s:ssa`);
@@ -658,7 +673,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
 });
-if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect };
+if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, toResult };
 /* Valikkonappi (Ilari 2026-12-18): kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
   JomaNav.busy = () => ['play', 'bet', 'bracket', 'result'].includes(S.phase);

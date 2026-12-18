@@ -656,17 +656,13 @@ function verdict() {
 }
 
 /* ---------- juomapöytä ---------- */
-function seatDrink(list) { // oma !juoma ensin, muille peli kiertää juomia
-  try { const t = BiisiSeats.plan(list.map(d => ({ name: d.name, id: d.user, drinkName: Picks.find(d.user)?.d })), 99, S.round)[0] || []; list.forEach((d, i) => { d.tuple = t[i]?.drink; d.dname = t[i]?.drinkName; }); } catch {}
-  list.forEach(d => { d.tuple ??= ['03-Keskiolut', 'Vaalea lager', 1, .018]; d.dname ??= d.tuple[1]; });
-}
+/* kuvallinen baaripöytä: sama Baari-70-pöytä kuin Biisivisassa (joma-baari.js); oma !juoma lasissa, muille kiertävät juomat */
+let pub = null;
 function drawSeats(anim) {
-  const D = S.drinkers; seatDrink(D);
-  $('seats').classList.toggle('many', D.length > 12);
-  $('seats').innerHTML = D.map((d, i) => `<div class="seat${d.host ? ' host' : ''}${d.done ? ' done' : ''}" style="${anim ? `animation-delay:${i * 90 / SP}ms` : 'animation:none'}">
-    <div class="glass"><img src="baari/${encodeURI(d.tuple[0])}.webp" alt="" style="height:${Math.round(clamp(d.tuple[2], .5, 1.25) / 1.25 * 100)}%">
-      <span class="tok" style="background:${d.pick >= 0 ? OPT[d.pick] : '#7b869c'}">${d.pick >= 0 ? LET[d.pick] : '⏱'}</span>${d.n > 1 ? `<span class="x2">×${d.n}${d.bonus ? ' 🎁' : ''}</span>` : ''}</div>
-    <div class="plate"><b>${d.host ? '👑 ' : ''}${esc(d.name)}</b><small>${d.done ? '✓ ' + fi(d.f) + ' s' : esc(d.dname)}</small></div></div>`).join('');
+  pub ??= JomaBaari.create($('seats'), { bare: true });
+  const people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
+    token: d.pick >= 0 ? LET[d.pick] : '⏱', tokBg: d.pick >= 0 ? OPT[d.pick] : '#7b869c', drink: Picks.find(d.user)?.d || '' }));
+  if (anim) pub.set(people, { round: S.round }); else pub.update(people);
 }
 function feed(html, rec) { const d = document.createElement('div'); if (rec) d.className = 'rec'; d.innerHTML = html; $('feed').append(d); while ($('feed').children.length > 5) $('feed').firstChild.remove(); }
 function toBar() {
@@ -730,7 +726,7 @@ addEventListener('keydown', e => {
   }
 });
 function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
-if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES };
+if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES, toBar };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
   JomaNav.busy = () => !['connect', 'lobby', 'end'].includes(S.phase);
