@@ -2685,7 +2685,8 @@ async function landscape(output){
   const noName = new Set((() => { try { return JSON.parse(localStorage.getItem(NONAME_KEY) || '[]').map(k => String(k).toLowerCase()); } catch { return []; } })());
   const named = p => ![p.id, p.u].some(k => k != null && noName.has(String(k).toLowerCase())); // !nimi pois -esto, kirjainkoosta riippumatta
   const inGame = () => !$('game').classList.contains('hidden');
-  const active = () => !PREFS.nirmoOff && (!!PREFS.nirmoPick || S.joined === 'nirmo');
+  const onNirmo = () => S.channel === 'nirmo' || S.joined === 'nirmo' || !!window.__nirmoTest; // vain kanavalla #nirmo
+  const active = () => onNirmo() && !PREFS.nirmoOff;
   const canSpeak = () => active() && inGame() && !QUIET.has(S.phase) && PREFS.nirmoTalk !== false;
 
   /* repliikit: sekoitettu pussi per tyyppi, muistetaan selaimessa, joten sama lause tulee vasta kun kaikki on käytetty */
@@ -2885,15 +2886,14 @@ async function landscape(output){
     const b = document.createElement('button'); b.className = 'info nirmo'; b.id = 'nirmoCard'; b.type = 'button';
     b.innerHTML = '<img src="nirmo/kasvo.webp" alt=""><span><small>Suomeksi puhuva AI-juontaja</small><b>Nirmo <em id="nirmoState"></em></b></span><i class="nsw" aria-hidden="true"></i>';
     fc.append(b);
-    b.onclick = () => { PREFS.nirmoPick = !PREFS.nirmoPick; if (PREFS.nirmoPick) PREFS.nirmoOff = false; savePrefs(); sync(); if (active()) { hello(); check(true); } };
+    b.onclick = () => { PREFS.nirmoOff = !PREFS.nirmoOff; savePrefs(); sync(); if (active()) { hello(); check(true); } };
     const help = document.querySelector('.chathelp');
     if (help) { const r = document.createElement('div'); r.className = 'ch-r nm-help'; r.innerHTML = '<code>!nimi pois</code><span>Nirmo ei sano nimeäsi baaripöydässä (!nimi päälle palauttaa)</span>'; help.append(r); }
     const done = $('setDone');
     if (done) {
       const box = document.createElement('div'); box.className = 'pcol pnirmo';
       box.innerHTML = '<h3><img src="nirmo/kasvo.webp" alt="">Nirmo AI</h3><div class="ngrid">'
-        + '<label>Nirmo mukana <input type="checkbox" id="nPick" role="switch"></label>'
-        + '<label>Nirmo pois (myös kanavalla #nirmo) <input type="checkbox" id="nOff" role="switch"></label>'
+        + '<label>Nirmo pois <input type="checkbox" id="nOff" role="switch"></label>'
         + '<label>Peliselostus <input type="checkbox" id="nTalk" role="switch"></label>'
         + '<label>Kuittaukset nimellä <input type="checkbox" id="nNames" role="switch"></label>'
         + '<label>Mykistä ääni (M) <input type="checkbox" id="nMute" role="switch"></label>'
@@ -2901,12 +2901,12 @@ async function landscape(output){
         + '<label>Äänenvoimakkuus <input type="range" id="nVol" min="0" max="100" step="5"></label>'
         + '</div><p class="mute" id="nStat">Ääni: tarkistetaan…</p><button type="button" id="nTest">Kokeile Nirmon ääntä</button>';
       done.before(box);
-      const P = { nPick: 'nirmoPick', nOff: 'nirmoOff', nTalk: 'nirmoTalk', nNames: 'nirmoNames', nMute: 'nirmoMute', nSide: 'nirmoSide', nVol: 'nirmoVol' };
+      const P = { nOff: 'nirmoOff', nTalk: 'nirmoTalk', nNames: 'nirmoNames', nMute: 'nirmoMute', nSide: 'nirmoSide', nVol: 'nirmoVol' };
       const def = { nirmoTalk: true, nirmoNames: true, nirmoSide: 'auto', nirmoVol: 85 };
       for (const [id, k] of Object.entries(P)) {
         const el = $(id), v = PREFS[k] ?? def[k];
         if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
-        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); if ((k === 'nirmoPick' || k === 'nirmoOff') && active()) check(true); });
+        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); if (k === 'nirmoOff' && active()) check(true); });
       }
       $('nTest').onclick = async () => { unlock(); const ok = await check(true); const s = ok ? line('welcome') : LINES.hello[0]; const buf = await audioFor(s); if (buf && !PREFS.nirmoMute) { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(); } $('nStat').textContent = (ok ? 'Ääni toimii ✓ ' : 'Puhepalvelu ei käynnissä – soitettiin ääninäyte. ') + '“' + s + '”'; };
       $('setBtn').addEventListener('click', () => { for (const [id, k] of Object.entries(P)) { const el = $(id), v = PREFS[k] ?? def[k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v); } if (active()) check(true); else $('nStat').textContent = 'Ääni tarkistetaan, kun Nirmo on mukana.'; });
@@ -2914,11 +2914,11 @@ async function landscape(output){
     sync();
   }
   function sync() {
-    const b = $('nirmoCard'); if (!b) return; const on = active();
+    const b = $('nirmoCard'); if (!b) return; const on = active(), here = onNirmo();
+    b.hidden = !here; document.querySelectorAll('.pnirmo').forEach(x => x.hidden = !here);
     b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
-    $('nirmoState').textContent = PREFS.nirmoOff ? '· pois' : on ? (S.joined === 'nirmo' && !PREFS.nirmoPick ? '· mukana (#nirmo)' : '· mukana') : '';
+    $('nirmoState').textContent = PREFS.nirmoOff ? '· pois' : on ? '· mukana' : '';
     document.querySelectorAll('.nm-help').forEach(r => r.hidden = !on);
-    const p = $('nPick'); if (p) p.checked = !!PREFS.nirmoPick;
   }
   setupUi(); setInterval(sync, 1000);
   return { active, gameStart, tip, newPlayers, result, table, finishGame, nameOpt, halt, mute, unlock, speechName, check, sync,
