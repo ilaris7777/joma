@@ -370,37 +370,90 @@ function spline(P, per) { // Catmull–Rom pisteiden läpi
   out.push(P[n - 1]); return out;
 }
 function genWires(o) {
-  const W = 16, H = 9, extra = [0, 1, 2][o.tier], N = 4 + extra, K = [3, 4, 4][o.tier];
-  const tan = pts => pts.map((p, i, a) => { const q = a[Math.min(a.length - 1, i + 1)], r = a[Math.max(0, i - 1)], l = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1; return [(q[0] - r[0]) / l, (q[1] - r[1]) / l]; });
-  // kaksi lankaa ei saa kulkea vierekkäin lähes samaan suuntaan: risteyksen pitää olla selvä
-  const clash = (A, ta, B, tb, same) => {
-    for (let a = 0; a < A.length; a += 2) for (let b = same ? a + 26 : 0; b < B.length; b += 2) {
-      if (Math.abs(A[a][0] - B[b][0]) > .2 || Math.abs(A[a][1] - B[b][1]) > .2) continue;
-      if (Math.abs(ta[a][0] * tb[b][1] - ta[a][1] * tb[b][0]) < .4) return true;
-    }
-    return false;
-  };
-  for (let t = 0; t < 30; t++) {
-    const xs = i => 1.3 + (W - 2.6) * i / (N - 1), perm = shuffle(range(N));
-    if (perm.some((p, i) => p === i)) continue;
-    const lab = shuffle(range(N)).slice(0, 4).sort((a, b) => a - b), wires = []; let fail = false;
-    for (let i = 0; i < N && !fail; i++) {
-      let done = false;
-      for (let u = 0; u < 300 && !done; u++) {
-        const x0 = xs(i), x1 = xs(perm[i]), P = [[x0, .9], [x0, 1.6]];
-        for (let k = 0; k < K; k++) P.push([between(1.6, W - 1.6), 2.2 + (H - 4.6) * (k + between(.1, .9)) / K + (o.tier ? between(-.7, .7) : 0)]);
-        P.push([x1, H - 1.7], [x1, H - 1]);
-        const pts = spline(P, 22), tg = tan(pts);
-        if (pts.some(p => p[0] < .5 || p[0] > W - .5 || p[1] < .7 || p[1] > H - .8)) continue;
-        if (clash(pts, tg, pts, tg, true) || wires.some(w => clash(pts, tg, w.pts, w.tg, false))) continue;
-        wires.push({ pts, tg, top: i, end: perm[i], label: lab.indexOf(i) }); done = true;
+  // Tiheä lankaverkko ruudukossa: langat kulkevat vaaka- ja pystyvetoina, kääntyvät pyöreästi ja risteävät vain kohtisuoraan,
+  // joten jokainen risteys on yksiselitteinen. N lankaa, joista neljä on A–D. Lamppuja on useita, mutta vain yksi niistä saa
+  // virtansa A–D-langasta: lampusta taaksepäin seuraaminen ei siis riitä yhdellä yrityksellä.
+  const W = 16, H = 9, t = o.tier, rows = [10, 13, 16][t], N = [6, 8, 9][t], LAMPS = [2, 3, 4][t], KMIN = [3, 4, 5][t], KMAX = [5, 6, 7][t], MINLEN = [30, 42, 56][t];
+  const cs = 6.35 / rows, cols = Math.floor(15.2 / cs), gx0 = (W - cols * cs) / 2, gy0 = 1.3, half = Math.floor(rows / 2), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+  const colOf = i => Math.min(cols - 2, Math.max(1, Math.round((i + .5) * cols / N - .5))), cx = c => gx0 + (c + .5) * cs, cy = r => gy0 + (r + .5) * cs;
+  const ends = new Set(range(N).map(colOf)), sockOf = new Map(range(N).map(i => [colOf(i), i])), mids = range(cols).filter(c => !ends.has(c)); // välivedot vain sarakkeissa, joissa ei ole langan päätä
+  for (let round = 0; round < 80; round++) {
+    let occ = new Uint8Array(cols * rows); // 0 tyhjä, 1 vaakaveto, 2 pystyveto, 3 täynnä (mutka tai risteys)
+    // jokaisen langan ensimmäinen mutka varataan etukäteen, jotta muiden vaakavedot eivät tuki lähtösarakkeita; pistorasia valitaan vasta kulun lopussa vapaista
+    const yTop = range(N).map(() => ri(half)), resv = new Int8Array(cols * rows).fill(-1), sockUsed = new Uint8Array(N);
+    for (let i = 0; i < N; i++) resv[yTop[i] * cols + colOf(i)] = i;
+    const wires = []; let fail = false;
+    for (const i of shuffle(range(N))) {
+      const c0 = colOf(i); let best = null, c1 = -1, sock = -1;
+      for (let u = 0; u < 80 && !best; u++) {
+        // ohjattu satunnaiskulku: vuorotellen vaaka- ja pystyveto, jokainen pysähdys vapaaseen ruutuun; lopuksi oman alamutkan kautta pistorasiaan
+        const y1 = yTop[i], w = occ.slice(), at = (c, r) => r * cols + c;
+        const pass = (c, r, hz) => resv[at(c, r)] < 0 && (w[at(c, r)] === 0 || w[at(c, r)] === (hz ? 2 : 1)), stop = (c, r) => resv[at(c, r)] < 0 && w[at(c, r)] === 0;
+        const mark = (c, r, hz) => { w[at(c, r)] = w[at(c, r)] === 0 ? (hz ? 1 : 2) : 3; };
+        let good = true; for (let r = 0; r < y1 && good; r++) { if (pass(c0, r, false)) mark(c0, r, false); else good = false; }
+        if (!good || w[at(c0, y1)] !== 0) continue; w[at(c0, y1)] = 3;
+        const endings = (x, y, len0) => { // kaikki tavat päättää sarakkeesta x: pystyveto riville yb, vaakaveto vapaan pistorasian sarakkeeseen ja alas
+          const out = [];
+          for (const dv of [1, -1]) for (let yb = y + dv; yb >= 0 && yb < rows; yb += dv) {
+            if (stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
+              if (ends.has(q) && stop(q, yb)) { const sI = sockOf.get(q); let can = !sockUsed[sI] && Math.abs(sI - i) >= 2 && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN; for (let b = yb + 1; b < rows && can; b++) can = pass(q, b, false); if (can) out.push([yb, q, sI]); }
+              if (!pass(q, yb, true)) break;
+            }
+            if (!pass(x, yb, false)) break;
+          }
+          return out;
+        };
+        const corners = [[c0, y1]]; let c = c0, r = y1, len = y1 + 1, hz = true, jogs = 0, fin = false;
+        for (let m = 0; m < 40 && good && !fin; m++) {
+          if (hz) {
+            const cands = []; for (const dir of [1, -1]) for (let x = c + dir; x >= 0 && x < cols; x += dir) { if (stop(x, r) && !ends.has(x)) cands.push(x); if (!pass(x, r, true)) break; }
+            if (!cands.length) { good = false; break; }
+            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55)) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
+            const end = endable.length ? pick(endable) : null, far = cands.filter(x => Math.abs(x - c) >= cols / 3), x = end ? end[0] : pick(far.length && rnd() < .5 ? far : cands), dir = Math.sign(x - c);
+            for (let q = c + dir; q !== x; q += dir) mark(q, r, true); w[at(x, r)] = 3; len += Math.abs(x - c); c = x; corners.push([c, r]); jogs++; hz = false;
+            if (end) { corners.push([c, end[1][0]], [end[1][1], end[1][0]]); c1 = end[1][1]; sock = end[1][2]; fin = true; }
+          } else {
+            if (jogs >= KMAX + 2) { good = false; break; }
+            const cands = []; for (const dir of [1, -1]) for (let y = r + dir; y >= 0 && y < rows; y += dir) { if (stop(c, y)) cands.push(y); if (!pass(c, y, false)) break; }
+            if (!cands.length) { good = false; break; }
+            const y = pick(cands), dir = Math.sign(y - r);
+            for (let q = r + dir; q !== y; q += dir) mark(c, q, false); w[at(c, y)] = 3; len += Math.abs(y - r); r = y; corners.push([c, r]); hz = true;
+          }
+        }
+        if (!good || !fin) continue;
+        // kuljetaan reitti ruutu kerrallaan ja tarkistetaan varaukset
+        const tmp = occ.slice(), states = []; let d = 1, ci = 0, ok = true; c = c0; r = 0;
+        for (let guard = 0; guard < 2000 && ok; guard++) {
+          const cell = r * cols + c; let dout = d;
+          if (resv[cell] >= 0 && resv[cell] !== i) { ok = false; break; }
+          if (ci < corners.length && corners[ci][0] === c && corners[ci][1] === r) {
+            ci++; const nx = ci < corners.length ? corners[ci] : [c, rows];
+            dout = nx[0] > c ? 0 : nx[0] < c ? 2 : nx[1] > r ? 1 : 3;
+            if (dout === d || dout === (d + 2) % 4 || tmp[cell] !== 0) { ok = false; break; }
+            tmp[cell] = 3;
+          } else { const need = d % 2 ? 1 : 2; if (tmp[cell] === 0) tmp[cell] = d % 2 ? 2 : 1; else if (tmp[cell] === need) tmp[cell] = 3; else { ok = false; break; } }
+          states.push({ cell, din: d, dout }); d = dout; c += DX[d]; r += DY[d];
+          if (r >= rows) break; if (c < 0 || c >= cols || r < 0) { ok = false; break; }
+        }
+        if (!ok || ci < corners.length || states.length < MINLEN) continue;
+        occ = tmp; best = states; sockUsed[sock] = 1;
       }
-      if (!done) fail = true;
+      if (!best) { fail = true; break; }
+      // murtoviiva: pystyveto ylhäältä, ruudut (suora tai neljänneskaari), pystyveto alas
+      const h = cs / 2, pts = [[cx(c0), .9]];
+      for (const st of best) {
+        const c2 = st.cell % cols, r2 = (st.cell - c2) / cols, x = cx(c2), y = cy(r2), ein = [x - DX[st.din] * h, y - DY[st.din] * h], eout = [x + DX[st.dout] * h, y + DY[st.dout] * h];
+        if (st.din === st.dout) { pts.push(ein, [x, y]); continue; }
+        const kx = x - DX[st.din] * h + DX[st.dout] * h, ky = y - DY[st.din] * h + DY[st.dout] * h;
+        for (let a = 0; a < 7; a++) { const q = a / 7 * Math.PI / 2; pts.push([kx + (ein[0] - kx) * Math.cos(q) + (eout[0] - kx) * Math.sin(q), ky + (ein[1] - ky) * Math.cos(q) + (eout[1] - ky) * Math.sin(q)]); }
+      }
+      pts.push([cx(c1), gy0 + rows * cs], [cx(c1), H - 1]);
+      wires.push({ pts, top: i, end: sock, cells: best.length });
     }
     if (fail) continue;
-    wires.forEach(w => delete w.tg);
-    const c = ri(4), lamp = wires.find(w => w.label === c).end;
-    return { kind: 'wires', mode: 'wires', tier: o.tier, W, H, wires, sockets: range(N).map(i => ({ x: xs(i), lamp: i === lamp })), correct: c, anim: 'seq',
+    const lab = shuffle(range(N)).slice(0, 4).sort((a, b) => a - b); wires.sort((a, b) => a.top - b.top); wires.forEach(w => { w.label = lab.indexOf(w.top); });
+    const c = ri(4), lit = wires.find(w => w.label === c).end, extra = shuffle(wires.filter(w => w.label < 0)).slice(0, LAMPS - 1).map(w => w.end);
+    return { kind: 'wires', mode: 'wires', tier: t, W, H, cs, wires, sockets: range(N).map(i => ({ x: cx(colOf(i)), lamp: i === lit || extra.includes(i), lit: i === lit })), correct: c, anim: 'seq',
       routes: range(4).map(i => { const w = wires.find(w => w.label === i); return { pts: w.pts, ok: i === c }; }) };
   }
   return null;

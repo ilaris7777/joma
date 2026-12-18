@@ -183,6 +183,11 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #toast div{padding:8px 18px;border-radius:999px;background:rgba(5,8,15,.92);border:1px solid var(--cy);font-weight:800;font-size:15px;animation:up .35s both;white-space:nowrap}
 @media (max-width:1100px){.lobbyGrid{grid-template-columns:1fr}.endGrid{grid-template-columns:repeat(2,1fr)}.boards{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
+
+#hostPick{margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(255,201,74,.14);border:1px solid rgba(255,201,74,.45);color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
+#hostPick b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#06101c;font-weight:900}
+#hostPick.pop{animation:pop .3s both}
+#hostPick .o0{background:#42f3ff}#hostPick .o1{background:#ff72be}#hostPick .o2{background:#ffc94a}#hostPick .o3{background:#aa83ff}
 </style>
 </head>
 <body>
@@ -226,7 +231,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
     <div class="card help">
       <h2>Chat-komennot</h2>
       <table>
-        <tr><td>a b c d</td><td>Vastaus. Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
+        <tr><td>a b c d</td><td>Vastaus (juontaja voi myös painaa näppäimiä 1–4). Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
         <tr><td>!juoma …</td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
         <tr><td>!juotu</td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
         <tr><td>!sumu</td><td>Sabotaasi kerran pelissä: kun kolme katsojaa kirjoittaa tämän, seuraava kartta peittyy sumuun.</td></tr>
@@ -246,7 +251,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
   <div class="pbody">
     <div id="cvWrap"><canvas id="cv"></canvas><div id="flash"></div><div id="intro" class="out"></div></div>
     <aside>
-      <div class="fmt"><h3>Vastaa chattiin</h3><div class="keys" id="keys"></div><p id="fmtNote"></p></div>
+      <div class="fmt"><h3>Vastaa chattiin</h3><div class="keys" id="keys"></div><p id="fmtNote"></p><div id="hostPick" class="hidden"></div></div>
       <div id="votes"><h3><span id="vTitle">Vastanneet</span><b id="vCount">0</b></h3><div id="vlist"></div><div id="groups" class="hidden" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div id="verdict" class="hidden"></div>
     </aside>
@@ -1034,37 +1039,90 @@ function spline(P, per) { // Catmull–Rom pisteiden läpi
   out.push(P[n - 1]); return out;
 }
 function genWires(o) {
-  const W = 16, H = 9, extra = [0, 1, 2][o.tier], N = 4 + extra, K = [3, 4, 4][o.tier];
-  const tan = pts => pts.map((p, i, a) => { const q = a[Math.min(a.length - 1, i + 1)], r = a[Math.max(0, i - 1)], l = Math.hypot(q[0] - r[0], q[1] - r[1]) || 1; return [(q[0] - r[0]) / l, (q[1] - r[1]) / l]; });
-  // kaksi lankaa ei saa kulkea vierekkäin lähes samaan suuntaan: risteyksen pitää olla selvä
-  const clash = (A, ta, B, tb, same) => {
-    for (let a = 0; a < A.length; a += 2) for (let b = same ? a + 26 : 0; b < B.length; b += 2) {
-      if (Math.abs(A[a][0] - B[b][0]) > .2 || Math.abs(A[a][1] - B[b][1]) > .2) continue;
-      if (Math.abs(ta[a][0] * tb[b][1] - ta[a][1] * tb[b][0]) < .4) return true;
-    }
-    return false;
-  };
-  for (let t = 0; t < 30; t++) {
-    const xs = i => 1.3 + (W - 2.6) * i / (N - 1), perm = shuffle(range(N));
-    if (perm.some((p, i) => p === i)) continue;
-    const lab = shuffle(range(N)).slice(0, 4).sort((a, b) => a - b), wires = []; let fail = false;
-    for (let i = 0; i < N && !fail; i++) {
-      let done = false;
-      for (let u = 0; u < 300 && !done; u++) {
-        const x0 = xs(i), x1 = xs(perm[i]), P = [[x0, .9], [x0, 1.6]];
-        for (let k = 0; k < K; k++) P.push([between(1.6, W - 1.6), 2.2 + (H - 4.6) * (k + between(.1, .9)) / K + (o.tier ? between(-.7, .7) : 0)]);
-        P.push([x1, H - 1.7], [x1, H - 1]);
-        const pts = spline(P, 22), tg = tan(pts);
-        if (pts.some(p => p[0] < .5 || p[0] > W - .5 || p[1] < .7 || p[1] > H - .8)) continue;
-        if (clash(pts, tg, pts, tg, true) || wires.some(w => clash(pts, tg, w.pts, w.tg, false))) continue;
-        wires.push({ pts, tg, top: i, end: perm[i], label: lab.indexOf(i) }); done = true;
+  // Tiheä lankaverkko ruudukossa: langat kulkevat vaaka- ja pystyvetoina, kääntyvät pyöreästi ja risteävät vain kohtisuoraan,
+  // joten jokainen risteys on yksiselitteinen. N lankaa, joista neljä on A–D. Lamppuja on useita, mutta vain yksi niistä saa
+  // virtansa A–D-langasta: lampusta taaksepäin seuraaminen ei siis riitä yhdellä yrityksellä.
+  const W = 16, H = 9, t = o.tier, rows = [10, 13, 16][t], N = [6, 8, 9][t], LAMPS = [2, 3, 4][t], KMIN = [3, 4, 5][t], KMAX = [5, 6, 7][t], MINLEN = [30, 42, 56][t];
+  const cs = 6.35 / rows, cols = Math.floor(15.2 / cs), gx0 = (W - cols * cs) / 2, gy0 = 1.3, half = Math.floor(rows / 2), DX = [1, 0, -1, 0], DY = [0, 1, 0, -1];
+  const colOf = i => Math.min(cols - 2, Math.max(1, Math.round((i + .5) * cols / N - .5))), cx = c => gx0 + (c + .5) * cs, cy = r => gy0 + (r + .5) * cs;
+  const ends = new Set(range(N).map(colOf)), sockOf = new Map(range(N).map(i => [colOf(i), i])), mids = range(cols).filter(c => !ends.has(c)); // välivedot vain sarakkeissa, joissa ei ole langan päätä
+  for (let round = 0; round < 80; round++) {
+    let occ = new Uint8Array(cols * rows); // 0 tyhjä, 1 vaakaveto, 2 pystyveto, 3 täynnä (mutka tai risteys)
+    // jokaisen langan ensimmäinen mutka varataan etukäteen, jotta muiden vaakavedot eivät tuki lähtösarakkeita; pistorasia valitaan vasta kulun lopussa vapaista
+    const yTop = range(N).map(() => ri(half)), resv = new Int8Array(cols * rows).fill(-1), sockUsed = new Uint8Array(N);
+    for (let i = 0; i < N; i++) resv[yTop[i] * cols + colOf(i)] = i;
+    const wires = []; let fail = false;
+    for (const i of shuffle(range(N))) {
+      const c0 = colOf(i); let best = null, c1 = -1, sock = -1;
+      for (let u = 0; u < 80 && !best; u++) {
+        // ohjattu satunnaiskulku: vuorotellen vaaka- ja pystyveto, jokainen pysähdys vapaaseen ruutuun; lopuksi oman alamutkan kautta pistorasiaan
+        const y1 = yTop[i], w = occ.slice(), at = (c, r) => r * cols + c;
+        const pass = (c, r, hz) => resv[at(c, r)] < 0 && (w[at(c, r)] === 0 || w[at(c, r)] === (hz ? 2 : 1)), stop = (c, r) => resv[at(c, r)] < 0 && w[at(c, r)] === 0;
+        const mark = (c, r, hz) => { w[at(c, r)] = w[at(c, r)] === 0 ? (hz ? 1 : 2) : 3; };
+        let good = true; for (let r = 0; r < y1 && good; r++) { if (pass(c0, r, false)) mark(c0, r, false); else good = false; }
+        if (!good || w[at(c0, y1)] !== 0) continue; w[at(c0, y1)] = 3;
+        const endings = (x, y, len0) => { // kaikki tavat päättää sarakkeesta x: pystyveto riville yb, vaakaveto vapaan pistorasian sarakkeeseen ja alas
+          const out = [];
+          for (const dv of [1, -1]) for (let yb = y + dv; yb >= 0 && yb < rows; yb += dv) {
+            if (stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
+              if (ends.has(q) && stop(q, yb)) { const sI = sockOf.get(q); let can = !sockUsed[sI] && Math.abs(sI - i) >= 2 && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN; for (let b = yb + 1; b < rows && can; b++) can = pass(q, b, false); if (can) out.push([yb, q, sI]); }
+              if (!pass(q, yb, true)) break;
+            }
+            if (!pass(x, yb, false)) break;
+          }
+          return out;
+        };
+        const corners = [[c0, y1]]; let c = c0, r = y1, len = y1 + 1, hz = true, jogs = 0, fin = false;
+        for (let m = 0; m < 40 && good && !fin; m++) {
+          if (hz) {
+            const cands = []; for (const dir of [1, -1]) for (let x = c + dir; x >= 0 && x < cols; x += dir) { if (stop(x, r) && !ends.has(x)) cands.push(x); if (!pass(x, r, true)) break; }
+            if (!cands.length) { good = false; break; }
+            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55)) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
+            const end = endable.length ? pick(endable) : null, far = cands.filter(x => Math.abs(x - c) >= cols / 3), x = end ? end[0] : pick(far.length && rnd() < .5 ? far : cands), dir = Math.sign(x - c);
+            for (let q = c + dir; q !== x; q += dir) mark(q, r, true); w[at(x, r)] = 3; len += Math.abs(x - c); c = x; corners.push([c, r]); jogs++; hz = false;
+            if (end) { corners.push([c, end[1][0]], [end[1][1], end[1][0]]); c1 = end[1][1]; sock = end[1][2]; fin = true; }
+          } else {
+            if (jogs >= KMAX + 2) { good = false; break; }
+            const cands = []; for (const dir of [1, -1]) for (let y = r + dir; y >= 0 && y < rows; y += dir) { if (stop(c, y)) cands.push(y); if (!pass(c, y, false)) break; }
+            if (!cands.length) { good = false; break; }
+            const y = pick(cands), dir = Math.sign(y - r);
+            for (let q = r + dir; q !== y; q += dir) mark(c, q, false); w[at(c, y)] = 3; len += Math.abs(y - r); r = y; corners.push([c, r]); hz = true;
+          }
+        }
+        if (!good || !fin) continue;
+        // kuljetaan reitti ruutu kerrallaan ja tarkistetaan varaukset
+        const tmp = occ.slice(), states = []; let d = 1, ci = 0, ok = true; c = c0; r = 0;
+        for (let guard = 0; guard < 2000 && ok; guard++) {
+          const cell = r * cols + c; let dout = d;
+          if (resv[cell] >= 0 && resv[cell] !== i) { ok = false; break; }
+          if (ci < corners.length && corners[ci][0] === c && corners[ci][1] === r) {
+            ci++; const nx = ci < corners.length ? corners[ci] : [c, rows];
+            dout = nx[0] > c ? 0 : nx[0] < c ? 2 : nx[1] > r ? 1 : 3;
+            if (dout === d || dout === (d + 2) % 4 || tmp[cell] !== 0) { ok = false; break; }
+            tmp[cell] = 3;
+          } else { const need = d % 2 ? 1 : 2; if (tmp[cell] === 0) tmp[cell] = d % 2 ? 2 : 1; else if (tmp[cell] === need) tmp[cell] = 3; else { ok = false; break; } }
+          states.push({ cell, din: d, dout }); d = dout; c += DX[d]; r += DY[d];
+          if (r >= rows) break; if (c < 0 || c >= cols || r < 0) { ok = false; break; }
+        }
+        if (!ok || ci < corners.length || states.length < MINLEN) continue;
+        occ = tmp; best = states; sockUsed[sock] = 1;
       }
-      if (!done) fail = true;
+      if (!best) { fail = true; break; }
+      // murtoviiva: pystyveto ylhäältä, ruudut (suora tai neljänneskaari), pystyveto alas
+      const h = cs / 2, pts = [[cx(c0), .9]];
+      for (const st of best) {
+        const c2 = st.cell % cols, r2 = (st.cell - c2) / cols, x = cx(c2), y = cy(r2), ein = [x - DX[st.din] * h, y - DY[st.din] * h], eout = [x + DX[st.dout] * h, y + DY[st.dout] * h];
+        if (st.din === st.dout) { pts.push(ein, [x, y]); continue; }
+        const kx = x - DX[st.din] * h + DX[st.dout] * h, ky = y - DY[st.din] * h + DY[st.dout] * h;
+        for (let a = 0; a < 7; a++) { const q = a / 7 * Math.PI / 2; pts.push([kx + (ein[0] - kx) * Math.cos(q) + (eout[0] - kx) * Math.sin(q), ky + (ein[1] - ky) * Math.cos(q) + (eout[1] - ky) * Math.sin(q)]); }
+      }
+      pts.push([cx(c1), gy0 + rows * cs], [cx(c1), H - 1]);
+      wires.push({ pts, top: i, end: sock, cells: best.length });
     }
     if (fail) continue;
-    wires.forEach(w => delete w.tg);
-    const c = ri(4), lamp = wires.find(w => w.label === c).end;
-    return { kind: 'wires', mode: 'wires', tier: o.tier, W, H, wires, sockets: range(N).map(i => ({ x: xs(i), lamp: i === lamp })), correct: c, anim: 'seq',
+    const lab = shuffle(range(N)).slice(0, 4).sort((a, b) => a - b); wires.sort((a, b) => a.top - b.top); wires.forEach(w => { w.label = lab.indexOf(w.top); });
+    const c = ri(4), lit = wires.find(w => w.label === c).end, extra = shuffle(wires.filter(w => w.label < 0)).slice(0, LAMPS - 1).map(w => w.end);
+    return { kind: 'wires', mode: 'wires', tier: t, W, H, cs, wires, sockets: range(N).map(i => ({ x: cx(colOf(i)), lamp: i === lit || extra.includes(i), lit: i === lit })), correct: c, anim: 'seq',
       routes: range(4).map(i => { const w = wires.find(w => w.label === i); return { pts: w.pts, ok: i === c }; }) };
   }
   return null;
@@ -1135,7 +1193,7 @@ const TYPES = {
   fog: { n: 'Sumu', q: 'Mikä reitti pääsee maaliin?', r: () => 'Kartta on sumussa. Valokeilat näyttävät vain palan kerrallaan.' },
   keys: { n: 'Avain ja ovi', q: 'Mikä reitti saa ovet auki ja pääsee maaliin?', r: () => 'Ovi aukeaa vain <b>samanvärisellä avaimella</b>, ja avain pitää päästä hakemaan ennen ovea.' },
   portals: { n: 'Portaalit', q: 'Mihin maaliin seikkailija päätyy?', r: () => '<b>Samanlaiset portaalit</b> ovat yhteydessä toisiinsa. Seuraa seikkailijaa lähdöstä maaliin.' },
-  wires: { n: 'Langat', q: 'Mikä lanka johtaa lamppuun?', r: () => 'Langat kulkevat ristiin, mutta eivät haaraudu. Seuraa lankaa alusta loppuun.' },
+  wires: { n: 'Langat', q: 'Mikä lanka johtaa lamppuun?', r: () => 'Vain <b>yksi langoista A–D</b> päättyy lamppuun. Muut lamput saavat virtansa harmaista langoista. Risteyksessä lanka jatkaa suoraan.' },
   mirror: { n: 'Käännetty reitti', q: 'Mikä reitti on sama kuin malli?', r: () => 'Mallia on <b>käännetty</b>, mutta ei peilattu. Kolmessa muussa on virhe.' }
 };
 const EASY = ['reach', 'shortest', 'wires', 'traps', 'coins'], FINALS = ['race', 'keys', 'portals', 'shift'];
@@ -1302,6 +1360,9 @@ function onChat(user, name, text, uid) {
   if (/^!sumu\b/i.test(raw)) return sabotage(user, name);
   if (S.phase !== 'play') return;
   const p = parseAnswer(raw); if (p < 0) return;
+  answer(user, name, p);
+}
+function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä
   const first = !S.ans.has(user);
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - V.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, miss: 0, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, host: isHost(user) });
@@ -1376,7 +1437,7 @@ function nextRound() {
   $('question').textContent = ty.q; $('rule').innerHTML = ty.r({ trap: ico('ansa-' + R.themeId, th.trap), coin: ico('kerattava-' + R.themeId, th.coin), racer: RACER.map((e, k) => ico(RACEIMG[k], e)) });
   const nb = numBase();
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
-  $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Jos Twitch estää saman kirjaimen kahdesti, käytä numeroa. Viimeisin vastaus jää voimaan.';
+  $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Jos Twitch estää saman kirjaimen kahdesti, käytä numeroa. Viimeisin vastaus jää voimaan. Juontaja voi vastata myös näppäimillä 1–4.'; $('hostPick').classList.add('hidden');
   $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('verdict').classList.add('hidden'); $('ring').classList.add('off'); setRing(TIME);
   V.R = R; V.th = th; V.hide = true; V.rev = null; V.elim = -1; V.mark = [null, null, null, null]; V.val = ['', '', '', '']; V.fogA = R.fog ? 1 : 0; V.gatePh = 0; V.done = false;
@@ -1558,7 +1619,7 @@ function paintMaze(c) {
 function paintWires(c) {
   const R = V.R, th = V.th, sc = V.sc; c.lineCap = 'round'; c.lineJoin = 'round';
   c.fillStyle = th.light ? 'rgba(255,255,255,.5)' : 'rgba(0,0,0,.28)'; c.beginPath(); c.roundRect(X(.25), Y(.2), (R.W - .5) * sc, (R.H - .35) * sc, sc * .3); c.fill();
-  for (const pass of [0, 1]) for (const w of R.wires) { c.beginPath(); poly(c, w.pts); c.strokeStyle = pass ? th.wall : '#05080f'; c.lineWidth = sc * (pass ? .1 : .19); if (pass && th.glow) { c.shadowColor = th.glow; c.shadowBlur = sc * .12; } c.stroke(); c.shadowBlur = 0; }
+  for (const pass of [0, 1]) for (const w of R.wires) { c.beginPath(); poly(c, w.pts); c.strokeStyle = pass ? th.wall : '#05080f'; c.lineWidth = sc * (R.cs || .6) * (pass ? .17 : .34); if (pass && th.glow) { c.shadowColor = th.glow; c.shadowBlur = sc * .12; } c.stroke(); c.shadowBlur = 0; }
   R.wires.forEach(w => { if (w.label < 0) { c.beginPath(); c.arc(X(w.pts[0][0]), Y(.62), sc * .16, 0, 7); c.fillStyle = '#5b6680'; c.fill(); c.strokeStyle = '#05080f'; c.lineWidth = sc * .05; c.stroke(); } });
   R.sockets.forEach(s => {
     const x = X(s.x), y = Y(R.H - .62);
@@ -1640,7 +1701,7 @@ function revealFrame(c, now) {
       const o = V.mr.opt[it.i]; c.globalAlpha = .85; pathLine(c, o, R.truth[it.i], 'rgba(77,255,160,.55)', o.s * .12, p); c.globalAlpha = 1;
       if (done) { c.lineWidth = 4 * DPR; c.strokeStyle = it.ok ? '#4dffa0' : '#ff5a6e'; c.beginPath(); c.roundRect(o.x, o.y, o.s, o.s, o.s * .06); c.stroke(); }
     } else {
-      const d = it.L[it.L.length - 1] * p, w = R.mode === 'wires' ? sc * .16 : sc * (R.render === 'pipes' ? .3 : .3);
+      const d = it.L[it.L.length - 1] * p, w = R.mode === 'wires' ? sc * (R.cs || .6) * .3 : sc * (R.render === 'pipes' ? .3 : .3);
       c.globalAlpha = dim; c.lineCap = 'round'; c.lineJoin = 'round';
       for (const [color, lw, blur] of [['#05080f', w * 1.5, 0], [V.done && it.ok ? '#4dffa0' : col, w, sc * .5]]) {
         c.beginPath(); let pen = false, hx = it.pts[0][0], hy = it.pts[0][1];
@@ -1668,7 +1729,7 @@ function revealFrame(c, now) {
     }
     if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; it.ok ? sfx.ok() : sfx.bad(); } else if (it.hero) { V.mark[it.i] = 'ok'; sfx.ok(); } else sfx.pop(); }
   }
-  if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lamp), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
+  if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lit), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
   if (el >= rv.end && !V.done) { V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === R.correct ? 'ok' : 'bad'; sfx.win(); verdict(); }
 }
 function fogFrame(c, now) {
@@ -1679,6 +1740,41 @@ function fogFrame(c, now) {
   for (const l of V.lights) { const x = VW / 2 + w * .46 * Math.sin(t * l.wx + l.px), y = VH / 2 + h * .44 * Math.sin(t * l.wy + l.py), g = f.createRadialGradient(x, y, 0, x, y, rad); g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(.65, 'rgba(0,0,0,.95)'); g.addColorStop(1, 'rgba(0,0,0,0)'); f.fillStyle = g; f.beginPath(); f.arc(x, y, rad, 0, 7); f.fill(); }
   c.globalAlpha = V.fogA * .985; c.drawImage(V.fog, 0, 0); c.globalAlpha = 1;
   if (R.mode === 'maze' && R.goal >= 0) { c.globalAlpha = V.fogA; glyph(c, 'maali-' + R.themeId, V.th.goal, X(R.G.cx[R.goal]), Y(R.G.cy[R.goal]), V.sc * .8); c.globalAlpha = 1; }
+}
+function goalSpots() { // kohteet, joihin katse pitää saada heti kierroksen alussa
+  const R = V.R, sc = V.sc;
+  if (R.mode === 'maze') {
+    if (R.goal >= 0) return [{ x: X(R.G.cx[R.goal]), y: Y(R.G.cy[R.goal]), r: sc * .9, t: 'MAALI' }];
+    const h = (R.icons || []).find(i => i.t === 'hero'); return h ? [{ x: X(R.G.cx[h.cell]), y: Y(R.G.cy[h.cell]), r: sc * .95, t: '' }] : [];
+  }
+  if (R.mode === 'wires') return R.sockets.filter(s => s.lamp).map(s => ({ x: X(s.x), y: Y(R.H - .62), r: sc * .5, t: '' }));
+  return [];
+}
+function goalRing(c, x, y, r, w, a) {
+  c.globalAlpha = clamp(a, 0, 1); c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = 'rgba(5,8,15,.85)'; c.lineWidth = w * 1.9; c.stroke();
+  c.strokeStyle = '#ffd24a'; c.shadowColor = '#ffd24a'; c.shadowBlur = w * 2.5; c.lineWidth = w; c.stroke(); c.shadowBlur = 0; c.globalAlpha = 1;
+}
+function goalFrame(c, now) { // alussa renkaat supistuvat maaliin ja muu kartta himmenee hetkeksi, sen jälkeen maalin ympärillä sykkii rengas
+  if (S.phase !== 'play') return; const spots = goalSpots(); if (!spots.length) return;
+  const t = (now - V.t0) / 1000 * SP, sc = V.sc, far = Math.min(VW, VH) * .45;
+  c.save(); c.lineCap = 'round';
+  if (t < 1.3 && spots.length === 1) {
+    const s = spots[0], a = .58 * Math.min(1, (1.3 - t) / .45) * Math.min(1, t / .12), g = c.createRadialGradient(s.x, s.y, s.r * 1.6, s.x, s.y, s.r * 5.5);
+    g.addColorStop(0, 'rgba(3,5,10,0)'); g.addColorStop(1, `rgba(3,5,10,${a})`); c.fillStyle = g; c.fillRect(0, 0, VW, VH);
+  }
+  for (const s of spots) {
+    for (let j = 0; j < 3; j++) { const u = (t - j * .26) / .85; if (u <= 0 || u >= 1) continue; const e = 1 - Math.pow(1 - u, 3); goalRing(c, s.x, s.y, s.r + far * (1 - e), sc * (.09 + .1 * e), Math.min(1, u / .12) * (u > .85 ? (1 - u) / .15 : 1)); }
+    const on = clamp((t - .85) / .35, 0, 1);
+    if (on > 0) { goalRing(c, s.x, s.y, s.r * (1 + .07 * Math.sin(t * 5.5)), sc * .1, on); if (t > 1.5) { const p = (t - 1.5) % 2.2 / 2.2; goalRing(c, s.x, s.y, s.r * (1 + 1.4 * p), sc * .06, (1 - p) * .75); } }
+    if (s.t && t < 3.4) {
+      const a = Math.min(1, t / .2) * clamp((3.4 - t) / .5, 0, 1), pop = t < .35 ? 1 + .35 * (1 - t / .35) : 1, fs = Math.round(sc * .6 * pop);
+      c.font = `900 italic ${fs}px ${FONT}`; const w = c.measureText(s.t).width + fs * .9, h = fs * 1.45;
+      let y = s.y - s.r - h * .95; if (y < h * .7) y = s.y + s.r + h * .95; const x = clamp(s.x, w / 2 + 6, VW - w / 2 - 6);
+      c.globalAlpha = a; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#ffd24a'; c.shadowColor = '#ffd24a'; c.shadowBlur = fs * .6; c.fill(); c.shadowBlur = 0;
+      c.fillStyle = '#06101c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.t, x, y + fs * .05); c.globalAlpha = 1;
+    }
+  }
+  c.restore();
 }
 function gatesFrame(c) {
   const R = V.R; if (!R.gates) return; const G = R.G, sc = V.sc;
@@ -1697,7 +1793,7 @@ function frame(now) {
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }
   cx.drawImage(V.stat, 0, 0);
-  gatesFrame(cx); fogFrame(cx, now); revealFrame(cx, now);
+  gatesFrame(cx); fogFrame(cx, now); goalFrame(cx, now); revealFrame(cx, now);
   for (let i = 0; i < 4; i++) drawBadge(cx, i, now);
 }
 requestAnimationFrame(frame);
@@ -1793,8 +1889,14 @@ function advance() {
 $('next').onclick = advance;
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
+  // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan omalla nimellä kuten chatista
+  if (S.phase === 'play' && !e.repeat && S.channel) {
+    const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
+    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n); }
+  }
 });
+function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
