@@ -1,0 +1,215 @@
+
+/* ================= Baari-70: genreteemat, kuvakkeet ja baaripöytä ================= */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#42f3ff}
+@property --light{syntax:'<color>';inherits:true;initial-value:#aa83ff}
+:root{--accent:#42f3ff;--light:#aa83ff;--ink2:#081227;--acc:66,243,255;--lig:170,131,255;--mix:rgb(130,198,255);--surf:8,18,39;--size:128;--r:14px;transition:--accent .9s ease,--light .9s ease}
+body{font-family:var(--font)}
+.icons{display:none}
+.ic{display:inline-block;width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+button .ic{pointer-events:none}
+
+/* yhdistämisruutu: chat-teema */
+#connect{background:radial-gradient(800px 500px at 20% 20%,rgba(var(--acc),.14),transparent 70%),radial-gradient(800px 600px at 85% 80%,rgba(var(--lig),.18),transparent 70%),linear-gradient(rgba(5,8,15,.72),rgba(5,8,15,.94)),url("kuvat/genret/19-Chat-äänestää.webp") center/cover no-repeat,var(--bg)}
+
+/* genrevalikko: tausta koko leveydellä, oikea paneeli lasimainen */
+#setup{position:relative;isolation:isolate;grid-template-columns:minmax(0,52.55fr) minmax(0,47.45fr)}
+#setup .sbg{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#05080f}
+#setup .sbg>div{position:absolute;inset:0;background:25% center/cover no-repeat;transition:opacity .8s ease}
+#poster{background:transparent}
+#poster::after{background:linear-gradient(180deg,rgba(0,0,9,.6),transparent 24%,transparent 46%,rgba(1,2,9,.42) 62%,rgba(3,3,10,.95))}
+#poster .pbot{container-type:inline-size}
+#form{background:radial-gradient(ellipse at 92% -12%,rgba(var(--acc),.16),transparent 56%),linear-gradient(155deg,rgba(var(--surf),.9),rgba(6,7,16,.86));backdrop-filter:blur(24px) saturate(.8);-webkit-backdrop-filter:blur(24px) saturate(.8);border-left:1px solid rgba(255,255,255,.14)}
+#gtitle{font-size:min(calc(var(--size) * .17cqw),15vh);line-height:1.03;letter-spacing:-.05em;margin:.07em 0 .14em -.03em;text-wrap:balance;overflow-wrap:normal}
+#gtitle,#ov.intro h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:0 5px 35px rgba(2,4,21,.45)}
+#ov.intro h2.fin{background:linear-gradient(180deg,#fff 30%,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.gcard{border-radius:var(--r);background-size:cover;background-color:#151829}
+.gcard.sel::after{content:none}
+.gcard i{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#030910;display:none;place-items:center;box-shadow:0 1px 7px rgba(0,0,0,.6)}
+.gcard.sel i{display:grid}.gcard i .ic{width:68%;height:68%;stroke-width:2.6}
+.gcard.sel span{color:var(--accent)}
+.info,.cta,#mainSlot>button,.opt,.tcol,.lb,.ttl,.ment{border-radius:var(--r)}
+.info .ic{width:24px;height:24px;color:var(--accent)}
+.info .chev{margin-left:auto;color:var(--mute);width:18px;height:18px}
+.icon .ic{width:22px;height:22px}
+.cta,#stopBtn,#nextBtn{display:flex;align-items:center;justify-content:center;gap:.55em}
+.cta .ic,#nextBtn .ic,#stopBtn .ic{width:1.05em;height:1.05em}
+#nextBtn{background:linear-gradient(110deg,var(--accent) 25%,var(--mix));color:#060915;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 30px rgba(var(--acc),.25)}
+#nextBtn kbd{margin-left:4px}
+#quitBtn{display:inline-flex;align-items:center;gap:.5em}
+#plabel .ic{width:1.45em;height:1.45em}
+#chTag .ic{width:17px;height:17px;color:var(--accent)}
+.wv i{background:linear-gradient(var(--accent),var(--light))}
+
+/* otsikkotyylit genren mukaan (Teemat/tyylit.css) */
+[data-look=pop] :is(#gtitle,#ov.intro h2){color:#fff7fd;text-shadow:0 3px 0 var(--accent),0 0 42px rgba(var(--acc),.3)}
+[data-look=rock],[data-look=block],[data-look=steel],[data-look=heavy]{--r:6px}
+:is([data-look=rock],[data-look=block],[data-look=steel]) :is(#gtitle,#ov.intro h2){font-family:Impact,"Arial Narrow","Segoe UI",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-style:normal}
+[data-look=block] :is(#gtitle,#ov.intro h2){text-shadow:4px 5px 0 var(--ink2),6px 7px 0 var(--accent)}
+:is([data-look=steel],[data-look=pulse]) :is(#gtitle,#ov.intro h2){background:linear-gradient(180deg,#fff 20%,#fff 48%,var(--light) 98%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-right:.09em;filter:drop-shadow(0 5px 16px rgba(4,20,33,.6))}
+:is([data-look=steel],[data-look=rock],[data-look=block]) :is(.cta,#nextBtn){clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)}
+[data-look=heavy] :is(#gtitle,#ov.intro h2){font-family:Georgia,serif;font-weight:900;letter-spacing:-.05em;font-style:normal;text-transform:uppercase;text-shadow:1px 3px 0 #873918,0 0 24px rgba(212,75,24,.35)}
+:is([data-look=soul],[data-look=folk]) :is(#gtitle,#ov.intro h2){font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.05em}
+[data-look=soul] :is(#gtitle,#ov.intro h2){color:#ffede0}
+:is([data-look=folk],[data-look=soul]) :is(.cta,#mainSlot>button){border-radius:100px}
+[data-look=folk] :is(#gtitle,#ov.intro h2){color:#fff3d4}
+[data-look=folk] .gcard.sel{outline:1px solid rgba(255,249,216,.7);outline-offset:-6px}
+[data-look=nordic] :is(#gtitle,#ov.intro h2){font-style:normal;font-weight:750;letter-spacing:-.04em}
+[data-look=retro] :is(#gtitle,#ov.intro h2){font-weight:900;letter-spacing:-.05em;text-shadow:2px 3px var(--ink2),4px 5px var(--accent),0 3px 24px rgba(var(--acc),.3)}
+[data-look=retro] :is(.cta,#nextBtn){background:linear-gradient(105deg,var(--accent),var(--light))}
+[data-look=bubble],[data-look=disco]{--r:20px}
+[data-look=bubble] :is(#gtitle,#ov.intro h2){font-style:normal;color:#fff4ff;text-shadow:0 3px var(--light),0 0 35px rgba(var(--acc),.3)}
+[data-look=disco] :is(#gtitle,#ov.intro h2){font-family:Georgia,serif;color:#fff5da;text-shadow:0 0 28px rgba(255,174,68,.6),0 2px var(--light);letter-spacing:-.06em}
+[data-look=disco] :is(.cta,#nextBtn){background:linear-gradient(115deg,var(--accent),#fff6b8,var(--accent))}
+[data-look=pulse] .gcard.sel{box-shadow:0 0 25px rgba(var(--acc),.35)}
+@media(min-width:901px){[data-look=folk] #setup .sbg>div{background-position:65% center}}
+
+/* asetukset ikkunana */
+dialog.popup{width:min(94vw,1000px);max-height:92vh;padding:clamp(20px,3.4vh,40px);border-radius:22px;border:1px solid rgba(255,255,255,.16);color:var(--ink);background:radial-gradient(ellipse at 50% 0,rgba(var(--acc),.16),transparent 50%),rgb(var(--surf));box-shadow:0 30px 100px rgba(0,0,0,.6);overflow:auto}
+dialog.popup::backdrop{background:rgba(2,4,11,.82);backdrop-filter:blur(8px)}
+.pform{display:flex;flex-direction:column;gap:16px;text-align:center;position:relative}
+.pform>img{width:clamp(64px,10vh,110px);align-self:center;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.pform h2{font-size:clamp(26px,3.4vh,36px)}
+.pcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.pcol{display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.pcol h3{display:flex;align-items:center;gap:.5em;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.pcol label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.pcol p{margin:0;font-size:13.5px}
+.pcol .row button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.popup input[type=checkbox]{appearance:none;-webkit-appearance:none;display:flex;align-items:center;cursor:pointer;margin:0;width:46px;height:26px;min-height:0;padding:4px;background:rgba(255,255,255,.22);border:0;border-radius:20px;flex-shrink:0}
+.popup input[type=checkbox]::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.popup input[type=checkbox]:checked{background:var(--accent)}
+.popup input[type=checkbox]:checked::before{transform:translateX(20px);background:#040b17}
+.popup select{min-width:6.5em}.popup select:disabled{opacity:.4}
+.popup .cross{position:absolute;right:0;top:0}
+.viewer{display:flex;gap:10px;align-items:flex-start;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.35);border-radius:12px;padding:10px 12px;font-size:14px!important}
+.viewer .ic{color:var(--accent);margin-top:2px}.viewer b{color:#fff}
+#setDone{min-height:54px}
+@media(max-width:760px){.pcols{grid-template-columns:1fr}}
+
+/* pelinäkymä: genren tausta molempien palstojen takana */
+#game{background:transparent} /* ei omaa pinoamiskontekstia: juontajan palkki ja TV pysyvät baarin päällä */
+#game::before{content:"";position:fixed;inset:-18px;z-index:-1;background:var(--scene) 25% center/cover no-repeat,#05080f;filter:blur(4px) brightness(.5) saturate(1.1)}
+#media{background:transparent}#media .bgA{display:none}
+#media .shade{background:radial-gradient(circle at 50% 44%,rgba(5,8,15,0),rgba(5,8,15,.55) 80%),linear-gradient(rgba(5,8,15,.25),transparent 30%,transparent 58%,rgba(5,8,15,.85))}
+#side{background:radial-gradient(ellipse at 92% -12%,rgba(var(--acc),.14),transparent 56%),linear-gradient(155deg,rgba(var(--surf),.88),rgba(6,7,16,.86));backdrop-filter:blur(22px) saturate(.85);-webkit-backdrop-filter:blur(22px) saturate(.85);border-left:1px solid rgba(255,255,255,.14)}
+@media(min-width:901px){#game{grid-template-columns:minmax(0,52.55fr) minmax(0,47.45fr)}#host{width:47.45%}}
+.opt.locked{opacity:.85}
+.opt .mask{display:block;height:8px;border-radius:6px;background:rgba(255,255,255,.12)}
+.opt.locked>.ic{color:var(--mute);width:20px;height:20px;opacity:.75}
+#ov .hp,#ov .trophy{filter:drop-shadow(0 18px 46px rgba(var(--acc),.32))}
+
+/* ---------- baari ---------- */
+.pub-seat{animation:none}
+#bar{position:fixed;inset:0;z-index:21;display:none;background:#0b0604;opacity:0;transition:opacity .9s ease}
+#bar.on{display:block}#bar.show{opacity:1}#bar.out{opacity:0;transition:opacity .75s ease}
+#bar .pub{position:absolute;inset:0 0 112px 0;min-height:0}
+#bar .pub:before{filter:brightness(.25) saturate(.75);transition:filter 2.8s ease}
+#bar.lit .pub:before{filter:none}
+.pub-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.pub-fx i{position:absolute;display:block}
+.pub-fx .light{inset:-10%;background:radial-gradient(ellipse 40% 34% at 82% 6%,rgba(255,170,80,.42),transparent 70%),radial-gradient(ellipse 70% 42% at 50% 104%,rgba(255,150,60,.24),transparent 72%);opacity:0;transition:opacity 3s ease .4s;mix-blend-mode:screen}
+#bar.lit .pub-fx .light{opacity:1;animation:flick 8s ease-in-out 3.5s infinite}
+@keyframes flick{0%,100%{opacity:1}44%{opacity:.88}48%{opacity:.97}53%{opacity:.84}60%{opacity:1}}
+.pub-fx .smoke{width:72%;height:62%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,205,.11),rgba(255,232,205,.045) 55%,transparent);opacity:0;transition:opacity 4s ease;will-change:transform}
+#bar.lit .smoke{opacity:1}
+.smoke.s1{left:-12%;top:20%;animation:drift1 46s ease-in-out infinite alternate}
+.smoke.s2{right:-18%;top:4%;animation:drift2 58s ease-in-out infinite alternate}
+.smoke.s3{left:18%;top:36%;width:64%;height:42%;animation:drift3 64s ease-in-out infinite alternate}
+@keyframes drift1{to{transform:translate(30%,-12%) scale(1.3)}}
+@keyframes drift2{to{transform:translate(-26%,14%) scale(1.2)}}
+@keyframes drift3{to{transform:translate(-14%,-18%) scale(1.35)}}
+#bar .pub-pad{animation:glassin 1.05s cubic-bezier(.22,.9,.3,1) var(--d,0ms) both}
+@keyframes glassin{0%{opacity:0;transform:translateY(-56px)}48%{opacity:1;transform:translateY(5px)}66%{transform:translateY(-3px)}82%{transform:translateY(1px)}100%{opacity:1;transform:none}}
+#bar .pub-pad::before{animation:coaster .7s ease var(--d,0ms) both}
+#bar .pub-pad::after{animation:shadowin 1.05s ease var(--d,0ms) both}
+@keyframes coaster{from{opacity:0}}
+@keyframes shadowin{0%,35%{opacity:0;transform:translateX(-50%) scale(.45)}100%{opacity:1;transform:translateX(-50%) scale(1)}}
+#bar .pub-plate{animation:platein .85s ease calc(var(--d,0ms) + 320ms) both}
+@keyframes platein{from{opacity:0;transform:translateY(16px)}}
+#bar .pub-seat.flip .pub-plate{animation:none}
+#bar ol.leave .pub-seat{animation:seatout .38s ease both}
+#bar ol.leave .pub-seat:nth-child(2){animation-delay:.03s}#bar ol.leave .pub-seat:nth-child(3){animation-delay:.06s}#bar ol.leave .pub-seat:nth-child(n+4){animation-delay:.09s}
+@keyframes seatout{to{opacity:0;transform:translateX(-36px)}}
+#bar .pub-glass{transition:transform .6s,filter .4s}
+#bar .pub-seat.swap .pub-pad{animation:swap .7s ease both}
+@keyframes swap{0%{transform:none}35%{transform:translateY(-14px) scale(.94);opacity:.4}100%{transform:none;opacity:1}}
+#bar .pub-title p b{color:#ffcd83}
+#pubDone{margin-top:.25em!important;color:#bff7d8!important;font-weight:800!important}
+#bar #feed{position:absolute;left:2%;top:4%;width:min(340px,24vw);z-index:3;max-height:38%;overflow:hidden}
+#bar #bonusArea{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:3;width:min(700px,90%);display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center}
+#bar #bonusArea .sub{font-weight:800;font-size:clamp(16px,1.4vw,22px);color:#fff;text-shadow:0 2px 10px #000}
+#bar .pub-pager{bottom:1.2%;gap:1.1em}
+.pub-pager .pg-mid{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:8em}
+.pub-pager b{text-shadow:0 2px 8px #000}
+#pgDots{display:flex;gap:7px}#pgDots i{width:9px;height:9px;border-radius:50%;background:rgba(255,205,131,.28);transition:background .3s,transform .3s}
+#pgDots i.cur{background:#ffcd83;transform:scale(1.35)}#pgDots i.all{background:#2ee88f}#pgDots i.all.cur{box-shadow:0 0 0 2px #ffcd83}
+#bar .pub-pager button{padding:0;min-height:0;font-size:inherit}
+.pub-pager button{display:grid;place-items:center}.pub-pager button .ic{width:22px;height:22px}
+#barClose{display:none;position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:auto;min-height:54px;padding:0 28px;font-size:18px;z-index:6}
+#bar.preview #barClose{display:flex}
+#bar.preview .pub{bottom:86px}
+body.testing #bar .pub{bottom:160px}
+/* baaripöytä pois: pelkkä juojalista */
+#bar.plain .pub:before{background:radial-gradient(ellipse at 50% 30%,#2a160b,#0b0604 72%);filter:none}
+#bar.plain .pub:after,#bar.plain .pub-pad,#bar.plain .pub-ash,#bar.plain .pub-shots,#bar.plain .pub-fx{display:none}
+#bar.plain .pub-row{bottom:auto;top:38%}
+#bar.plain .pub ol{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:92%}
+#bar.plain .pub-seat{width:clamp(150px,15cqw,240px)}
+/* erikoismaininta ja kysymys samassa kortissa */
+#pubSay{width:min(36%,600px);max-height:none;bottom:12px}
+#pubSay .sec+.sec{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,205,131,.3)}
+#pubSay .sec.q small{color:var(--accent)}
+.pick .pk-ic{width:40px;height:40px;display:grid;place-items:center;color:#ffcd83}.pick .pk-ic .ic{width:26px;height:26px}
+@media(max-width:1100px){#bar .pub-pager{inset-inline:auto 2%}}
+@media(max-width:900px){
+  #setup .sbg{bottom:auto;height:max(46vh,58vw)}#poster{min-height:max(46vh,58vw)}
+  #form{background:linear-gradient(rgba(var(--surf),.97),#060811)}
+  #gtitle{font-size:min(calc(var(--size) * .2cqw),13vh)}
+  #bar .pub{bottom:150px}body.testing #bar .pub{bottom:200px}
+  #bar #feed{display:flex;flex-direction:column;left:1.5%;top:30%;width:30vw;font-size:12px}
+  #bar #feed .bub:nth-child(n+3){display:none}
+  #bar .pub-tv.tvslot{width:min(24vw,180px)}
+  #bar .pub-title{left:2%;right:calc(min(24vw,180px) + 4%)}
+  #pubSay{width:min(48%,420px)}#pubSay .say{font-size:15px}
+}
+@media(max-width:699px){body.testing #bar .pub{bottom:190px}}
+@media(prefers-reduced-motion:reduce){#bar,.pub-fx .light,.smoke{transition:none!important}}
+/* chatin !juoma-ilmoitukset: eivät peitä otsikoita tai juontajan nappeja */
+#picks{top:96px;left:2.5vw;transform:none;width:min(360px,44vw)}
+#picks[data-at=bar]{left:auto;right:2.1vw;top:var(--pk-top,24px);width:min(340px,30vw)}
+#picks[data-at=bar] .pick:nth-child(n+3){display:none}
+@media (max-width:1100px){
+ #picks[data-at=game]{top:auto;bottom:205px;left:14px;width:min(300px,46vw)}
+ #picks[data-at=game] .pick:nth-child(n+3){display:none}
+ .pick{font-size:13px;padding:4px 10px 4px 4px}.pick img,.pick .pk-ic{width:30px;height:30px}
+ #picks[data-at=bar]{width:min(300px,34vw)}
+}
+/* juontajan juoma -kenttä */
+.popup input[type=text]{width:min(220px,50%);min-height:42px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);color:var(--ink);font:600 15px var(--font)}
+.popup input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
+/* chat-ohjeen sarakkeet linjassa */
+.chathelp{grid-template-columns:auto 1fr;column-gap:14px}
+.chathelp .ch-h{grid-column:1/-1}
+.chathelp .ch-r{display:contents}
+.chathelp .ch-r code{align-self:center}
+/* keskileveä ikkuna: genrepaneeli saa enemmän tilaa (kitin 46/54) */
+@media(min-width:901px) and (max-width:1240px){#setup{grid-template-columns:minmax(0,46fr) minmax(0,54fr)}}
+/* kapea ikkuna (alle 900 px): yksi sarake kuten kitin puhelinnäkymässä, aloitusnappi aina näkyvissä */
+@media(max-width:900px){
+ #setup{grid-template-columns:1fr}
+ #setup .sbg{height:clamp(340px,80vw,560px)}
+ #poster{min-height:clamp(340px,80vw,560px);overflow:visible}
+ #genres{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #form{border-left:0}
+ #startBtn{position:sticky;bottom:12px;z-index:6;box-shadow:0 12px 34px rgba(0,0,0,.65)}
+ .chathelp{max-width:none}
+}
+@media(max-width:610px){#genres{grid-template-columns:repeat(3,minmax(0,1fr))}#genres .gcard.wide{grid-column:span 3}.chathelp .ch-r code{font-size:13px}}
+@media(max-width:390px){#genres{grid-template-columns:repeat(2,minmax(0,1fr))}#genres .gcard.wide{grid-column:span 2}}
+dialog.popup:not([open]),#settings:not([open]){display:none}
+@media(max-width:610px){#genres .gcard.wide{aspect-ratio:3.2}}
+@media(max-width:480px){.fcards{grid-template-columns:1fr}}
+body.testing #bar.preview .pub{bottom:86px}
+/* !juoma-vinkki (pelin alku, uudet pelaajat, vapaat hetket) */
+.pick.tip{border-color:rgba(62,240,255,.7);background:rgba(6,18,32,.95);color:#dff8ff;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(62,240,255,.18)}
+.pick.tip .pk-ic{color:var(--cy,#3ef0ff)}.pick.tip b{color:#fff}

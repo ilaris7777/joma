@@ -1,0 +1,176 @@
+Pop|Michael Jackson|Billie Jean|1982|Michael Jackson – Dirty Diana|Prince – Billie Jean
+Pop|Madonna|Like a Prayer|1989|Madonna – Like a Virgin|Cyndi Lauper – True Prayer
+Pop|ABBA|Dancing Queen|1976|ABBA – Disco Queen|Boney M. – Dancing Queen
+Pop|Whitney Houston|I Wanna Dance with Somebody|1987|Whitney Houston – I Wanna Love Somebody|Cyndi Lauper – Girls Just Want to Have Fun
+Pop|Britney Spears|...Baby One More Time|1998|Britney Spears – Oops!... I Did It Again|Christina Aguilera – Baby One More Time
+Pop|Ed Sheeran|Shape of You|2017|Ed Sheeran – Shape of Me|Shawn Mendes – Treat You Better
+Pop|Dua Lipa|Levitating|2020|Dua Lipa – Physical|Doja Cat – Levitating
+Pop|The Weeknd|Blinding Lights|2019|The Weeknd – Save Your Tears|Dua Lipa – Blinding Lights
+Pop|Lady Gaga|Bad Romance|2009|Lady Gaga – Bad Reputation|Katy Perry – Bad Romance
+Pop|Adele|Rolling in the Deep|2010|Adele – Rolling in the Dark|Amy Winehouse – Rehab
+Pop|Harry Styles|As It Was|2022|Harry Styles – Watermelon Sugar|Lewis Capaldi – As It Was
+Pop|Mark Ronson ft. Bruno Mars|Uptown Funk|2014|Bruno Mars – 24K Magic|Pharrell Williams – Uptown Funk
+Rock|Queen|Don't Stop Me Now|1979|Queen – Don't Stop Me Tonight|Bon Jovi – Livin' on a Prayer
+Rock|Nirvana|Smells Like Teen Spirit|1991|Nirvana – Come as You Are|Pearl Jam – Smells Like Teen Spirit
+Rock|AC/DC|Highway to Hell|1979|AC/DC – Highway to Heaven|Kiss – Highway to Hell
+Rock|Bon Jovi|Livin' on a Prayer|1986|Bon Jovi – Living for the Night|Def Leppard – Livin' on a Prayer
+Rock|The Rolling Stones|(I Can't Get No) Satisfaction|1965|The Rolling Stones – Paint It Black|The Beatles – Satisfaction
+Rock|Guns N' Roses|Sweet Child o' Mine|1987|Guns N' Roses – Sweet Love o' Mine|Aerosmith – Sweet Emotion
+Rock|The Killers|Mr. Brightside|2003|The Killers – Mr. Brightlight|Franz Ferdinand – Mr. Brightside
+Rock|Toto|Africa|1982|Toto – Rosanna|Foreigner – Africa
+Rock|Survivor|Eye of the Tiger|1982|Survivor – Eye of the Storm|Europe – Eye of the Tiger
+Rock|Red Hot Chili Peppers|Californication|1999|Red Hot Chili Peppers – Scar Tissue|Foo Fighters – Californication
+Rock|The White Stripes|Seven Nation Army|2003|The White Stripes – Seven Nation Armada|The Black Keys – Seven Nation Army
+Rock|Deep Purple|Smoke on the Water|1972|Deep Purple – Fire on the Water|Led Zeppelin – Smoke on the Water
+Hip hop|Eminem|Lose Yourself|2002|Eminem – Without Me|Missy Elliott – Lose Control
+Hip hop|Dr. Dre ft. Snoop Dogg|Still D.R.E.|1999|Dr. Dre – The Next Episode|Snoop Dogg – Still Snoop
+Hip hop|Coolio|Gangsta's Paradise|1995|Coolio – Gangsta's Party|2Pac – Gangsta's Paradise
+Hip hop|50 Cent|In da Club|2003|50 Cent – Candy Shop|Nelly – In da Club
+Hip hop|Outkast|Hey Ya!|2003|Outkast – Ms. Jackson|Pharrell Williams – Hey Ya!
+Hip hop|Kanye West|Stronger|2007|Kanye West – Harder|Daft Punk – Harder, Better, Faster, Stronger
+Hip hop|Drake|God's Plan|2018|Drake – Hotline Bling|Travis Scott – God's Plan
+Hip hop|The Notorious B.I.G.|Juicy|1994|The Notorious B.I.G. – Hypnotize|Nas – Juicy
+Hip hop|Kendrick Lamar|HUMBLE.|2017|Kendrick Lamar – PRIDE.|J. Cole – HUMBLE.
+Hip hop|Run-DMC & Aerosmith|Walk This Way|1986|Run-DMC – Talk This Way|Beastie Boys – (You Gotta) Fight for Your Right
+Hip hop|Snoop Dogg ft. Pharrell|Drop It Like It's Hot|2004|Snoop Dogg – Drop It Like It's Cold|Nelly – Hot in Herre
+Hip hop|Missy Elliott|Get Ur Freak On|2001|Missy Elliott – Get Ur Groove On|Timbaland – Get Ur Freak On
+R&B|Beyoncé|Crazy in Love|2003|Beyoncé – Drunk in Love|Rihanna – Crazy in Love
+R&B|Rihanna|Umbrella|2007|Rihanna – Unfaithful|Ciara – Umbrella
+R&B|Usher|Yeah!|2004|Usher – OMG|Chris Brown – Yeah!
+R&B|Destiny's Child|Say My Name|1999|Destiny's Child – Call My Name|TLC – No Scrubs
+R&B|TLC|Waterfalls|1994|TLC – Creep|En Vogue – Waterfalls
+R&B|Alicia Keys|Fallin'|2001|Alicia Keys – Fallin' Down|Norah Jones – Fallin'
+R&B|Marvin Gaye|Sexual Healing|1982|Marvin Gaye – Sexual Feeling|Barry White – Sexual Healing
+R&B|Stevie Wonder|Superstition|1972|Stevie Wonder – Supernatural|Earth, Wind & Fire – Superstition
+R&B|Bruno Mars|That's What I Like|2016|Bruno Mars – That's What I Need|Anderson .Paak – That's What I Like
+R&B|SZA|Kill Bill|2022|SZA – Kill Jill|Doja Cat – Kill Bill
+R&B|Aaliyah|Try Again|2000|Aaliyah – Try Me Again|Brandy – Try Again
+R&B|Ne-Yo|So Sick|2005|Ne-Yo – Miss Independent|Akon – So Sick
+EDM|Avicii|Levels|2011|Avicii – Wake Me Up|Swedish House Mafia – Levels
+EDM|Daft Punk|One More Time|2000|Daft Punk – Around the World|Cassius – One More Time
+EDM|Calvin Harris ft. Rihanna|This Is What You Came For|2016|Calvin Harris – Summer|Kygo – This Is What You Came For
+EDM|Swedish House Mafia|Don't You Worry Child|2012|Swedish House Mafia – Don't You Worry Baby|Alesso – Don't You Worry Child
+EDM|David Guetta ft. Sia|Titanium|2011|David Guetta – Platinum|Sia – Chandelier
+EDM|Martin Garrix|Animals|2013|Martin Garrix – Monsters|Hardwell – Animals
+EDM|Zedd ft. Foxes|Clarity|2012|Zedd – Stay the Night|Porter Robinson – Clarity
+EDM|Kygo ft. Conrad Sewell|Firestone|2014|Kygo – Stole the Show|Avicii – Firestone
+EDM|Alan Walker|Faded|2015|Alan Walker – Alone|Marshmello – Faded
+EDM|Calvin Harris|Feel So Close|2011|Calvin Harris – Feel So Good|Avicii – Feel So Close
+EDM|Eric Prydz|Call on Me|2004|Eric Prydz – Pjanoo|Benny Benassi – Call on Me
+EDM|The Chainsmokers ft. Halsey|Closer|2016|The Chainsmokers – Don't Let Me Down|Marshmello – Closer
+Metal|Metallica|Enter Sandman|1991|Metallica – Exit Light|Megadeth – Enter Sandman
+Metal|System of a Down|Chop Suey!|2001|System of a Down – Toxicity|Slipknot – Chop Suey!
+Metal|Linkin Park|In the End|2000|Linkin Park – Numb|Papa Roach – In the End
+Metal|Rammstein|Du hast|1997|Rammstein – Du riechst so gut|Oomph! – Du hast
+Metal|Slipknot|Duality|2004|Slipknot – Dualism|Korn – Duality
+Metal|Korn|Freak on a Leash|1998|Korn – Freak on a Chain|Limp Bizkit – Freak on a Leash
+Metal|Rage Against the Machine|Killing in the Name|1992|Rage Against the Machine – Bulls on Parade|Audioslave – Killing in the Name
+Metal|Disturbed|Down with the Sickness|2000|Disturbed – Down with the Madness|Godsmack – Down with the Sickness
+Metal|Nightwish|Nemo|2004|Nightwish – Amaranth|Within Temptation – Nemo
+Metal|Children of Bodom|Are You Dead Yet?|2005|Children of Bodom – Hate Me!|In Flames – Are You Dead Yet?
+Metal|Limp Bizkit|Rollin'|2000|Limp Bizkit – Break Stuff|Linkin Park – Rollin'
+Metal|Lordi|Hard Rock Hallelujah|2006|Lordi – Hard Rock Halloween|GWAR – Hard Rock Hallelujah
+Heavy|Iron Maiden|The Trooper|1983|Iron Maiden – The Warrior|Judas Priest – The Trooper
+Heavy|Judas Priest|Breaking the Law|1980|Judas Priest – Breaking the Rules|Accept – Breaking the Law
+Heavy|Black Sabbath|Paranoid|1970|Black Sabbath – Iron Man|Deep Purple – Paranoid
+Heavy|Ozzy Osbourne|Crazy Train|1980|Ozzy Osbourne – Crazy Babies|Dio – Crazy Train
+Heavy|Dio|Rainbow in the Dark|1983|Dio – Holy Diver|Rainbow – Rainbow in the Dark
+Heavy|Motörhead|Ace of Spades|1980|Motörhead – Ace of Hearts|Saxon – Ace of Spades
+Heavy|Twisted Sister|We're Not Gonna Take It|1984|Twisted Sister – I Wanna Rock|Quiet Riot – We're Not Gonna Take It
+Heavy|Scorpions|Rock You Like a Hurricane|1984|Scorpions – Wind of Change|Def Leppard – Rock You Like a Hurricane
+Heavy|Def Leppard|Pour Some Sugar on Me|1987|Def Leppard – Pour Some Whiskey on Me|Whitesnake – Pour Some Sugar on Me
+Heavy|Whitesnake|Here I Go Again|1987|Whitesnake – Here I Am Again|Foreigner – Here I Go Again
+Heavy|Europe|The Final Countdown|1986|Europe – Carrie|Iron Maiden – The Final Frontier
+Heavy|Accept|Balls to the Wall|1983|Accept – Fast as a Shark|Saxon – Balls to the Wall
+2000-luvun hitit|Shakira|Hips Don't Lie|2006|Shakira – Whenever, Wherever|Jennifer Lopez – Hips Don't Lie
+2000-luvun hitit|Black Eyed Peas|I Gotta Feeling|2009|Black Eyed Peas – I Got a Feeling Tonight|LMFAO – I Gotta Feeling
+2000-luvun hitit|Gnarls Barkley|Crazy|2006|Gnarls Barkley – Lazy|Gorillaz – Crazy
+2000-luvun hitit|Gorillaz|Feel Good Inc.|2005|Gorillaz – Clint Eastwood|Blur – Feel Good Inc.
+2000-luvun hitit|Nelly Furtado|Promiscuous|2006|Nelly Furtado – Maneater|Fergie – Promiscuous
+2000-luvun hitit|Kelly Clarkson|Since U Been Gone|2004|Kelly Clarkson – Since U Been Here|P!nk – Since U Been Gone
+2000-luvun hitit|Kesha|TiK ToK|2009|Kesha – Tik Tak|Lady Gaga – Just Dance
+2000-luvun hitit|Avril Lavigne|Complicated|2002|Avril Lavigne – Sk8er Boi|Michelle Branch – Complicated
+2000-luvun hitit|Timbaland ft. OneRepublic|Apologize|2007|OneRepublic – Apologize Again|Timbaland – The Way I Are
+2000-luvun hitit|Akon|Smack That|2006|Akon – Lonely|Sean Paul – Smack That
+2000-luvun hitit|Sean Paul|Temperature|2005|Sean Paul – Get Busy|Shaggy – Temperature
+2000-luvun hitit|Lily Allen|Smile|2006|Lily Allen – Smiles|Kate Nash – Foundations
+Hardstyle|Da Tweekaz|Jägermeister|2014|Da Tweekaz – Wodka|Wildstylez – Jägermeister
+Hardstyle|Headhunterz|Dragonborn|2012|Headhunterz – Dragonslayer|Wildstylez – Dragonborn
+Hardstyle|Ran-D|Zombie|2018|Ran-D – Zombieland|Headhunterz – Zombie
+Hardstyle|Wildstylez|Year of Summer||Wildstylez – Summer of Love|Brennan Heart – Year of Summer
+Hardstyle|Brennan Heart & Wildstylez|Lose My Mind|2014|Brennan Heart – Lose My Soul|Headhunterz – Lose My Mind
+Hardstyle|Sub Zero Project|The Project||Sub Zero Project – The Contract|Da Tweekaz – The Project
+Hardstyle|Showtek|FTS||Showtek – Bangin|Noisecontrollers – FTS
+Hardstyle|Headhunterz|Psychedelic||Headhunterz – Psychotic|Wildstylez – Psychedelic
+Hardstyle|Coone|Words from the Gang||Coone – Words of Wisdom|Da Tweekaz – Words from the Gang
+Hardcore|Paul Elstak|Luv U More|1995|Paul Elstak – Rainbow in the Sky|Charly Lownoise & Mental Theo – Luv U More
+Hardcore|Paul Elstak|Rainbow in the Sky|1995|Paul Elstak – Rainbow in the Night|Dune – Rainbow in the Sky
+Hardcore|Charly Lownoise & Mental Theo|Wonderful Days|1995|Charly Lownoise & Mental Theo – Wonderful Nights|Party Animals – Wonderful Days
+Hardcore|Dune|Hardcore Vibes|1995|Dune – Hardcore Love|Scooter – Hardcore Vibes
+Hardcore|Rotterdam Termination Source|Poing|1992|Rotterdam Termination Source – Boing|Party Animals – Poing
+Hardcore|Party Animals|Have You Ever Been Mellow|1995|Party Animals – Have You Ever Been Yellow|Paul Elstak – Have You Ever Been Mellow
+Hardcore|Neophyte|Army of Hardcore||Neophyte – Army of Darkness|Angerfist – Army of Hardcore
+Hardcore|Angerfist|Riotstarter||Angerfist – Riot Squad|Neophyte – Riotstarter
+Hardcore|Paul Elstak|The Promised Land||Paul Elstak – The Promised Heaven|Charly Lownoise & Mental Theo – The Promised Land
+Dubstep|Skrillex|Scary Monsters and Nice Sprites|2010|Skrillex – Bangarang|Flux Pavilion – Scary Monsters and Nice Sprites
+Dubstep|Skrillex|Bangarang|2011|Skrillex – Boomerang|Knife Party – Bangarang
+Dubstep|Flux Pavilion|I Can't Stop|2011|Flux Pavilion – Bass Cannon|Nero – I Can't Stop
+Dubstep|Nero|Promises|2011|Nero – Me and You|Rusko – Promises
+Dubstep|Knife Party|Bonfire|2012|Knife Party – Internet Friends|Skrillex – Bonfire
+Dubstep|Magnetic Man|I Need Air|2010|Magnetic Man – I Need Love|Chase & Status – I Need Air
+Dubstep|Doctor P|Sweet Shop||Doctor P – Tetris|Flux Pavilion – Sweet Shop
+Dubstep|Rusko|Woo Boost||Rusko – Woo Boom|Caspa – Woo Boost
+Dubstep|Excision & Datsik|Swagga||Excision – Swagger|Zomboy – Swagga
+Dubstep|Skrillex|First of the Year (Equinox)|2011|Skrillex – Last of the Year|Zomboy – First of the Year
+90's dance|Haddaway|What Is Love|1993|Haddaway – Life|Dr. Alban – What Is Love
+90's dance|Dr. Alban|It's My Life|1992|Dr. Alban – Sing Hallelujah!|Haddaway – It's My Life
+90's dance|2 Unlimited|No Limit|1993|2 Unlimited – Get Ready for This|Snap! – No Limit
+90's dance|Culture Beat|Mr. Vain|1993|Culture Beat – Mr. Pain|Corona – Mr. Vain
+90's dance|Corona|The Rhythm of the Night|1993|Corona – The Rhythm of the Light|Snap! – Rhythm Is a Dancer
+90's dance|La Bouche|Be My Lover|1995|La Bouche – Sweet Dreams|Real McCoy – Be My Lover
+90's dance|Snap!|Rhythm Is a Dancer|1992|Snap! – The Power|Culture Beat – Rhythm Is a Dancer
+90's dance|Scooter|Hyper Hyper|1994|Scooter – How Much Is the Fish?|Mark 'Oh – Hyper Hyper
+90's dance|Vengaboys|Boom, Boom, Boom, Boom!!|1998|Vengaboys – We're Going to Ibiza!|Aqua – Boom, Boom, Boom, Boom!!
+90's dance|Darude|Sandstorm|1999|Darude – Feel the Beat|Bomfunk MC's – Sandstorm
+90's dance|Eiffel 65|Blue (Da Ba Dee)|1998|Eiffel 65 – Move Your Body|Aqua – Blue (Da Ba Dee)
+90's dance|Ace of Base|All That She Wants|1992|Ace of Base – The Sign|Roxette – All That She Wants
+Suomalainen iskelmä|Kari Tapio|Olen suomalainen|1983|Kari Tapio – Myrskyn jälkeen|Jari Sillanpää – Olen suomalainen
+Suomalainen iskelmä|Katri Helena|Anna mulle tähtitaivas|1992|Katri Helena – Anna mulle tähtiyö|Paula Koivuniemi – Anna mulle tähtitaivas
+Suomalainen iskelmä|Jari Sillanpää|Satulinna|1995|Jari Sillanpää – Sateen jälkeen|Kari Tapio – Satulinna
+Suomalainen iskelmä|Paula Koivuniemi|Aikuinen nainen|1982|Paula Koivuniemi – Aikuinen mies|Katri Helena – Aikuinen nainen
+Suomalainen iskelmä|Frederik|Tsingis Khan|1980|Frederik – Volga-joen ruusu|Kari Tapio – Tsingis Khan
+Suomalainen iskelmä|Kaija Koo|Tinakenkätyttö|1994|Kaija Koo – Kultakenkätyttö|Arja Koriseva – Tinakenkätyttö
+Suomalainen iskelmä|Kikka|Mä haluun viihdyttää|1990|Kikka – Mä haluun rakastaa|Paula Koivuniemi – Mä haluun viihdyttää
+Suomalainen iskelmä|Arttu Wiskari|Mökkitie|2016|Arttu Wiskari – Kotitie|Kalle Lindroth – Mökkitie
+Suomirock 80–90|Eppu Normaali|Murheellisten laulujen maa|1982|Eppu Normaali – Iltalaulu|Juice Leskinen – Murheellisten laulujen maa
+Suomirock 80–90|Dingo|Autiotalo|1984|Dingo – Sinä ja minä|Popeda – Autiotalo
+Suomirock 80–90|Popeda|Pitkä kuuma kesä||Popeda – Pitkä kylmä talvi|Eppu Normaali – Pitkä kuuma kesä
+Suomirock 80–90|Hassisen Kone|Rappiolla|1981|Hassisen Kone – Tällaista on elämä|Sielun Veljet – Rappiolla
+Suomirock 80–90|Yö|Joutsenlaulu||Yö – Rakkaus on lumivalkoinen|Dingo – Joutsenlaulu
+Suomirock 80–90|Neljä Ruusua|Poplaulajan vapaapäivä|1991|Neljä Ruusua – Juppihippipunkkari|Yö – Poplaulajan vapaapäivä
+Suomirock 80–90|Leevi and the Leavings|Teuvo, maanteiden kuningas||Leevi and the Leavings – Pohjois-Karjala|Eppu Normaali – Teuvo, maanteiden kuningas
+Suomirock 80–90|Eppu Normaali|Vuonna '85|1979|Eppu Normaali – Vuonna '95|Popeda – Vuonna '85
+Suomirock 80–90|Sielun Veljet|Peltirumpu||Sielun Veljet – Säkenöivä voima|Hassisen Kone – Peltirumpu
+Suomirock 80–90|Neljä Ruusua|Elän vain kerran||Neljä Ruusua – Kuolen vain kerran|Kolmas Nainen – Elän vain kerran
+Synthwave|Kavinsky|Nightcall|2010|Kavinsky – Odd Look|College – Nightcall
+Synthwave|College & Electric Youth|A Real Hero|2009|College – A Real Villain|Kavinsky – A Real Hero
+Synthwave|Carpenter Brut|Turbo Killer|2015|Carpenter Brut – Turbo Lover|Perturbator – Turbo Killer
+Synthwave|Perturbator|Future Club|2014|Perturbator – Future Crime|Carpenter Brut – Future Club
+Synthwave|FM-84|Running in the Night|2016|FM-84 – Running in the Rain|The Midnight – Running in the Night
+Synthwave|Gunship|Tech Noir|2015|Gunship – Neon Noir|Carpenter Brut – Tech Noir
+Synthwave|The Midnight|Sunset||The Midnight – Los Angeles|FM-84 – Sunset
+Synthwave|Lazerhawk|Overdrive||Lazerhawk – Overload|Mitch Murder – Overdrive
+Synthwave|Timecop1983|On the Run||Timecop1983 – On the Road|The Midnight – On the Run
+Synthwave|Mitch Murder|Then Again||Mitch Murder – Then and Now|Lazerhawk – Then Again
+80's disco|Modern Talking|You're My Heart, You're My Soul|1984|Modern Talking – Cheri Cheri Lady|Bad Boys Blue – You're My Heart, You're My Soul
+80's disco|Modern Talking|Cheri Cheri Lady|1985|Modern Talking – Brother Louie|C.C. Catch – Cheri Cheri Lady
+80's disco|C.C. Catch|I Can Lose My Heart Tonight|1985|C.C. Catch – Heaven and Hell|Sandra – I Can Lose My Heart Tonight
+80's disco|Bad Boys Blue|You're a Woman|1985|Bad Boys Blue – You're a Man|Modern Talking – You're a Woman
+80's disco|Sandra|Maria Magdalena|1985|Sandra – In the Heat of the Night|C.C. Catch – Maria Magdalena
+80's disco|Joy|Touch by Touch|1985|Joy – Hello|Silent Circle – Touch by Touch
+80's disco|Fancy|Slice Me Nice|1984|Fancy – Bolero|Den Harrow – Slice Me Nice
+80's disco|Silent Circle|Touch in the Night|1985|Silent Circle – Stop the Rain in the Night|Joy – Touch in the Night
+80's disco|Spagna|Call Me|1987|Spagna – Easy Lady|Sabrina – Call Me
+80's disco|Sabrina|Boys (Summertime Love)|1987|Sabrina – Girls (Wintertime Love)|Spagna – Boys (Summertime Love)
+80's disco|Patrick Hernandez|Born to Be Alive|1979|Patrick Hernandez – Born to Be Wild|Village People – Born to Be Alive
+80's disco|Boney M.|Rasputin|1978|Boney M. – Daddy Cool|Baccara – Rasputin
