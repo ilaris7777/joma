@@ -2906,10 +2906,10 @@ async function landscape(output){
       for (const [id, k] of Object.entries(P)) {
         const el = $(id), v = PREFS[k] ?? def[k];
         if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
-        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); });
+        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); if ((k === 'nirmoPick' || k === 'nirmoOff') && active()) check(true); });
       }
       $('nTest').onclick = async () => { unlock(); const ok = await check(true); const s = ok ? line('welcome') : LINES.hello[0]; const buf = await audioFor(s); if (buf && !PREFS.nirmoMute) { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(); } $('nStat').textContent = (ok ? 'Ääni toimii ✓ ' : 'Puhepalvelu ei käynnissä – soitettiin ääninäyte. ') + '“' + s + '”'; };
-      $('setBtn').addEventListener('click', () => { for (const [id, k] of Object.entries(P)) { const el = $(id), v = PREFS[k] ?? def[k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v); } check(true); });
+      $('setBtn').addEventListener('click', () => { for (const [id, k] of Object.entries(P)) { const el = $(id), v = PREFS[k] ?? def[k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v); } if (active()) check(true); else $('nStat').textContent = 'Ääni tarkistetaan, kun Nirmo on mukana.'; });
     }
     sync();
   }
