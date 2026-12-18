@@ -68,4 +68,8 @@
 .jb.paged .jb-row{bottom:max(9%,40px)}
 @container(max-aspect-ratio: 3/2){ .jb-ash,.jb-shots{display:block} }
 @container(max-height:520px){ .jb-title{top:3%} .jb-title h2{font-size:clamp(24px,8cqh,60px)} .jb:not(.paged) .jb-row{bottom:5%} .jb-pad{--padh:24cqh} .jb-plate{min-height:0;padding-block:.4em} }
+.jb-count{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);z-index:4;pointer-events:none;opacity:0;font:italic 900 clamp(70px,22cqh,230px)/1 Georgia,serif;color:var(--acc);text-shadow:0 0 60px #ffc94ab3,0 10px 40px #000}
+.jb-count.pop{animation:jbcnt .85s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes jbcnt{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+.jb-title .jb-wait{display:inline-block;margin-left:.6em;padding:.1em .6em;border-radius:999px;background:#2e1d0bcc;border:1px solid var(--acc);color:#ffe4bc;font-weight:800}
 @media(prefers-reduced-motion:reduce){.jb *{animation:none!important;transition:none!important}}

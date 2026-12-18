@@ -84,10 +84,14 @@
       pager.innerHTML = `<span>${esc(lbl)}</span>` + Array.from({ length: n }, (_, j) => `<i class="${j === i ? 'cur' : ''}"></i>`).join('');
     }
     let view = { mode: 'one', page: 0 };
+    let shownCb = null, shownT = 0, cdT = [];
+    const settle = n => 200 + n * 160 + 900;
+    function shown(ms) { clearTimeout(shownT); if (!shownCb) return; const cb = shownCb; shownCb = null; shownT = setTimeout(cb, ms); }
     function group(page, anim) { // yhteiskuva: enintään 4 riviä kerrallaan, isommat ryhmät vaihtuvat itsestään
       const pages = []; for (let i = 0; i < tables.length; i += 4) pages.push(tables.slice(i, i + 4));
       page = page % pages.length; view = { mode: 'group', page };
       draw(pages[page], anim, pages[page].length); dots(page, pages.length, pages.length > 1 ? 'Kaikki juojat' : '');
+      shown(200 + pages[page].flat().length * 60 + 900);
       if (pages.length > 1) T = setTimeout(() => group(page + 1, true), 7000);
     }
     function tour(i) {
@@ -96,13 +100,24 @@
       draw([tables[i]], true, 1); dots(i, tables.length, 'Pöytä ' + (i + 1) + ' / ' + tables.length);
       T = setTimeout(() => tour(i + 1), 1300 + tables[i].length * 420);
     }
+    // o.onShown: kutsutaan kerran, kun kaikki pöydät on esitelty (pöytäkierros + yhteiskuva). Juominen alkaa vasta sen jälkeen.
     function set(list, o = {}) {
-      stop(); people = merge(list); seatOf = new Map(); plan(people, o.round);
+      stop(); if (o.onShown) { clearTimeout(shownT); shownCb = o.onShown; }
+      people = merge(list); seatOf = new Map(); plan(people, o.round);
       const cap = capacity(); tables = people.length ? split(people, cap) : [];
       text();
-      if (!people.length) { row.innerHTML = ''; dots(0, 1); return; }
-      if (tables.length === 1) { view = { mode: 'one', page: 0 }; draw(tables, o.anim !== false, 1); dots(0, 1); }
+      if (!people.length) { row.innerHTML = ''; dots(0, 1); shown(0); return; }
+      if (tables.length === 1) { view = { mode: 'one', page: 0 }; draw(tables, o.anim !== false, 1); dots(0, 1); shown(o.anim !== false ? settle(people.length) : 0); }
       else tour(0);
+    }
+    // lähtölaskenta 3–2–1–KIPPIS! pöydän keskellä (ei bare-tilassa: Labyrintilla on oma), sitten cb()
+    function countdown(cb, tick) {
+      cdT.forEach(clearTimeout); cdT = [];
+      let el = root.querySelector('.jb-count'); if (!el) { el = document.createElement('div'); el.className = 'jb-count'; root.append(el); }
+      ['3', '2', '1', 'KIPPIS!'].forEach((t, i) => cdT.push(setTimeout(() => {
+        el.textContent = t; el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); tick?.(i);
+        if (i === 3) cb?.();
+      }, i * 850)));
     }
     function update(list) {
       list = merge(list);
@@ -116,7 +131,7 @@
       });
       text();
     }
-    return { el: root, set, update, text, stop, destroy() { stop(); root.remove(); } };
+    return { el: root, set, update, text, countdown, stop() { stop(); clearTimeout(shownT); shownCb = null; cdT.forEach(clearTimeout); }, destroy() { stop(); clearTimeout(shownT); cdT.forEach(clearTimeout); root.remove(); } };
   }
   const CSS = /*CSS*/'';
   window.JomaBaari = { create, drink };
