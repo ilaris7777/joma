@@ -15,36 +15,62 @@ const WQ = (() => {
   const top = (arr, min = 24) => { const f = [0, .3, .6, 1][DIFF]; return arr.slice(0, Math.max(min, Math.round(arr.length * f))); };
   const hasYearIn = (name, y) => y && String(name).includes(String(Math.abs(y)));
   const digits = s => /\d{3,4}/.test(s);
-  // kolme erilaista nimeä: oikea + kaksi harhautusta, joiden nimet eivät ole samat
+  // neljä vaihtoehtoa (Ilari 2026-12-18): oikea + kolme harhautusta. Ovelat harhautukset: suositaan näköisiä
+  // (sama alkukirjain, yhteinen sana, sama pituus ja muoto), mutta näköisyys lasketaan koko joukkoon eikä vain oikeaan,
+  // ettei oikea ole aina "keskimmäinen", jota kaikki muut muistuttavat. Osa harhautuksista on täysin satunnaisia.
+  const words = s => String(s).toLowerCase().split(/[^a-zåäöü0-9]+/).filter(w => w.length >= 3);
+  function sim(a, b) {
+    const A = String(a), B = String(b); let v = 0;
+    if (nz(A)[0] === nz(B)[0]) v += 1;
+    if (nz(A).slice(0, 3) === nz(B).slice(0, 3)) v += 1;
+    const wa = words(A), wb = new Set(words(B)); if (wa.some(w => wb.has(w))) v += 2;
+    const la = A.length, lb = B.length; if (Math.abs(la - lb) <= Math.max(2, la * .2)) v += .7;
+    if (/\d/.test(A) === /\d/.test(B)) v += .3; if ((A.split(' ').length > 1) === (B.split(' ').length > 1)) v += .5;
+    if (A.slice(-2).toLowerCase() === B.slice(-2).toLowerCase()) v += .6;
+    return v;
+  }
   function three(correct, pool) {
-    const seen = new Set([nz(correct)]), out = [];
-    for (const x of shuf(pool)) { const k = nz(x); if (!x || seen.has(k)) continue; seen.add(k); out.push(x); if (out.length === 2) break; }
-    if (out.length < 2) return null;
+    const seen = new Set([nz(correct)]), cand = [];
+    for (const x of shuf(pool)) { const k = nz(x); if (!x || seen.has(k)) continue; seen.add(k); cand.push(x); if (cand.length >= 160) break; }
+    if (cand.length < 3) return null;
+    const set = [correct], out = [];
+    while (out.length < 3) {
+      const left = cand.filter(x => !out.includes(x)); let x;
+      if (Math.random() < .3) x = rnd(left); // satunnainen
+      else { const ref = rnd(set); let sum = 0; const ws = left.map(c => (sum += (.3 + sim(c, ref)) ** 2)); const r = Math.random() * sum; x = left[ws.findIndex(v => v >= r)]; }
+      out.push(x); set.push(x);
+    }
     const opts = shuf([correct, ...out]);
     return { opts, correct: opts.indexOf(correct) };
   }
-  // vuosivaihtoehdot: lähellä mutta ei liian lähellä, oikea ei aina keskellä
+  // vuosivaihtoehdot: neljä vuotta, oikean paikka järjestyksessä (1.–4.) arvotaan tasaisesti, joten "keskimmäinen"
+  // tai "ääripää" ei paljasta mitään. Joskus mukana ovela numeroiden vaihto (1987 -> 1978) tai pyöreä vuosi.
   function years(y, spread) {
     const now = 2026, s = spread || (y > 1900 ? 7 : y > 1500 ? 25 : 120);
-    for (let k = 0; k < 50; k++) {
-      const a = y + rnd([-1, 1]) * Math.max(2, Math.round(s * (.4 + Math.random() * .9)));
-      const b = rnd([a + Math.sign(a - y) * Math.max(2, Math.round(s * (.3 + Math.random() * .8))), y - (a - y) * (.6 + Math.random() * .6) | 0]);
-      const set = [y, a, Math.round(b)];
-      if (new Set(set).size < 3 || set.some(v => v > now) || Math.min(...set.map((v, i) => Math.min(...set.filter((_, j) => j !== i).map(w => Math.abs(w - v))))) < 2) continue;
+    for (let k = 0; k < 80; k++) {
+      const r = Math.floor(Math.random() * 4), gap = () => Math.max(2, Math.round(s * (.25 + Math.random() * .75)));
+      const set = [y]; let lo = y, hi = y;
+      for (let i = 0; i < r; i++) set.push(lo -= gap());
+      for (let i = r; i < 3; i++) set.push(hi += gap());
+      if (Math.random() < .35 && y > 999) { // ovela vaihto: numeroiden vaihto tai pyöreä vuosi samalta suunnalta
+        const sw = +String(y).replace(/(\d)(\d)$/, '$2$1'), rd = Math.round(y / 10) * 10, alt = [sw, rd].filter(v => v !== y && Math.abs(v - y) >= 2 && Math.abs(v - y) <= s * 1.6 && !set.includes(v));
+        if (alt.length) { const v = rnd(alt); const j = set.findIndex((w, i) => i > 0 && Math.sign(w - y) === Math.sign(v - y)); if (j > 0) set[j] = v; }
+      }
+      if (new Set(set).size < 4 || set.some(v => v > now) || Math.min(...set.map((v, i) => Math.min(...set.filter((_, j) => j !== i).map(w => Math.abs(w - v))))) < 2) continue;
       const opts = shuf(set);
       return { opts: opts.map(v => v < 0 ? Math.abs(v) + ' eaa.' : String(v)), correct: opts.indexOf(y), nums: opts };
     }
     return null;
   }
   const ys = y => y < 0 ? Math.abs(y) + ' eaa.' : String(y);
-  // vertailu: kolme kohdetta, joiden arvot eroavat toisistaan selvästi (vähintään 12 %)
+  // vertailu: neljä kohdetta, joiden arvot eroavat toisistaan selvästi (vähintään 12 %)
   function compare(pool, val, gap = 1.12) {
-    for (let k = 0; k < 60; k++) {
-      const p = shuf(pool).slice(0, 3);
-      if (p.length < 3 || p.some(x => !val(x))) continue;
+    for (let k = 0; k < 120; k++) {
+      const p = shuf(pool).slice(0, 4);
+      if (p.length < 4 || p.some(x => !val(x))) continue;
       const v = p.map(val).sort((a, b) => a - b);
-      if (v[1] / v[0] < gap || v[2] / v[1] < gap) continue;
-      if (new Set(p.map(x => nz(x[0]))).size < 3) continue;
+      if (v[1] / v[0] < gap || v[2] / v[1] < gap || v[3] / v[2] < gap) continue;
+      if (new Set(p.map(x => nz(x[0]))).size < 4) continue;
       return p;
     }
     return null;
@@ -424,7 +450,7 @@ const WQ = (() => {
     return { text: `Mikä on alkuaineen ${e[0]} kemiallinen merkki?`, ...r, ans: e[1], fact: `${cap(e[0])}: ${e[1]}, järjestysluku ${e[2]}.`, q: e[5], wiki: e[0] };
   });
   add('järjestysluku', ['Tiede'], 1, () => {
-    const p = shuf(ELS()).slice(0, 3); if (new Set(p.map(e => e[2])).size < 3) return null;
+    const p = shuf(ELS()).slice(0, 4); if (new Set(p.map(e => e[2])).size < 4) return null;
     const best = p.slice().sort((a, b) => a[2] - b[2])[0], opts = p.map(e => e[0]);
     return { text: 'Millä näistä alkuaineista on pienin järjestysluku (kevyin atomi)?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(e => [e[0], 'nro ' + e[2]]), q: best[5], wiki: best[0] };
   });
@@ -553,7 +579,7 @@ const WQ = (() => {
   });
   add('lippu toisin', ['Liput ja vaakunat'], 1.5, () => {
     const c = rnd(maat().filter(c => c[5]));
-    const opts = shuf([c, ...shuf(W.maat.filter(x => x !== c && x[5] && x[2] === c[2])).slice(0, 2)]); if (opts.length < 3) return null;
+    const opts = shuf([c, ...shuf(W.maat.filter(x => x !== c && x[5] && x[2] === c[2])).slice(0, 3)]); if (opts.length < 4) return null;
     return { text: `Mikä näistä on maan ${c[0]} lippu?`, opts: opts.map(x => x[0]), optImgs: opts.map(x => img(x[5])), correct: opts.indexOf(c), ans: c[0], fact: `Maan ${c[0]} lippu.`, q: c[9], wiki: c[0], img2: img(c[5]) };
   });
   // Ihmiskeho: koottu perustiedoista (Wikipedia: ihmisen anatomia)
@@ -684,9 +710,9 @@ const WQ = (() => {
     return { text: `Minä vuonna ${e[0]} esiintyi Euroviisuissa maan ${e[1]} edustajana?`, ...r, ans: String(e[2]), y: e[2], fact: `${e[0]}, ${e[1]}, ${e[2]} (sija ${e[3]}).`, wiki: e[0] };
   });
   add('euroviisu sija', ['Euroviisut'], 1, () => {
-    const e = rnd(EU().filter(e => e[3] && e[2] >= 1990 && W.euroesiintyjat.filter(x => x[2] === e[2] && x[3]).length >= 3)); if (!e) return null;
+    const e = rnd(EU().filter(e => e[3] && e[2] >= 1990 && W.euroesiintyjat.filter(x => x[2] === e[2] && x[3]).length >= 4)); if (!e) return null;
     const same = W.euroesiintyjat.filter(x => x[2] === e[2] && x[3] && x !== e);
-    const p = shuf([e, ...shuf(same).slice(0, 2)]); if (p.length < 3 || new Set(p.map(x => x[3])).size < 3) return null;
+    const p = shuf([e, ...shuf(same).slice(0, 3)]); if (p.length < 4 || new Set(p.map(x => x[3])).size < 4) return null;
     const best = p.slice().sort((a, b) => a[3] - b[3])[0], opts = p.map(x => x[0]);
     return { text: `Kuka näistä sijoittui parhaiten Euroviisuissa ${e[2]}?`, opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(x => [x[0], x[3] + '. sija']), wiki: best[0], cmp: 'eniten', cmpName: 'Paras sijoitus' };
   });
@@ -709,7 +735,7 @@ const WQ = (() => {
   add('kunnan asukasluku', ['Suomen kunnat'], 1.5, () => {
     const k = rnd(W.kunnat.slice(0, [0, 40, 100, 250][DIFF]).filter(k => k[2] > 1000)); if (!k) return null;
     const v = k[2], f = n => fmtN(Math.round(n / (v > 1e5 ? 1000 : v > 1e4 ? 100 : 10)) * (v > 1e5 ? 1000 : v > 1e4 ? 100 : 10));
-    const m = rnd([[1, 1.6, 2.5], [.6, 1, 1.6], [.4, .65, 1]]); const opts = m.map(x => f(v * x)); if (new Set(opts).size < 3) return null;
+    const m = rnd([[1, 1.5, 2.2, 3.2], [.65, 1, 1.5, 2.2], [.45, .65, 1, 1.5], [.3, .45, .65, 1]]); const opts = m.map(x => f(v * x)); if (new Set(opts).size < 4) return null;
     return { text: `Kuinka monta asukasta kunnassa ${k[0]} on noin?`, opts, correct: m.indexOf(1), ans: opts[m.indexOf(1)], fact: `Kunnassa ${k[0]} on ${fmtN(v)} asukasta (${k[1]}).`, q: k[5], wiki: k[0] };
   });
   add('kunnan naapuri', ['Suomen kunnat'], 1.2, () => {
@@ -720,7 +746,7 @@ const WQ = (() => {
   tagNow();
 
   /* ===== VERTAILUT (Pisin vai lyhyin, Korkein vai matalin, Vanhin vai nuorin, Suurin vai pienin, Eniten vai vähiten) =====
-     Jokaisesta mittarista kaksi muotoa: kolmen vaihtoehdon "Mikä näistä on pisin?" ja kahden vaihtoehdon "Kumpi on pidempi?".
+     Jokaisesta mittarista neljän vaihtoehdon "Mikä näistä on pisin?" (kahden vaihtoehdon Kumpi?-muoto poistettu 2026-12-18: aina neljä vaihtoehtoa).
      Kysytään satunnaisesti kumpaan suuntaan tahansa. Arvojen pitää erota selvästi (suhde tai vuosiero). */
   const CMP = {
     pisin: 'Pisin vai lyhyin', korkein: 'Korkein vai matalin', vanhin: 'Vanhin vai nuorin', suurin: 'Suurin vai pienin', eniten: 'Eniten vai vähiten',
@@ -789,7 +815,7 @@ const WQ = (() => {
       const v = p.map(val).sort((a, b) => a - b);
       let ok = true;
       for (let i = 1; i < n; i++) if (isYear ? v[i] - v[i - 1] < gap : v[i] / v[i - 1] < gap) ok = false;
-      if (isYear && v[n - 1] - v[0] > Math.max(40, gap * 12)) ok = false; // vuodet lähekkäin, ettei vastaus ole ilmiselvä
+      if (isYear && v[n - 1] - v[0] > Math.max(60, gap * 16)) ok = false; // vuodet lähekkäin, ettei vastaus ole ilmiselvä
       if (!ok || new Set(p.map(x => nz(x[0]))).size < n) continue;
       return p;
     }
@@ -797,12 +823,12 @@ const WQ = (() => {
   }
   for (const m of M) {
     const [id, cat, topics, pool, val, ni, qi, ii, fmt, gap, w, t3, t2, isYear] = m;
-    for (const n of [3, 2]) add((n === 3 ? 'vrt ' : 'kumpi ') + id, topics, n === 3 ? .55 : .45, (topic) => {
+    for (const n of [4]) add('vrt ' + id, topics, 1, (topic) => { // aina neljä (Ilari 2026-12-18), Kumpi?-muoto pois
       const p = pickCmp(pool(topic), val, n, gap, isYear); if (!p) return null;
       const big = Math.random() < .5; // kysytäänkö isointa vai pienintä
       const best = p.slice().sort((a, b) => big ? val(b) - val(a) : val(a) - val(b))[0], opts = p.map(x => x[ni]);
-      const word = n === 3 ? w[big ? 0 : 1] : w[big ? 2 : 3];
-      return { cmp: cat, cmpName: CMP[cat], text: n === 3 ? t3(word) : t2(word), sub: n === 2 ? `${opts[0]} vai ${opts[1]}?` : '', opts, correct: opts.indexOf(best[ni]), ans: best[ni],
+      const word = n >= 3 ? w[big ? 0 : 1] : w[big ? 2 : 3];
+      return { cmp: cat, cmpName: CMP[cat], text: n >= 3 ? t3(word) : t2(word), sub: n === 2 ? `${opts[0]} vai ${opts[1]}?` : '', opts, correct: opts.indexOf(best[ni]), ans: best[ni],
         facts: p.map(x => [x[ni], fmt(val(x))]), q: best[qi], wiki: best[ni], img2: ii >= 0 ? img(best[ii]) : '' };
     });
   }
@@ -821,7 +847,7 @@ const WQ = (() => {
     if (def[0] === 'ihmiset') pool = pool.filter(p => topic === 'Suomi' ? p[10] : topic === 'Musiikki' ? p[8].some(o => /laulaja|muusikko/.test(o)) : true);
     const p = compare(pool, x => x[def[2]], 1.18); if (!p) return null;
     const best = p.slice().sort((a, b) => b[def[2]] - a[def[2]])[0], opts = p.map(x => x[0]);
-    return { special: 'suosio', text: `Mistä näistä ${def[4]} on kirjoitettu Wikipediaan useimmalla kielellä?`, sub: 'Suosiotaisto: kumpi on maailmalla tunnetumpi?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(x => [x[0], x[def[2]] + ' kieltä']), q: best[def[3]], wiki: best[0] };
+    return { special: 'suosio', text: `Mistä näistä ${def[4]} on kirjoitettu Wikipediaan useimmalla kielellä?`, sub: 'Suosiotaisto: mikä on maailmalla tunnetuin?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(x => [x[0], x[def[2]] + ' kieltä']), q: best[def[3]], wiki: best[0] };
   });
   // Kuka olen? Vihjeet paljastuvat yksi kerrallaan äänestyksen aikana
   add('kuka olen', ['Sekalainen'], 0, (topic) => {
@@ -898,18 +924,18 @@ const WQ = (() => {
     () => { const i = Math.floor(Math.random() * KEHO.length), k = KEHO[i], f = KEHO_S[i]; if (!f) return null; return [f.replace('%', k[1]), f.replace('%', rnd(k[2]))]; },
   ];
   add('valhe', ['Sekalainen'], 0, () => {
-    const gens = shuf(CLAIMS).slice(0, 3); const pairs = gens.map(g => { try { return g(); } catch { return null; } });
+    const gens = shuf(CLAIMS).slice(0, 4); const pairs = gens.map(g => { try { return g(); } catch { return null; } });
     if (pairs.some(p => !p || p[0] === p[1])) return null;
-    const lie = Math.floor(Math.random() * 3);
+    const lie = Math.floor(Math.random() * 4);
     const opts = pairs.map((p, i) => i === lie ? p[1] : p[0]);
-    return { special: 'valhe', text: 'Mikä näistä väitteistä on valhe?', sub: 'Kaksi väitettä on totta, yksi on keksitty.', opts, correct: lie, ans: opts[lie], fact: 'Totuus: ' + pairs[lie][0], wiki: '' };
+    return { special: 'valhe', text: 'Mikä näistä väitteistä on valhe?', sub: 'Kolme väitettä on totta, yksi on keksitty.', opts, correct: lie, ans: opts[lie], fact: 'Totuus: ' + pairs[lie][0], wiki: '' };
   });
   // Kartta-arvaus: kaupunki merkitty maailmankartalle
   const dist = (a, b) => { const r = x => x * Math.PI / 180; return 6371 * Math.acos(Math.min(1, Math.sin(r(a[0])) * Math.sin(r(b[0])) + Math.cos(r(a[0])) * Math.cos(r(b[0])) * Math.cos(r(b[1] - a[1])))); };
   add('kartta', ['Sekalainen'], 0, () => {
     const L = top(W.kaupungit.filter(k => k[6]?.length), 120); const k = rnd(L);
     const c = W.maat.find(c => c[0] === k[1]); const near = W.kaupungit.filter(x => x !== k && x[6]?.length && dist(x[6], k[6]) > 900 && (c ? W.maat.find(m => m[0] === x[1])?.[2] === c[2] : true));
-    const r = three(k[0], (near.length >= 2 ? near : W.kaupungit.filter(x => x !== k && x[6]?.length && dist(x[6], k[6]) > 900)).slice(0, 120).map(x => x[0])); if (!r) return null;
+    const r = three(k[0], (near.length >= 3 ? near : W.kaupungit.filter(x => x !== k && x[6]?.length && dist(x[6], k[6]) > 900)).slice(0, 120).map(x => x[0])); if (!r) return null;
     return { special: 'kartta', text: 'Mikä kaupunki on merkitty kartalle?', ...r, ans: k[0], map: k[6], fact: `${k[0]} (${k[1]}), ${fmtN(k[2])} asukasta.`, q: k[5], wiki: k[0], img2: img(k[4]) };
   });
   // Kuvan zoomaus: kuva tarkentuu ja loitontuu pikkuhiljaa
@@ -949,7 +975,7 @@ const WQ = (() => {
     () => { const by = {}; W.elaimet.forEach(e => e[4] && (by[e[4]] ??= []).push(e[0])); return ['eläin', by, x => `Ne kuuluvat ryhmään ${x}`]; },
   ];
   add('nimittaja', ['Sekalainen'], 0, () => {
-    const [, by, fmt] = rnd(GROUPS)(); const keys = Object.keys(by).filter(k => k && by[k].length >= 3); if (keys.length < 3) return null;
+    const [, by, fmt] = rnd(GROUPS)(); const keys = Object.keys(by).filter(k => k && by[k].length >= 3); if (keys.length < 4) return null;
     const key = rnd(keys); const items = shuf(by[key]).slice(0, 3); const r = three(key, keys.filter(k => k !== key)); if (!r) return null;
     return { special: 'nimittaja', text: 'Mikä yhdistää nämä kolme?', sub: items.join(' · '), clues: items, ...r, opts: r.opts.map(fmt), ans: fmt(key), fact: `${items.join(', ')}. ${fmt(key)}.`, wiki: key };
   });
@@ -989,7 +1015,7 @@ const WQ = (() => {
       if (!ty) return null;
       const tp = topic === 'Sekalainen' && !special ? rnd(ty.topics) : topic;
       let q = null; try { q = ty.make(tp); } catch (e) { q = null; }
-      if (!q || (!['year', 'order', 'free', 'race'].includes(ty.kind) && (!q.opts || q.opts.length < 2 || q.opts.length > 3 || q.correct < 0))) continue;
+      if (!q || (!['year', 'order', 'free', 'race'].includes(ty.kind) && (!q.opts || q.opts.length !== 4 || q.correct < 0))) continue;
       const key = q.text + '|' + q.ans;
       if (used.has(key) || used.has('a|' + nz(q.ans) + '|' + ty.id)) continue;
       used.add(key); used.add('a|' + nz(q.ans) + '|' + ty.id);
