@@ -990,7 +990,7 @@ const WQ = (() => {
     ])();
     if (!pick) return null;
     const [ans, alts, clues, q, im] = pick;
-    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Johdanto paljastuu lause kerrallaan. Kirjoita arvauksesi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter(a => a && a.length >= 3), clues: clues.filter(Boolean), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
+    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Wikipedia-artikkelin johdanto paljastuu lause kerrallaan. Ei vaihtoehtoja a–d: kirjoita artikkelin nimi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter(a => a && a.length >= 3), clues: clues.filter(Boolean), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
   }, 'free');
   // Wiki-kilpajuoksu: peli hoitaa kulun (linkit haetaan Wikipediasta)
   const HUBS = ['Suomi', 'Yhdysvallat', 'Toinen maailmansota', 'Eurooppa', 'Jalkapallo', 'Olympialaiset', 'Kuu', 'Rooman valtakunta', 'Elokuva', 'Rock', 'Kristinusko', 'Japani', 'Napoleon I', 'Internet', 'Aurinko', 'Saksa', 'Ranska', 'Venäjä', 'Kiina', 'Englannin kieli'];
