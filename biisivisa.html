@@ -829,6 +829,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 @keyframes vtpulse{50%{transform:scale(1.15)}}
 .pmid:has(#vtimer:not(.hidden)) #prompt,.pmid:has(#vtimer:not(.hidden)) #answer{padding-right:clamp(84px,9vw,116px)}
 </style>
+<script src="joma-yhteinen.js"></script>
 <link rel="stylesheet" href="omaquu/omaquu.css">
 <script src="omaquu/liike.js"></script>
 <script src="omaquu/omaquu.js"></script>
@@ -1536,6 +1537,7 @@ function connect() {
   $('channel').value = ch; S.channel = ch; S.joined = null; clearTimeout(wsRetry);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (!ch) return status('Ei yhdistetty');
+  window.JomaNav?.setChannel(ch); // sama kanava jatkuu, kun peliä vaihdetaan valikosta
   status('Yhdistetään kanavaan #' + ch + '…');
   ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
   ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); };
@@ -3140,6 +3142,12 @@ function sfx(kind) {
     else { o.type = 'triangle'; o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + .12); g.gain.setValueAtTime(.2, t); g.gain.linearRampToValueAtTime(0, t + .5); o.start(t); o.stop(t + .5); }
   } catch {}
 }
+/* Valikkonappi ja pelin vaihto (Ilari 2026-12-18): sama kanava yhdistyy itsestään, joten juomat ja !juoma-valinnat jatkuvat. */
+if (window.JomaNav) {
+  JomaNav.busy = () => !['setup', 'end', 'loop', 'mentions'].includes(S.phase) && $('setup').classList.contains('hidden') && $('connect').classList.contains('hidden');
+  const k = (new URLSearchParams(location.search).get('kanava') || (JomaNav.test ? '' : JomaNav.channel())).toLowerCase();
+  if (k && !$('channel').value) { $('channel').value = k; connect(); }
+}
 }
 </script>
 <script>
@@ -3160,7 +3168,7 @@ window.JomaVol = (() => {
   const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
-  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']]; // Valikko = alkuvalikko (index.html)
+  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla']]; // Valikko = alkuvalikko (index.html)
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   if (here !== 'index.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
   const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
