@@ -198,9 +198,11 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .endGrid .empty{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
+<script src="joma-yhteinen.js"></script>
 </head>
 <body>
 <div id="top">
+  <a href="index.html" data-joma-menu title="Alkuvalikkoon: vaihda peliä (juomat pysyvät muistissa)"><span>☰ Valikko</span></a>
   <a href="ristinolla.html" id="back" title="Takaisin Ristinollaan">← Ristinolla</a>
   <span class="t">Megaruksi</span>
   <span class="sp"></span>
@@ -418,6 +420,22 @@ const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catc
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
 function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+
+/* !juoma-valinnat yhteiset kaikkien Joman pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena Twitchin käyttäjä-id */
+const UIDS = new Map(); // login → Twitchin pysyvä käyttäjä-id
+S.juomat = {
+  _c: null, _t: 0,
+  all() { if (performance.now() - this._t > 700) { this._c = chanDb(db()).picks || {}; this._t = performance.now(); } return this._c; },
+  find(u) { const c = this.all(), now = Date.now(), ok = p => p && p.d && now - (p.t || 0) < 16 * 3600e3;
+    const k = UIDS.get(u); if (k && ok(c[k])) return c[k]; if (ok(c[u])) return c[u];
+    return Object.values(c).find(p => ok(p) && String(p.u || p.n || '').toLowerCase() === u) || null; },
+  get(u) { return this.find(u)?.d || ''; },
+  set(u, v, name) { const d = db(), c = chanDb(d); c.picks ??= {}; const k = UIDS.get(u) || u;
+    for (const [id, p] of Object.entries(c.picks)) if (id !== k && String(p?.u || '').toLowerCase() === u) delete c.picks[id];
+    c.picks[k] = { n: name || u, u, d: v.charAt(0).toUpperCase() + v.slice(1), t: Date.now() }; dbSave(d); this._t = 0; },
+  delete(u) { const d = db(), c = chanDb(d); if (!c.picks) return; const k = UIDS.get(u) || u; delete c.picks[k];
+    for (const [id, p] of Object.entries(c.picks)) if (String(p?.u || p?.n || '').toLowerCase() === u) delete c.picks[id]; dbSave(d); this._t = 0; }
+};
 function record(rows) {
   const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
   for (const r of rows) {
@@ -458,7 +476,7 @@ function status(t, on) { $('status').textContent = t; $('status').classList.togg
 function connect() {
   const ch = $('channel').value.trim().toLowerCase().replace(/^.*twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
   if (!ch) { $('channel').focus(); return; }
-  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); savePrefs();
+  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); savePrefs(); window.JomaNav?.setChannel(ch);
   $('back').href = 'ristinolla.html?kanava=' + encodeURIComponent(ch);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (S.phase === 'connect') toLobby();
@@ -473,7 +491,7 @@ function connect() {
     const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
     if (!m) return;
     const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
-    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3]);
+    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '');
   });
   ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
 }
@@ -481,11 +499,12 @@ const inMatch = u => S.teams[0].includes(u) || S.teams[1].includes(u);
 const teamOf = u => S.teams[0].includes(u) ? 0 : S.teams[1].includes(u) ? 1 : -1;
 const firstNum = t => { const m = t.match(/^!?(\d)(?!\d)/); return m ? +m[1] : null; };
 
-function onChat(user, name, text) {
+function onChat(user, name, text, uid) {
+  if (uid) UIDS.set(user, uid);
   const raw = text.trim().replace(/[\u{E0000}-\u{E007F}\u200b-\u200d]/gu, '').trim(), t = raw.toLowerCase();
   S.names.set(user, name);
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
-  if (dm) { const v = (dm[1] || '').trim(); if (!v || /^pois$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v); return; }
+  if (dm) { const v = (dm[1] || '').trim(); if (!v) return; if (/^(?:pois|reset|auto)$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v, name); return; }
   if (/^!?(?:juotu|juotu!|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user, name);
   const jm = t.match(/^!(?:pelaa|join)\s*([12])?\b/);
   if (jm) return join(user, name, jm[1] ? +jm[1] - 1 : -1);
@@ -1142,6 +1161,11 @@ addEventListener('keydown', e => {
   if ((e.key === 'l' || e.key === 'L') && ['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd();
 });
 if (TEST) window.MR = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, P, cname, curPlayer, curTeam, FX, closeChoice, toEnd };
+/* Valikkonappi (Ilari 2026-12-18): kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
+if (window.JomaNav) {
+  JomaNav.busy = () => ['play', 'bet', 'result'].includes(S.phase);
+  if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
+}
 })();
 </script>
 </body>
