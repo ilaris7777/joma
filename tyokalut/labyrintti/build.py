@@ -16,7 +16,7 @@ html = f'''<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Labyrintti – Juomapelit</title>
-<meta name="claude:search" content="Labyrintti: joka kierros uusi generoitu kartta ja neljä reittiä A–D, vain yksi on oikea, 15 sekuntia aikaa. Twitch-chat vastaa, väärin vastanneet juovat.">
+<meta name="claude:search" content="Labyrintti: joka kierros uusi generoitu kartta ja neljä reittiä A–D, vain yksi on oikea, vähän aikaa (säädettävä, oletus 25 s). Twitch-chat vastaa, väärin vastanneet juovat.">
 <script src="joma-yhteinen.js"></script>
 <style>
 {rd('lab.css')}</style>

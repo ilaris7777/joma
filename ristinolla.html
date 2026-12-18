@@ -6,7 +6,7 @@
 <title>Ristinolla – Juomapelit</title>
 <style>
 /* Ristinollaturnaus (Ilari 2026-12-18): chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 lauta, viisi suoraan.
-   Ennen ottelua chat veikkaa voittajaa 15 s. Häviäjä ja väärin veikanneet juovat. Kolmas varoitus pudottaa turnauksesta. */
+   Ennen ottelua chat veikkaa voittajaa (oletus 25 s, säädettävä). Häviäjä ja väärin veikanneet juovat. Kolmas varoitus pudottaa turnauksesta. */
 :root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.82);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
@@ -186,8 +186,8 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
     <input id="channel" placeholder="kanavan nimi tai twitch.tv-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set">
-      <label>Siirtoaika <select id="setTurn"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
-      <label>Veikkausaika <select id="setBet"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label>Siirtoaika <select id="setTurn"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
+      <label>Veikkausaika <select id="setBet"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
     </div>
     <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
@@ -282,8 +282,8 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 const later = (f, ms) => S.timers.push(setTimeout(f, ms));
 
 /* ---------- asetukset ---------- */
-try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
-const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) { if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
 ['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
 const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
 

@@ -4,7 +4,7 @@
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
-const GAME_ID = 'labyrintti', ROUNDS = 15, TIME = 15; // Ilari: aina 15 s ja 15 kierrosta
+const GAME_ID = 'labyrintti', ROUNDS = 15; let TIME = 25; // vastausaika säädettävä (oletus 25 s striimiviiveen takia), 15 kierrosta
 const QS = new URLSearchParams(location.search), TEST = QS.has('testi'), SP = TEST ? +(QS.get('nopea') || 1) : 1; // testeissä ajan voi nopeuttaa
 const OPT = ['#42f3ff', '#ff72be', '#ffc94a', '#aa83ff'], LET = 'ABCD';
 const KUVAT = /*KUVAT*/[]/*KUVAT*/; // kuvat/labyrintti-kansiossa olevat valinnaiset kuvat (ilman päätettä); muuten piirretään koodilla
@@ -151,6 +151,14 @@ $('go').onclick = () => connect();
 $('channel').onkeydown = e => { if (e.key === 'Enter') { e.stopPropagation(); connect(); } };
 try { if (localStorage.getItem('labyrintti_miss') === '0') $('setMiss').checked = false; } catch {}
 $('setMiss').onchange = () => { try { localStorage.setItem('labyrintti_miss', $('setMiss').checked ? '1' : '0'); } catch {} };
+// vastausaika (pelikohtainen) ja striimin viive (yhteinen kaikille peleille) muistetaan
+const ldSel = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
+const applyTime = () => { TIME = +$('setTime').value || 25; document.querySelectorAll('.tSec').forEach(e => e.textContent = TIME); };
+ldSel('setTime', 'joma_aika_labyrintti'); ldSel('setDelay', 'joma_viive'); applyTime();
+$('setTime').onchange = () => { applyTime(); try { localStorage.setItem('joma_aika_labyrintti', $('setTime').value); } catch {} };
+$('setDelay').onchange = () => { try { localStorage.setItem('joma_viive', $('setDelay').value); } catch {} };
+if (TEST && QS.get('aika')) TIME = +QS.get('aika');
+const streamDelay = () => +$('setDelay').value || 0;
 $('typeChips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<span>${KUVAT.includes('tyyppi-' + k) ? `<img src="kuvat/labyrintti/tyyppi-${k}.webp" alt="">` : ''}${t.n}</span>`).join('');
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
@@ -191,7 +199,7 @@ function onChat(user, name, text, uid) {
   if (dm) return drinkCmd(user, name, (dm[1] || '').trim());
   if (/^!?(?:juotu|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user);
   if (/^!sumu\b/i.test(raw)) return sabotage(user, name);
-  if (S.phase !== 'play') return;
+  if (S.phase !== 'play' && S.phase !== 'grace') return; // grace: striimin viiveellä tulevat vastaukset
   const p = parseAnswer(raw); if (p < 0) return;
   answer(user, name, p);
 }
@@ -299,10 +307,13 @@ function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (sec !== V.lastSec) { V.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(sec); else if (sec > 0) sfx.pulse(); }
   if (R.gates) { const ph = Math.min(2, Math.floor(el / (TIME / 3))); if (ph !== V.gatePh) { V.gatePh = ph; sfx.shift(); flash(ph === 2 ? '⚠️ Viimeinen asento: tämä ratkaisee' : 'Seinät siirtyvät!', '', 2000); } }
   if (S.hint && V.elim < 0 && left <= 7) { const w = [0, 1, 2, 3].filter(i => i !== R.correct); V.elim = pick(w); sfx.ok(); flash(`💡 Vihje: ${LET[V.elim]} ei ole oikea`, 'cy', 2600); }
-  if (left <= 0) closeVotes();
+  if (left <= 0) { // aika loppui: odotetaan vielä striimin viiveen verran myöhässä tulevia vastauksia
+    const d = streamDelay(); if (!d) return closeVotes();
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); sfx.end(); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
+  }
 }
 function closeVotes() {
-  S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); sfx.end(); V.gatePh = 2;
+  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t), miss = [];
   if ($('setMiss').checked) for (const p of S.players.values()) if (!S.ans.has(p.user) && p.miss < 2) miss.push(p);
   for (const p of S.players.values()) p.miss = S.ans.has(p.user) ? 0 : p.miss + 1; // kaksi väliin jäänyttä kierrosta: katsotaan poistuneeksi
