@@ -1440,7 +1440,7 @@ function verdict() {
   const v = $('verdict'); v.classList.remove('hidden');
   v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.t)} s` : ''}</div>` +
     `<div>${D.length ? `Juomaan <b>${D.length}</b>${R.final ? ' · tuplat' : ''}` : A.length ? 'Kukaan ei juo!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonusjuoma: ${esc(bonus.name)}</div>` : ''}`;
-  nextBtn(D.length ? 'Juomapöytään' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', D.length ? 7000 : 0);
+  nextBtn(D.length ? 'Juomapöytään' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA
 }
 
 /* ---------- juomapöytä ---------- */
@@ -1517,6 +1517,14 @@ function advance() {
   }
 }
 $('next').onclick = advance;
+let armed = ''; const arm = (k, l, ms) => { if (armed === k) return; nextBtn(l, ms); armed = k; };
+setInterval(() => { // JOUHEVA: juomapöytä jatkuu itsestään, kun kaikki ovat juoneet (tai aika loppui)
+  if (S.phase !== 'bar') { armed = ''; return; }
+  const L = S.drinkers || [], k = 'b' + S.barTok, lbl = S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros';
+  if (!S.drinkStart) return;
+  if (L.every(d => d.done)) return arm(k + 'ok', lbl, 4000);
+  if (performance.now() - S.drinkStart > 45000 / SP) arm(k + 't', lbl, 4000);
+}, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }

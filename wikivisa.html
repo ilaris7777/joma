@@ -1122,9 +1122,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
         <label>Taustabiitti äänestykseen ja juomiseen <input type="checkbox" id="pBeat" role="switch"></label>
         <label>Biitin voimakkuus <select id="pBeatVol"><option value="15">Hiljainen</option><option value="35">Normaali</option><option value="60">Kova</option></select></label>
         <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8" selected>8 s</option><option value="10">10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option></select></label>
-        <label>Etene itsestään <input type="checkbox" id="auto" role="switch"></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
-        <p class="mute">Erikoiskierrokset: vuosilukuarvaus, Kuka olen?, suosiotaisto, Mihin lause kuuluu, Järjestä, Valhe joukossa, Kartta-arvaus, Kuvan zoomaus, Lähimmäs, Yhteinen nimittäjä, Arvaa artikkeli ja Wiki-kilpajuoksu. Oikeat vastaukset kerryttävät chatin pankkia, jolla chat voi sabotoida juontajaa. Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Oletuksena juontaja vie peliä eteenpäin oikean alakulman isolla napilla (tai välilyönnillä). "Etene itsestään" etenee rauhallisella ajastimella, jonka P-näppäin pysäyttää.</p>
+        <p class="mute">Erikoiskierrokset: vuosilukuarvaus, Kuka olen?, suosiotaisto, Mihin lause kuuluu, Järjestä, Valhe joukossa, Kartta-arvaus, Kuvan zoomaus, Lähimmäs, Yhteinen nimittäjä, Arvaa artikkeli ja Wiki-kilpajuoksu. Oikeat vastaukset kerryttävät chatin pankkia, jolla chat voi sabotoida juontajaa. Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Peli etenee itsestään rauhallisella ajastimella. Iso nappi oikeassa alakulmassa (tai välilyönti) vie heti eteenpäin, P pysäyttää ajastimen puhumisen ajaksi.</p>
         <button type="button" id="resetBtn">Nollaa tilastot</button>
       </div>
       <div class="pcol">
@@ -2724,8 +2723,8 @@ $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 const stepGenre = d => { const all = ALLG(); S.genre = all[(all.indexOf(S.genre) + d + all.length) % all.length]; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
-function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${['', 'helppo', 'normaali', 'vaikea'][+PREFS.diff || 2]} · ${$('voteS').value} s${PREFS.special ? ' · erikoiskierrokset' : ''}${$('auto').checked ? ' · itsestään' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
-['count', 'delay', 'auto', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
+function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${['', 'helppo', 'normaali', 'vaikea'][+PREFS.diff || 2]} · ${$('voteS').value} s${PREFS.special ? ' · erikoiskierrokset' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
+['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft', pDiff: 'diff', pSpecial: 'special', pBeat: 'beat', pBeatVol: 'beatVol', pSpFreq: 'spFreq', pSabo: 'sabo' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
   el.addEventListener('change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : +el.value; savePrefs(); setSum(); syncPrefs(); }); }
@@ -2838,7 +2837,7 @@ const Beat = (() => { // hillitty syntetisoitu taustabiitti äänestykseen ja ju
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
 function wait(sec, fn, label, hold) {
-  A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = hold || !$('auto').checked; drawAuto();
+  A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = !!hold; /* JOUHEVA: aina itsestään */ drawAuto();
 }
 function go() { if (!A.fn) return false; const f = A.fn; A.fn = null; drawAuto(); f(); return true; }
 function cancelWait() { A.fn = null; drawAuto(); }
@@ -2850,7 +2849,7 @@ function drawAuto() {
   $('nextBtn').classList.toggle('hidden', !on);
   $('idleBtn').classList.toggle('hidden', on);
   if (!on) { $('pauseBtn').classList.add('invis'); return; }
-  const auto = $('auto').checked && !A.hold;
+  const auto = !A.hold;
   $('nextLbl').textContent = A.label;
   $('autoLbl').textContent = !auto ? 'Odottaa juontajaa' : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
   $('autoTrack').classList.toggle('hidden', !auto);

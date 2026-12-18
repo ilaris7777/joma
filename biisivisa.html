@@ -959,9 +959,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
         <label>Kysymyksiä <select id="count"><option>5</option><option selected>10</option><option>12</option></select></label>
         <label>Vastausaika <select id="voteS"><option value="15">15 s</option><option value="20">20 s</option><option value="25">25 s</option><option value="30" selected>30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
         <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8" selected>8 s</option><option value="10">10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option></select></label>
-        <label>Etene itsestään <input type="checkbox" id="auto" role="switch"></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
-        <p class="mute">Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Oletuksena juontaja vie peliä eteenpäin oikean alakulman isolla napilla (tai välilyönnillä). "Etene itsestään" etenee rauhallisella ajastimella, jonka P-näppäin pysäyttää.</p>
+        <p class="mute">Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Peli etenee itsestään rauhallisella ajastimella. Iso nappi oikeassa alakulmassa (tai välilyönti) vie heti eteenpäin, P pysäyttää ajastimen puhumisen ajaksi.</p>
         <button type="button" id="resetBtn">Nollaa tilastot</button>
       </div>
       <div class="pcol">
@@ -1438,7 +1437,7 @@ function applyTheme(g) { // koko käyttöliittymän tunnelma vaihtuu genren muka
 }
 function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
-let VOTE_S = 30; const MIN_LISTEN = 30, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
+let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
 const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; // tietäjät-lista on pelikohtainen
 // baarin asetukset (tallentuvat selaimeen)
 const PREF_KEY = 'biisivisa_asetukset';
@@ -1508,8 +1507,8 @@ $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) retur
 const stepGenre = d => { const all = ALLG(); S.genre = all[(all.indexOf(S.genre) + d + all.length) % all.length]; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
-function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${$('auto').checked ? ' · itsestään' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
-['count', 'delay', 'auto', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
+function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${PREFS.bar ? '' : ' · ei baaria'}`; }
+['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
   el.addEventListener('change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : +el.value; savePrefs(); setSum(); syncPrefs(); }); }
@@ -1616,6 +1615,8 @@ setInterval(() => {
   const canStop = S.listened >= MIN_LISTEN;
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
+  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP itsestään ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
+  if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);
 function skip() {
   if (S.phase !== 'listen' || $('skipBtn').disabled) return;
@@ -1629,7 +1630,7 @@ $('skipBtn').onclick = skip;
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
 function wait(sec, fn, label, hold) {
-  A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = hold || !$('auto').checked; drawAuto();
+  A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = !!hold; /* JOUHEVA: aina itsestään */ drawAuto();
 }
 function go() { if (!A.fn) return false; const f = A.fn; A.fn = null; drawAuto(); f(); return true; }
 function cancelWait() { A.fn = null; drawAuto(); }
@@ -1640,7 +1641,7 @@ function drawAuto() {
   $('autoBox').classList.toggle('hidden', !on);
   $('nextBtn').classList.toggle('hidden', !on);
   if (!on) { $('pauseBtn').classList.add('invis'); return; }
-  const auto = $('auto').checked && !A.hold;
+  const auto = !A.hold;
   $('nextLbl').textContent = A.label;
   $('autoLbl').textContent = !auto ? 'Odottaa juontajaa' : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
   $('autoTrack').classList.toggle('hidden', !auto);

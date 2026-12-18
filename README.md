@@ -122,6 +122,17 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 Lähteet ovat kansiossa `tyokalut/labyrintti/`: `lab_gen.js` (karttageneraattorit), `lab_game.js`, `lab.css`, `body.html` ja `build.py`, joka kokoaa `labyrintti.html`:n (aja repon juuressa `python3 tyokalut/labyrintti/build.py`; juomien tunnistus kopioidaan `biisivisa.html`:stä ja kansion `kuvat/labyrintti/` kuvat otetaan mukaan nimen perusteella). `node gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa kartassa on täsmälleen yksi oikea vastaus. Testi: `labyrintti.html?testi` (window.LB.chat; lisäksi `nopea`, `tyyppi`, `teema`, `taso`, `muoto`).
 
+## Jouheva eteneminen (ei ylimääräisiä painalluksia)
+
+Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. Juontaja voi silti viedä peliä heti eteenpäin isolla napilla tai välilyönnillä, ja Biisivisassa ja Wiki-visassa P pysäyttää ajastimen puhumisen ajaksi.
+
+- Biisivisa ja Wiki-visa: asetus "Etene itsestään" on poistettu, eteneminen on aina päällä. Biisivisassa STOP tulee itsestään, kun biisiä on kuunneltu 60 s (juontaja voi painaa STOPia jo 30 s:n jälkeen).
+- Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai 45 s KIPPIS!-merkin jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
+- Megaruksi: tulos siirtyy aulaan samoin, ja aulasta seuraava matsi alkaa 15 s:n jälkeen, kun molemmissa tiimeissä on pelaaja. Illan ensimmäinen matsi aloitetaan napilla.
+- Labyrintti: tulos siirtyy 7 s:n jälkeen aina eteenpäin, ja juomapöytä jatkaa seuraavaan kierrokseen samoin säännöin kuin Ristinollassa.
+- Napilla aloitetaan edelleen: pelin aloitus, ensimmäinen turnaus- tai matsiaula ja uusi peli lopputulosten jälkeen.
+- Muutokset tekee `tyokalut/yhteiset/apply_jouheva.py` (Labyrintin lähde `tyokalut/labyrintti/lab_game.js` myös).
+
 ## Vastausaika ja striimin viive
 
 Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on reilusti aikaa ja aika on säädettävissä. Pelit muistavat valinnan.
