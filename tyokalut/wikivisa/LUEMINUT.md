@@ -1,0 +1,10 @@
+# Wiki-visan rakennus
+
+1. `queries.py` + `sq.py` + `fetch.py`: SPARQL-haut query.wikidata.org:sta (välimuisti /tmp/wv/raw).
+2. `compact.py`: tiivistää haut faktapankiksi `wiki.json` (taulukkomuodot kommentoitu skriptissä).
+3. `wiki_q.js`: kysymysgeneraattori (WQ.make(aihe, erikoistyyppi)), noin 70 tyyppiä.
+4. `wiki_game.js`, `wiki.css`, `wiki_icons.svg`, `nirmo_wiki.json`: pelin kulku ja ulkoasu.
+5. `wikivisa.py`: muokkaa biisivisa.html:stä (biisilista tyhjennettynä) tiedoston wikivisa.html.
+
+Testit: `node test_q.cjs` (kaikki tyypit ja aiheet), `node smoke.cjs <leveys> <aihe> <määrä> [erikoiskierrokset]` (Playwright, testitila boteilla).
+Polut viittaavat rakennusympäristöön (/tmp/wv, /tmp/wvs).

@@ -30,6 +30,10 @@ assert 'rgba(62,240,255' not in t[a:t.index('</style>')]
 t = t.replace('url("kuvat/poyta.jpg") center/cover no-repeat,', '')
 NEWCSS = open('/tmp/bvscripts/baari70.css', encoding='utf-8').read()
 rep('</style>', NEWCSS + '\n</style>')
+rep('</head>', '''<link rel="stylesheet" href="omaquu/omaquu.css">
+<script src="omaquu/liike.js"></script>
+<script src="omaquu/omaquu.js"></script>
+</head>''')
 
 # ---------- 2. HTML ----------
 SPRITE = '''<svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">

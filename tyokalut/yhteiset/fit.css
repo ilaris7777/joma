@@ -1,0 +1,21 @@
+/* aloitusnäkymä mahtuu aina ruutuun: aihe/genreruudukko joustaa, Aloita-nappi ja ohjeet näkyvät (Ilari 2026-12-18) */
+@media (min-width:901px){
+  #setup{height:100vh;min-height:0;overflow:hidden}
+  #poster{min-height:0;height:100vh;padding-bottom:24px}
+  #poster .pbot{min-height:0;flex:0 1 auto;display:flex;flex-direction:column;overflow:hidden}
+  #poster .pbot>*{flex:none}
+  #poster .chathelp{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+  #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh,calc((100vh - 420px) * .55))}
+  #form{height:100vh;min-height:0;overflow:hidden;gap:12px;padding-top:22px;padding-bottom:18px}
+  #form>*{flex:none}
+  #genres{flex:1 1 0;min-height:0;overflow-y:auto;grid-auto-rows:minmax(46px,1fr);align-content:stretch;scrollbar-width:thin;padding:3px;margin:-3px}
+  #genres .gcard,#genres .gcard.wide{aspect-ratio:auto;height:100%}
+  #startBtn{box-shadow:0 10px 30px rgba(0,0,0,.55)}
+}
+@media (min-width:901px) and (max-height:820px){
+  #form .fhead h2{font-size:28px}
+  .fcards .info{padding-top:8px;padding-bottom:8px}
+  .chathelp{padding:10px 14px;gap:5px}.chathelp .ch-r,.chathelp span{font-size:13.5px}.chathelp code{font-size:13px;padding:2px 8px}
+  #poster p,#gdesc{font-size:16px}
+}
+@media (min-width:901px){.fcards .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcards .info span{min-width:0}}

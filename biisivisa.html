@@ -743,7 +743,77 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 @media(max-width:700px){.pnirmo .ngrid{grid-template-columns:1fr}}
 .chathelp .nm-help[hidden]{display:none}
 
+/* aloitusnäkymä mahtuu aina ruutuun: aihe/genreruudukko joustaa, Aloita-nappi ja ohjeet näkyvät (Ilari 2026-12-18) */
+@media (min-width:901px){
+  #setup{height:100vh;min-height:0;overflow:hidden}
+  #poster{min-height:0;height:100vh;padding-bottom:24px}
+  #poster .pbot{min-height:0;flex:0 1 auto;display:flex;flex-direction:column;overflow:hidden}
+  #poster .pbot>*{flex:none}
+  #poster .chathelp{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
+  #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh,calc((100vh - 420px) * .55))}
+  #form{height:100vh;min-height:0;overflow:hidden;gap:12px;padding-top:22px;padding-bottom:18px}
+  #form>*{flex:none}
+  #genres{flex:1 1 0;min-height:0;overflow-y:auto;grid-auto-rows:minmax(46px,1fr);align-content:stretch;scrollbar-width:thin;padding:3px;margin:-3px}
+  #genres .gcard,#genres .gcard.wide{aspect-ratio:auto;height:100%}
+  #startBtn{box-shadow:0 10px 30px rgba(0,0,0,.55)}
+}
+@media (min-width:901px) and (max-height:820px){
+  #form .fhead h2{font-size:28px}
+  .fcards .info{padding-top:8px;padding-bottom:8px}
+  .chathelp{padding:10px 14px;gap:5px}.chathelp .ch-r,.chathelp span{font-size:13.5px}.chathelp code{font-size:13px;padding:2px 8px}
+  #poster p,#gdesc{font-size:16px}
+}
+@media (min-width:901px){.fcards .info b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.fcards .info span{min-width:0}}
+/* yläpalkki: pelinvalinta + äänenvoimakkuus */
+#poster .ptop{gap:14px}#poster .ptop .logo{order:0}#poster .ptop .jtop{order:1;margin-right:auto}#poster .ptop #fsBtn{order:2}
+.jtop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;position:relative;z-index:3}
+.jgames{display:flex;padding:3px;border-radius:999px;background:rgba(5,8,15,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.jgames a{padding:6px 14px;border-radius:999px;font-weight:800;font-size:14px;color:#cfd8e6;text-decoration:none;white-space:nowrap}
+.jgames a:hover{color:#fff;background:rgba(255,255,255,.08)}
+.jgames a.on{background:var(--cy,#50eedc);color:#04121a}
+.jvol{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(5,8,15,.6);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(8px)}
+.jvol button{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.08);border:0;color:#fff;cursor:pointer}
+.jvol .ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.jvol .x{display:none}.jvol.muted .x{display:inline}.jvol.muted .w1,.jvol.muted .w2{display:none}.jvol.muted button{color:#ff8fa3}
+.jvol input{-webkit-appearance:none;appearance:none;width:110px;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--cy,#50eedc) var(--p,80%),rgba(255,255,255,.2) var(--p,80%));cursor:pointer;margin:0}
+.jvol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+.jvol input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.jvol b{font-size:12px;font-weight:800;color:#cfd8e6;min-width:38px;white-space:nowrap}
+.chead .jtop{margin-left:auto}.chead .jvol input{width:84px}
+@media (max-width:1100px) and (min-width:901px){.jvol b{display:none}.jvol input{width:80px}}
+@media (max-width:640px){.jgames a{padding:5px 10px;font-size:13px}.jvol input{width:70px}.jvol b{display:none}}
+.jvol input[type=range]{height:6px!important;min-height:0!important;padding:0!important;border:0!important;box-shadow:none!important;outline:0;flex:none}
+.jtop{flex-wrap:nowrap}#poster .ptop{flex-wrap:nowrap}
+@media (max-width:1300px) and (min-width:901px){.jvol b{display:none}.jvol input[type=range]{width:76px}.jgames a{padding:6px 11px;font-size:13px}}
+#nirmoCard[hidden],.pnirmo[hidden],.nm-help[hidden]{display:none!important} /* Nirmo vain kanavalla #nirmo */
+
+/* yhteiskuva: kaikki juojat kerralla juomisen ajan, !juotu-nopeusjärjestys (Ilari 2026-12-18) */
+.pub.grp .pub-title{top:3%}.pub.grp .pub-title h2{font-size:clamp(26px,min(3.6cqw,7cqh),72px);margin:.1em 0}
+.pub.grp .pub-row{inset:auto 2% 4%;top:calc(var(--gtop,30) * 1%);align-items:center}
+.pub.grp .pub-ash,.pub.grp .pub-shots{display:none}
+.pub.grp ol{grid-template-columns:repeat(var(--gc),minmax(0,1fr));gap:3.2cqh .9cqw;width:min(54%,calc(var(--gc) * 16cqw));align-content:center;margin:0 auto}
+.pub.grp .pub-pad{height:calc(var(--ph) * 1cqh);margin-bottom:1.2cqh}
+.pub.grp .pub-plate{min-height:0;padding:.3em .35em;gap:.1em}
+.pub.grp .pub-name{font-size:clamp(12px,min(1.2cqw,2.6cqh),24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal}.pub.grp .pub-drink{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.pub.grp .pub-drink{font-size:clamp(10px,min(.85cqw,1.9cqh),17px)}
+.pub.grp .pub-token{display:none}
+.pub-rank{position:absolute;z-index:3;bottom:-1.25em;left:50%;transform:translateX(-50%);padding:.15em .6em;border-radius:999px;background:#ffc94a;color:#241300;font:900 clamp(11px,1cqw,18px)/1.2 var(--font);white-space:nowrap;box-shadow:0 4px 12px #0008;animation:pop .4s both}
+.pub-rank.r1{background:linear-gradient(135deg,#fff1a8,#ffc21a);font-size:clamp(13px,1.2cqw,22px)}.pub-rank.r2{background:#e3e9f2}.pub-rank.r3{background:#f0b07a}
+.pub-tour{display:inline-block;margin-left:.6em;padding:.1em .7em;border-radius:999px;background:#0008;border:1px solid #ffd68466;color:var(--gold);font-size:.85em;font-weight:800}
+#rankBox{position:absolute;z-index:6;right:2%;top:50%;transform:translateY(-50%);width:min(320px,30%);max-height:76%;overflow:auto;padding:14px 16px;border-radius:18px;background:#120a05ee;border:1px solid #ffd68466;box-shadow:0 18px 50px #000c;animation:pop .5s both}
+#rankBox h3{margin:0 0 8px;font:italic 700 clamp(20px,1.8cqw,32px) Georgia,serif;color:var(--paper)}
+#rankBox ol{display:block;margin:0;padding:0;list-style:none;width:auto}
+#rankBox li{display:flex;align-items:center;gap:10px;padding:5px 2px;border-bottom:1px solid #ffffff14;font-weight:700;color:#ffe4bc}
+#rankBox li b{width:1.8em;height:1.8em;flex:none;display:grid;place-items:center;border-radius:50%;background:#ffffff1a;color:#fff;font-size:.9em}
+#rankBox li:nth-child(1) b{background:#ffc21a;color:#241300}#rankBox li:nth-child(2) b{background:#e3e9f2;color:#111}#rankBox li:nth-child(3) b{background:#f0b07a;color:#241300}
+#rankBox li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#rankBox li em{font-style:normal;color:var(--gold);font-variant-numeric:tabular-nums}
+#rankBox .late{margin-top:8px;font-size:.85em;color:#ffb3a8}
+.pub.grp.ranked ol{width:min(50%,calc(var(--gc) * 15cqw))}
+@media(max-width:900px){#rankBox{top:auto;bottom:2%;transform:none;width:46%;max-height:40%}.pub.grp ol,.pub.grp.ranked ol{width:96%}}
 </style>
+<link rel="stylesheet" href="omaquu/omaquu.css">
+<script src="omaquu/liike.js"></script>
+<script src="omaquu/omaquu.js"></script>
 </head>
 <body>
 <svg aria-hidden="true" class="icons" xmlns="http://www.w3.org/2000/svg">
@@ -793,6 +863,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="ptop">
       <div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div>
       <button id="fsBtn" class="icon" title="Koko näyttö" aria-label="Koko näyttö"><svg class="ic"><use href="#expand"/></svg></button>
+      <div class="jtop"></div>
     </div>
     <div class="pbot">
       <div class="glabel"><span class="wv sm"><i></i><i></i><i></i><i></i><i></i></span><span class="kick" id="gidx"></span></div>
@@ -824,7 +895,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="bgA"></div><div class="shade"></div>
     <div id="ytBox"><div id="yt"></div></div>
     <div id="cover">
-      <div class="chead"><div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div></div>
+      <div class="chead"><div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Biisivisa</div><div class="jtop" data-games="0"></div></div>
       <div id="disc"><div id="discIn"><canvas id="vis"></canvas><img id="vinyl" src="kuvat/vinyyli.webp" alt=""></div></div>
       <div class="tline"><span id="gname"></span><span id="pos"></span></div>
       <div id="wave"><div class="w"></div><div class="w on"></div></div>
@@ -1500,7 +1571,7 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   await ytApi;
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
-    events: { onReady: e => { e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
+    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
       onStateChange: e => { if (e.data === 0 && S.phase === 'listen') stop(true); },
       onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
 }
@@ -1784,6 +1855,7 @@ function planTables(people, n, round, first) {
   return tables;
 }
 // Baari: liitetään kerran, näyttää vain aktiivisen pöydän. Tila (juotu, myöhässä, bonus, maininta) on S.dk:ssa, ei DOMissa.
+const omaHost = window.Omaquu?.create();
 const Bar = (() => {
   const el = $('bar');
   el.innerHTML = `<div class="pub" id="pub"><div class="pub-fx" aria-hidden="true"><i class="light"></i><i class="smoke s1"></i><i class="smoke s2"></i><i class="smoke s3"></i></div>
@@ -1795,23 +1867,29 @@ const Bar = (() => {
   <nav class="pub-pager" id="pager" aria-label="Pöydät" hidden><button type="button" id="pgPrev" aria-label="Edellinen pöytä" title="Edellinen pöytä (←)">${ic('prev')}</button><div class="pg-mid"><b id="pgLbl"></b><span id="pgDots"></span></div><button type="button" id="pgNext" aria-label="Seuraava pöytä" title="Seuraava pöytä (→)">${ic('next')}</button></nav>
   </div><div id="feed"></div><div id="pubSay" class="hidden"></div><button type="button" id="barClose" class="cta">${ic('close')}Sulje esikatselu</button>`;
   const pub = $('pub'), ol = $('seats'), pager = $('pager');
-  let people = [], tables = [], idx = 0, cap = 0, round = 0, fin = false, preview = false, from = null, auto = null, swT = null, hideT = null, onPage = null;
+  let people = [], tables = [], idx = 0, cap = 0, round = 0, fin = false, preview = false, from = null, auto = null, swT = null, hideT = null, onPage = null, grp = false;
   const stateOf = u => (!preview && S.dk?.get(u)) || {};
   const capacity = () => PREFS.bar ? Math.max(2, Math.min(PREFS.tMax, Math.floor((pub.clientWidth || innerWidth) / 192))) : Math.max(1, people.length);
   const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin ? ' ×2' : '');
   const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
   function setGlass(g, d) { const [file, , size, foot] = d; g.src = 'baari/' + file + '.webp'; g.style.setProperty('--scale', size); g.style.setProperty('--foot', foot); }
-  function paint(li) { const s = stateOf(li.dataset.u); for (const k of ['done', 'late', 'bonus', 'said']) li.classList.toggle(k, !!s[k]); }
+  function paint(li) { const s = stateOf(li.dataset.u); for (const k of ['done', 'late', 'bonus', 'said']) li.classList.toggle(k, !!s[k]);
+    let rb = li.querySelector('.pub-rank'); if (s.rank) { if (!rb) { rb = node('em', 'pub-rank'); li.append(rb); } rb.className = 'pub-rank' + (s.rank <= 3 ? ' r' + s.rank : ''); rb.textContent = s.rank + '.' + (s.t != null ? ' · ' + s.t.toFixed(1).replace('.', ',') + ' s' : ''); } else rb?.remove(); }
   function seatEl(p, d) {
     const li = node('li', 'pub-seat' + (p.host ? ' host' : '')); li.dataset.u = p.u; li.style.setProperty('--d', d + 'ms');
     const pad = node('div', 'pub-pad'), g = new Image(); g.className = 'pub-glass'; g.alt = ''; g.decoding = 'async'; setGlass(g, p.drink); pad.append(g);
+    if (p.host && PREFS.bar && omaHost && window.Omaquu.host(S.channel, p)) {
+      const total = scope('night')[hostName()]?.d ?? S.game?.[hostName()]?.d ?? 0;
+      const path = preview ? [0] : omaHost.visit(S.channel, p, S.drinkers, total);
+      if (path) window.Omaquu.mount(pad, path);
+    }
     const plate = node('div', 'pub-plate'), nm = node('b', 'pub-name', p.name), dr = node('small', 'pub-drink', label(p));
     nm.dir = dr.dir = 'auto'; dr.title = dr.textContent + (p.category ? ' · ' + p.category : '');
     plate.append(node('span', 'pub-token', p.answer), nm, dr); li.append(pad, plate); paint(li); return li;
   }
   function drawDots() {
-    pager.hidden = tables.length < 2;
-    $('pgLbl').textContent = 'Pöytä ' + (idx + 1) + ' / ' + tables.length;
+    pager.hidden = tables.length < 2 || grp;
+    $('pgLbl').textContent = 'Pöytä ' + (idx + 1) + ' / ' + tables.length; $('pubLine').dataset.tour = !grp && tables.length > 1 ? `Pöytä ${idx + 1} / ${tables.length}` : '';
     $('pgDots').replaceChildren(...tables.map((tb, i) => node('i', (i === idx ? 'cur ' : '') + (tb.length && tb.every(p => stateOf(p.u).done) ? 'all' : ''))));
     if (!preview) $('pubDone').textContent = `✓ ${people.filter(p => stateOf(p.u).done).length} / ${people.length} juonut`;
   }
@@ -1836,6 +1914,7 @@ const Bar = (() => {
     else { ol.classList.remove('leave'); build(); }
   }
   function layout(force) {
+    if (grp) return;
     if (!people.length) return draw(0);
     const c = capacity(); if (!force && c === cap) return;
     const anchor = force ? null : tables[idx]?.[0]?.u;
@@ -1849,8 +1928,26 @@ const Bar = (() => {
     auto = setTimeout(tick, lead + secs);
   }
   function stopAuto() { clearTimeout(auto); auto = null; }
-  function step(d) { if (tables.length < 2 || el.classList.contains('out')) return false; draw(idx + d, 'switch'); if (auto) startAuto(); return true; }
-  function focus(u) { const i = tables.findIndex(tb => tb.some(p => p.u === u)); if (i >= 0 && i !== idx) { draw(i, 'switch'); if (auto) startAuto(); } }
+  // yhteiskuva: kaikki juojat yhdessä kuvassa (pöytäkierroksen jälkeen, kun juominen alkaa)
+  function group() {
+    if (!people.length || grp) return; stopAuto(); clearTimeout(swT); grp = true;
+    const n = people.length, w = pub.clientWidth || innerWidth, h = pub.clientHeight || innerHeight;
+    const narrow = w < 900, top = narrow ? 30 : 40; let best = [n, 1, 0]; for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), s = Math.min(w * (narrow ? .94 : .54) / c / 1.05, h * (96 - top) / 100 / r / 1.25); if (s > best[2]) best = [c, r, s]; }
+    const ph = Math.max(4, (96 - top) / best[1] - 11);
+    pub.style.setProperty('--gc', best[0]); pub.style.setProperty('--gr', best[1]); pub.style.setProperty('--gtop', top); pub.style.setProperty('--ph', ph.toFixed(1)); pub.style.setProperty('--seats', best[0]);
+    pager.hidden = true; $('pubLine').dataset.tour = '';
+    const go = () => { ol.classList.remove('leave'); pub.classList.add('grp'); pub.classList.remove('two'); ol.replaceChildren(...people.map((p, i) => seatEl(p, 80 + i * Math.min(90, 1400 / n)))); drawDots(); };
+    if (ol.children.length) { ol.classList.add('leave'); swT = setTimeout(go, 400); } else go();
+  }
+  function ranking(list, late) { // juomisen jälkeen: nopeusjärjestys !juotu-kuittausten mukaan
+    pub.classList.add('ranked'); let box = $('rankBox'); if (!box) { box = node('div'); box.id = 'rankBox'; pub.append(box); }
+    box.replaceChildren(node('h3', '', list.length ? 'Nopeusjärjestys' : 'Kukaan ei kuitannut !juotu'));
+    const o = node('ol'); list.slice(0, 12).forEach((r, i) => { const li = node('li'); li.append(node('b', '', String(i + 1)), node('span', '', r.name), node('em', '', r.t != null ? r.t.toFixed(1).replace('.', ',') + ' s' : '✓')); o.append(li); }); box.append(o);
+    if (list.length > 12) box.append(node('div', 'late', `+ ${list.length - 12} muuta`));
+    if (late.length) box.append(node('div', 'late', 'Kuittaamatta: ' + late.slice(0, 8).join(', ') + (late.length > 8 ? '…' : '')));
+  }
+  function step(d) { if (grp || tables.length < 2 || el.classList.contains('out')) return false; draw(idx + d, 'switch'); if (auto) startAuto(); return true; }
+  function focus(u) { if (grp) return; const i = tables.findIndex(tb => tb.some(p => p.u === u)); if (i >= 0 && i !== idx) { draw(i, 'switch'); if (auto) startAuto(); } }
   function repaint(u) { const li = [...ol.children].find(x => x.dataset.u === u); if (li) paint(li); if (tables.length) drawDots(); }
   function setDrink(id, name) { // !juoma kesken pöydän: lasi vaihtuu heti
     const key = String(id).toLowerCase(), p = people.find(x => x.id === key); if (!p) return false;
@@ -1862,6 +1959,7 @@ const Bar = (() => {
   }
   function show(list, o = {}) {
     clearTimeout(hideT); clearTimeout(swT); stopAuto();
+    grp = false; pub.classList.remove('grp', 'ranked'); $('rankBox')?.remove(); $('pubLine').dataset.tour = '';
     preview = !!o.preview; fin = !!o.final; round = o.round || 0; from = o.from || null; onPage = o.onPage || null; cap = 0; idx = 0; tables = []; people = list.slice();
     el.classList.toggle('plain', !PREFS.bar); el.classList.toggle('preview', preview);
     pub.classList.remove('timing'); $('pubTimer').className = 'pub-timer hidden';
@@ -1876,11 +1974,11 @@ const Bar = (() => {
   function hide(instant) {
     stopAuto(); clearTimeout(swT);
     if (!el.classList.contains('on')) return;
-    preview = false; el.classList.remove('show', 'lit'); el.classList.add('out');
+    preview = false; grp = false; el.classList.remove('show', 'lit'); el.classList.add('out');
     clearTimeout(hideT); hideT = setTimeout(() => { el.classList.remove('on', 'out', 'preview'); ol.replaceChildren(); people = []; tables = []; }, instant ? 0 : 800);
   }
   $('pgPrev').onclick = () => step(-1); $('pgNext').onclick = () => step(1); $('barClose').onclick = () => hide();
-  return { show, hide, step, focus, repaint, setDrink,
+  return { show, hide, step, focus, repaint, setDrink, group, ranking, isGroup: () => grp,
     current: () => tables[idx] || [], tables: () => tables, people: () => people, page: () => idx,
     visible: () => el.classList.contains('on') && !el.classList.contains('out'), isPreview: () => preview && el.classList.contains('on') && !el.classList.contains('out'),
     settleMs: n => 1150 + Math.max(0, n - 1) * 300 + 1300,
@@ -1891,6 +1989,9 @@ function barPreview() { // asetuksista: näytä baari esimerkkipelaajilla, ei va
   const names = ['Jukeboksi', 'VinylVille', 'Kultakurkku', 'Yökiitäjä', 'RiffiRane', 'Taajuus', 'Pekka_92', 'kaljakoira', 'Mirja', 'TuopinTeemu', 'huurteinen', 'SaunaSami', 'DJ_Rauha'];
   const ds = ['lonkero', 'kossu', 'neipa', 'glögi', 'tequila sunrise', 'päärynäsidukka', '', 'rommi kolalla', '', 'west coast ipa', '', 'kahvi', ''];
   const people = names.map((n, i) => Object.assign({ id: 'esim' + i, u: 'esim' + i, name: n, answer: 'AC'[i % 2] }, ds[i] && PREFS.own ? { drinkName: ds[i] } : {}));
+  if (S.channel === 'omaquu' && omaHost && PREFS.bar) {
+    Object.assign(people[0], { id: '__host', u: '__host', host: 1, name: hostName() });
+  }
   Bar.show(people, { preview: true, round: Math.floor(Math.random() * 70), info: `${people.length} pelaajaa · esikatselu · nuolet vaihtavat pöytää, Esc sulkee` });
 }
 function toTable() {
@@ -1904,7 +2005,8 @@ function toTable() {
   Bar.show(people, { round: S.qi, final: fin, from, onPage: () => { showSay(); Nirmo.table(); }, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
   later(hideOv, 650); later(() => tvTo($('barTv')), 1100); sfx('buzz');
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
-  const ready = () => { later(planSays, 900); Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(10, drinkWarn, 'Juokaa!'); };
+  const ready = () => { later(planSays, 900); const nt = Bar.tables().length, tour = nt > 1 ? Math.round((nt - 1) * (Math.max(3, PREFS.tSecs) + .9) + Math.max(3, PREFS.tSecs)) : 0;
+    Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''}${nt > 1 ? ` · ${nt} pöytää, kierretään kaikki` : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(Math.max(10, tour + 2), drinkWarn, 'Juokaa!'); };
   const seated = Bar.settleMs(Bar.current().length);
   if (D.bonus) later(() => roulette(D.wrong.map(w => w.name), D.bonus, ready), seated + 300);
   else later(ready, seated);
@@ -1927,7 +2029,7 @@ function bestPart() {
 function partOut() { fade(player?.getVolume?.() ?? 100, 0, .8, () => { try { player.pauseVideo(); } catch {} }); }
 // 10 s varoitusaika: juoma käteen, numero sykkii soivan biisin tahtiin
 function drinkWarn() {
-  if (S.phase !== 'drinkers') return; S.phase = 'drinkwarn';
+  if (S.phase !== 'drinkers') return; S.phase = 'drinkwarn'; Bar.group(); S.dkN = 0;
   bestPart();
   $('bonusArea').innerHTML = '';
   $('pubTimer').classList.remove('hidden'); $('pubTimer').classList.add('wtime'); $('pub').classList.add('timing'); $('ptLbl').textContent = 'Juoma käteen';
@@ -1952,6 +2054,7 @@ function drinkTimer(sec, done) {
       S.dk.forEach((c, u) => { if (!c.done) { c.late = true; Bar.repaint(u); const r = S.kip.get(u); if (r) { r.late++; r.streak = 0; } } });
       const all = [...S.dk.values()].every(c => c.done);
       $('pubInfo').textContent = all ? 'Kaikki lasit tyhjiä. Hienoa työtä!' : 'Kuittaamattomat, me näimme kyllä…';
+      { const ppl = Bar.people(), nm = u => ppl.find(p => p.u === u)?.name || u; const done = [...S.dk.entries()].filter(([, c]) => c.rank).sort((a, b) => a[1].rank - b[1].rank).map(([u, c]) => ({ name: nm(u), t: c.t })); Bar.ranking(done, [...S.dk.entries()].filter(([, c]) => !c.done).map(([u]) => nm(u))); }
       feed('Peli', all ? 'Kaikki lasit tyhjiä. Hienoa työtä!' : 'Aika loppui! Kuittaamattomat, me näimme kyllä…');
       done(); }
   }, 100);
@@ -1980,7 +2083,9 @@ function drinkChat(user, name, text) {
   if (/kippis|sk[aå]l|juotu|tyhj|done|cheers|h[oö]lkyn|nam|🍺|🍻|glug|gulp/.test(t)) {
     if (!card.done) {
       const wasLate = card.late;
-      card.done = true; card.late = false; Bar.repaint(isHost ? '__host' : user); sfx('ok');
+      card.done = true; card.late = false;
+      if (['drinking', 'drinkdone'].includes(S.phase)) { const at = S.dkAt?.get(isHost ? '__host' : user); card.rank = (S.dkN = (S.dkN || 0) + 1); card.t = at ? Math.max(0, Math.round(((performance.now() - at) / 1000 - (isHost ? 0 : streamDelay())) * 10) / 10) : null; }
+      Bar.repaint(isHost ? '__host' : user); sfx('ok');
       if (!isHost) { const [msg, cls] = kipConfirm(user, name, text, wasLate); return feed(name, text.slice(0, 80), msg, cls); }
     }
     feed(name, text.slice(0, 80), pick(R.cheer, name));
@@ -2685,7 +2790,8 @@ async function landscape(output){
   const noName = new Set((() => { try { return JSON.parse(localStorage.getItem(NONAME_KEY) || '[]').map(k => String(k).toLowerCase()); } catch { return []; } })());
   const named = p => ![p.id, p.u].some(k => k != null && noName.has(String(k).toLowerCase())); // !nimi pois -esto, kirjainkoosta riippumatta
   const inGame = () => !$('game').classList.contains('hidden');
-  const active = () => !PREFS.nirmoOff && (!!PREFS.nirmoPick || S.joined === 'nirmo');
+  const onNirmo = () => S.channel === 'nirmo' || S.joined === 'nirmo' || !!window.__nirmoTest; // vain kanavalla #nirmo
+  const active = () => onNirmo() && !PREFS.nirmoOff;
   const canSpeak = () => active() && inGame() && !QUIET.has(S.phase) && PREFS.nirmoTalk !== false;
 
   /* repliikit: sekoitettu pussi per tyyppi, muistetaan selaimessa, joten sama lause tulee vasta kun kaikki on käytetty */
@@ -2885,15 +2991,14 @@ async function landscape(output){
     const b = document.createElement('button'); b.className = 'info nirmo'; b.id = 'nirmoCard'; b.type = 'button';
     b.innerHTML = '<img src="nirmo/kasvo.webp" alt=""><span><small>Suomeksi puhuva AI-juontaja</small><b>Nirmo <em id="nirmoState"></em></b></span><i class="nsw" aria-hidden="true"></i>';
     fc.append(b);
-    b.onclick = () => { PREFS.nirmoPick = !PREFS.nirmoPick; if (PREFS.nirmoPick) PREFS.nirmoOff = false; savePrefs(); sync(); if (active()) { hello(); check(true); } };
+    b.onclick = () => { PREFS.nirmoOff = !PREFS.nirmoOff; savePrefs(); sync(); if (active()) { hello(); check(true); } };
     const help = document.querySelector('.chathelp');
     if (help) { const r = document.createElement('div'); r.className = 'ch-r nm-help'; r.innerHTML = '<code>!nimi pois</code><span>Nirmo ei sano nimeäsi baaripöydässä (!nimi päälle palauttaa)</span>'; help.append(r); }
     const done = $('setDone');
     if (done) {
       const box = document.createElement('div'); box.className = 'pcol pnirmo';
       box.innerHTML = '<h3><img src="nirmo/kasvo.webp" alt="">Nirmo AI</h3><div class="ngrid">'
-        + '<label>Nirmo mukana <input type="checkbox" id="nPick" role="switch"></label>'
-        + '<label>Nirmo pois (myös kanavalla #nirmo) <input type="checkbox" id="nOff" role="switch"></label>'
+        + '<label>Nirmo pois <input type="checkbox" id="nOff" role="switch"></label>'
         + '<label>Peliselostus <input type="checkbox" id="nTalk" role="switch"></label>'
         + '<label>Kuittaukset nimellä <input type="checkbox" id="nNames" role="switch"></label>'
         + '<label>Mykistä ääni (M) <input type="checkbox" id="nMute" role="switch"></label>'
@@ -2901,12 +3006,12 @@ async function landscape(output){
         + '<label>Äänenvoimakkuus <input type="range" id="nVol" min="0" max="100" step="5"></label>'
         + '</div><p class="mute" id="nStat">Ääni: tarkistetaan…</p><button type="button" id="nTest">Kokeile Nirmon ääntä</button>';
       done.before(box);
-      const P = { nPick: 'nirmoPick', nOff: 'nirmoOff', nTalk: 'nirmoTalk', nNames: 'nirmoNames', nMute: 'nirmoMute', nSide: 'nirmoSide', nVol: 'nirmoVol' };
+      const P = { nOff: 'nirmoOff', nTalk: 'nirmoTalk', nNames: 'nirmoNames', nMute: 'nirmoMute', nSide: 'nirmoSide', nVol: 'nirmoVol' };
       const def = { nirmoTalk: true, nirmoNames: true, nirmoSide: 'auto', nirmoVol: 85 };
       for (const [id, k] of Object.entries(P)) {
         const el = $(id), v = PREFS[k] ?? def[k];
         if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
-        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); if ((k === 'nirmoPick' || k === 'nirmoOff') && active()) check(true); });
+        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); if (k === 'nirmoOff' && active()) check(true); });
       }
       $('nTest').onclick = async () => { unlock(); const ok = await check(true); const s = ok ? line('welcome') : LINES.hello[0]; const buf = await audioFor(s); if (buf && !PREFS.nirmoMute) { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(); } $('nStat').textContent = (ok ? 'Ääni toimii ✓ ' : 'Puhepalvelu ei käynnissä – soitettiin ääninäyte. ') + '“' + s + '”'; };
       $('setBtn').addEventListener('click', () => { for (const [id, k] of Object.entries(P)) { const el = $(id), v = PREFS[k] ?? def[k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v); } if (active()) check(true); else $('nStat').textContent = 'Ääni tarkistetaan, kun Nirmo on mukana.'; });
@@ -2914,11 +3019,11 @@ async function landscape(output){
     sync();
   }
   function sync() {
-    const b = $('nirmoCard'); if (!b) return; const on = active();
+    const b = $('nirmoCard'); if (!b) return; const on = active(), here = onNirmo();
+    b.hidden = !here; document.querySelectorAll('.pnirmo').forEach(x => x.hidden = !here);
     b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
-    $('nirmoState').textContent = PREFS.nirmoOff ? '· pois' : on ? (S.joined === 'nirmo' && !PREFS.nirmoPick ? '· mukana (#nirmo)' : '· mukana') : '';
+    $('nirmoState').textContent = PREFS.nirmoOff ? '· pois' : on ? '· mukana' : '';
     document.querySelectorAll('.nm-help').forEach(r => r.hidden = !on);
-    const p = $('nPick'); if (p) p.checked = !!PREFS.nirmoPick;
   }
   setupUi(); setInterval(sync, 1000);
   return { active, gameStart, tip, newPlayers, result, table, finishGame, nameOpt, halt, mute, unlock, speechName, check, sync,
@@ -2939,6 +3044,38 @@ function sfx(kind) {
   } catch {}
 }
 }
+</script>
+<script>
+/* Yläpalkki: pelinvalinta ja koko pelin äänenvoimakkuus (Ilari 2026-12-18). Arvo yhteinen kaikille Joman peleille. */
+window.JomaVol = (() => {
+  const KEY = 'joma_aanenvoimakkuus';
+  let v = Math.min(100, Math.max(0, +(localStorage.getItem(KEY) ?? 80))), muted = localStorage.getItem(KEY + '_mute') === '1';
+  const ctxs = new Set(), yts = new Set(), f = () => muted ? 0 : (v / 100) ** 1.6; // käyrä: pienet arvot hiljaisempia, tuntuu tasaisemmalta
+  // kaikki WebAudio-äänet (efektit, biitti, Nirmon puhe) kulkevat pääsäätimen kautta
+  try {
+    const B = window.BaseAudioContext || window.AudioContext, d = Object.getOwnPropertyDescriptor(B.prototype, 'destination');
+    if (d?.get) Object.defineProperty(B.prototype, 'destination', { configurable: true, get() {
+      if (!this.__jm) { const real = d.get.call(this); this.__jm = this.createGain(); this.__jm.gain.value = f(); this.__jm.connect(real); ctxs.add(this); }
+      return this.__jm; } });
+  } catch {}
+  const wrapYT = p => { if (!p || p.__jw) return; p.__jw = 1; const rs = p.setVolume.bind(p); p.__lv = 100;
+    p.setVolume = x => { p.__lv = +x; rs(Math.round(+x * f())); }; p.getVolume = () => p.__lv; yts.add(p); };
+  const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
+    document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
+  const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
+  const GAMES = [['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa']];
+  const here = (location.pathname.split('/').pop() || 'biisivisa.html').toLowerCase();
+  const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
+  function mount() {
+    document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1;
+      const games = el.dataset.games === '0' ? '' : `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}"${h === here ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
+      el.innerHTML = games + `<div class="jvol" title="Koko pelin äänenvoimakkuus"><button type="button" aria-label="Mykistä tai palauta äänet">${ICO}</button><input type="range" min="0" max="100" step="1" aria-label="Äänenvoimakkuus"><b></b></div>`;
+      el.querySelector('input').addEventListener('input', e => set(+e.target.value, false));
+      el.querySelector('button').addEventListener('click', () => set(v || 60, !muted));
+    }); apply(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
+  return { wrapYT, mount, get: () => f(), set };
+})();
 </script>
 </body>
 </html>

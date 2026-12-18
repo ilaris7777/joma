@@ -57,3 +57,5 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 .pnirmo #nStat{margin:0}.pnirmo #nTest{align-self:flex-start}
 @media(max-width:700px){.pnirmo .ngrid{grid-template-columns:1fr}}
 .chathelp .nm-help[hidden]{display:none}
+
+#nirmoCard[hidden],.pnirmo[hidden],.nm-help[hidden]{display:none!important} /* Nirmo vain kanavalla #nirmo */
