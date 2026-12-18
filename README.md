@@ -4,7 +4,7 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 ## Alkuvalikko
 
-`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa tai Wiki-visa (näppäimet 1 ja 2). `Kaynnista.bat` avaa sen. Pelien yläpalkin Valikko-nappi palaa tänne, ja valikko muistaa viimeksi pelatun pelin.
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa tai Ristinolla (näppäimet 1–3). `Kaynnista.bat` avaa sen. Pelien yläpalkin Valikko-nappi palaa tänne, ja valikko muistaa viimeksi pelatun pelin.
 
 ## Biisivisa
 
@@ -86,6 +86,21 @@ Pelaa: https://ilaris7777.github.io/joma/wikivisa.html tai `Kaynnista.bat` → y
 
 Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjestyksessä, vuosiluku- ja Lähimmäs-kierroksessa numerot + Enter (Backspace korjaa), Arvaa artikkeli: sano vastaus ääneen ja paina Enter (laskennassa 1 = oikein, 2 = väärin), välilyönti seuraava vaihe, M Nirmon mykistys.
 
+## Ristinolla
+
+`ristinolla.html` (https://ilaris7777.github.io/joma/ristinolla.html). Pelin alussa valitaan tila: **Turnaus** (alla) tai **Megaruksi** (erikoisruudut, kuusi suoraan; suunnitteilla, tulee samaan peliin).
+
+### Turnaus
+
+
+- Ilmoittautuminen: kirjoita chattiin `!pelaa1` (`!pois` peruu ennen alkua). Juontaja aloittaa välilyönnillä, kun pelaajia on vähintään kaksi. Kaavio arvotaan, ylimääräiset saavat vapaakierroksen.
+- Kaavio näyttää, kuka pelaa seuraavaksi ja kuka valmistautuu sen jälkeen.
+- Ennen jokaista ottelua chat veikkaa voittajaa 15 s (`1` tai `2`), sitten ottelu alkaa itsestään.
+- Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Siirtoaika 15 s.
+- Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
+- Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
+- Asetuksissa siirtoaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
+
 ## Molemmissa peleissä
 
 - Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja äänenvoimakkuussäädin, joka säätää kaikkia pelin ääniä yhdessä (biisit, efektit, biitti, Nirmon puhe). Sama säädin on myös pelinäkymän yläkulmassa.
@@ -94,6 +109,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 - `biisivisa.html` – Biisivisa: pelisivu ja biisilista
 - `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
+- `ristinolla.html` – Ristinolla (Turnaus, myöhemmin Megaruksi) yhtenä tiedostona
 - `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet

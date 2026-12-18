@@ -1,0 +1,651 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ristinolla – Juomapelit</title>
+<style>
+/* Ristinollaturnaus (Ilari 2026-12-18): chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 lauta, viisi suoraan.
+   Ennen ottelua chat veikkaa voittajaa 15 s. Häviäjä ja väärin veikanneet juovat. Kolmas varoitus pudottaa turnauksesta. */
+:root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.82);color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:var(--font);color:var(--ink);background:#05080f radial-gradient(ellipse 80% 60% at 50% 0%,#14203d,#05080f 70%) fixed;min-height:100vh;overflow:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(rgba(66,243,255,.05) 1px,transparent 1px) 0 0/48px 48px,linear-gradient(90deg,rgba(170,131,255,.05) 1px,transparent 1px) 0 0/48px 48px;mask:radial-gradient(ellipse at 50% 40%,#000,transparent 75%)}
+button{font:inherit;color:inherit;cursor:pointer}
+code,kbd{font-family:ui-monospace,Consolas,monospace}
+.hidden{display:none!important}
+#top{position:fixed;top:0;left:0;right:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(5,8,15,.7);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
+#top a{color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
+#top .t{font-weight:900;font-style:italic;letter-spacing:-.02em;font-size:20px;background:linear-gradient(100deg,#fff,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .sp{flex:1}
+#status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
+#status:before{content:"";width:9px;height:9px;border-radius:50%;background:#555}
+#status.on:before{background:var(--ok);box-shadow:0 0 10px var(--ok)}
+#vol{width:110px;accent-color:var(--cy)}
+.stage{position:fixed;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,2.4vh,30px) clamp(14px,2.4vw,36px)}
+h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+.kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--cy);text-align:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
+.btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:18px;color:#06101c;background:linear-gradient(110deg,var(--cy),var(--pu));box-shadow:0 10px 30px rgba(66,243,255,.25)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn kbd{font:800 12px var(--font);padding:3px 8px;border-radius:6px;background:rgba(0,0,0,.18)}
+#next{position:fixed;right:22px;bottom:20px;z-index:15}
+/* yhdistäminen */
+#connect .card{width:min(560px,100%);padding:28px;margin-top:4vh;display:grid;gap:16px}
+#channel{width:100%;padding:14px 16px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font:700 20px var(--font)}
+.streams{display:flex;gap:10px;flex-wrap:wrap}
+.stream{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.06);font-weight:800}
+.stream:hover{border-color:var(--cy)}
+.set{display:flex;gap:12px;flex-wrap:wrap;align-items:center;font-size:14px;color:#d7e1f2}
+.set select{background:#0b1222;color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:5px 8px;font:inherit}
+.set label{display:flex;gap:6px;align-items:center}
+/* pelitila */
+.modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin-top:18px}
+.mode{text-align:left;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(12,17,32,.82);display:grid;gap:6px}
+.mode b{font-size:22px;font-weight:900;font-style:italic}
+.mode span{font-size:14px;color:var(--mute);line-height:1.4}
+.mode.sel{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 30px rgba(66,243,255,.25)}
+.mode.soon{opacity:.5;cursor:default}
+#connect .card{margin-top:16px!important}
+/* aula */
+#lobby{gap:18px}
+.lobbyGrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;width:min(1280px,100%);flex:1;min-height:0}
+.join{padding:22px;display:flex;flex-direction:column;min-height:0}
+.join h2{margin:0 0 6px;font-size:clamp(26px,3vw,40px);font-weight:900;font-style:italic}
+.join h2 code{color:var(--gold);font-style:normal}
+.count{font-size:15px;color:var(--mute);margin-bottom:12px}
+#plist{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto;flex:1}
+.pchip{padding:9px 15px;border-radius:12px;font-weight:800;font-size:18px;background:rgba(66,243,255,.1);border:1px solid rgba(66,243,255,.35);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.help{padding:20px;font-size:15px;line-height:1.5;color:#d7e1f2;overflow:auto}
+.help h3{margin:0 0 10px;font-size:15px;letter-spacing:.18em;text-transform:uppercase;color:var(--cy)}
+.help table{border-collapse:collapse;width:100%}
+.help td{padding:6px 4px;border-top:1px solid var(--line);vertical-align:top}
+.help td:first-child{white-space:nowrap;font-weight:800;color:var(--gold);padding-right:10px}
+.help p{margin:12px 0 0;font-size:14px;color:var(--mute)}
+/* kaavio */
+#bracket{gap:12px}
+#bracket .head{display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center}
+.nextm{font-size:clamp(18px,2vw,26px);font-weight:800}
+.nextm b{color:var(--cy)}.nextm i{color:var(--pink);font-style:normal}
+#tree{flex:1;min-height:0;width:100%;display:flex;gap:clamp(8px,1.6vw,26px);justify-content:center;overflow:hidden}
+.round{display:flex;flex-direction:column;min-width:0;flex:1;max-width:250px}
+.round h4{margin:0 0 6px;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+.round .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px;min-height:0}
+.m{border-radius:10px;border:1px solid var(--line);background:rgba(12,17,32,.85);overflow:hidden;font-size:var(--fs,15px)}
+.m div{padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.m div+div{border-top:1px solid var(--line)}
+.m .w{color:var(--ok)}.m .l{color:#6f7a8e;text-decoration:line-through}.m .bye{color:#4a5468;font-style:italic;font-weight:400}.m .tbd{color:#4a5468}
+.m.now{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 26px rgba(66,243,255,.35)}
+.m.soon{border-color:rgba(255,114,190,.6)}
+/* veikkaus */
+#bet{gap:16px;justify-content:flex-start}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:clamp(14px,3vw,40px);align-items:stretch;width:min(1200px,100%)}
+.side{padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;min-height:0}
+.side .num{font-size:clamp(50px,7vw,96px);font-weight:900;line-height:1}
+.side.x .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.o .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
+.side .nm{font-size:clamp(24px,3vw,42px);font-weight:900;font-style:italic;word-break:break-word}
+.side .mk{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:28vh;overflow:auto}
+.side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
+.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:900;font-style:italic;font-size:42px;color:var(--mute)}
+.ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
+.ask code{color:var(--gold);font-size:1.1em}
+.must{font-size:15px;color:var(--mute);text-align:center;max-width:1000px}
+.must b{color:#fff}
+.ring{width:96px;height:96px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring .bg{stroke:rgba(255,255,255,.1)}.ring .fg{stroke:var(--cy);stroke-linecap:round;transition:stroke .3s}
+.ring.low .fg{stroke:var(--bad)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:34px}
+/* ottelu */
+#play{flex-direction:row;align-items:stretch;gap:clamp(12px,2vw,28px);justify-content:center}
+.pside{width:clamp(200px,20vw,320px);display:flex;flex-direction:column;gap:14px;justify-content:center}
+.pcard{padding:18px;text-align:center;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s,opacity .3s;opacity:.55}
+.pcard.turn{opacity:1;transform:scale(1.04)}
+.pcard.x.turn{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy),0 0 50px rgba(66,243,255,.35)}
+.pcard.o.turn{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 50px rgba(255,114,190,.35)}
+.pcard .mark{font-size:64px;font-weight:900;line-height:1}
+.pcard.x .mark{color:var(--cy)}.pcard.o .mark{color:var(--pink)}
+.pcard .nm{font-size:clamp(20px,2vw,30px);font-weight:900;font-style:italic;word-break:break-word;margin:6px 0}
+.pcard .wr{font-size:13px;color:var(--mute);font-weight:700}
+.pcard .wr b{color:var(--gold)}
+.pcard .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:#120b00;white-space:nowrap;display:none}
+.pcard.turn .tag{display:block;animation:pulse 1s ease-in-out infinite alternate}
+@keyframes pulse{to{filter:brightness(1.3);transform:translateX(-50%) scale(1.06)}}
+.pcard .ring{margin:10px auto 0;width:84px;height:84px;visibility:hidden}
+.pcard.turn .ring{visibility:visible}
+.pcard.x .ring .fg{stroke:var(--cy)}.pcard.o .ring .fg{stroke:var(--pink)}.pcard .ring.low .fg{stroke:var(--bad)}
+.center{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
+#banner{font-size:clamp(18px,2vw,28px);font-weight:900;text-align:center;min-height:1.3em}
+#banner .x{color:var(--cy)}#banner .o{color:var(--pink)}#banner code{color:var(--gold)}
+#boardWrap{--c:calc(min((100vh - 190px) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#boardWrap .lb{display:grid;place-items:center;font-size:calc(var(--c) * .42);font-weight:800;color:var(--mute)}
+#boardWrap .c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c) * .78);line-height:1}
+#boardWrap .c.X{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
+#boardWrap .c.O{color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
+#boardWrap .c.last{background:rgba(255,201,74,.18);animation:land .5s cubic-bezier(.2,1.5,.4,1)}
+@keyframes land{from{transform:scale(1.8);opacity:0}}
+#boardWrap .c.win{background:rgba(77,255,160,.28);animation:winb .6s ease-in-out infinite alternate}
+@keyframes winb{to{background:rgba(77,255,160,.5)}}
+#boardWrap .c.hl{background:rgba(255,255,255,.04)}
+#feed{font-size:14px;color:var(--mute);min-height:1.4em;text-align:center}
+#feed b{color:var(--bad)}
+/* tulos ja juomat */
+#result{gap:16px}
+.winner{font-size:clamp(36px,5vw,72px);font-weight:900;font-style:italic;text-align:center;line-height:1.05}
+.winner small{display:block;font-size:.32em;letter-spacing:.24em;text-transform:uppercase;color:var(--ok);font-style:normal}
+.drinkBox{width:min(1100px,100%);padding:22px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.drinkBox h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}
+.drinkBox h2 code{color:var(--gold)}
+#dlist{display:flex;flex-wrap:wrap;gap:10px;overflow:auto}
+.dr{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:14px;background:rgba(255,90,110,.1);border:1px solid rgba(255,90,110,.4);font-weight:800;font-size:18px;animation:pop .5s cubic-bezier(.2,1.4,.4,1) both}
+.dr small{font-weight:600;font-size:12px;color:var(--mute)}
+.dr.done{background:rgba(77,255,160,.12);border-color:rgba(77,255,160,.5)}
+.dr.done:after{content:"✓";color:var(--ok)}
+.warns{font-size:15px;color:#d7e1f2;text-align:center}
+.warns b{color:var(--gold)}.warns .out{color:var(--bad);font-weight:900}
+#toast{position:fixed;left:20px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
+#toast div{padding:10px 18px;border-radius:12px;background:rgba(10,14,26,.92);border:1px solid var(--line);font-weight:800;font-size:17px;animation:pop .4s both;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+/* loppu */
+#end{gap:16px}
+.podium{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
+.podium img{width:clamp(110px,14vw,180px);filter:drop-shadow(0 16px 40px rgba(255,201,74,.4));animation:bob 3s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-8px) rotate(-3deg)}}
+.endGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1200px,100%)}
+.endGrid .card{padding:18px;min-height:0}
+.endGrid h3{margin:0 0 10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+.endGrid ol{margin:0;padding-left:22px;font-size:17px;line-height:1.6}
+.endGrid li b{color:var(--gold)}
+.endGrid .empty{color:var(--mute);font-size:14px}
+@media (max-width:900px){.lobbyGrid{grid-template-columns:1fr}.endGrid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="top">
+  <a href="index.html" title="Takaisin alkuvalikkoon">← Valikko</a>
+  <span class="t">Ristinolla</span>
+  <span class="sp"></span>
+  <span id="status">Ei yhdistetty</span>
+  <input id="vol" type="range" min="0" max="100" value="70" title="Äänenvoimakkuus">
+</div>
+
+<section id="connect" class="stage">
+  <div class="kick">Pelimuoto 3</div>
+  <h1 class="big">Ristinolla</h1>
+  <div class="modes" id="modes">
+    <button class="mode sel" data-m="turnaus"><b>Turnaus</b><span>Chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 ja viisi suoraan. Muut veikkaavat voittajaa.</span></button>
+    <button class="mode soon" data-m="megaruksi" disabled><b>Megaruksi</b><span>Erikoisruudut ja kehittyvä hahmo, kuusi suoraan. Tulossa.</span></button>
+  </div>
+  <div class="card">
+    <div><b>Twitch-kanava</b>, jonka chattiin yhdistetään</div>
+    <input id="channel" placeholder="kanavan nimi tai twitch.tv-osoite" autocomplete="off" spellcheck="false">
+    <div class="streams" id="streamers"></div>
+    <div class="set">
+      <label>Siirtoaika <select id="setTurn"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label>Veikkausaika <select id="setBet"><option>10</option><option selected>15</option><option>20</option><option>30</option></select> s</label>
+      <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
+    </div>
+    <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
+  </div>
+</section>
+
+<section id="lobby" class="stage hidden">
+  <div class="kick">Ilmoittautuminen on auki</div>
+  <h1 class="big">Ristinollaturnaus</h1>
+  <div class="lobbyGrid">
+    <div class="card join">
+      <h2>Kirjoita chattiin <code>!pelaa1</code></h2>
+      <div class="count" id="pcount">Ei vielä pelaajia. Turnaus tarvitsee vähintään kaksi.</div>
+      <div id="plist"></div>
+    </div>
+    <div class="card help">
+      <h3>Säännöt</h3>
+      <table>
+        <tr><td>!pelaa1</td><td>Liity turnaukseen (<code>!pois</code> peruu ennen alkua)</td></tr>
+        <tr><td>1 / 2</td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki</td></tr>
+        <tr><td>j10</td><td>Oma siirto, kun on sinun vuorosi: sarake a–t ja rivi 1–20</td></tr>
+        <tr><td>!juotu</td><td>Kun lasi on tyhjä</td></tr>
+        <tr><td>!juoma …</td><td>Oma juoma näkyy nimen vieressä</td></tr>
+      </table>
+      <p><b>Lauta 20×20, viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Häviäjä juo, ja väärin veikanneet juovat. Turnauksen pelaajien on veikattava muiden otteluita. Väliin jäänyt veikkaus tai siirto antaa varoituksen: kaksi menee, kolmas pudottaa turnauksesta.</p>
+    </div>
+  </div>
+</section>
+
+<section id="bracket" class="stage hidden">
+  <div class="head"><h1 class="big" style="font-size:clamp(30px,3.6vw,52px)" id="bTitle">Turnauskaavio</h1><div class="nextm" id="nextm"></div></div>
+  <div id="tree"></div>
+</section>
+
+<section id="bet" class="stage hidden">
+  <div class="kick" id="betRound">Ottelu</div>
+  <div class="ask">Kumpi voittaa? Kirjoita chattiin <code>1</code> tai <code>2</code></div>
+  <div class="vs">
+    <div class="card side x"><div class="num">1</div><div class="nm" id="betA"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vA"></div></div>
+    <div class="vsmid">VS<div class="ring" id="betRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
+    <div class="card side o"><div class="num">2</div><div class="nm" id="betB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
+  </div>
+  <div class="must" id="must"></div>
+</section>
+
+<section id="play" class="stage hidden">
+  <div class="pside"><div class="card pcard x" id="pcX"><div class="tag">Sinun vuorosi</div><div class="mark">✕</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div></div>
+  <div class="center">
+    <div id="banner"></div>
+    <div id="boardWrap"></div>
+    <div id="feed"></div>
+  </div>
+  <div class="pside"><div class="card pcard o" id="pcO"><div class="tag">Sinun vuorosi</div><div class="mark">◯</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div></div>
+</section>
+
+<section id="result" class="stage hidden">
+  <div class="winner" id="winner"></div>
+  <div class="warns" id="rWarn"></div>
+  <div class="card drinkBox">
+    <h2>Juomaan! Kirjoita <code>!juotu</code>, kun lasi on tyhjä</h2>
+    <div id="dlist"></div>
+  </div>
+</section>
+
+<section id="end" class="stage hidden">
+  <div class="kick">Turnaus on päättynyt</div>
+  <div class="podium"><img src="kuvat/pokaali.webp" alt=""><div class="winner" id="champ"></div></div>
+  <div class="endGrid" id="endGrid"></div>
+</section>
+
+<button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd></button>
+<div id="toast"></div>
+
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const GAME_ID = 'ristinolla', N = 20, WIN = 5, MAX_WARN = 3;
+const COLS = 'abcdefghijklmnopqrst';
+const TEST = /[?&]testi\b/.test(location.search);
+const PREF_KEY = 'ristinolla_asetukset';
+
+const S = {
+  channel: '', phase: 'connect', players: new Map(), order: [], rounds: [], cur: null,
+  bets: new Map(), betEnd: 0, board: null, turn: 0, moves: 0, turnEnd: 0, line: null,
+  drinkers: [], drinkStart: 0, drinks: {}, betStats: new Map(), timers: [], game: {}, juomat: new Map()
+};
+const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+const later = (f, ms) => S.timers.push(setTimeout(f, ms));
+
+/* ---------- asetukset ---------- */
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
+const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
+
+/* ---------- ääni ---------- */
+const VKEY = 'joma_aanenvoimakkuus';
+$('vol').value = localStorage.getItem(VKEY) ?? 70;
+$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
+let ac = null;
+function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0) {
+  try {
+    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
+    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
+    o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch {}
+}
+const sfx = {
+  join: () => { beep(520, .1); beep(780, .14, 'sine', .18, .08); },
+  move: x => beep(x ? 440 : 330, .09, 'triangle', .22),
+  tick: () => beep(1200, .04, 'square', .05),
+  warn: () => { beep(220, .25, 'sawtooth', .12); beep(180, .3, 'sawtooth', .12, .2); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, .25, 'triangle', .2, i * .12)),
+  drink: () => beep(880, .08, 'sine', .15)
+};
+
+/* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
+const KEY = 'juomapelit_v1';
+const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const chKey = () => S.channel || 'testi';
+function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = veikkauksia, c = oikein
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
+  for (const r of rows) {
+    for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
+    if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
+  }
+  dbSave(d);
+}
+function recordKip(name, f) {
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
+  const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
+  for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
+  dbSave(d);
+  return best < Infinity && f < best;
+}
+function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; dbSave(d); }
+
+/* ---------- näkymät ---------- */
+const SECTIONS = ['connect', 'lobby', 'bracket', 'bet', 'play', 'result', 'end'];
+function show(id) { SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); }
+function nextBtn(label) { const b = $('next'); if (!label) return b.classList.add('hidden'); b.classList.remove('hidden'); b.firstChild.textContent = label + ' '; }
+function toast(html, ms = 2600) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
+function setRing(el, left, total) {
+  const c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, left) / total);
+  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5);
+}
+
+/* ---------- chat ---------- */
+$('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+$('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; connect(); };
+$('go').onclick = () => connect();
+$('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+let ws = null, wsRetry = 0;
+function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
+function connect() {
+  const ch = $('channel').value.trim().toLowerCase().replace(/^.*twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
+  if (!ch) { $('channel').focus(); return; }
+  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); savePrefs();
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  if (S.phase === 'connect') toLobby();
+  if (TEST) { status('Testi #' + ch, true); return; }
+  status('Yhdistetään kanavaan #' + ch + '…');
+  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
+  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); };
+  ws.onmessage = e => e.data.split('\r\n').forEach(line => {
+    if (!line) return;
+    if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
+    if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true); return; }
+    const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
+    if (!m) return;
+    const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
+    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3]);
+  });
+  ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+}
+
+function onChat(user, name, text) {
+  const raw = text.trim(), t = raw.toLowerCase();
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
+  if (dm) { const v = (dm[1] || '').trim(); if (!v || /^pois$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v); return; }
+  if (/^!(?:juotu|kippis|skål|skool|done)\b/i.test(raw) || /^kippis\b/i.test(raw)) return drank(user, name);
+  if (S.phase === 'lobby') {
+    if (/^!pelaa ?1?$/i.test(raw) || /^!join$/i.test(raw)) return join(user, name);
+    if (/^!pois$/i.test(raw)) return leave(user);
+    return;
+  }
+  if (/^!pelaa ?1?$/i.test(raw) && !S.players.has(user) && S.phase !== 'connect') return toast(`${esc(name)}: turnaus on jo alkanut, seuraavaan pääsee mukaan`);
+  if (S.phase === 'bet') {
+    const m = t.match(/^!?([12])$/);
+    if (!m || !S.cur) return;
+    if (user === S.cur.a || user === S.cur.b) return; // ottelijat eivät veikkaa omaa otteluaan
+    S.bets.set(user, { name, pick: +m[1] - 1 }); drawBets(); return;
+  }
+  if (S.phase === 'play') {
+    const who = [S.cur.a, S.cur.b][S.turn]; if (user !== who) return;
+    const mv = parseMove(t); if (!mv) return;
+    tryMove(mv[0], mv[1]);
+  }
+}
+function parseMove(t) {
+  let m = t.match(/^([a-t])\s*[-:]?\s*(\d{1,2})$/) || t.match(/^(\d{1,2})\s*[-:]?\s*([a-t])$/);
+  if (!m) return null;
+  const [l, n] = /\d/.test(m[1]) ? [m[2], m[1]] : [m[1], m[2]];
+  const x = COLS.indexOf(l), y = +n - 1;
+  return x >= 0 && y >= 0 && y < N ? [x, y] : null;
+}
+
+/* ---------- aula ---------- */
+function toLobby() { S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn('Aloita turnaus'); }
+function join(user, name) {
+  if (S.players.has(user)) return;
+  S.players.set(user, { id: user, name, warn: 0, out: false, lost: false, w: 0 }); S.order.push(user);
+  sfx.join(); drawLobby(true);
+}
+function leave(user) { if (!S.players.delete(user)) return; S.order = S.order.filter(u => u !== user); drawLobby(); }
+function drawLobby(anim) {
+  const n = S.order.length;
+  $('pcount').textContent = n === 0 ? 'Ei vielä pelaajia. Turnaus tarvitsee vähintään kaksi.' : n === 1 ? '1 pelaaja. Tarvitaan vielä yksi.' : `${n} pelaajaa mukana. Juontaja aloittaa, kun kaikki ovat ilmoittautuneet.`;
+  $('plist').innerHTML = S.order.map((u, i) => `<span class="pchip" style="${anim && i === n - 1 ? '' : 'animation:none'}">${esc(S.players.get(u).name)}</span>`).join('');
+  $('next').disabled = n < 2;
+}
+
+/* ---------- kaavio ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function buildBracket() {
+  const p = shuffle([...S.order]); let size = 1; while (size < p.length) size *= 2;
+  const byes = size - p.length, first = [];
+  for (let i = 0; i < size / 2; i++) first.push(i < byes ? { a: p.shift(), b: null } : { a: p.shift(), b: p.shift() });
+  shuffle(first);
+  S.rounds = [first];
+  for (let n = size / 4; n >= 1; n /= 2) S.rounds.push(Array.from({ length: n }, () => ({ a: undefined, b: undefined })));
+  S.rounds.forEach((r, ri) => r.forEach((m, i) => { m.r = ri; m.i = i; m.w = undefined; }));
+  settle();
+}
+const gone = id => id === null || (id !== undefined && S.players.get(id)?.out);
+function place(m) { // voittaja seuraavan kierroksen paikalle
+  const nr = S.rounds[m.r + 1]; if (!nr) return;
+  const t = nr[m.i >> 1]; if (m.i % 2 === 0) t.a = m.w; else t.b = m.w;
+}
+function settle() { // ohitukset: tyhjä paikka tai pudonnut pelaaja → vastustaja etenee
+  let ch = true;
+  while (ch) {
+    ch = false;
+    for (const r of S.rounds) for (const m of r) {
+      if (m.w !== undefined || m.a === undefined || m.b === undefined) continue;
+      const ga = gone(m.a), gb = gone(m.b);
+      if (ga || gb) { m.w = ga && gb ? null : ga ? m.b : m.a; m.walk = true; place(m); ch = true; }
+    }
+  }
+}
+function nextMatch() { for (const r of S.rounds) for (const m of r) if (m.w === undefined && m.a !== undefined && m.b !== undefined) return m; return null; }
+function upcoming(after) { let seen = false; for (const r of S.rounds) for (const m of r) { if (m === after) { seen = true; continue; } if (seen && m.w === undefined && m.a && m.b && !gone(m.a) && !gone(m.b)) return m; } return null; }
+function roundName(ri) { const left = S.rounds.length - ri; return left === 1 ? 'Finaali' : left === 2 ? 'Välierät' : left === 3 ? 'Puolivälierät' : `Kierros ${ri + 1}`; }
+const pname = id => id ? S.players.get(id)?.name || id : '';
+
+function drawTree(cur, soon) {
+  const rows = S.rounds[0].length, fs = rows > 8 ? 12 : rows > 4 ? 14 : 17;
+  $('tree').innerHTML = S.rounds.map((r, ri) => `<div class="round"><h4>${roundName(ri)}</h4><div class="ms">${r.map(m => {
+    const cell = id => {
+      if (id === null) return `<div class="bye">vapaa</div>`;
+      if (id === undefined) return `<div class="tbd">–</div>`;
+      const p = S.players.get(id), cls = m.w === undefined ? (p.out ? 'l' : '') : m.w === id ? 'w' : 'l';
+      return `<div class="${cls}">${esc(p.name)}${p.warn ? ` <span style="color:var(--gold)">${'!'.repeat(p.warn)}</span>` : ''}</div>`;
+    };
+    return `<div class="m${m === cur ? ' now' : m === soon ? ' soon' : ''}" style="--fs:${fs}px">${cell(m.a)}${cell(m.b)}</div>`;
+  }).join('')}</div></div>`).join('');
+}
+function toBracket() {
+  clearTimers(); settle();
+  const m = nextMatch();
+  if (!m) return toEnd();
+  S.cur = m; S.phase = 'bracket'; show('bracket');
+  const soon = upcoming(m);
+  $('bTitle').textContent = roundName(m.r);
+  $('nextm').innerHTML = `Seuraavaksi: <b>${esc(pname(m.a))}</b> vs <i>${esc(pname(m.b))}</i>` + (soon ? `<br><span style="font-size:.7em;color:var(--mute)">Valmistautuu: ${esc(pname(soon.a))} vs ${esc(pname(soon.b))}</span>` : '');
+  drawTree(m, soon);
+  nextBtn('Veikkaus auki');
+}
+
+/* ---------- veikkaus ---------- */
+function toBet() {
+  const m = S.cur; if (Math.random() < .5) [m.a, m.b] = [m.b, m.a]; // aloittaja arvotaan
+  S.phase = 'bet'; S.bets = new Map(); show('bet'); nextBtn('');
+  $('betRound').textContent = roundName(m.r);
+  $('betA').textContent = pname(m.a); $('betB').textContent = pname(m.b);
+  S.betEnd = performance.now() + betSec() * 1000; drawBets(); betTick();
+}
+function mustBet() { return S.order.filter(u => { const p = S.players.get(u); return !p.out && !p.lost && u !== S.cur.a && u !== S.cur.b; }); }
+function drawBets() {
+  const ls = [[], []]; S.bets.forEach(b => ls[b.pick].push(b.name));
+  $('vA').innerHTML = ls[0].map(n => `<span>${esc(n)}</span>`).join(''); $('vB').innerHTML = ls[1].map(n => `<span>${esc(n)}</span>`).join('');
+  const miss = mustBet().filter(u => !S.bets.has(u));
+  $('must').innerHTML = miss.length ? `Turnauksen pelaajat, veikkaus puuttuu: <b>${miss.map(u => esc(pname(u)) + (S.players.get(u).warn ? ` (${S.players.get(u).warn}/3)` : '')).join(', ')}</b><br>Väliin jäänyt veikkaus antaa varoituksen. Kolmas varoitus pudottaa turnauksesta.` : mustBet().length ? 'Kaikki turnauksen pelaajat ovat veikanneet.' : '';
+}
+let lastSec = 0;
+function betTick() {
+  if (S.phase !== 'bet') return;
+  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), left, betSec());
+  const s = Math.ceil(left); if (s !== lastSec && s <= 5 && s > 0) sfx.tick(); lastSec = s;
+  if (left <= 0) return closeBets();
+  requestAnimationFrame(betTick);
+}
+function warn(id, why) {
+  const p = S.players.get(id); if (!p || p.out) return false;
+  p.warn++; sfx.warn();
+  if (p.warn >= MAX_WARN) { p.out = true; toast(`<span style="color:var(--bad)">${esc(p.name)} putosi turnauksesta</span> (3. varoitus: ${why})`, 4500); return true; }
+  toast(`Varoitus ${p.warn}/3: <span style="color:var(--gold)">${esc(p.name)}</span> (${why})`, 3500); return false;
+}
+function closeBets() {
+  for (const u of mustBet()) if (!S.bets.has(u)) warn(u, 'ei veikannut');
+  if (gone(S.cur.a) || gone(S.cur.b)) return toBracket();
+  startMatch();
+}
+
+/* ---------- ottelu ---------- */
+function startMatch() {
+  S.phase = 'play'; show('play'); nextBtn('');
+  S.board = new Int8Array(N * N); S.turn = 0; S.moves = 0; S.line = null; S.last = -1;
+  buildBoard(); drawPlayers(); $('feed').textContent = '';
+  beginTurn();
+}
+function buildBoard() {
+  let h = '<div class="lb"></div>' + [...COLS].map(c => `<div class="lb">${c}</div>`).join('');
+  for (let y = 0; y < N; y++) { h += `<div class="lb">${y + 1}</div>`; for (let x = 0; x < N; x++) h += `<div class="c" id="c${y * N + x}"></div>`; }
+  $('boardWrap').innerHTML = h;
+}
+function drawPlayers() {
+  const m = S.cur;
+  [['pcX', m.a], ['pcO', m.b]].forEach(([el, id], i) => {
+    const p = S.players.get(id), c = $(el), dr = S.juomat.get(id);
+    c.querySelector('.nm').textContent = p.name;
+    c.querySelector('.wr').innerHTML = `Varoitukset <b>${p.warn}/3</b>` + (dr ? `<br>🍺 ${esc(dr)}` : '');
+    c.classList.toggle('turn', (S.phase === 'play' && S.turn === i) || S.cur.w === id);
+    c.querySelector('.tag').textContent = S.cur.w === id ? 'Voittaja' : 'Sinun vuorosi';
+    c.querySelector('.ring').style.visibility = S.phase === 'play' && S.turn === i ? '' : 'hidden';
+  });
+}
+function beginTurn() {
+  if (S.phase !== 'play') return;
+  const i = S.turn, id = [S.cur.a, S.cur.b][i], mk = i ? 'o' : 'x';
+  $('banner').innerHTML = `Vuorossa <span class="${mk}">${esc(pname(id))} ${i ? '◯' : '✕'}</span>: kirjoita ruutu, esim. <code>j10</code>`;
+  S.turnEnd = performance.now() + turnSec() * 1000; S.turnId = (S.turnId || 0) + 1; drawPlayers(); turnTick(S.turnId);
+}
+function turnTick(tid) {
+  if (S.phase !== 'play' || tid !== S.turnId || S.line) return;
+  const left = (S.turnEnd - performance.now()) / 1000, el = (S.turn ? $('pcO') : $('pcX')).querySelector('.ring');
+  setRing(el, left, turnSec());
+  const s = Math.ceil(left); if (s !== lastSec && s <= 5 && s > 0) sfx.tick(); lastSec = s;
+  if (left <= 0) return timeout();
+  requestAnimationFrame(() => turnTick(tid));
+}
+function timeout() {
+  const id = [S.cur.a, S.cur.b][S.turn];
+  $('feed').innerHTML = `<b>${esc(pname(id))}</b> ei ehtinyt siirtää. Vuoro siirtyy.`;
+  const out = warn(id, 'siirto jäi väliin');
+  if (out) return finish(S.turn ? 0 : 1, 'pudotus');
+  S.turn ^= 1; beginTurn();
+}
+function tryMove(x, y) {
+  const k = y * N + x;
+  if (S.board[k]) { $('feed').textContent = `${COLS[x]}${y + 1} on jo varattu. Valitse toinen ruutu.`; return; }
+  S.board[k] = S.turn + 1; S.moves++;
+  if (S.last >= 0) $('c' + S.last).classList.remove('last');
+  const c = $('c' + k); c.textContent = S.turn ? '◯' : '✕'; c.classList.add(S.turn ? 'O' : 'X', 'last'); S.last = k;
+  sfx.move(S.turn === 0); $('feed').textContent = `${pname([S.cur.a, S.cur.b][S.turn])}: ${COLS[x]}${y + 1}`;
+  const line = winLine(x, y, S.turn + 1);
+  if (line) { S.line = line; line.forEach(i => $('c' + i).classList.add('win')); return finish(S.turn, 'viisi suoraan'); }
+  if (S.moves >= N * N) return finish(Math.random() < .5 ? 0 : 1, 'lauta täynnä, arpa ratkaisi');
+  S.turn ^= 1; beginTurn();
+}
+function winLine(x, y, v) {
+  for (const [dx, dy] of [[1, 0], [0, 1], [1, 1], [1, -1]]) {
+    const cells = [y * N + x];
+    for (const s of [1, -1]) { let cx = x + dx * s, cy = y + dy * s; while (cx >= 0 && cy >= 0 && cx < N && cy < N && S.board[cy * N + cx] === v) { cells.push(cy * N + cx); cx += dx * s; cy += dy * s; } }
+    if (cells.length >= WIN) return cells;
+  }
+  return null;
+}
+function finish(wi, how) {
+  S.turnId++; const m = S.cur, w = [m.a, m.b][wi], l = [m.a, m.b][wi ^ 1];
+  m.w = w; m.how = how; S.players.get(l).lost = true; S.players.get(w).w++;
+  place(m); sfx.win(); S.phase = 'won'; drawPlayers();
+  $('banner').innerHTML = `<span class="${wi ? 'o' : 'x'}">${esc(pname(w))}</span> voitti (${esc(how)})!`;
+  later(() => toResult(w, l, how), how === 'viisi suoraan' ? 3200 : 2200);
+}
+
+/* ---------- tulos ja juomat ---------- */
+function toResult(w, l, how) {
+  S.phase = 'result'; show('result'); nextBtn('Kaavioon');
+  const final = S.rounds.length - 1 === S.cur.r;
+  $('winner').innerHTML = `<small>${final ? 'Turnauksen voittaja' : 'Jatkoon'}</small>${esc(pname(w))}`;
+  const rows = [], drinkers = [{ id: l, name: pname(l), why: how === 'pudotus' ? 'putosi' : 'hävisi' }];
+  const right = [], wrong = [];
+  S.bets.forEach((b, u) => { const ok = [S.cur.a, S.cur.b][b.pick] === w; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok && $('setBetDrink').checked) drinkers.push({ id: u, name: b.name, why: 'veikkasi väärin' }); });
+  const seen = new Set(); S.drinkers = drinkers.filter(d => !seen.has(d.id) && seen.add(d.id)).map(d => ({ ...d, done: false }));
+  S.drinkers.forEach(d => { S.drinks[d.name] = (S.drinks[d.name] || 0) + 1; rows.push({ name: d.name, p: 0, d: 1, a: 0 }); });
+  record(rows);
+  $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.map(esc).join(', ') : ''}. ` : '') + outList();
+  S.drinkStart = performance.now(); drawDrinkers(true);
+}
+function outList() { const o = S.order.filter(u => S.players.get(u).out).map(u => esc(pname(u))); return o.length ? `<span class="out">Pudonneet varoituksilla: ${o.join(', ')}</span>` : ''; }
+function drawDrinkers(anim) {
+  $('dlist').innerHTML = S.drinkers.map((d, i) => { const dr = S.juomat.get(d.id); return `<span class="dr${d.done ? ' done' : ''}" style="${anim ? `animation-delay:${i * .12}s` : 'animation:none'}">${esc(d.name)}${dr ? ` <small>🍺 ${esc(dr)}</small>` : ''} <small>${esc(d.why)}</small></span>`; }).join('');
+}
+const fastest = { name: '', f: Infinity };
+function drank(user, name) {
+  if (S.phase !== 'result') return;
+  const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
+  d.done = true; const f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
+  const rec = recordKip(d.name, f);
+  if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }
+  toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${f.toFixed(1)} s:ssa`);
+  drawDrinkers();
+}
+
+/* ---------- loppu ---------- */
+function toEnd() {
+  S.phase = 'end'; show('end'); nextBtn('Uusi turnaus');
+  const fin = S.rounds.at(-1)[0], champ = fin.w;
+  if (champ) recordWin(pname(champ));
+  $('champ').innerHTML = champ ? `<small>Mestari</small>${esc(pname(champ))}` : '<small>Ei voittajaa</small>Kaikki putosivat';
+  const bets = [...S.betStats.values()].filter(b => b.c).sort((a, b) => b.c - a.c || a.a - b.a).slice(0, 5);
+  const drinks = Object.entries(S.drinks).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const c = db()[chKey()] || {}, wins = Object.entries(c.games?.[GAME_ID]?.wins || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
+  const fast = Object.entries(c.all || {}).filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f).slice(0, 5);
+  const list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
+  $('endGrid').innerHTML =
+    `<div class="card"><h3>Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${b.c}/${b.a}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
+    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${v}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fastest.f.toFixed(1)} s</p>` : ''}</div>` +
+    `<div class="card"><h3>Kaikkien aikojen mestarit</h3>${list(wins, ([n, v]) => `<li>${esc(n)} <b>${v}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${v.f.toFixed(1)} s</b></li>`, '')}` : ''}</div>`;
+}
+function reset() {
+  clearTimers(); S.players = new Map(); S.order = []; S.rounds = []; S.cur = null; S.drinks = {}; S.betStats = new Map(); S.game = {};
+  fastest.name = ''; fastest.f = Infinity; toLobby();
+}
+
+/* ---------- juontaja ---------- */
+function advance() {
+  switch (S.phase) {
+    case 'lobby': if (S.order.length >= 2) { buildBracket(); toBracket(); } break;
+    case 'bracket': toBet(); break;
+    case 'result': toBracket(); break;
+    case 'end': reset(); break;
+  }
+}
+$('next').onclick = advance;
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
+});
+if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect };
+})();
+</script>
+</body>
+</html>
