@@ -21,6 +21,14 @@ https://ilaris7777.github.io/joma/biisivisa.html toimii suoraan ilman asennusta.
 2. Kaksoisklikkaa `Kaynnista.bat`. Se käynnistää pienen paikallisen palvelimen osoitteeseen http://localhost:8642/ ja avaa pelin selaimeen. YouTube-soitin ei toimi suoraan tiedostosta, siksi palvelin tarvitaan.
 3. Sulje palvelinikkuna, kun lopetat.
 
+### Nirmo AI -juontaja
+
+Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä väärin vastanneille nimeltä (403 valmista repliikkiä, ei kielimallia). Nirmo ei koskaan puhu arvattavan biisin tai äänestyksen päälle.
+
+- Päälle: genrevalikon alla oleva Nirmo-kortti, tai automaattisesti kun yhdistetään kanavalle `nirmo`. Asetuksissa voi laittaa Nirmon kokonaan pois, peliselostuksen tai nimikuittaukset pois, valita paikan ja äänenvoimakkuuden.
+- Mykistys: kaiutinnappi hahmon vieressä tai näppäin M. Teksti näkyy edelleen kuplassa.
+- Ääni: matala suomalainen miesääni (Piper, fi_FI-harri-medium) koneella paikallisesti. Aja kerran `nirmo/puhe/Asenna-aani.bat` (asentaa tarvittaessa Python 3.12:n, Piperin ja noin 60 Mt äänimallin). Sen jälkeen `Kaynnista.bat` käynnistää äänen automaattisesti. Ilman asennusta Nirmo käyttää valmiita ääninäytteitä ja näyttää muut repliikit tekstinä.
+
 ### Juontajan näppäimet
 
 - Välilyönti: STOP / seuraava vaihe (iso nappi oikeassa alakulmassa)
@@ -37,12 +45,14 @@ https://ilaris7777.github.io/joma/biisivisa.html toimii suoraan ilman asennusta.
 | `!juoma pois` | Peli valitsee juoman taas itse |
 | `!juotu` | Kun lasi on tyhjä, nopein kuittaus palkitaan |
 | `!vastaa …` | Jos peli kysyy sinulta jotain |
+| `!nimi pois` | Nirmo ei sano nimeäsi baaripöydässä (`!nimi päälle` palauttaa) |
 
 ## Kansiot
 
 - `biisivisa.html` – koko peli yhtenä tiedostona (biisilista mukana)
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
+- `nirmo/` – Nirmo-hahmon kuvat ja ääninäytteet sekä `puhe/`: paikallinen puhepalvelu (`nirmo_puhe.py`, portti 8643) ja asennus (`Asenna-aani.bat`)
 - `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
 
 Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedostoja.

@@ -3,5 +3,7 @@ desktop.ini
 .DS_Store
 __pycache__/
 *.pyc
-# Nirmon puhemallit ladataan koneelle erikseen (noin 60 Mt)
-nirmo/mallit/
+# Nirmon ääni asennetaan koneelle erikseen (Asenna-aani.bat: Python-ympäristö ja noin 60 Mt äänimalli)
+nirmo/puhe/venv/
+nirmo/puhe/mallit/
+nirmo/puhe/koe.wav

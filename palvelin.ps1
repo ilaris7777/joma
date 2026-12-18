@@ -7,7 +7,7 @@ $l.Start()
 Write-Host "Juomapelit kaynnissa: http://localhost:$port/"
 Write-Host "Sulje tama ikkuna, kun haluat lopettaa."
 Start-Process "http://localhost:$port/biisivisa.html"
-$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='text/css'; '.json'='application/json'; '.png'='image/png'; '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.webp'='image/webp' }
+$types = @{ '.html'='text/html; charset=utf-8'; '.js'='text/javascript'; '.css'='text/css'; '.json'='application/json'; '.png'='image/png'; '.jpg'='image/jpeg'; '.jpeg'='image/jpeg'; '.webp'='image/webp'; '.ogg'='audio/ogg'; '.wav'='audio/wav'; '.svg'='image/svg+xml' }
 while ($l.IsListening) {
   $c = $l.GetContext()
   $p = [Uri]::UnescapeDataString($c.Request.Url.AbsolutePath.TrimStart('/'))

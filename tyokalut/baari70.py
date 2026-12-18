@@ -381,5 +381,33 @@ rep("  if (dm) return drinkCmd(hostU ? '__host' : (uid || user), hostU ? hostNam
 rep("S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');",
     "S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');\n  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); // pelin alku")
 rep("  S.ask = null; S.song = s; S.phase = 'intro';", "  if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus\n  S.ask = null; S.song = s; S.phase = 'intro';")
+
+# ---------- Nirmo AI -juontaja (Nirmo-Baaripoyta.zip, Ilari 18.12.) ----------
+import json as _json
+_nl = open('/tmp/bvscripts/nirmo_src/nirmo_lines.json', encoding='utf-8').read()
+_hahmo = open('/tmp/bvscripts/nirmo_src/hahmo.js', encoding='utf-8').read().replace('window.makeSanta = function makeSanta(', 'const makeSanta = function makeSanta(')
+_talvi = open('/tmp/bvscripts/nirmo_src/talvi.js', encoding='utf-8').read().replace("'use strict';", '', 1)
+assert 'const makeSanta' in _hahmo and 'async function landscape' in _talvi
+_nj = open('/tmp/bvscripts/baari70_nirmo.js', encoding='utf-8').read()
+_nj = _nj.replace('/*NIRMO_LINES*/null', _json.dumps(_json.loads(_nl), ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/'))
+_nj = _nj.replace('/*NIRMO_GL*/', '\n' + _hahmo + '\n' + _talvi + '\n')
+assert '/*NIRMO' not in _nj
+rep("window.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPreview }; // testejä varten",
+    _nj + "\nwindow.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPreview, Nirmo }; // testejä varten")
+_nc = open('/tmp/bvscripts/nirmo.css', encoding='utf-8').read()
+rep("</style>", _nc + "\n</style>")
+# kanavayhteys: Nirmo aktivoituu kanavalla #nirmo vain, kun yhteys on oikeasti auki
+rep("$('channel').value = ch; S.channel = ch; clearTimeout(wsRetry);", "$('channel').value = ch; S.channel = ch; S.joined = null; clearTimeout(wsRetry);")
+rep("if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true);", "if (/ 366 /.test(line)) { S.joined = ch; status('Yhdistetty chattiin #' + ch, true);")
+rep("ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…');", "ws.onclose = () => { S.joined = null; status('Yhteys katkesi, yhdistetään uudelleen…');")
+rep("S.channel = ''; status('Testitila');", "S.channel = ''; S.joined = null; status('Testitila');")
+# pelin tapahtumat
+rep("setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); // pelin alku", "setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku")
+rep("  if (free) drinkTip('Vinkki',", "  if (free) Nirmo.tip();\n  if (free) drinkTip('Vinkki',")
+rep("    if (n.length) drinkTip('Tervetuloa '", "    if (n.length) Nirmo.newPlayers(n);\n    if (n.length) drinkTip('Tervetuloa '")
+rep("    colEl(S.correct).classList.add('right'); sfx('ok');", "    colEl(S.correct).classList.add('right'); sfx('ok'); Nirmo.result();")
+rep("onPage: showSay, info:", "onPage: () => { showSay(); Nirmo.table(); }, info:")
+rep("function end() {\n  cancelWait(); clearLater();", "function end() {\n  cancelWait(); clearLater(); Nirmo.finishGame();")
+rep("  if (am) return askAnswer(user, name, am[1]);", "  if (am) return askAnswer(user, name, am[1]);\n  const nmm = raw.match(/^!nimi\\s+(pois|päälle|paalle|on|off)\\s*$/i); // Nirmon nimikuittausten esto omalle nimelle\n  if (nmm) return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1]));")
 open(DST, 'w', encoding='utf-8').write(t)
 print('ok', len(t) // 1024, 'KB')

@@ -683,6 +683,66 @@ body.testing #bar.preview .pub{bottom:86px}
 .pick.tip{border-color:rgba(62,240,255,.7);background:rgba(6,18,32,.95);color:#dff8ff;box-shadow:0 10px 30px rgba(0,0,0,.5),0 0 22px rgba(62,240,255,.18)}
 .pick.tip .pk-ic{color:var(--cy,#3ef0ff)}.pick.tip b{color:#fff}
 
+/* ---------- Nirmo AI -juontaja ---------- */
+#nirmo{position:fixed;top:16px;z-index:46;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 7px;max-width:min(470px,46vw);
+  background:linear-gradient(110deg,rgba(9,15,32,.97),rgba(8,19,38,.93));border:1px solid rgba(255,220,151,.45);border-radius:64px 20px 20px 64px;
+  box-shadow:0 14px 28px rgba(0,0,0,.45);pointer-events:none;color:#fff8e9;transition:opacity .35s,transform .35s,box-shadow .3s}
+#nirmo[hidden]{display:none}
+#nirmo[data-side=right]{right:16px;left:auto}#nirmo[data-side=left]{left:16px;right:auto}
+#nirmo .nm-face{position:relative;width:84px;height:84px;flex:none;border-radius:50%;overflow:hidden;border:2px solid #e6b461;background:#031324}
+#nirmo .nm-face img,#nirmo .nm-face canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#nirmo .nm-face canvas{opacity:0;transition:opacity .6s}#nirmo.gl .nm-face canvas{opacity:1}
+#nirmo .nm-voice{min-width:0;display:flex;flex-direction:column;gap:2px}
+#nirmo .nm-voice b{color:#ffda8b;font-size:17px;display:flex;align-items:center;gap:7px;white-space:nowrap;font-weight:800}
+#nirmo .nm-led{width:8px;height:8px;border-radius:50%;background:#74f6d5;flex:none}
+#nirmo .nm-say{display:none;font-size:16px;line-height:1.34;font-weight:600;overflow-wrap:anywhere;max-width:330px}
+#nirmo.talk .nm-say{display:block;animation:nmIn .35s ease-out}
+#nirmo.speaking .nm-face{box-shadow:0 0 20px rgba(255,203,103,.55)}#nirmo.speaking .nm-led{background:#ffcb67;box-shadow:0 0 9px #ffbd52}
+#nirmo .nm-mute{pointer-events:auto;align-self:flex-start;flex:none;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;
+  background:rgba(255,255,255,.06);border:1px solid rgba(255,220,151,.35);color:#ffe2a8;cursor:pointer}
+#nirmo .nm-mute:hover{border-color:#ffda8b;background:rgba(255,218,139,.14)}
+#nirmo .nm-mute svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#nirmo .nm-mute .spk{fill:currentColor;stroke:none}#nirmo .nm-mute .off{display:none}
+#nirmo.muted .nm-mute{background:rgba(255,92,92,.18);border-color:rgba(255,120,120,.7);color:#ffb4b4}
+#nirmo.muted .nm-mute .on{display:none}#nirmo.muted .nm-mute .off{display:inline}
+#nirmo.muted .nm-led{background:#ff8a8a}
+@keyframes nmIn{from{opacity:0;transform:translateY(-4px)}}
+@media(max-width:1100px){#nirmo{max-width:min(380px,48vw)}#nirmo .nm-face{width:66px;height:66px}#nirmo .nm-say{font-size:14px;max-width:250px}#nirmo .nm-voice b{font-size:15px}}
+@media(max-width:700px){#nirmo{top:10px;gap:8px;padding:5px}#nirmo .nm-face{width:52px;height:52px}#nirmo .nm-say{font-size:13px;max-width:190px;display:none!important}
+  #nirmo.talk .nm-say{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#nirmo .nm-voice b{font-size:13px}#nirmo .nm-mute{width:30px;height:30px}}
+@media(max-width:1100px){#nirmo[data-side=mid]:not(.talk) .nm-voice{display:none}}
+/* baaripöytä kapeammilla näytöillä: hahmolle oma kaista vasemmalla, otsikko sen ja videon väliin */
+#nirmo.cap{max-width:var(--nmw)}#nirmo.cap .nm-say{max-width:calc(var(--nmw) - 150px)}
+#nirmo.stack{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:8px;row-gap:6px;width:var(--nmw);border-radius:34px 18px 18px 18px;padding:6px}
+#nirmo.stack .nm-voice{display:contents}
+#nirmo.stack .nm-face{width:52px;height:52px;grid-row:1;grid-column:1}
+#nirmo.stack .nm-voice b{grid-row:1;grid-column:2;font-size:14px}
+#nirmo.stack .nm-mute{grid-row:1;grid-column:3;align-self:center;width:30px;height:30px}
+#nirmo.stack .nm-say{grid-row:2;grid-column:1/-1;max-width:none!important;font-size:13.5px;line-height:1.32;padding:0 6px 3px}
+body.nm-bar #bar .pub-title{left:calc(var(--nmw) + 32px);right:calc(min(21vw,290px) + 4%)}
+body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
+@media(max-width:900px){body.nm-bar #bar .pub-title{right:calc(min(24vw,180px) + 4%)}}
+@media(prefers-reduced-motion:reduce){#nirmo.talk .nm-say{animation:none}}
+/* puhuteltu pelaaja baaripöydässä */
+#bar .pub-seat .pub-plate{transition:box-shadow .3s,transform .3s}
+#bar .pub-seat.nirmo-hl .pub-plate{box-shadow:0 0 0 2px #ffcb67,0 0 28px rgba(255,203,103,.6);transform:translateY(-5px)}
+/* alkuvalikon Nirmo-valinta */
+.fcards .info.nirmo{grid-column:1/-1;padding:9px 16px 9px 10px}
+.info.nirmo img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(230,180,97,.5);flex:none}
+.info.nirmo b em{font-style:normal;color:#ffda8b;font-weight:700;font-size:14px}
+.info.nirmo .nsw{margin-left:auto;width:42px;height:24px;border-radius:12px;background:rgba(255,255,255,.12);position:relative;flex:none;transition:background .2s}
+.info.nirmo .nsw::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#c9d3e6;transition:transform .2s,background .2s}
+.info.nirmo.on{border-color:#ffda8b;background:linear-gradient(115deg,rgba(71,50,37,.94),rgba(41,29,36,.94));box-shadow:0 0 24px rgba(246,169,37,.15)}
+.info.nirmo.on img{border-color:#ffda8b}.info.nirmo.on .nsw{background:#e6b461}.info.nirmo.on .nsw::after{transform:translateX(18px);background:#160e06}
+/* asetukset */
+.pnirmo{margin:18px 0 4px;text-align:left;border-color:rgba(255,220,151,.3)}
+.pnirmo h3 img{width:22px;height:22px;border-radius:50%;object-fit:cover}
+.pnirmo .ngrid{display:grid;grid-template-columns:1fr 1fr;gap:12px 30px}
+.pnirmo .ngrid label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.pnirmo #nStat{margin:0}.pnirmo #nTest{align-self:flex-start}
+@media(max-width:700px){.pnirmo .ngrid{grid-template-columns:1fr}}
+.chathelp .nm-help[hidden]{display:none}
+
 </style>
 </head>
 <body>
@@ -1371,7 +1431,7 @@ $('host').prepend($('test'));
 $('testMin').onclick = () => { $('test').classList.toggle('min'); $('testMin').textContent = $('test').classList.contains('min') ? 'avaa' : 'pienennä'; };
 $('connectBtn').onclick = () => { $('testMode').checked = false; connect(); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
-$('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; status('Testitila'); toSetup(); };
+$('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; S.joined = null; status('Testitila'); toSetup(); };
 $('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
 $('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
 $('startBtn').onclick = start;
@@ -1382,7 +1442,7 @@ function status(t, on) { $('status').textContent = t; $('status').classList.togg
 function toSetup() { scrollTo(0, 0); document.body.classList.toggle('testing', isTest()); S.picks = loadPicks(); $('connect').classList.add('hidden'); $('setup').classList.remove('hidden'); $('test').classList.toggle('hidden', !isTest()); $('chName').textContent = S.channel ? '#' + S.channel : 'Testitila'; drawGenres(); }
 function connect() {
   const ch = $('channel').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)?twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
-  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry);
+  $('channel').value = ch; S.channel = ch; S.joined = null; clearTimeout(wsRetry);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (!ch) return status('Ei yhdistetty');
   status('Yhdistetään kanavaan #' + ch + '…');
@@ -1391,13 +1451,13 @@ function connect() {
   ws.onmessage = e => e.data.split('\r\n').forEach(line => {
     if (!line) return;
     if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
-    if (/ 366 /.test(line)) { status('Yhdistetty chattiin #' + ch, true); if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); return; }
+    if (/ 366 /.test(line)) { S.joined = ch; status('Yhdistetty chattiin #' + ch, true); if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); return; }
     const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
     if (!m) return;
     const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
     onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '');
   });
-  ws.onclose = () => { status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+  ws.onclose = () => { S.joined = null; status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
 }
 function onChat(user, name, text, uid) {
   const hostU = S.channel && user === S.channel, raw = text.trim();
@@ -1406,6 +1466,8 @@ function onChat(user, name, text, uid) {
   if (!hostU && !user.startsWith('__')) noteNew(uid || user, name);
   const am = raw.match(/^!(?:vastaa|answer|v)\s+(.+)/i);
   if (am) return askAnswer(user, name, am[1]);
+  const nmm = raw.match(/^!nimi\s+(pois|päälle|paalle|on|off)\s*$/i); // Nirmon nimikuittausten esto omalle nimelle
+  if (nmm) return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1]));
   if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) { if (S.phase !== 'reveal') drinkChat(user, name, text); return; }
   if (S.channel && user === S.channel) return; // juontaja vastaa näppäimillä
   const t = text.trim().toLowerCase();
@@ -1505,7 +1567,7 @@ const streamDelay = () => +$('delay').value;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä kanava tai valitse testitila.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
-  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); // pelin alku
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
   setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
@@ -1665,7 +1727,7 @@ function revealTally() {
   const wrongIdx = shuffle([0, 1, 2].filter(i => i !== S.correct));
   wrongIdx.forEach((i, j) => later(() => { colEl(i).classList.add('wrong'); sfx('tick'); }, 2200 + j * 1200));
   later(() => {
-    colEl(S.correct).classList.add('right'); sfx('ok');
+    colEl(S.correct).classList.add('right'); sfx('ok'); Nirmo.result();
     [0, 1, 2].forEach(i => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     $('tsub').innerHTML = `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>`;
     revealStage(R); later(() => tvTo($('tvSlot')), 300);
@@ -1839,7 +1901,7 @@ function toTable() {
   S.dk = new Map(people.map(p => [p.u, { done: false, late: false, bonus: false, said: false }]));
   S.dkAt = new Map(); S.dkFirst = false; S.sayFor = new Map();
   setLvl(1);
-  Bar.show(people, { round: S.qi, final: fin, from, onPage: showSay, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
+  Bar.show(people, { round: S.qi, final: fin, from, onPage: () => { showSay(); Nirmo.table(); }, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
   later(hideOv, 650); later(() => tvTo($('barTv')), 1100); sfx('buzz');
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
   const ready = () => { later(planSays, 900); Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(10, drinkWarn, 'Juokaa!'); };
@@ -1984,7 +2046,7 @@ function showBoard(sc, mid) {
 }
 $('ov').onclick = e => { if (e.target.id !== 'againBtn' && leaveLoop()) return; const b = e.target.closest('[data-sc]'); if (!b) return; if (S.phase === 'end') return drawEnd(b.dataset.sc); showBoard(b.dataset.sc, S.phase === 'board'); };
 function end() {
-  cancelWait(); clearLater(); tvOff(); Bar.hide(); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} });
+  cancelWait(); clearLater(); Nirmo.finishGame(); tvOff(); Bar.hide(); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} });
   S.ment = mentions();
   if (S.ment.list.length || S.ment.honor.length) { showMentions(S.ment, true); wait(25, () => drawEnd('game'), 'Lopputulokset'); }
   else drawEnd('game');
@@ -2241,11 +2303,13 @@ function noteNew(id, name) { // katsojan ensimmäinen viesti tässä pelissä: u
   S.newbies.push(name); if (S.tipT) return;
   const wait = Math.max(0, (S.lastTip || 0) + 20000 - Date.now()) + 1500; // vähintään 20 s edellisestä vinkistä, uudet kootaan yhteen
   S.tipT = setTimeout(() => { S.tipT = null; const n = S.newbies.splice(0, 3), more = S.newbies.length; S.newbies = [];
+    if (n.length) Nirmo.newPlayers(n);
     if (n.length) drinkTip('Tervetuloa ' + (more ? n.join(', ') + ' ja muut uudet' : joinNames(n)) + '!', 'valitse oma juomasi: ' + TIP_TXT.replace('kirjoita chattiin ', ''), 12000); }, wait);
 }
 function freeTip() { // vapaa hetki: muistutus, jos joku pelaaja juo vielä pelin valitsemaa juomaa
   if (!S.tipSeen || Date.now() - (S.lastTip || 0) < 45000) return;
   const free = [...S.tipSeen].filter(id => !S.picks?.has(id)).length;
+  if (free) Nirmo.tip();
   if (free) drinkTip('Vinkki', 'oman juoman voi valita koska tahansa: ' + TIP_TXT.replace('kirjoita chattiin ', 'kirjoita '), 11000);
 }
 // erikoismaininnat: enintään yksi per pöytä, ensin oman juomansa kertoneet; kysymys harvoin, enintään yksi kierroksessa
@@ -2359,7 +2423,509 @@ function visFrame(now) {
   }
 }
 requestAnimationFrame(visFrame);
-window.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPreview }; // testejä varten
+/* ---------- Nirmo AI -juontaja (Nirmo-Baaripoyta-paketti, Ilari 18.12.) ----------
+   Kultamaskinen pukki yläkulmassa: peliselostus ja baaripöydän nimikuittaukset valmiista repliikeistä (ei kielimallia).
+   Ääni: paikallinen Piper-palvelu (nirmo/puhe/nirmo_puhe.py, 127.0.0.1:8643). Ilman sitä vain paketin ääninäytteet tai pelkkä teksti.
+   Ei koskaan puhetta arvattavan biisin tai äänestyksen päälle. Yksi puhejono pelille. */
+const Nirmo = (() => {
+  const DATA = {"lines":{"welcome":["Hyvää iltaa, Oulun joulutunturilta! Kulta-aski on kiillotettu ja korvat auki.","Tervetuloa visaan, hyvä väki. Mä oon Nirmo, ja mun naama on kultaa.","Hei kaikki! Petteri-poro jäi parkkiin, mutta mä tulin ihan itse.","Hyvät kuulijat, nyt aloitetaan. Toivottavasti teillä on tänään hyvä korva ja parempi tuuri.","Iltaa, chat! Pohjoisessa on pakkasta, mutta täällä on lämmin henki.","No niin, väki, pelipaikoille. Revontulet on jo valmiina taustalla.","Tervetuloa! Tänään arvataan biisejä, eikä kenenkään tarvitse laulaa.","Kas, pelaajia! Mä olin jo ehtinyt jutella itselleni koko alkulämmittelyn.","Hei hei, tunturin tunnelmasta! Sauna on lämpimänä ja levysoitin pyörii mielessä.","Hyvä ilta, kaverit. Maski on paikallaan ja nuotit enimmäkseen väärinpäin.","Visa alkaa! Muistakaa, että A, B ja C ovat kaikki ihan kunnioitettavia kirjaimia.","Tervetuloa lavan eteen, vaikka lava on tänään chat. Esiintyjänä toimin mä ja mun maski.","Moi, moi! Oulussa sataa lunta vaakasuoraan, joten pysytään sisällä arvuuttelemassa.","Kuulkaa, joukko on koossa. Kohta nähdään, ketkä ovat oikeasti kuunnelleet radiota.","Tervetuloa, hyvät ihmiset! Tämä ilta on tehty arvaamiseen, ei esittämiseen.","Tunturin kellot soi, ja visa soi kohta myös. Hyvää alkua kaikille!","Iltaa vaan, väki! Mulla on kultanaama, sulla on sormet näppäimistöllä, hyvä diili.","Heippa, chat. Aloitetaan rauhassa, kuten kunnon kasettisoittimen kelaus.","Hei, mukavaa että tulitte! Täällä ei tuomita vääriä vastauksia, ne vaan istutetaan pöytään.","Tervetuloa Biisivisaan! Mä lupaan olla neutraali ja vähän kuiva, kuten hanki.","Hyvää iltaa kaikille! Tämän illan teemana on korva, rohkeus ja kirjain C.","Moikka, väki! Jos et tunne biisiä, arvaa, ja jos tunnet, arvaa silti.","Kuuluuko sinne? Kaikki kuulemma kuuluu, joten aloitetaan.","Tervetuloa! Pukki on paikalla, joten kuka uskaltaa painaa ensimmäisen kirjaimen?","Hei, katsojat! Täältä Oulun joulutunturilta lähetetään tänään pelkkää hyvää fiilistä.","Terve! Oman juoman saa valita kirjoittamalla !juoma ja juoman nimi.","Tervetuloa pelaamaan! Oman lasin sisällön voi kertoa komennolla !juoma.","Moi, chat! Baaripöytään voi valita oman juoman: kirjoita !juoma ja juoman nimi.","Hyvää iltaa! Jos haluat oman juoman nimikylttiin, kirjoita !juoma ja nimi ennen kuin mokaat.","Iltaa, väki! Pelin ohessa voi kertoa oman juomansa: !juoma ja nimi riittää.","No niin, väki. Korvat auki! Arvataan loput sitten yhdessä.","Tervetuloa biisivisaan! Täällä saa laulaa väärin ihan omalla äänellä."],"drinkTip":["Pieni vinkki: kirjoita chattiin !juoma ja juoman nimi, niin nimikylttiin tulee sun oma valinta.","Baaripöydässä jokaisella on oma lasi. Valitse omasi kirjoittamalla !juoma ja juoman nimi.","Tunturilta terveisiä: oman juoman saa valita komennolla !juoma. Esimerkiksi !juoma glögi.","Jos et halua, että mä valitsen sun lasiin jotain, kirjoita !juoma ja oma suosikki.","Palvelutiedote: !juoma ja juoman nimi, niin baarimikko tietää, mitä sun paikalle kannetaan.","Vielä ehtii: kirjoita !juoma ja juoman nimi, niin se näkyy sun nimen alla pöydässä.","Kenellä on vielä talon valinta lasissa? Komento !juoma vaihtaa sen omaksi.","Hiljainen hetki, hyvä hetki. Kirjoita !juoma ja juoman nimi, niin pöytä tuntee sun maun.","Mä en tiedä, mitä sun lasissa on. Kerro se mulle: !juoma ja juoman nimi.","Vesi, kahvi tai glögi, kaikki käy. Kirjoita !juoma ja nimi, niin se tulee sun kohdalle.","Muistutus uusille: !juoma ja juoman nimi. Ja !juoma pois palauttaa talon valinnan.","Petteri kysyi, miksi kaikilla on samanlaiset lasit. Kirjoita !juoma ja oma valinta, niin ei ole.","Baarimikko odottaa tilauksia. Kirjoita !juoma ja juoman nimi, ihan kuka tahansa.","Oma nimikyltti, oma lasi. Kirjoita chattiin !juoma ja juoman nimi.","Jos sun lasissa on oikeasti limsaa, kerro se: !juoma limsa. Totuus näkyy pöydässä.","Tiesittekö, että pöydän lasit voi valita itse? Komento on !juoma ja juoman nimi.","Biisien välissä on hyvä hetki päivittää lasi. !juoma ja nimi, niin se on hoidettu.","Mä arvaan biisit huonosti, mutta juomat vielä huonommin. Auta mua: !juoma ja juoman nimi.","Kultamaski muistuttaa: !juoma ja juoman nimi, niin baaripöydässä näkyy just sun valinta.","Kahvi, kaakao vai kuohuviini? Kirjoita !juoma ja nimi, niin et jää talon valinnan varaan."],"newPlayer":["Tervetuloa mukaan, {nimi}! Ensimmäinen kerta on aina se jännin.","Kas, {nimi} on ilmestynyt pelaamaan. Hienoa, että löysit tunturille.","{nimi}, hei! Uusi pelaaja, uudet korvat, uudet mahdollisuudet.","Hei {nimi}, tervetuloa visaan. Täällä väärä vastaus on vain kiertotie.","Uusi tulokas, {nimi}! Kulta-aski nyökkää sulle arvostavasti.","{nimi} saapui ensimmäistä kertaa. Pöytä pidetään lämpimänä, vaikka sitä ei toivota.","Tervetuloa Biisivisaan, {nimi}! Nuotteja ei tarvita, tuuri riittää alkuun.","Moi {nimi}, ensikertalainen! Petteri-poro tervehtii sua jo kaukaa.","{nimi}, hienoa että tulit. Sääntö yksi: kirjaimet A, B ja C, muu on vapaata.","Hei {nimi}! Tällä tunturilla jokainen aloittaa nollasta, ja nolla on kunnon luku.","Terve {nimi}, ja tervetuloa. Mä lupaan olla lempeä ensimmäisen biisin ajan.","{nimi} on mukana ensimmäistä kertaa! Kyllä tästä vielä kuuluisa kuulija tulee.","Tervetuloa pelaamaan, {nimi}. Täällä saa arvata vapaasti, eikä kukaan laske.","Kas vain, {nimi}! Uusi naama chatissa, ja oikeasti tervetullut.","{nimi}, olet uusi pelissä, mutta et uusi ihminen. Se riittää mulle.","Hei {nimi}, tervetuloa! Oman juoman saa nimikylttiin komennolla !juoma ja juoman nimi.","Moi {nimi}, ensimmäinen peli! Muuten, !juoma ja juoman nimi kertoo, mitä sun lasissa on.","Tervetuloa {nimi}! Oman juoman voi valita itse komennolla !juoma.","{nimi}, olet nyt virallisesti pelaaja. Todistus tulee postissa Oulun tunturille.","Hyvä {nimi}, aloittelija näyttää usein mallia. Tai ainakin arvaa rohkeasti.","Terve, {nimi}! Revontulet ovat sun kunniaksi tänään vähän vihreämpiä.","{nimi} liittyi joukkoon. Soitetaan sulle kunniaksi kuviteltu torvisoitto.","Hei hei {nimi}, kiva kun uskaltauduit. Arvaamisessa on parasta se, ettei tarvitse olla varma.","Uusi pelaaja, {nimi}, tervetuloa! Kultamaski hymyilee, vaikka se ei oikeasti osaa.","{nimi}, ensimmäinen kerta Biisivisassa? Hyvä valinta, hyvä ilta, hyvät naapurit."],"close":["Yhden äänen ero! Tässä huudettiin tasan yksi huuto lisää.","Voi veljet, ratkaisu tuli yhdellä äänellä. Se on tiukempi kuin hanki-pakkanen.","Yksi ääni ratkaisi! Joku siellä oli selvästi vaa'an kieli.","Äänet jakautui melkein tasan. Tuomari vilkaisee peliä ja sanoo, että ihan oikeasti yhden.","Tiukkaa tuli! Tasapeli jäi saavuttamatta yhden äänen takia.","Yhden pienen äänen ero. Pienempi on vain mun kärsivällisyys sunnuntaiaamuna.","Mikä jännitys! Yksi ainoa klikkaus muutti koko kisan suunnan.","Näin tiukka ei ole ollut sitten viime hiihtokisan maalikameran. Yksi ääni ratkaisi.","Yksi ääni siellä, toinen täällä, ja voittaja löytyi. Demokratia toimii, tosin hädin tuskin.","Koko chat jakautui kahtia, ja yksi ihminen ratkaisi. Kunnioitan sun ajoitusta.","Yhden äänen marginaali! Tästä kirjoitetaan laulu, tai ainakin kertosäe.","Se meni nipinnapin. Yksi ääni, ja mun maski melkein irtosi.","Urheiluselostajan äänellä: yksi ääni, maali, hurmos! Ja sit takaisin studioon.","Yhden äänen ero kertoo, että kuuntelitte tosissanne. Tai arvasitte tosissanne.","Voi että, kisa ratkesi hiuskarvan mitalla. Hiuskarvaksi kelpaa yksi ääni.","Niin tiukkaa, että Petteri-poro jäi pitämään peukkuja. Siinä on sorkat ja silti yritti.","Yksi ääni! Se on vähemmän kuin yksi laulajan nuotti, mutta sen verran riitti.","Chatti oli melkein yksimielinen, mutta vain melkein. Yksi ääni piti pelin kiinni.","Tässä oli kolikonheittoa, jossa kolikko sattui olemaan ääni. Yksi ääni ratkaisi.","Mä tarkistin kahdesti. Todella vain yksi ääni erotti ykkösen kakkosesta.","Yksi ääni ratkaisi! Nyt oli tiukempaa kuin tontun lakissa.","Yhden äänen ero. Kuka siellä vielä mietti?"],"all":["Kaikki oikein! Baarimikko pääsee tänään nukkumaan ajoissa.","Jokainen osui oikeaan. Onko teillä salaa sama radiokanava?","Täysosuma koko joukolle! Baaripöytä on tänään ihan tyhjä, ja sitä on vähän ikävä.","Kaikki tiesi! Mä aloin jo epäillä, että kysymys oli liian helppo, tai teidän korvat liian hyvät.","Ihan yksimielistä oikeaa! Tällaista ei tapahdu edes kuoroharjoituksissa.","Koko chatti oikein! Se on harvinaisempaa kuin revontulet kesäkuussa.","Sataprosenttinen tulos! Nyt pitäisi soittaa fanfaarit, mutta torvet on huollossa.","Kaikki ymmärsivät biisin. Mä hämmästyin, ja maski vähän vilkkui.","Yhtään väärää ei tullut! Pöytä vapautuu, ja baarimikko katselee seinää.","Jokaisella oli oikea käsitys. Se on ihan kuin yhteislaulua, jossa kaikki osaa sanat.","Täydet pisteet joukolle! Teillä on kuule yhteinen soittolista, tai yhteinen sielu.","Kaikki oikein, mikä esitys! Standing ovation, vaikka seison jo valmiiksi.","Koko porukka meni oikein. Elfit on jo kirjoittamassa tästä lehdistötiedotetta.","Ei yhtään harhaan menijää! Tunturin lumi sulaa hetkeksi ihastuksesta.","Kaikki oikein, eikä edes tarvittu arpaa. Tällaista kutsutaan kollektiiviseksi korvaksi.","Kaikki ratkaisi oikein! Mikseivät pelit olisi aina tällaisia, kysyy pukki.","Jokainen sormi osui oikeaan kirjaimeen. Näin kuuluu soittaa, näin kuuluu arvata.","Koko ryhmä oikein! Kerrotaan se Oulussa, vaikka kukaan ei usko.","Ei jäänyt yhtäkään kiertotietä. Kaikki saapuivat samaan oikeaan kohtaan.","Yksimielinen osuma! Jos tää jatkuu, mun pitää keksiä vaikeampia biisejä.","Kaikki oikein! Baarimikko voi lähteä tänään aikaisin kotiin.","Jokainen tiesi! Onko teillä kaikilla sama soittolista?"],"none":["Ei yhtään oikeaa! Se biisi oli kuin salakieli, jota edes kuulijat eivät tunne.","Kukaan ei osunut. Kyllä, mäkin katsoin kahdesti.","Nolla oikein! Koko väki saa istuutua baaripöytään ja tutkia syvällisesti pöydän kuvioita.","Tyhjä taulu tältä erää. Jopa Petteri-poro arvasi paremmin, ja se arvaa aina väärin.","Kukaan ei saanut oikeaa. Se on yhteistyötä, vaikkakin väärään suuntaan.","Yhtään oikeaa vastausta ei löytynyt. Kuulostaa lähinnä taidenäyttelyltä.","Biisi voitti tällä kertaa koko chatin. Se vetäytyy nyt hiljaa taustalle.","Kaikki meni ohi! Kuin radiossa, jossa taajuus vaihtui kesken kertosäkeen.","Nolla pistettä koko joukolle. Siinä on tasaisuutta, jota arvostan.","Ei yhtään oikein, mutta rohkeutta riitti. Rohkeus on tärkeä osa musiikkia, kuulemma.","Pöytä täyttyy kuin keikan jälkeen. Kukaan ei arvannut, ja kaikki ovat yhtä ymmällä.","Tämä biisi oli vaikea. Tai sitten kaikki kuuntelivat vain rytmiä ja unohtivat sanat.","Kukaan ei osunut oikeaan, joten meillä on uusi ennätys. Ei ehkä se toivottu.","Nolla oikein! Revontulet kävivät vilkaisemassa ja lähtivät hämillään pois.","Kaikki väärin, mutta kauniisti. Se on hyvä tapa harhailla.","Yhtäkään oikeaa ei tullut. Mä kirjaan sen ylös nimellä yhteinen hetki.","Biisi oli selvästi salaisemmasta levystä. Kukaan ei omista sitä, edes elfit.","Oikeita ei löytynyt edes suurennuslasilla. Eikä lasia ole, joten uskotaan.","Hiljaisuus on tässä chatissa tänään kovempaa kuin yksikään rumpusoolo. Nolla oikein.","Ei yhtään osumaa! Tästä on hyvä ponnistaa, koska alempaa ei voi enää mennä.","Näinkö kova biisi se oli? Yhtään oikeaa vastausta ei tullut.","Nyt se biisi veti koko porukan vipuun."],"streak":["Kolme oikein putkeen! Nyt alkaa olla jo levykauppiaan otteet.","Chatin suosikki osui kolmesti peräkkäin. Tää ei ole enää tuuria, tää on trendi.","Kolmas oikea putkeen! Joukon vaisto on tänään terävämpi kuin jääkaappi talvella.","Kolme kertaa samalla linjalla ja kaikki kolme oikein. Mä nostan maskia.","Enemmistö on oikeassa jo kolmatta kertaa. Pitäisikö pukin alkaa kysyä neuvoa teiltä?","Kolme putkeen! Tämä on jo hattutemppu, vaikka kenelläkään ei ole hattua.","Joukkoviisaus iskee kolmatta kertaa. Mä lisään kysymyksiin vähän vaikeutta.","Kolmas peräkkäinen osuma chatin suosikilta. Elfit kirjoittaa jo kunniakirjaa.","Putki jatkuu! Kolme oikeaa peräkkäin, ja Petteri-poro on vaikuttunut.","Kolme oikeaa putkeen kertoo, että yhteinen korva toimii kuin hyvä stereo.","Kolmas kerta toden sanoo. Enemmistö oli taas oikeassa, ja nyt se on varmaa.","Hattutemppu valmis! Kolme kertaa enemmistö osui ja pöytä jäi kaipaamaan seuraa.","Tää putki on pidempi kuin Oulun talvi. No, kolme kysymystä, mutta silti.","Kolme putkeen! Joku siellä lukee radiotaajuuksia aamusta iltaan.","Chatin ääni on oikeassa taas, kolmatta kertaa. Mä alan ihan oikeasti pelätä.","Kolme peräkkäistä oikeaa! Tästä tulee vielä pelin ennätys, tai ainakin illan.","Enemmistö on tänään kuin hyvin viritetty kitara. Kolme oikeaa, yksikään ei särise.","Kolmesti sama tulos! Rytmi on löytynyt, nyt vain säilytetään se.","Kolme oikeaa peräkkäin. Mä aion ilmoittaa asiasta tunturin paikallislehdelle.","Putkea riittää! Kolme osumaa enemmistöltä, ja baarimikko katsoo kelloaan.","Kolme oikein putkeen! Nyt alkaa olla levykauppiaan otteet.","Kolmas peräkkäinen osuma! Vieläkö te väitätte, että tää on tuuria?"],"finish":["Siinä se oli! Pisteet on laskettu, ja valituksia otetaan vastaan tunturin postilaatikkoon.","Visa päättyi. Kiitos kaikille, että arvasitte, vaikka arvaus meni vähän sivuun.","Illan viimeinen biisi on soinut. Kiitos pelaajille, ja nähdään taas ensi kerralla.","Se oli tässä! Kiitos osallistujille, tulokset ovat valmiit ja maski kiiltää.","Kiitos kun olitte mukana! Ensi kerralla mä opettelen sen toisen säkeistön.","Peli on pelattu. Kiitos, hyvät ihmiset, ja nukkukaa hyvin, vaikka kertosäe jäisi päähän.","Loppu hyvin, kaikki hyvin. Pisteet löytyvät ruudulta, ja kiitokset mun puolesta.","Siinä pelattiin! Kiitos kaikille, ja muistakaa, että ensi kerralla biisit vaihtuu.","Illan visa on ohi. Kiitos, että kuuntelitte, ja nähdään taas tunturilla.","Pisteet on tilattu, laskettu ja toimitettu. Kiitos pelistä, ja hyvää jatkoa!","Kuin keikan loppu: valot syttyy, ja kaikki hakee takkinsa. Kiitos, että tulitte!","Visa on valmis, ja tulokset on tilastossa. Kiitos osallistumisesta, kultamaski kumartaa.","Se oli ilta, jossa soi biisejä ja arvattiin arvauksia. Kiitos kaikille!","Kiitos pelaajille ja kiitos katsojille. Ensi kerralla taas uudet kappaleet, ja vanha pukki.","Illan peli päättyi! Revontulet vilkuttavat teille, ja mä vilkutan mukana.","Nyt ollaan maalissa. Kiitos kisasta, ja nähdään jälleen seuraavalla visakerralla.","Loppuvihellys! Pisteet on lasketut, ja kiitokset annettu kaikille osallistujille.","Kiitos, ihanat pelaajat! Petteri-poro sanoo kiitos, tai ainakin puhisi tyytyväisenä.","Visa on ohi, ja soittolista lepää. Kiitos illasta, ja tervetuloa uudestaan.","Peli päättyi, mutta tunnelma jatkuu. Kiitos, että olitte mukana tänään.","Kaikki pisteet on kerätty talteen. Kiitos kaikille, ja pitäkää korvat hyvässä kunnossa.","Se oli viimeinen biisi! Kiitos, että jaksoitte arvata, ja tavataan taas pian.","Illan tulokset on julkistettu. Kiitos pelaajille, ja viekää terveiset kotiväelle.","Kiitos pelistä! Jos hävisit, vika oli biisissä, ja jos voitit, vika oli sun korvassa.","Näkemiin tältä illalta! Oulun joulutunturi sulkee ovensa, mutta pelkästään hetkeksi.","Siinä se oli! Pisteet on laskettu ja selitykset voi toimittaa kirjallisina.","Visa päättyi. Ensi kerralla miekin opettelen sen toisen säkeistön."],"named":["{nimi}, sun vastaus otti kauniin mutkan. Perillä se ei silti ole.","Kato nyt, {nimi}, oikea vastaus on jo baarissa ja odottaa sua.","{nimi}, oikea biisi soi naapurihuoneessa. Sä menit ovesta toiseen.","Tämä oli melkein oikein, {nimi}. Melkein on kuitenkin eri kaupunki kuin oikein.","{nimi}, vuosikymmen meni kyllä pieleen. Kello tosin käy ihan kohtalaisesti.","Hyvä yritys, {nimi}! Pisteitä ei tullut, mutta tunnelma oli kohdillaan.","{nimi}, sun arvaus lähti kuin Petteri kohti pohjoista. Väärään suuntaan, mutta tyylikkäästi.","Tiedotus kuuluu näin: {nimi} on siirretty baaripöytään vastauksensa vuoksi.","{nimi}, mä kuulin sun vastauksen. Se kuulosti itsevarmalta, ja se riittää tänään.","Vastaus oli kuin sauna ilman löylyä, {nimi}. Mukava idea, mutta jotain puuttuu.","{nimi}, sun ääni eksyi lähimpään kylään. Se on nyt pöydässä odottamassa.","Ei se mitään, {nimi}. Kuuluisimmatkin kitaristit soittavat välillä väärän soinnun.","{nimi}, mun karttani mukaan sä oot harhautunut. Tervetuloa pöytään, täällä on valoa.","Tämä vastaus oli levyn väärä puoli, {nimi}. Käännetään se ja yritetään uudelleen.","{nimi}, sä olit lähellä. Mittakaavasta riippuen noin kolmesataa kilometriä.","Valitettavasti tuo oli radiohiljaisuutta, {nimi}. Ensi biisillä taajuus löytyy.","{nimi}, sun vastaus oli kuin revontuli. Kaunis, mutta ei siinä ollut vastausta.","Nyt tuli tupla-aksentti väärään kohtaan, {nimi}. Pöytä on tuolla.","{nimi}, rummut löi eri tahtia kuin sä. Baarissa kuitenkin tahdit tasoittuvat.","Kuulutus: {nimi} arvasi rohkeasti ja väärin. Rohkeus kirjataan ylös.","{nimi}, tuo vastaus kuulosti hyvältä korvakäytävässä, mutta ei kisan kannalta.","Sä oot kuin karaokessa, {nimi}. Täysillä mukana, vaikka sointu ei aivan osunut.","{nimi}, tämä oli sellainen vastaus, jonka voisi vielä kehystää. Pöydässä on seinätilaa.","Jaaha, {nimi}. Sun arvaus meni suoraan B-puolelle, ja sieltä ei tule hittiä.","{nimi}, jäitkö jumiin toiseen kertosäkeeseen? Se tapahtuu parhaille.","Hupsista, {nimi}. Vastaus karkasi kuin tonttu postin kanssa.","{nimi}, sä valitsit tien, jolla on kauniit maisemat ja väärä määränpää.","Uskomaton vastaus, {nimi}. Siis niin uskomaton, ettei se pitänyt paikkaansa.","{nimi}, tämä biisi oli sulle vähän liian monen kitarasoolon takana.","Hyvä vire, väärä biisi, {nimi}. Pöytään vaan miettimään asiaa.","{nimi}, sun vastaus saapui perille. Valitettavasti väärään osoitteeseen.","Mä tarkistin kirjanpidon, {nimi}. Vastaus oli väärä, mutta tyyli kymppi.","{nimi}, nyt kävi niin kuin kasetilla, joka jäi autoon pakkaseen. Ääni vähän vääntyi.","Pöytä on katettu sulle, {nimi}. Oikea vastaus ei tosin saapunut vielä.","{nimi}, sun arvaus oli sellainen, että levykauppias olisi nostanut kulmaa.","No niin, {nimi}. Jos tämä olisi jääkiekkoa, laukaus meni ohi mutta tunnelma oli huipussaan.","{nimi}, sun vastaus oli kuin lumipallo. Kasvoi matkalla, mutta suunta oli väärä.","Rauhassa, {nimi}. Ei kukaan ole ensimmäisellä kierroksella tuntenut jokaista bändiä.","{nimi}, tässä välissä sun vastaus tarvitsee oman tauon. Baari tarjoaa sen.","{nimi}, sun arvaus oli lähes kuin oikea. Lähes tarkoittaa tässä pelissä pöytää.","Kappas, {nimi}. Sun vastaus meni väärälle radiokanavalle, mutta ihan hyvälle.","{nimi}, jos arvaus olisi hissi, se olisi pysähtynyt väärään kerrokseen. Mukavaa kuitenkin!","Mä vilkaisin kelloa, {nimi}. Sun vastaus on vähän myöhässä kymmeneltä vuodelta.","{nimi}, sun vastaus oli kuin hyvä vitsi väärässä jouluaterian kohdassa.","Rehellinen yritys, {nimi}! Pöydässä on tilaa ja seuraava biisi on jo kulman takana.","{nimi}, sä menit ihan ohi, mutta kaunista kaarta pitkin.","Ilmoitus: {nimi} liittyi baaripöytään. Kultamaskikin hymyilee tästä, vaikka ei se sitä näytäkään.","{nimi}, sun arvaus vei sut pohjoisnavan sijaan Rovaniemelle. Ei aivan väärin, ei aivan oikein.","Hmm, {nimi}. Tämä vastaus oli vähän niin kuin vinyyli, jossa on naarmu juuri kertosäkeen kohdalla.","{nimi}, sun vastaus kuulosti hyvältä, mutta se ei ollut tämän biisin vastaus.","Mukavaa seuraa täällä, {nimi}. Väärä vastaus on pöydän ainoa sisäänpääsylippu.","{nimi}, arvauksessa oli rytmi, mutta ei sanoja. Tämä on ihan hyvä alku.","Mielenkiintoinen valinta, {nimi}. Se on sellainen, jonka perustelut haluaisin kuulla keikkabussissa.","{nimi}, sun arvaus teki tänään pienen lenkin. Se palaa pian parempana.","Tämän kierroksen väärä vastaus on tässä, {nimi}. Kiitos osallistumisesta, hyvä esitys.","{nimi}, jos vastaus olisi tiskijukka, se soittaisi väärän levyn. Mutta tunnelma kyllä nousi.","{nimi}, mä en sano mitään, mutta Petteri sanoi jo. Se pudisti päätään lempeästi.","Sitä sattuu, {nimi}. Jopa tonttujen orkesterissa joku aina soittaa väärää stemmaa.","{nimi}, sun vastaus hävisi kuin hanki keväällä. Nyt on aika katsoa seuraavaa biisiä.","Osuit lähelle, {nimi}. Siis lähelle sitä, mikä ei ollut oikea.","{nimi}, onneksi tästä ei lähetetä erillistä lausuntoa. Pöytään vaan, yksi tuoli on vapaana.","{nimi}, sun vastauksen takana oli varmasti jokin hieno ajatus. Se vain päätyi vääräänkin paikkaan.","{nimi}, jos arvaus olisi nuotti, se olisi ollut vähän alavireinen. Mutta lämmin silti.","{nimi}, sun vastauksesta tuli sellainen biisi, jota ei soiteta radiossa. Vielä.","Ai että, {nimi}! Tämä vastaus oli vähän niin kuin hiihtäisi ladulla, jossa ei ole latua.","{nimi}, tässä on hyvä paikka istahtaa. Seuraava arvaus kuuluu jo paremmin.","Eikö vain, {nimi}? Tämä oli sellainen kysymys, johon vastaus piileskeli backstagella.","{nimi}, sun vastaus oli kuin lahjapaketti, jossa oli sukat. Kiva, mutta ei se, mitä toivottiin.","Voi {nimi}. Vastaus oli oikealla alueella, mutta alue oli väärä maanosa.","{nimi}, jos tämä olisi yleisökysely, sun ääni olisi mennyt huomiseen kierrokseen.","Sävel oli lähellä, sanat kaukana, {nimi}. Siinä on koko karaoken ydin.","{nimi}, tänään arvaus ei osunut, mutta huomenna uudet nuotit. Pöytä odottaa.","{nimi}, tarkastin pöytäkirjan. Siinä lukee vain, että yrität kovaa ja se on hieno asia.","{nimi}, sun vastaus oli nopea kuin ensimmäinen lumihiutale. Ja yhtä sulava.","Ei tässä mitään, {nimi}. Baaripöydässä on parhaat näkymät seuraavaan biisiin.","{nimi}, osa porukasta meni toiseen suuntaan, mutta sä menit toiseen toiseen suuntaan.","Pöytävaraus vahvistettu, {nimi}. Pöydän nimi on Hyvä Yritys.","{nimi}, sä olit varma, ja varmuus on kaunista. Se oli vain väärän biisin varmuutta.","{nimi}, sun arvaus vei sut kiertotielle. Siellä oli ainakin kauniit pysäkit.","Kuuluttaja ilmoittaa, että {nimi} on lähtenyt kohti oikeaa vastausta, mutta ottanut väärän bussin.","{nimi}, sun vastaus oli kuin viime hetken joululahja. Kiva ajatus, ei aivan oikea.","Tässä on pieni muistiinpano, {nimi}. Seuraavalla kerralla vastaus kulkee oikealla kaistalla.","{nimi}, jos vastaus olisi levy, se olisi varmasti harvinainen painos. Eli ei tämän biisin.","Rohkea veto, {nimi}. Nyt rohkeus siirtyy baaripöytään mietiskelemään.","{nimi}, jäi vähän päälle toisen biisin kaiku. Se tapahtuu, kun korvat ovat innoissaan.","{nimi}, sun arvaus oli täydellinen. Täydellinen toiselle kysymykselle, joka ei ole nyt.","Tämä ei ollut sun ilta tällä biisillä, {nimi}. Mutta ilta on pitkä ja biisejä riittää.","{nimi}, sun vastaus meni niin sivuun, että se päätyi lavan taakse. Tervetuloa sinne.","Voi ei, {nimi}. Pelastusvene lähti, mutta baarissa on kyllä lämmin.","{nimi}, mä annan sulle yhden pisteen tunteesta. Pelissä sillä ei kyllä saa mitään.","Aika kova yritys, {nimi}. Jos tämä olisi pesäpalloa, pääsit ihan kunnialla ykköspesälle.","{nimi}, sun vastaus oli vähän niin kuin tangon alkusoitto. Hieno, mutta biisi oli toinen.","Ehdit melkein, {nimi}. Melkein on baarin kantasana.","{nimi}, nyt sun arvaus on historiaa. Historia on pöydässä, ja sen voi käydä tervehtimässä.","Kiitos vastauksesta, {nimi}. Se oli yksi niistä, jotka muistetaan, vaikkei pisteitä tullutkaan.","{nimi}, tämä oli sellainen arvaus, jonka bändi ottaisi uudeksi nimekseen.","{nimi}, joskus oikea vastaus piilottelee pimeässä. Tänään se piiloutui sun nenän edestä.","Sä valitsit kauniisti, {nimi}. Pelkkä valinta vain ei ollut kisan tuomaristolle sopiva.","{nimi}, mä oon nähnyt tuntureilla huonompiakin arvauksia. Tämä kuului kyllä samaan sarjaan.","{nimi}, sun vastaus muistutti hiljaista sointua. Kaunis, mutta ei kuulunut ketään.","{nimi}, hyvä että yritit. Moni jäi vain katselemaan, kun sä uskalsit napata mikrofonin.","Nyt hiljaisuus, {nimi}. Sun vastaus tarvitsee hetken yksityisyyttä baarin nurkassa.","{nimi}, tää oli vähän niin kuin soittaisi pianoa mittanauha kädessä. Hieno yritys, väärä mitta.","{nimi}, oikea vastaus lähetti terveisiä ja pahoitteli, ettei ehtinyt sun luokse.","Hei {nimi}, onneksi kisa jatkuu. Seuraavassa biisissä kaikki sävelet ovat taas auki.","{nimi}, sun arvaus kulki kuin porotokka. Rauhallisesti, mutta ei suoraan maaliin.","Taas yksi hieno arvaus, {nimi}. Se vain kuului eri biisiin kuin tähän.","{nimi}, sun vastaus pomppasi kuin kumisaapas kinoksessa. Hyvä pompaus, väärä kinos.","Tarkkaa työtä, {nimi}. Melkein kuin kuuntelisit eri aikakauden radiota.","{nimi}, sulle on varattu paikka ikkunan vierestä. Sieltä näkee revontulet ja seuraavan kysymyksen.","{nimi}, sä tunnistit heti, että se oli musiikkia. Hyvä alku!","{nimi}, toi vastaus osui suoraan maaliin. Viereisellä kentällä.","{nimi}, sä olit ihan oikeilla jäljillä. Sitten ne jäljet kääntyi tänne baariin.","{nimi}, tarkistin asian. Sä vastasit oikein huomiseen kysymykseen.","{nimi}, sun biisissä oli varmaan sama rumpali. Tai ainakin rummut.","{nimi}, sulle tuli juuri pöytävaraus. Varaajana sun oma vastaus.","{nimi}, jouduitko säkin tänne? Mä luulin, että meillä on eri soittolistat.","{nimi}, sä taisit tunnistaa sen biisin, joka soi naapurissa."],"solo":["Yksi vieras baarissa. Se on kuin yksityiskonsertti, mutta ilman bändiä.","Pöydässä istuu yksi arvaaja. Rauhallista, kuin lumisessa metsässä.","Täällä on tänään yksi asiakas. Palvelu on siis erittäin henkilökohtaista.","Yksinäinen arvaus kulki tänne asti. Hyvä, että joku tuli kertomaan uutisia.","Baarissa on yksi hahmo ja paljon tilaa. Kukaan ei ainakaan kilpaile jakkarasta.","Yksi harhautui pöytään, muut pysyivät reitillä. Tämä on kuin vaellus, jossa vain yksi kysyi tietä.","Pöydän ainoa vieras, tervetuloa. Mä lupaan, ettei kukaan vie sun paikkaa.","Yhden hengen delegaatio saapui baariin. Kukaan ei estä sua järjestämästä omaa kokousta.","Yksi väärä vastaus tänä iltana. Se on melkein harvinaisuus, jonka voi laittaa vitriiniin.","Täällä on hiljaista kuin tyhjällä jäällä. Yksi arvaaja vain istuu ja pohtii asioita.","Yksi pöytä, yksi vieras ja yksi suuri kysymysmerkki. Kyllä se siitä.","Baarin tämänhetkinen asiakasmäärä on yksi. Se on sopiva määrä tunnelmaan.","Yksi arvaus meni sivuun, ja nyt vain sen omistaja istuu pöydässä. Elämää on tämäkin.","Tänne asti pääsi tällä kertaa vain yksi. Muut olivat selvästi harjoitelleet.","Pöydässä on yksi tuoli käytössä. Loput odottavat jo seuraavaa väärää vastausta.","Yhden miehen tai naisen baari tänään. Tai kenen tahansa, kunhan on yksi.","Yksi tippui kärryiltä, muut jatkoivat matkaa. Kärryt eivät silti ole kovin kaukana.","Baarissa on kuin soolokeikalla. Yksi esiintyjä, kova yleisö ja ruhtinaallinen tila.","Yksi vastaus, yksi pöytä, nolla paniikkia. Ihan hyvä yhtälö tälle illalle.","Tänään pöytä on vähän kuin kuiskaus. Yksi vieras istuu ja kuuntelee tunnelmaa.","Tällä kertaa pöytään eksyi vain yksi. Muut ovat varmaan tutkineet nuottivihkoa.","Yksi arvaaja baaripöydässä, ja kultamaski nyökkää hyväksyvästi. Tiedän, ettei se näy.","Pieni uutinen pöytäkirjaan. Baarissa istuu yksi, ja hänellä on jo hyvät paikat.","Yksi vieras vain tällä kertaa. Se tarkoittaa, että hän saa koko pöydän ajatuksille.","Hiljainen hetki baarissa. Yksi arvaaja miettii, ja muut jatkavat voittoon.","Yksi harhaili baarin puolelle. Pidetään sille seuraa.","Yhden hengen pöytä. Siinä on ainakin tilaa levittää nuotit."],"general":["Pieni seurue istahti baariin. Hyvä, että pöytä on juuri sopivan kokoinen.","Pari kolme arvaajaa löysi tien tänne. Pöytä on sentään kuin saunan lauteet, kaikille on tilaa.","Tämä porukka eksyi samaan suuntaan. Se on melkein kuin pieni bändi.","Pöytään on kerääntynyt pieni kvartetti. No, kvartetti miinus yksi, mutta yhtä kaikki.","Muutama arvaus lähti kiertotielle ja päätyi tänne. Täällä on ainakin hyvä seura.","Pienellä porukalla pöytään, kiitos. Uudet mahdollisuudet alkavat seuraavassa biisissä.","Kaksi tai kolme yhtä rohkeaa arvaajaa. Tämä on pöytä, jossa rohkeus kirjataan ylös.","Baaripöytään kokoontui pieni työryhmä. Tehtävä on tutkia, mihin se oikea vastaus karkasi.","Pienen väärän vastauksen kerho kokoontuu nyt. Jäsenmaksu on nolla ja tunnelma hyvä.","Muutama tuttu naama tuli pöytään. No, naamoja en näe, mutta tunnen nimet.","Tänne asti kulki pieni retkikunta. Reitti oli vähän mutkainen, mutta ilmapiiri on loistava.","Pöydässä on sopivasti porukkaa keskustelemaan ihan rauhassa. Aihe on tietysti se vastaus.","Pieni joukko arvasi samaan aikaan väärin. Se on melkein harmonia.","Pari kolme arvaajaa pöytään. Täällä on sellainen mukava pikkuhuoneen tunnelma.","Muutama väärä vastaus sai seuraa toisistaan. Hyvä niin, sillä baarissa on mukavampi olla porukalla.","Tänään pöytään mahtuu vielä paljon, mutta tämä pieni ryhmä aloittaa illan.","Pienen jengin vastaukset eksyivät tänne yhtä aikaa. Kuin pieni kuoro ilman johtajaa.","Kolme on jo seurue, kaksi on jo duo. Pöydässä on tänään jotain siltä väliltä.","Pöytään pääsee taas muutama kulkija. Seuraavaksi aletaan kerätä uutta uskoa.","Pieni porukka, pieni tauko, iso into. Seuraavan biisin aikana kaikki taas ylös.","Muutama vierailija saapui baariin. Palvelu on nopeaa, koska kysymys on lyhyt.","Pienellä porukalla pöytään ja miettimään. Joku keksii seuraavassa biisissä sen oikean vastauksen.","Pöydässä on vähän porukkaa, ei liikaa eikä liian vähän. Sopii mainiosti pohdiskeluun.","Muutama arvaus kulki samaa polkua pitkin tänne. Polku on tuttu ja turvallinen.","Tämä pieni joukko edusti rohkeutta ja väärää vastausta. Hyvä yhdistelmä, ihan aito.","Pari kolme uutta pöytävierasta. Tuoleja on tarpeeksi, ja ilmapiiri on lämmin kuin kamiina.","Pieni seurue tuli kuuntelemaan, mitä tapahtui. Mä en tiedä sen enempää kuin tekin.","Pöytään tuli muutama rohkea. Kaikki tietävät, että rohkeus on tärkeämpää kuin pisteet.","Hei pieni porukka, sopiva ryhmäkoko kilpailla jäähyllä. Seuraavassa biisissä uusi mahdollisuus.","Kaksi tai kolme vierasta baarissa. Se on ihan optimaalinen määrä väärään vastaukseen.","Pöytään vaan! Seuraavassa biisissä on taas uudet mahdollisuudet.","Tänne löytyi tie ilman karttaa. Kyllä se sävelkin vielä löytyy."],"group":["Nyt on kyllä kunnon porukka pöydässä. Tämä alkaa jo muistuttaa festivaalin ruokatelttaa.","Neljä tai enemmän arvaajaa baarissa. Se on jo bändi, jolla on oma nimi.","Baarissa on täyttä kuin tunturin huipulla auringonnousun aikaan. Melkein ahdasta.","Iso joukko löysi tien tänne yhtä aikaa. Pöytä narisee mutta kestää.","Tämä on jo oikea kuoro. Pitää vain päättää, kuka vetää sopraanon.","Kyllä tässä pöydässä vaihtuu kohta jakkara jakkaraan. Väkeä riittää tälle kierrokselle.","Kuulutus, pöytä täyttyy. Pyydämme vierailijoita siirtymään tiiviimmin istumaan.","Näin suuri porukka väärin vastanneita. Tilastotieteilijät käyvät varmasti läpi myöhemmin.","Iso seurue saapui baariin. Pitää hakea lisää tuoleja Petterin tallista.","Väkeä on nyt niin paljon, että baarimikko pyytää apujoukkoja. Hyvä meininki silti.","Täällä on enemmän istujia kuin lavalla konsanaan. Mikä tahansa kappale kelpaisi tällä osallistujamäärällä.","Pöytä on tupaten täynnä. Kaikki vastaukset ovat olleet suuria, mutta eivät ihan oikeita.","Nyt kyllä kokoontui iso joukko arvaajia. Tästä saisi jo kylänraadin.","Neljä tai viisi arvausta on kulkenut samaa vikapolkua. Polku on jo melko hyvin tallattu.","Iso porukka, iso pöytä, iso odotus seuraavaa biisiä kohti. Tämä on tuttua ja turvallista.","Baarissa on enemmän väkeä kuin sillä karaokeillalla, jolla kaikki halusivat laulaa vain kertosäkeen.","Pöytä on täynnä ja tunnelma kattoon. Väärä vastaus on selvästi yhteistä kulttuuria.","Tämä on jo kokonainen orkesteri. Puuttuu vain kapellimestari ja oikea vastaus.","Pöytään kerääntyi iso ryhmä. Mielipiteitä on varmaan yhtä monta kuin ihmisiä.","Täällä on nyt sellainen väkimäärä, että pitäisi jo myydä lippuja. Tuotto menee reippaaseen hyvään tahtiin.","Iso joukko eksyi yhtä aikaa. Jos tämä olisi retki, oppaan pitäisi vaihtaa.","Nyt alkoi baarin tungos. Kaikki hyvin, hiljainen pöytä oli kuitenkin liian tylsä.","Suuri seurue baarissa. Tämä on selvästi hyvä biisi, jos se sekoitti näin monta mieltä.","Pöytä pullistelee kuin joulupukin säkki. Onneksi tilaa löytyy aina yhdelle vielä.","Näin monta vastausta suuntasi samaan baariin. Tämä on jo ihan oma yhteisö.","Iso porukka tuli takaisin pöytään. Nyt voi aloittaa yhteislaulun, kunhan löytyy oikea sanoitus.","Baari on pullollaan, ja ilmapiiri on kuin lauantai-illan tanssilavalla. Askel vain meni vähän sivuun.","Tässä on jo kunnon kokous. Pöytäkirjaan kirjataan, että seuraavalla kerralla ollaan viisaampia.","Väkeä virtaa pöytään kuin hiihtäjiä ladulle. Kaikilla on omat tyylinsä ja omat syynsä.","Kaikki tänne vain, tilaa riittää tai ei riitä. Tunnelma on kuitenkin lämmin ja yhteinen.","Mie varasin yhden pöydän. Olis pitänyt varata koko ravintola!","Täällä on kohta enemmän väkeä kuin keikalla.","Pöytä tuli täyteen ennen kuin kertosäe ehti alkaa."],"hello":["Terve, chatti! Nirmo täällä, Oulun joulutunturilla."]},"wav":{"No niin, väki. Korvat auki! Arvataan loput sitten yhdessä.":"welcome","Yksi ääni ratkaisi! Nyt oli tiukempaa kuin tontun lakissa.":"close","Kaikki oikein! Baarimikko voi lähteä tänään aikaisin kotiin.":"all","Kolme oikein putkeen! Nyt alkaa olla levykauppiaan otteet.":"streak","Siinä se oli! Pisteet on laskettu ja selitykset voi toimittaa kirjallisina.":"finish","Yksi harhaili baarin puolelle. Pidetään sille seuraa.":"solo","Pöytään vaan! Seuraavassa biisissä on taas uudet mahdollisuudet.":"general","Mie varasin yhden pöydän. Olis pitänyt varata koko ravintola!":"group","Näinkö kova biisi se oli? Yhtään oikeaa vastausta ei tullut.":"none","Terve, chatti! Nirmo täällä, Oulun joulutunturilla.":"terve"}}, LINES = DATA.lines, WAV = DATA.wav;
+  const TTS = 'http://127.0.0.1:8643';
+  const QUIET = new Set(['countdown', 'listen', 'fade', 'pre', 'vote', 'grace', 'gvote']);
+  const TABLE = new Set(['named', 'solo', 'general', 'group']);
+  const BAG_KEY = 'nirmo_pussit', NONAME_KEY = 'nirmo_einimea', GAP = 6000;
+  const BADW = /(vittu|perkel|saatan|helvet|paska|huora|homo|neek|nig+|fag|fuck|shit|cunt|bitch|kyrp|mulk|pillu|kikkel|natsi|nazi|hitler|porn|sex)/i;
+  const GL = (() => { const PINNAT = ['nirmo/tausta.webp', 'nirmo/pukki.webp']; 
+// Relief geometry in source pixels. The collar blends the neck joint into the ribcage.
+const makeSanta = function makeSanta(gl, program, texture){
+ const C=208,R=150, verts=[],idx=[];
+ const sq=x=>x*x,clip=x=>Math.min(1,Math.max(0,x));
+ const smooth=(a,b,x)=>{const u=clip((x-a)/(b-a));return u*u*(3-2*u)};
+ const bell=(x,y,w,h)=>Math.exp(-sq(x/w)-sq(y/h));
+ function surface(x,y){
+   const a=Math.abs(x);
+   const face=1-smooth(.91,1.3,sq(x/162)+sq((y-384)/190));
+   const muzzle=bell(x,y-470,126,60)*6;
+   const nose=bell(x,y-389,23,60)*29+bell(x,y-411,33,24)*33;
+   const cheek=bell(a-87,y-392,47,38)*24;
+   const brows=bell(a-82,y-292,70,25)*14;
+   const sockets=-19*bell(a-72,y-349,55,18);
+   const chin=bell(x,y-526,59,46)*10;
+   const skull=44+175*Math.sqrt(Math.max(.04,1-sq(x/217)-sq((y-354)/353)));
+   const front=skull+(muzzle+nose+cheek+brows+sockets+chin)*face;
+   const cap=66+170*Math.sqrt(Math.max(.035,1-sq(x/281)-sq((y-202)/216)));
+   const beard=98+144*bell(x,y-663,200,279)+16*bleed(a,y);
+   const body=35+65*bell(x,y-848,446,560)+36*bell(a-336,y-607,176,112);
+   const hairWeight=smooth(395,605,y)*(1-smooth(695,1010,y))*(1-smooth(163,293,a));
+   const mix=(a,b,t)=>a+(b-a)*t;
+   const crown=mix(front,cap,1-smooth(194,262,y));
+   const hatEnd=1-smooth(.78,1.65,sq((x-338)/120)+sq((y-430)/141));
+   const bobble=14+72*Math.sqrt(Math.max(.05,1-sq((x-343)/92)-sq((y-443)/86)));
+   let z=mix(crown,beard,smooth(470,622,y));
+   const joint=Math.max(1-smooth(518,781,y+a*.28),hairWeight*.89,hatEnd);
+   z=mix(body,z,joint);
+   z=mix(z,bobble,hatEnd);
+   return [z,joint,hairWeight,hatEnd];
+ }
+ function bleed(a,y){return Math.sin(a*.061+y*.025)*.3+Math.sin(a*.039-y*.015)*.6}
+ for(let r=0;r<=R;r++)for(let c=0;c<=C;c++){
+   const x=c/C*1536-764, y=r/R*1024;
+   const [z,head,beard,hat]=surface(x,y);
+   const dx=(surface(x+3,y)[0]-surface(x-3,y)[0])/6;
+   const dy=(surface(x,y+3)[0]-surface(x,y-3)[0])/6;
+   verts.push(x,y,z,head,beard,hat,-dx,-dy,1);
+   if(r<R&&c<C){const a=c+r*(C+1),b=a+C+1;idx.push(a,b,a+1,b,b+1,a+1)}
+ }
+ const vertex=`#version 300 es
+   in vec3 position, weight, normals;
+   uniform vec4 jointMotion, stage, cloth;
+   out vec2 uv;
+   out vec3 norm;
+   out vec3 local;
+   mat2 rot(float a){float c=cos(a),s=sin(a);return mat2(c,s,-s,c);}
+   void main(){
+     uv=(position.xy+vec2(764.,0.))/vec2(1536.,1024.);
+     float x=position.x,y=position.y;
+     float yaw=jointMotion.x, pitch=jointMotion.y, roll=jointMotion.z;
+     vec3 p=position-vec3(0.,510.,0.);
+     vec3 n=normalize(normals);
+     p.yz=rot(-pitch)*p.yz;
+     p.xz=rot(-yaw)*p.xz;
+     p.xy=rot(roll)*p.xy;
+     n.yz=rot(-pitch)*n.yz;
+     n.xz=rot(-yaw)*n.xz;
+     n.xy=rot(roll)*n.xy;
+     vec3 spun=p+vec3(0.,510.,0.);
+     p=mix(position,spun,weight.x);
+     // A soft pennant tip, spring lag and air drag across the lower beard.
+     p.xy+=weight.z*cloth.xy;
+     p.x+=weight.y*(cloth.z+1.6*sin(y*.021+stage.w*2.35))*smoothstep(530.,810.,y);
+     p.y+=weight.y*(cloth.w+jointMotion.w*1.6)*smoothstep(550.,741.,y);
+     p.y+=stage.z*(1.-smoothstep(730.,1050.,y));
+     p.x+=stage.z*.21;
+     // Off-axis portrait projection, with the input calibrated to the rest pose.
+     vec2 corner=vec2(0.,410.);
+     float focal=3800.;
+     float d=focal-p.z;
+     vec2 lens=corner+(p.xy-corner)*(focal-position.z)/d;
+     vec2 point=vec2(stage.x,35.)+lens*stage.y;
+     gl_Position=vec4((point/vec2(960.,540.)-1.)*vec2(1.,-1.)*d,-p.z*.001*d,d);
+     norm=n;local=position;
+   }`;
+ const frag=`#version 300 es
+   precision highp float;
+   in vec2 uv;
+   in vec3 norm;
+   in vec3 local;
+   uniform vec4 jointMotion,stage;
+   uniform sampler2D hero;
+   out vec4 color;
+   void main(){
+     vec4 raw=texture(hero,uv);
+     if(raw.a<.017)discard;
+     vec3 c=raw.rgb;
+     vec3 n=normalize(norm);
+     float sun=dot(n,normalize(vec3(-.69,-.38,.89)));
+     float gold=smoothstep(.10,.24,c.r-c.b)*smoothstep(.31,.60,c.r)
+             *(1.-smoothstep(141.,161.,abs(local.x)))*smoothstep(228.,267.,local.y)
+             *(1.-smoothstep(530.,575.,local.y));
+     vec3 spec=reflect(vec3(0.,0.,-1.),n);
+     vec3 warm=normalize(vec3(-.65,-.28,1.));
+     vec3 ice=normalize(vec3(.71,-.34,.9));
+     float glint=pow(max(0.,dot(spec,warm)),36.)*.21;
+     float frost=pow(max(0.,dot(spec,ice)),29.)*.18;
+     float bar=1.-smoothstep(.01,.13,abs(spec.x-.54));
+     float signal=jointMotion.w;
+     float pulse=sin(stage.w*3.2)*.012+sin(stage.w*6.2)*.006;
+     c*=.992+sun*.029+vec3(.034,.009,-.005)+pulse+gold*(sun*.055+signal*.033);
+     c+=gold*(glint*vec3(1.,.79,.39)+frost*vec3(.63,.82,1.)+bar*.041);
+     float bounce=(1.-smoothstep(160.,382.,length(local.xy-vec2(-184.,369.))));
+     c+=bounce*vec3(1.,.48,.21)*(.02+.032*signal);
+     color=vec4(c,smoothstep(.01,.975,raw.a));
+   }`;
+ const prog=program(vertex,frag);
+ const vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ const v=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,v);
+ gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(verts),gl.STATIC_DRAW);
+ for(const [i,name] of ['position','weight','normals'].entries()){
+   const loc=gl.getAttribLocation(prog,name);
+   gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,36,i*12);
+ }
+ const buf=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,buf);
+ gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+ gl.bindVertexArray(null);
+ const uniforms=['jointMotion','stage','cloth'].map(k=>gl.getUniformLocation(prog,k));
+ return (jointMotion,stage,cloth)=>{
+   gl.useProgram(prog);
+   gl.bindVertexArray(vao);gl.bindTexture(gl.TEXTURE_2D,texture);
+   [jointMotion,stage,cloth].forEach((a,i)=>gl.uniform4fv(uniforms[i],a));
+   gl.enable(gl.DEPTH_TEST);
+   gl.drawElements(gl.TRIANGLES,idx.length,gl.UNSIGNED_SHORT,0);
+   gl.disable(gl.DEPTH_TEST);gl.bindVertexArray(null);
+ }
+};
+
+
+const clamp=x=>Math.max(0,Math.min(x,1));
+function smooth(a,b,x){const k=clamp((x-a)/(b-a));return k*k*(3-2*k)}
+const pulse=(t,a,b,r=.36)=>smooth(a,a+r,t)*(1-smooth(b-r,b,t));
+const peak=(t,c,r)=>Math.exp(-((t-c)**2)/(r*r));
+const {sin,cos}=Math;
+const rms=(t)=>((globalThis.PUHE?.envelope[Math.round(t*100)]||0)/255);
+function motion(t,live){
+  const read=live?live.read:pulse(t,5.04,7.7,.67)+pulse(t,13.7,15.78,.6);
+  const a=live?live.level:rms(t);
+  const rise=live?a:(a+rms(t-.07)+rms(t-.15)+rms(t-.21))*.25;
+  const speak=live?live.level:pulse(t,.38,5.62)+pulse(t,6.85,13.66)+pulse(t,15.41,17.4)+pulse(t,17.98,20.13)+pulse(t,20.68,22.17);
+  const laugh=live?0:pulse(t,20.61,22.26,.21);
+  const adlib=live?0:peak(t,1.04,.26)+peak(t,2.52,.23)+peak(t,4.27,.4)+peak(t,7.56,.42)+peak(t,9.97,.31)+peak(t,11.12,.2)+peak(t,12.58,.26)+peak(t,15.88,.18)+peak(t,16.76,.25)+peak(t,18.55,.34)+peak(t,19.36,.3);
+  const look=.036*sin(1.48*t)+.014*sin(t*3.3)+.27*read+.027*speak*cos(2*t);
+  const pitch=.014*sin(t*2.7)+.096*read+.053*adlib+.054*(rise-.45)+laugh*(.071*sin(14*t)-.047);
+  const tilt=.018*sin(t*1.6)+.012*sin(t*2.08)+.058*read-.031*speak*cos(t*1.97);
+  const breath=5.5*sin(t*1.92)+1.4*cos(t*3.82)-5*rise-3*adlib+laugh*7*sin(14*t);
+  const framed=live?0:pulse(t,4.4,22.48,1.9);
+  return {joint:[look,pitch,tilt,a],stage:[954-217*framed+9*sin(t*.71),1.225+.009*sin(.45*t)+.024*framed,breath,t],
+    cloth:[5*sin(2.4*t-.38)+7*read,3*sin(t*3.48)+4*adlib+7*laugh*cos(t*14.2),3.7*sin(2.03*t)-8*read,3.8*cos(3.13*t)+5*laugh*cos(t*13.9)]};
+}
+async function landscape(output){
+ const canvas=document.createElement('canvas');
+ canvas.width=output.width;canvas.height=output.height;
+ const gl=canvas.getContext('webgl2',{alpha:false,antialias:false,preserveDrawingBuffer:false});
+ if(!gl)throw Error('WebGL 2 puuttuu. Käytä MP4-tiedostoa.');
+ const shader=(type,source)=>{
+   const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);
+   if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));
+   return s;
+ };
+ const program=(v,f)=>{
+   const p=gl.createProgram();
+   gl.attachShader(p,shader(gl.VERTEX_SHADER,v));gl.attachShader(p,shader(gl.FRAGMENT_SHADER,f));gl.linkProgram(p);
+   if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p));
+   return p;
+ };
+ const tex=await Promise.all(PINNAT.map(async src=>{
+   const img=new Image();img.src=src;await img.decode();
+   const texture=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,texture);
+   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,img);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.generateMipmap(gl.TEXTURE_2D);
+   return texture;
+ }));
+ const sky=program(`#version 300 es
+ out vec2 uv;
+ void main(){
+   vec2 pos=vec2(gl_VertexID==1?3.:-1.,gl_VertexID==2?3.:-1.);
+   uv=vec2(.5+pos.x*.5,.5-pos.y*.5); gl_Position=vec4(pos,0.,1.);
+ }`,`#version 300 es
+ precision highp float; in vec2 uv;
+ uniform sampler2D img; uniform float t; out vec4 color;
+ void main(){
+   float slide=smoothstep(4.4,6.3,t)*(1.-smoothstep(20.58,22.48,t));
+   vec2 p=(uv-.5)*(.941-.006*sin(.35*t))+vec2(.48+.042*slide+.003*cos(.64*t),.5+.003*sin(.2*t));
+   vec3 c=texture(img,p,.73).rgb;
+   float x=p.x,y=p.y;
+   float ribbon=.133+.04*sin(8.*x+sin(t*.19))+.02*cos(21.*x+t*.27);
+   float valley=1.-smoothstep(.15,.295,y);
+   float shimmer=.3+.3*sin(24.*x+.71*t)+.37*cos(t*.5+7.*x)+.08*sin(x*71.+.5*t);
+   c+=vec3(.012,.148,.115)*exp(-abs(y-ribbon)*25.)*shimmer*valley;
+   c.g+=max(0.,c.g-c.r)*.18*shimmer*valley;
+   float flame=.93+.045*sin(t*4.5)+.013*sin(t*9.2);
+   float windowGlow=exp(-length((p-vec2(.113,.55))*vec2(8.,6.)));
+   c+=vec3(.127,.049,.004)*windowGlow*flame;
+   c*=vec3(.89,.94,.98)*(.98-.52*dot(uv-.5,uv-.5));
+   color=vec4(c,1.);
+ }`);
+ const flakes=program(`#version 300 es
+ precision highp float;
+ uniform float t,layer,width;out float opacity,blur;
+ float rand(float x){return fract(sin(x*91.129+12.37)*16214.774);}
+ void main(){
+   float k=float(gl_VertexID)+layer*3781.;
+   float z=rand(k+5.4);
+   float fall=(.047+.056*rand(k+2.6))*(.6+z*.55+layer*.95);
+   float y=mod(rand(k)*1.12+t*fall,1.12)-.06;
+   float x=mod(rand(k+8.)*1.13+.018*t*(1.+z+layer)+.014*sin(t*1.4+k)+.02*sin(y*4.+t*.6),1.13)-.065;
+   gl_Position=vec4(x*2.-1.,1.-y*2.,0.,1.);
+   float radius=1.65+z*z*3.+layer*(2.+21.*pow(z,6.));
+   gl_PointSize=radius*width/1920.;
+   opacity=(.31+.45*rand(k+1.))*(1.-layer*.29)*(1.-.55*smoothstep(8.,20.,radius));
+   blur=smoothstep(4.,15.,radius);
+ }`,`#version 300 es
+ precision highp float;
+ in float opacity,blur;out vec4 color;
+ void main(){
+   float r=length(gl_PointCoord-.5)*2.;
+   color=vec4(.91,.97,1.,opacity*(1.-smoothstep(.46-.42*blur,1.,r)));
+ }`);
+ const snow=(t,layer)=>{
+   gl.useProgram(flakes);
+   gl.uniform1f(gl.getUniformLocation(flakes,'t'),t);
+   gl.uniform1f(gl.getUniformLocation(flakes,'width'),canvas.width);
+   gl.uniform1f(gl.getUniformLocation(flakes,'layer'),layer);
+   gl.drawArrays(gl.POINTS,0,layer?156:1840);
+ };
+ const santa=makeSanta(gl,program,tex[1]);
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ return function frame(t,live){
+   gl.clear(gl.DEPTH_BUFFER_BIT|gl.COLOR_BUFFER_BIT);
+   gl.useProgram(sky);gl.bindTexture(gl.TEXTURE_2D,tex[0]);
+   gl.uniform1f(gl.getUniformLocation(sky,'t'),t);gl.drawArrays(gl.TRIANGLES,0,3);
+   snow(t,0);
+   const p=motion(t,live);
+   santa(p.joint,p.stage,p.cloth);
+   snow(t,1);
+   return canvas;
+ };
+}
+
+ return landscape; })();
+  let ui = null, cur = null, queue = [], epoch = 0, lastEnd = 0, voice = null, voiceAt = 0, warned = false;
+  let actx = null, gain = null, an = null, abuf = null, scene = null, out = null, rafH = 0, clock = 0, level = 0, hideT = 0;
+  const G = { streak: 0, said: new Set(), last: new Map(), round: 0, samples: new Set(), lastRes: -9 };
+  const noName = new Set((() => { try { return JSON.parse(localStorage.getItem(NONAME_KEY) || '[]').map(k => String(k).toLowerCase()); } catch { return []; } })());
+  const named = p => ![p.id, p.u].some(k => k != null && noName.has(String(k).toLowerCase())); // !nimi pois -esto, kirjainkoosta riippumatta
+  const inGame = () => !$('game').classList.contains('hidden');
+  const active = () => !PREFS.nirmoOff && (!!PREFS.nirmoPick || S.joined === 'nirmo');
+  const canSpeak = () => active() && inGame() && !QUIET.has(S.phase) && PREFS.nirmoTalk !== false;
+
+  /* repliikit: sekoitettu pussi per tyyppi, muistetaan selaimessa, joten sama lause tulee vasta kun kaikki on käytetty */
+  function draw(cat, ok = () => true) {
+    const L = LINES[cat]; if (!L?.length) return null;
+    let bags = {}; try { bags = JSON.parse(localStorage.getItem(BAG_KEY)) || {}; } catch {}
+    let bag = (bags[cat] || []).filter(i => i < L.length);
+    if (!bag.some(i => ok(L[i]))) bag = shuffle(L.map((_, i) => i));
+    const j = bag.findIndex(i => ok(L[i])); if (j < 0) return null;
+    const s = L[bag.splice(j, 1)[0]]; bags[cat] = bag; try { localStorage.setItem(BAG_KEY, JSON.stringify(bags)); } catch {}
+    return s;
+  }
+  const sampleOnly = () => voice === false && !PREFS.nirmoMute;
+  function line(cat, name) { // ilman puhepalvelua käytetään valmista ääninäytettä, jos sitä ei ole vielä kuultu tässä pelissä
+    const fit = s => !name || s.length - 6 + name.length <= 128;
+    const smp = sampleOnly() && LINES[cat].find(s => WAV[s] && fit(s) && !G.samples.has(s));
+    if (smp) G.samples.add(smp);
+    const s = smp || draw(cat, s => fit(s) && !(sampleOnly() && WAV[s]));
+    return s && (name ? s.replace('{nimi}', name) : s);
+  }
+  function speechName(n) { // vain siisti, lausuttava nimimerkki: Pekka_92 -> Pekka, TuopinTeemu -> Tuopin Teemu
+    if (!n || BADW.test(n)) return null;
+    const s = String(n).replace(/[_.]+/g, ' ').replace(/\d+/g, ' ').replace(/(\p{Ll})(\p{Lu})/gu, '$1 $2').replace(/\s+/g, ' ').trim();
+    return /^\p{L}[\p{L}\d -]{0,20}$/u.test(s) && !BADW.test(s) && s.split(' ').some(w => w.length >= 3) ? s.replace(/(^|\s)(\p{Ll})/gu, (m, a, c) => a + c.toUpperCase()) : null; // hevi heikki -> Hevi Heikki
+  }
+
+  /* käyttöliittymä */
+  function build() {
+    if (ui) return ui;
+    ui = document.createElement('div'); ui.id = 'nirmo'; ui.hidden = true; ui.dataset.side = 'right';
+    ui.innerHTML = '<div class="nm-face"><img src="nirmo/kasvo.webp" alt=""><canvas width="320" height="180" aria-hidden="true"></canvas></div>'
+      + '<div class="nm-voice"><b><i class="nm-led"></i>Nirmo AI</b><span class="nm-say"></span></div>'
+      + '<button type="button" class="nm-mute" title="Mykistä Nirmo (M)" aria-label="Mykistä Nirmo"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9h4l5-4v14l-5-4H4z"/><path class="on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button>';
+    document.body.append(ui);
+    ui.querySelector('.nm-mute').onclick = () => mute(!PREFS.nirmoMute);
+    syncMute();
+    const cv = ui.querySelector('canvas');
+    try { out = cv.getContext('2d', { alpha: false }); GL(cv).then(f => { scene = f; ui.classList.add('gl'); loop(); }).catch(() => {}); } catch {}
+    return ui;
+  }
+  function syncMute() { if (!ui) return; const m = !!PREFS.nirmoMute; ui.classList.toggle('muted', m); const b = ui.querySelector('.nm-mute'); b.setAttribute('aria-pressed', m); b.title = m ? 'Nirmon ääni on mykistetty – paina palauttaaksesi (M)' : 'Mykistä Nirmo (M)'; b.setAttribute('aria-label', m ? 'Palauta Nirmon ääni' : 'Mykistä Nirmo'); }
+  function mute(m) { PREFS.nirmoMute = !!m; savePrefs(); syncMute(); if (m && cur?.src) { try { cur.src.onended = null; cur.src.stop(); } catch {} cur.src = null; cur.timer = setTimeout(() => finish(epoch), 2500); } const c = $('nMute'); if (c) c.checked = !!m; }
+  function place() {
+    if (!ui || ui.hidden) return;
+    let side = PREFS.nirmoSide || 'auto';
+    if (side === 'auto') side = Bar.visible() ? 'left' : !$('ov').classList.contains('hidden') ? 'right' : 'mid';
+    ui.dataset.side = side;
+    // kapeammilla näytöillä hahmo pidetään kapeana otsikoiden vieressä; baaripöydässä (video oikealla) otsikko siirtyy hahmon ja videon väliin
+    const inBar = Bar.visible(), cap = innerWidth < 1700 && (inBar || !$('ov').classList.contains('hidden')), st = cap && innerWidth <= 1100;
+    ui.classList.toggle('cap', cap); ui.classList.toggle('stack', st); document.body.classList.toggle('nm-bar', cap && inBar && side === 'left');
+    if (cap) document.body.style.setProperty('--nmw', st ? '214px' : '380px');
+    if (side === 'mid') { const m = $('media')?.getBoundingClientRect(); const x = m && m.width > 200 ? Math.max(12, m.right - ui.offsetWidth - 16) : innerWidth - ui.offsetWidth - 16; ui.style.left = Math.round(x) + 'px'; }
+    else ui.style.left = '';
+  }
+  function loop() { cancelAnimationFrame(rafH); rafH = requestAnimationFrame(frame); }
+  function frame(now) {
+    rafH = 0; if (!scene || !ui || ui.hidden || document.hidden) return;
+    const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (now - clock > 40) {
+      let lv = 0;
+      if (an && cur?.src) { an.getFloatTimeDomainData(abuf); let s = 0; for (let i = 0; i < abuf.length; i++) s += abuf[i] * abuf[i]; lv = Math.min(1, Math.sqrt(s / abuf.length) * 5); }
+      else if (cur && !cur.src) lv = .25 + .25 * Math.sin(now / 90); // tekstirepliikki: kevyt nyökkäily
+      level += (lv - level) * .45;
+      const read = cur ? Math.max(0, 1 - (now - cur.t0) / 650) : 0;
+      try { out.drawImage(scene(calm ? 1 : now / 1000, { read: calm ? 0 : read, level: calm ? 0 : level }), 0, 0); } catch { scene = null; ui.classList.remove('gl'); return; }
+      clock = now;
+    }
+    if (!calm || cur) rafH = requestAnimationFrame(frame);
+  }
+  function bubble(text) { if (!ui) return; clearTimeout(hideT); ui.querySelector('.nm-say').textContent = text; ui.classList.add('talk', 'speaking'); place(); }
+  function unbubble(ms = 1400) { if (!ui) return; ui.classList.remove('speaking'); clearTimeout(hideT); hideT = setTimeout(() => { ui.classList.remove('talk'); place(); }, ms); }
+  function hl(u, on) { document.querySelectorAll('#bar .pub-seat.nirmo-hl').forEach(li => li.classList.remove('nirmo-hl')); if (on && u) [...document.querySelectorAll('#bar .pub-seat')].find(li => li.dataset.u === u)?.classList.add('nirmo-hl'); }
+  const seatVisible = u => Bar.visible() && Bar.current().some(p => p.u === u);
+
+  /* ääni */
+  function unlock() {
+    try {
+      actx ??= new (window.AudioContext || window.webkitAudioContext)();
+      if (!gain) { gain = actx.createGain(); an = actx.createAnalyser(); an.fftSize = 1024; abuf = new Float32Array(an.fftSize); gain.connect(an); an.connect(actx.destination); }
+      gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; if (actx.state === 'suspended') actx.resume();
+    } catch {}
+  }
+  async function check(force) { // onko puhepalvelu käynnissä
+    if (!force && voice !== null && Date.now() - voiceAt < 60000) return voice;
+    voiceAt = Date.now();
+    try { const r = await fetch(TTS + '/tila', { signal: AbortSignal.timeout(2500) }); voice = r.ok; } catch { voice = false; }
+    const st = $('nStat'); if (st) st.textContent = voice ? 'Ääni: Nirmon miesääni (Piper) on käytössä ✓' : 'Ääni: puhepalvelu ei ole käynnissä. Nirmo käyttää valmiita ääninäytteitä ja näyttää muut repliikit tekstinä. Asenna ääni kerran: nirmo/puhe/Asenna-aani.bat';
+    return voice;
+  }
+  const spoken = s => { const t = s.replace(/!juoma\b/g, 'huutomerkki juoma'); return t.length <= 130 ? t : s; };
+  async function audioFor(text) {
+    if (PREFS.nirmoMute || !actx) return null;
+    if (voice !== false) {
+      try {
+        const r = await fetch(TTS + '/puhu', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: spoken(text), signal: AbortSignal.timeout(9000) });
+        if (r.ok) { voice = true; return await actx.decodeAudioData(await r.arrayBuffer()); }
+        if (r.status >= 500) throw 0;
+      } catch { voice = false; voiceAt = Date.now(); }
+    }
+    if (WAV[text]) { try { const r = await fetch('nirmo/aani/' + WAV[text] + '.ogg'); return await actx.decodeAudioData(await r.arrayBuffer()); } catch {} }
+    if (!warned && !PREFS.nirmoMute) { warned = true; check(true); }
+    return null;
+  }
+
+  /* puhejono: pelin julkiset tapahtumat ja pöytäkuittaukset; vanhentuneet hylätään */
+  function want(it) {
+    if (!active() || PREFS.nirmoTalk === false || !it.text) return false;
+    it.at = Date.now(); it.ttl ??= 15000; it.prio ??= 1;
+    if (TABLE.has(it.cat)) queue = queue.filter(q => !TABLE.has(q.cat)); // vain uusin pöytä
+    queue.push(it); queue.sort((a, b) => b.prio - a.prio || a.at - b.at); queue.length = Math.min(queue.length, 3);
+    pump(); return true;
+  }
+  function pump() {
+    if (cur || !canSpeak() || !queue.length) return;
+    queue = queue.filter(q => Date.now() - q.at < q.ttl && (!q.u || seatVisible(q.u)) && (!TABLE.has(q.cat) || Bar.visible()));
+    if (!queue.length) return;
+    const gap = queue[0].prio >= 3 ? 1200 : GAP; if (Date.now() - lastEnd < gap) return;
+    speak(queue.shift());
+  }
+  async function speak(it) {
+    const my = ++epoch; cur = it; it.t0 = performance.now(); build(); bubble(it.text); hl(it.u, true); loop();
+    const buf = await audioFor(it.text);
+    if (my !== epoch) return;
+    if (!canSpeak() || (it.u && !seatVisible(it.u)) || (TABLE.has(it.cat) && !Bar.visible())) return finish(my);
+    it.t0 = performance.now();
+    if (buf && actx) {
+      try { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; src.onended = () => finish(my); it.src = src; src.start(); loop(); return; } catch {}
+    }
+    it.timer = setTimeout(() => finish(my), 1600 + it.text.length * 60);
+  }
+  function finish(my) {
+    if (my !== epoch || !cur) return;
+    clearTimeout(cur.timer); cur = null; hl(null); unbubble(); lastEnd = Date.now(); setTimeout(pump, 1300);
+  }
+  function halt(clear = true) {
+    epoch++; if (cur) { clearTimeout(cur.timer); try { if (cur.src) { cur.src.onended = null; cur.src.stop(); } } catch {} cur = null; lastEnd = Date.now(); }
+    hl(null); unbubble(200); if (clear) queue = [];
+  }
+
+  /* tila: näkyvyys, paikka, suojatut vaiheet */
+  setInterval(() => {
+    const show = active() && inGame();
+    if (show) build();
+    if (ui && ui.hidden === show) { ui.hidden = !show; if (show) { loop(); check(); } }
+    if (!show) { document.body.classList.remove('nm-bar'); if (cur || queue.length) halt(); return; }
+    if (cur && (QUIET.has(S.phase) || PREFS.nirmoTalk === false)) halt();
+    if (cur && TABLE.has(cur.cat) && !Bar.visible()) halt(false);
+    if (cur?.u && seatVisible(cur.u) && !document.querySelector('#bar .pub-seat.nirmo-hl')) hl(cur.u, true); // sivun vaihto rakensi paikat uudelleen
+    place(); pump();
+  }, 250);
+  addEventListener('resize', () => place());
+  addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.target.matches('input,select,textarea') && !document.querySelector('dialog[open]') && active() && inGame()) mute(!PREFS.nirmoMute); });
+
+  /* pelin tapahtumat */
+  function gameStart() { halt(); G.streak = 0; G.said = new Set(); G.round = 0; G.samples = new Set(); G.lastRes = -9; unlock(); check(true); if (active()) want({ cat: 'welcome', text: line('welcome'), prio: 2, ttl: 70000 }); }
+  function tip() { if (active()) want({ cat: 'drinkTip', text: line('drinkTip'), prio: 1, ttl: 30000 }); }
+  function newPlayers(names) {
+    if (!active() || PREFS.nirmoNames === false) return;
+    const n = names.map(speechName).find(Boolean); if (n) want({ cat: 'newPlayer', text: line('newPlayer', n), prio: 1, ttl: 40000 });
+  }
+  function result() { // julkinen tulos paljastuksen jälkeen: kaikki oikein, kukaan ei oikein, yhden äänen ero tai kolmen putki
+    if (!active()) return;
+    const votes = [...S.votes.values()]; if (!votes.length) return;
+    const c = [0, 0, 0]; votes.forEach(v => c[v.i]++);
+    const right = c[S.correct], top = Math.max(...c), sorted = [...c].sort((a, b) => b - a);
+    G.streak = c[S.correct] === top && c.filter(x => x === top).length === 1 ? G.streak + 1 : 0;
+    let cat = null;
+    if (right === votes.length) cat = 'all';
+    else if (!right) cat = 'none';
+    else if (G.streak === 3) cat = 'streak';
+    else if (votes.length >= 4 && sorted[1] > 0 && sorted[0] - sorted[1] === 1 && right >= sorted[1] && S.qi - G.lastRes > 1) cat = 'close'; // oikea kärkikaksikossa, ei joka kierros
+    if (cat) { G.lastRes = S.qi; want({ cat, text: line(cat), prio: 2, ttl: 9000 }); }
+  }
+  function table() { // uusi pöytäsivu näkyviin: yksi kuittaus per pöytä, mieluiten nimellä yhdelle väärin vastanneelle
+    if (!active() || !Bar.visible() || Bar.isPreview()) return;
+    const key = S.qi + ':' + Bar.page(); if (G.said.has(key)) return; G.said.add(key);
+    if (cur && TABLE.has(cur.cat)) halt(false);
+    G.round++;
+    const wrong = new Set((S.drinkers?.wrong || []).map(w => w.u)), seats = Bar.current().filter(p => !p.host && wrong.has(p.u));
+    if (!seats.length) return;
+    let it = null;
+    if (PREFS.nirmoNames !== false) {
+      const c = seats.map(p => ({ p, n: named(p) && speechName(p.name), at: G.last.get(p.u) ?? -99 }))
+        .filter(x => x.n && G.round - x.at > 2).sort((a, b) => a.at - b.at || Math.random() - .5)[0];
+      if (c) { G.last.set(c.p.u, G.round); it = { cat: 'named', text: line('named', c.n), u: c.p.u }; }
+    }
+    if (!it) { const cat = seats.length === 1 ? 'solo' : seats.length >= 4 ? 'group' : 'general'; it = { cat, text: line(cat) }; }
+    want(Object.assign(it, { prio: 3, ttl: Math.max(5000, (PREFS.tSecs || 8) * 1000) }));
+  }
+  function finishGame() { if (active()) { halt(); want({ cat: 'finish', text: line('finish'), prio: 2, ttl: 40000 }); } }
+  function nameOpt(id, off) { const k = String(id).toLowerCase(); off ? noName.add(k) : noName.delete(k); try { localStorage.setItem(NONAME_KEY, JSON.stringify([...noName].slice(-500))); } catch {} }
+  function hello() { unlock(); if (!actx) return; fetch('nirmo/aani/terve.ogg').then(r => r.arrayBuffer()).then(b => actx.decodeAudioData(b)).then(buf => { if (PREFS.nirmoMute) return; const s = actx.createBufferSource(); s.buffer = buf; s.connect(gain); s.start(); }).catch(() => {}); }
+
+  /* alkuvalikon valinta, asetukset ja chatin ohje */
+  function setupUi() {
+    const fc = document.querySelector('.fcards'); if (!fc || $('nirmoCard')) return;
+    const b = document.createElement('button'); b.className = 'info nirmo'; b.id = 'nirmoCard'; b.type = 'button';
+    b.innerHTML = '<img src="nirmo/kasvo.webp" alt=""><span><small>Suomeksi puhuva AI-juontaja</small><b>Nirmo <em id="nirmoState"></em></b></span><i class="nsw" aria-hidden="true"></i>';
+    fc.append(b);
+    b.onclick = () => { PREFS.nirmoPick = !PREFS.nirmoPick; if (PREFS.nirmoPick) PREFS.nirmoOff = false; savePrefs(); sync(); if (active()) { hello(); check(true); } };
+    const help = document.querySelector('.chathelp');
+    if (help) { const r = document.createElement('div'); r.className = 'ch-r nm-help'; r.innerHTML = '<code>!nimi pois</code><span>Nirmo ei sano nimeäsi baaripöydässä (!nimi päälle palauttaa)</span>'; help.append(r); }
+    const done = $('setDone');
+    if (done) {
+      const box = document.createElement('div'); box.className = 'pcol pnirmo';
+      box.innerHTML = '<h3><img src="nirmo/kasvo.webp" alt="">Nirmo AI</h3><div class="ngrid">'
+        + '<label>Nirmo mukana <input type="checkbox" id="nPick" role="switch"></label>'
+        + '<label>Nirmo pois (myös kanavalla #nirmo) <input type="checkbox" id="nOff" role="switch"></label>'
+        + '<label>Peliselostus <input type="checkbox" id="nTalk" role="switch"></label>'
+        + '<label>Kuittaukset nimellä <input type="checkbox" id="nNames" role="switch"></label>'
+        + '<label>Mykistä ääni (M) <input type="checkbox" id="nMute" role="switch"></label>'
+        + '<label>Hahmon paikka <select id="nSide"><option value="auto">Automaattinen</option><option value="left">Ylävasen</option><option value="right">Yläoikea</option></select></label>'
+        + '<label>Äänenvoimakkuus <input type="range" id="nVol" min="0" max="100" step="5"></label>'
+        + '</div><p class="mute" id="nStat">Ääni: tarkistetaan…</p><button type="button" id="nTest">Kokeile Nirmon ääntä</button>';
+      done.before(box);
+      const P = { nPick: 'nirmoPick', nOff: 'nirmoOff', nTalk: 'nirmoTalk', nNames: 'nirmoNames', nMute: 'nirmoMute', nSide: 'nirmoSide', nVol: 'nirmoVol' };
+      const def = { nirmoTalk: true, nirmoNames: true, nirmoSide: 'auto', nirmoVol: 85 };
+      for (const [id, k] of Object.entries(P)) {
+        const el = $(id), v = PREFS[k] ?? def[k];
+        if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v);
+        el.addEventListener(el.type === 'range' ? 'input' : 'change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value; savePrefs(); if (k === 'nirmoVol' && gain) gain.gain.value = PREFS.nirmoVol / 100; if (k === 'nirmoMute') syncMute(); sync(); });
+      }
+      $('nTest').onclick = async () => { unlock(); const ok = await check(true); const s = ok ? line('welcome') : LINES.hello[0]; const buf = await audioFor(s); if (buf && !PREFS.nirmoMute) { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); src.start(); } $('nStat').textContent = (ok ? 'Ääni toimii ✓ ' : 'Puhepalvelu ei käynnissä – soitettiin ääninäyte. ') + '“' + s + '”'; };
+      $('setBtn').addEventListener('click', () => { for (const [id, k] of Object.entries(P)) { const el = $(id), v = PREFS[k] ?? def[k]; if (el.type === 'checkbox') el.checked = !!v; else el.value = String(v); } check(true); });
+    }
+    sync();
+  }
+  function sync() {
+    const b = $('nirmoCard'); if (!b) return; const on = active();
+    b.setAttribute('aria-pressed', on); b.classList.toggle('on', on);
+    $('nirmoState').textContent = PREFS.nirmoOff ? '· pois' : on ? (S.joined === 'nirmo' && !PREFS.nirmoPick ? '· mukana (#nirmo)' : '· mukana') : '';
+    document.querySelectorAll('.nm-help').forEach(r => r.hidden = !on);
+    const p = $('nPick'); if (p) p.checked = !!PREFS.nirmoPick;
+  }
+  setupUi(); setInterval(sync, 1000);
+  return { active, gameStart, tip, newPlayers, result, table, finishGame, nameOpt, halt, mute, unlock, speechName, check, sync,
+    _q: () => ({ cur: cur && { cat: cur.cat, text: cur.text, u: cur.u, audio: !!cur.src }, queue: queue.map(q => q.cat), voice, streak: G.streak }) };
+})();
+
+window.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPreview, Nirmo }; // testejä varten
 
 /* ---------- äänet ---------- */
 let ac;
