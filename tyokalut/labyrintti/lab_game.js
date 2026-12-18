@@ -692,7 +692,7 @@ function toBar() {
 }
 function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
 function drank(user) {
-  if (S.phase !== 'bar' || !S.drinkStart) return;
+  if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP) return; // vasta kun juominen on alkanut (alle 2 s = kirjoitettu ennen tätä vaihetta)
   const d = S.drinkers.find(x => x.user === user && !x.done); if (!d) return;
   d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };

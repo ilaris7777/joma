@@ -1090,7 +1090,7 @@ function addDrink(u, why) {
 }
 const fastest = { name: '', f: Infinity };
 function drank(user, name) {
-  const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
+  const d = S.drinkers.find(x => x.id === user && !x.done && performance.now() - (x.t0 || S.drinkStart) >= 2000); if (!d) return; // kuittaus vasta juomisen alettua: alle 2 s on kirjoitettu ennen tätä vaihetta
   d.done = true; const f = Math.round((performance.now() - (d.t0 || S.drinkStart)) / 100) / 10; sfx.drink();
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }

@@ -626,6 +626,7 @@ const fastest = { name: '', f: Infinity };
 function drank(user, name) {
   if (S.phase !== 'result') return;
   const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
+  if (performance.now() - S.drinkStart < 2000) return; // kuittaus vasta juomisen alettua: alle 2 s on kirjoitettu ennen tätä vaihetta
   d.done = true; const f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }

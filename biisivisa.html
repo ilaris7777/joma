@@ -2107,8 +2107,10 @@ const R = {
   no: ['Ei selityksiä, {n}. Juoma alas!', '{n}, säännöt ovat säännöt.', 'Valitus kirjattu, {n}. Juoma silti.'],
   q: ['{n}, kysymykset vasta juoman jälkeen!', 'Hyvä kysymys, {n}. Juo ensin.'],
   other: ['{n}, puhetta riittää, mutta onko lasi jo tyhjä?', 'Kirjoitettu, {n}. Kirjoita !juotu, kun olet juonut.', '{n} yrittää vaihtaa puheenaihetta…'],
+  early: ['{n}, malta hetki! Juominen ei ole vielä alkanut. Kirjoita !juotu vasta, kun ajastin käy.', 'Liian aikaisin, {n}. Odota ajastinta ja kuittaa sitten !juotu.', '{n}, ei vielä! Kuittaus lasketaan vasta, kun juomisen aika alkaa.'],
   watcher: ['{n} selvisi tästä kierroksesta ja kannustaa.', '{n} katsoo vierestä selvin päin.', '{n} on tällä kertaa turvassa.'],
 };
+const KIP_EARLY = 2; // s: ajastimen alusta, tätä nopeampi kuittaus on ehditty kirjoittaa ennen kuin juominen alkoi
 const pick = (arr, n) => arr[Math.floor(Math.random() * arr.length)].replace('{n}', n);
 function feed(who, text, reply, cls) { // chat-teksti aina tekstisolmuina
   const f = $('feed'); if (!f || !Bar.visible()) return;
@@ -2123,10 +2125,13 @@ function drinkChat(user, name, text) {
   const t = text.toLowerCase();
   if (!card) { if (!isHost) { kipRow(user, name).cheer++; if (Math.random() < .35) feed(name, text.slice(0, 80), pick(R.watcher, name)); } return; }
   if (/kippis|sk[aå]l|juotu|tyhj|done|cheers|h[oö]lkyn|nam|🍺|🍻|glug|gulp/.test(t)) {
+    // kuittaus lasketaan vasta, kun juomisen ajastin on käynnissä (ei esittelyn tai varoituksen aikana)
+    const at0 = S.dkAt?.get(isHost ? '__host' : user);
+    if (!card.done && (!['drinking', 'drinkdone'].includes(S.phase) || (at0 && performance.now() - at0 < KIP_EARLY * 1000))) return feed(name, text.slice(0, 80), pick(R.early, name), 'late');
     if (!card.done) {
       const wasLate = card.late;
       card.done = true; card.late = false;
-      if (['drinking', 'drinkdone'].includes(S.phase)) { const at = S.dkAt?.get(isHost ? '__host' : user); card.rank = (S.dkN = (S.dkN || 0) + 1); card.t = at ? Math.max(0, Math.round(((performance.now() - at) / 1000 - (isHost ? 0 : streamDelay())) * 10) / 10) : null; }
+      if (['drinking', 'drinkdone'].includes(S.phase)) { const at = S.dkAt?.get(isHost ? '__host' : user); card.rank = (S.dkN = (S.dkN || 0) + 1); card.t = at ? Math.round((performance.now() - at) / 100) / 10 : null; }
       Bar.repaint(isHost ? '__host' : user); sfx('ok');
       if (!isHost) { const [msg, cls] = kipConfirm(user, name, text, wasLate); return feed(name, text.slice(0, 80), msg, cls); }
     }
@@ -2146,7 +2151,7 @@ function kipConfirm(u, name, text, wasLate) {
   const r = kipRow(u, name); r.n++; if (wasLate) r.late = Math.max(0, r.late - 1); else r.streak++;
   r.maxStreak = Math.max(r.maxStreak, r.streak);
   const q = text.trim().slice(0, 80); if (q.length > r.quote.length) r.quote = q;
-  const at = S.dkAt?.get(u); const f = at ? Math.round(((performance.now() - at) / 1000 - streamDelay()) * 10) / 10 : null;
+  const at = S.dkAt?.get(u); const f = at ? Math.round((performance.now() - at) / 100) / 10 : null;
   const ok = f != null && f >= MIN_KIP && !wasLate;
   if (ok && f < r.fast) r.fast = f;
   const first = !S.dkFirst; S.dkFirst = true;
@@ -2282,7 +2287,7 @@ document.addEventListener('keydown', e => {
   if (e.code === 'Space') { e.preventDefault(); if (S.phase === 'listen') stop(false); else go(); }
   else if (e.key === 's' || e.key === 'S') skip();
   else if (e.key === 'p' || e.key === 'P') togglePause();
-  else if ((e.key === 'j' || e.key === 'J') && S.dk?.get('__host') && ['drinkwarn', 'drinking', 'drinkdone'].includes(S.phase)) drinkChat(S.channel || '__h', hostName(), 'kippis');
+  else if ((e.key === 'j' || e.key === 'J') && S.dk?.get('__host') && ['drinking', 'drinkdone'].includes(S.phase)) drinkChat(S.channel || '__h', hostName(), 'kippis');
   else if (['1', '2', '3', '4'].includes(e.key)) hostLock(+e.key - 1);
 });
 let tt; function toast(t) { $('toast').textContent = t; $('toast').classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.add('hidden'), 3000); }
