@@ -127,6 +127,7 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 - **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (15–90 s, oletus 30 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
 - **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
 - **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
+- **Juomakuittaus:** `!juotu` / `kippis` lasketaan kaikissa peleissä vasta, kun juomisen ajastin on käynnistynyt (ei juojien esittelyn tai lähtölaskennan aikana, eikä alle 2 s ajastimen alusta). Juomisaika mitataan ajastimen alusta.
 - Striimin viive on yhteinen kaikille peleille (`joma_viive`), vastausaika pelikohtainen (`joma_aika_<peli>`).
 
 ## Molemmissa peleissä
