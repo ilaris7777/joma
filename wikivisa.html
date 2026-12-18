@@ -1013,10 +1013,10 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="art"><img src="kuvat/wiki/tietokirja.webp" alt=""></div>
     <div id="cform">
       <div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Juomapelit</div>
-      <h2>Mihin Twitch-chattiin yhdistetään?</h2>
+      <h2>Mihin chattiin yhdistetään?</h2>
       
       <div class="row" id="streamers"></div>
-      <div class="row"><input id="channel" placeholder="tai kirjoita kanava / twitch.tv-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
+      <div class="row"><input id="channel" placeholder="tai kirjoita kanava / twitch.tv- tai kick.com-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
       <div id="status">Ei yhdistetty</div>
       <div class="or hidden" id="testOr"><span>tai</span></div>
       <button id="testBtn" class="hidden">Pelaa testitilassa ilman chattia</button>
@@ -1056,7 +1056,7 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="fhead"><h2>Valitse aihe</h2><div class="row"><button class="icon" id="gPrev" aria-label="Edellinen aihe" title="Edellinen aihe (←)"><svg class="ic"><use href="#prev"/></svg></button><button class="icon" id="gNext" aria-label="Seuraava aihe" title="Seuraava aihe (→)"><svg class="ic"><use href="#next"/></svg></button></div></div>
     <div id="genres"></div>
     <div class="fcards">
-      <button class="info" id="changeChat"><svg class="ic"><use href="#chat"/></svg><span><small>Twitch-kanava</small><b id="chName">Testitila</b></span><svg class="ic chev"><use href="#next"/></svg></button>
+      <button class="info" id="changeChat"><svg class="ic"><use href="#chat"/></svg><span><small>Chat-kanava</small><b id="chName">Testitila</b></span><svg class="ic chev"><use href="#next"/></svg></button>
       <button class="info" id="setBtn"><svg class="ic"><use href="#sliders"/></svg><span><small>Asetukset</small><b id="setSum"></b></span><svg class="ic chev"><use href="#next"/></svg></button>
     </div>
     <button id="startBtn" class="cta"><svg class="ic"><use href="#play"/></svg>Aloita peli</button>
@@ -2745,29 +2745,18 @@ $('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect
 $('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
 $('startBtn').onclick = start;
 
-/* ---------- Twitch-chat ---------- */
+/* ---------- Chat (Twitch / Kick, joma-yhteinen.js) ---------- */
 let ws, wsRetry;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
-function toSetup() { scrollTo(0, 0); document.body.classList.toggle('testing', isTest()); S.picks = loadPicks(); $('connect').classList.add('hidden'); $('setup').classList.remove('hidden'); $('test').classList.toggle('hidden', !isTest()); $('chName').textContent = S.channel ? '#' + S.channel : 'Testitila'; drawGenres(); }
+function toSetup() { scrollTo(0, 0); document.body.classList.toggle('testing', isTest()); S.picks = loadPicks(); $('connect').classList.add('hidden'); $('setup').classList.remove('hidden'); $('test').classList.toggle('hidden', !isTest()); $('chName').textContent = S.channel ? JomaChat.label() + ' #' + S.channel : 'Testitila'; drawGenres(); }
 function connect() {
-  const ch = $('channel').value.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)?twitch\.tv\//, '').replace(/[^a-z0-9_].*$/, '');
+  const ch = JomaChat.parse($('channel').value);
   $('channel').value = ch; S.channel = ch; S.joined = null; clearTimeout(wsRetry);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
   if (!ch) return status('Ei yhdistetty');
   window.JomaNav?.setChannel(ch); // sama kanava jatkuu, kun peliä vaihdetaan valikosta
   status('Yhdistetään kanavaan #' + ch + '…');
-  ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
-  ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch); };
-  ws.onmessage = e => e.data.split('\r\n').forEach(line => {
-    if (!line) return;
-    if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
-    if (/ 366 /.test(line)) { S.joined = ch; status('Yhdistetty chattiin #' + ch, true); if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); return; }
-    const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
-    if (!m) return;
-    const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
-    onChat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '');
-  });
-  ws.onclose = () => { S.joined = null; status('Yhteys katkesi, yhdistetään uudelleen…'); wsRetry = setTimeout(connect, 3000); };
+  ws = JomaChat.open(ch, { chat: onChat, status, joined: () => { S.joined = ch; if (!$('connect').classList.contains('hidden')) setTimeout(toSetup, 900); } });
 }
 function onChat(user, name, text, uid) {
   const hostU = S.channel && user === S.channel, raw = text.trim();
@@ -2875,7 +2864,7 @@ const streamDelay = () => +$('delay').value;
 const VOTE_BASE = () => +($('voteS')?.value || 30);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
 function start() {
-  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin Twitch-kanava.'; return; }
+  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
