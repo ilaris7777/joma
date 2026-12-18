@@ -170,7 +170,7 @@ function connect() {
   if (S.phase === 'connect') toLobby();
   if (TEST) { status('Testi #' + ch, true); return; }
   status('Yhdistetään kanavaan #' + ch + '…');
-  ws = JomaChat.open(ch, { chat: onChat, status });
+  ws = JomaChat.open(ch, { chat: onChat, status, phase: () => S.phase });
 }
 const isHost = u => !!S.channel && u === S.channel;
 const numBase = () => S.round % 2 ? 5 : 1; // numerot vuorottelevat 1–4 ja 5–8, koska Twitch estää saman viestin kahdesti peräkkäin
@@ -181,16 +181,18 @@ function parseAnswer(raw) {
   return -1;
 }
 const PICK_T = new Map();
+// JomaChat-loki: jokainen viesti kirjataan (Ctrl+Shift+L tai ?debug), ja tässä kerrotaan mihin se meni tai miksi sitä ei laskettu
+const JOK = r => window.JomaChat?.ok?.(r), JNO = r => window.JomaChat?.no?.(r);
 function onChat(user, name, text, uid) {
-  const raw = String(text).trim(); if (uid) UIDS.set(user, uid);
+  const raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim(); if (uid) UIDS.set(user, uid);
   if (!S.seen.has(user)) { S.seen.set(user, name); if (S.phase === 'lobby') drawHere(); }
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
-  if (dm) return drinkCmd(user, name, (dm[1] || '').trim());
-  if (/^!?(?:juotu|kippis|skål|skool|done|tyhjä|tyhja)\b/i.test(raw)) return drank(user);
-  if (/^!sumu\b/i.test(raw)) return sabotage(user, name);
-  if (S.phase !== 'play' && S.phase !== 'grace') return; // grace: striimin viiveellä tulevat vastaukset
-  const p = parseAnswer(raw); if (p < 0) return;
-  answer(user, name, p);
+  if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
+  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user); }
+  if (/^!sumu\b/i.test(raw)) { JOK('!sumu'); return sabotage(user, name); }
+  if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')'); // grace: striimin viiveellä tulevat vastaukset
+  const p = parseAnswer(raw); if (p < 0) return JNO('ei reittivastaus A–D');
+  answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'reitti ' + 'ABCD'[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä
   const first = !S.ans.has(user);
@@ -679,13 +681,20 @@ function toBar() {
   const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i < 3) sfx.count(); else { sfx.kippis(); S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, t + i * 850));
 }
 function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
+setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
+  if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
+  S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
+  drawSeats(false); if (S.drinkers.every(x => x.done)) feed('✅ Kaikki lasit tyhjinä. Hyvin juotu!');
+}, 400);
 function drank(user) {
-  const d = S.drinkers.find(x => x.user === user && !x.done); if (!d) return;
-  if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP) { // vasta kun juominen on alkanut (alle 2 s = kirjoitettu ennen tätä vaihetta)
-    const t = performance.now(); if (S.phase === 'bar' && t - (d.nag || -1e9) > 8000) { d.nag = t; feed(`⏳ <b>${esc(d.name)}</b>, malta! Juominen ei ole vielä alkanut. Kirjoita <code>!juotu</code> vasta KIPPIS!-merkin jälkeen.`); }
-    return;
+  const d = S.drinkers.find(x => x.user === user && !x.done); if (!d) return JNO('ei juotavaa (ei juojissa tai jo kuitattu)');
+  if (S.phase !== 'bar') return JNO('ei juomisvaihe nyt (' + S.phase + ')');
+  if (!S.drinkStart || performance.now() - S.drinkStart < 2000 / SP) { // ennen KIPPIS!-merkkiä: kuittaus odottaa, ei hukata
+    if (d.pend) return JNO('kuittaus jo kirjattu, odottaa juomisen alkua');
+    d.pend = true; JOK('kirjattu etuajassa: merkitään juoduksi, kun juominen alkaa');
+    return feed(`⏳ <b>${esc(d.name)}</b>: kuittaus kirjattu, merkitään juoduksi kun KIPPIS! on annettu.`);
   }
-  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
+  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink(); JOK('juomakuittaus ✓ aika ' + d.f + ' s');
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };
   feed(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}<b>${esc(d.name)}</b> joi ${fi(d.f)} sekunnissa`, rec);
   drawSeats(false);
@@ -739,4 +748,5 @@ if (window.JomaNav) {
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (TEST && QS.get('kanava')) { $('channel').value = QS.get('kanava'); }
+if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit
 })();
