@@ -813,6 +813,21 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 .pub.grp.ranked ol{width:min(50%,calc(var(--gc) * 15cqw))}
 @media(max-width:900px){#rankBox{top:auto;bottom:2%;transform:none;width:46%;max-height:40%}.pub.grp ol,.pub.grp.ranked ol{width:96%}}
 #voters .hostv{background:var(--cy);color:#04121a;font-weight:800}
+
+/* äänestyksen ajastin: rengas otsikon oikealla puolella */
+.pmid{position:relative}
+#vtimer{position:absolute;top:-6px;right:0;width:clamp(74px,8vw,104px);aspect-ratio:1;display:grid;place-items:center;z-index:2;transition:opacity .4s}
+#vtimer.hidden{display:grid!important;opacity:0;pointer-events:none}
+#vtimer svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#vtimer circle{fill:none;stroke-width:7}
+#vtimer .bg{stroke:rgba(255,255,255,.12);fill:rgba(6,8,18,.55)}
+#vtimer .fg{stroke:rgb(var(--acc));stroke-linecap:round;stroke-dasharray:100;transition:stroke-dashoffset 1s linear,stroke .3s;filter:drop-shadow(0 0 6px rgba(var(--acc),.7))}
+#vtimer b{position:relative;font-weight:900;font-size:clamp(28px,3vw,42px);line-height:1;color:#fff;text-shadow:0 0 18px rgba(var(--acc),.6)}
+#vtimer small{position:absolute;bottom:13%;font-size:11px;font-weight:800;color:var(--mute);letter-spacing:.1em}
+#vtimer.low .fg{stroke:#ff4d6d;filter:drop-shadow(0 0 8px rgba(255,77,109,.8))}
+#vtimer.low b{color:#ff8fa3;animation:vtpulse 1s infinite}
+@keyframes vtpulse{50%{transform:scale(1.15)}}
+.pmid:has(#vtimer:not(.hidden)) #prompt,.pmid:has(#vtimer:not(.hidden)) #answer{padding-right:clamp(84px,9vw,116px)}
 </style>
 <link rel="stylesheet" href="omaquu/omaquu.css">
 <script src="omaquu/liike.js"></script>
@@ -830,12 +845,12 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 <symbol id="close" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
 <symbol id="chat" viewBox="0 0 24 24"><path d="M6 4h12a3 3 0 0 1 3 3v8a3 3 0 0 1-3 3h-6l-5 4v-4H6a3 3 0 0 1-3-3V7a3 3 0 0 1 3-3Z"/><path d="M9.5 9v3m5-3v3"/></symbol>
 <symbol id="sliders" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
-<symbol id="wave" viewBox="0 0 24 24"><path stroke-width="2.4" d="M3 10v5m4.5-9v12M12 3v18m4.5-13v8M21 5v13"/></symbol>
+<symbol id="i-wave" viewBox="0 0 24 24"><path stroke-width="2.4" d="M3 10v5m4.5-9v12M12 3v18m4.5-13v8M21 5v13"/></symbol>
 <symbol id="headphones" viewBox="0 0 24 24"><path d="M3 14v-2a9 9 0 0 1 18 0v2M3 13h3q2 0 2 2v4q0 2-2 2H5q-2 0-2-2Zm18 0h-3q-2 0-2 2v4q0 2 2 2h1q2 0 2-2Z"/></symbol>
-<symbol id="timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-3"/></symbol>
+<symbol id="i-timer" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 0v4m6 2 2-2m-8 8 3-3"/></symbol>
 <symbol id="results" viewBox="0 0 24 24"><path d="M4 20v-8m8 8V4m8 16V9" stroke-width="3"/></symbol>
 <symbol id="users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 6 0 0 1 14 0m-1-15a3.5 3.5 0 0 1 0 6.5m2 3a6 6 0 0 1 5 5.5"/></symbol>
-<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></symbol>
 <symbol id="music" viewBox="0 0 24 24"><path d="M9 17V6l11-3v12M9 10l11-3"/><ellipse cx="6" cy="17.5" rx="3" ry="2.5"/><ellipse cx="17" cy="15.5" rx="3" ry="2.5"/></symbol>
 <symbol id="trophy" viewBox="0 0 24 24"><path d="M6 3h12v5a6 6 0 0 1-12 0Zm0 2H2v1q0 5 5 5m11-6h4v1q0 5-5 5m-5 3v6m-5 1h10"/></symbol>
 <symbol id="eye" viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
@@ -909,11 +924,12 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
     <div class="shead"><button id="quitBtn"><svg class="ic"><use href="#back"/></svg><span>Genret</span></button><span class="kick" id="qnum"></span></div>
     <div id="qbar"></div>
     <div class="pmid">
+      <div id="vtimer" class="hidden"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="vtArc" cx="50" cy="50" r="44" pathLength="100"/></svg><b id="timer"></b><small>s</small></div>
       <div id="plabel" class="kick"></div>
       <h2 id="prompt">Kuuntele…</h2>
       <p id="answer"></p>
       <div id="opts"></div>
-      <div class="trow"><div id="timer"></div><div id="vcount"></div></div>
+      <div class="trow"><div id="vcount"></div></div>
       <div id="voters"></div>
     </div>
   </div>
@@ -1690,7 +1706,7 @@ function loadSong() {
   $('qnum').textContent = (final ? 'Finaali · ' : '') + 'Kysymys ' + p2(S.qi + 1) + ' / ' + p2(S.total);
   $('qbar').innerHTML = Array.from({ length: S.total }, (_, i) => `<i class="${i <= S.qi ? (i === S.total - 1 ? 'on fin' : 'on') : ''}"></i>`).join('');
   $('gname').textContent = S.playGenre === MIX ? MIX + ' · ' + s.g : S.playGenre;
-  tvOff(); showVideo(false); $('vinyl').src = 'kuvat/vinyyli.webp'; $('opts').innerHTML = [39, 48, 32, 44].map((w, i) => `<div class="opt locked"><div class="l">${'ABCD'[i]}</div><span class="mask" style="width:${w}%"></span>${ic('lock')}</div>`).join(''); $('timer').textContent = '';
+  tvOff(); showVideo(false); $('vinyl').src = 'kuvat/vinyyli.webp'; $('opts').innerHTML = [39, 48, 32, 44].map((w, i) => `<div class="opt locked"><div class="l">${'ABCD'[i]}</div><span class="mask" style="width:${w}%"></span>${ic('i-lock')}</div>`).join(''); $('timer').textContent = ''; $('vtimer').className = 'hidden';
   setP('Kuuntele', 'Tunnistatko biisin?', 'Kuuntele tarkkaan. Äänestys aukeaa, kun juontaja painaa STOP.');
   $('vcount').textContent = ''; $('voters').innerHTML = ''; $('lock').textContent = ''; $('lock').classList.remove('on');
   $('heard').innerHTML = '0:00<br>kuunneltu'; $('ring').style.setProperty('--ring', 0); $('ring').classList.remove('ready'); $('pos').textContent = ''; $('wave').style.setProperty('--prog', '0%'); drawWave(s);
@@ -1713,7 +1729,7 @@ function stop(ended) {
   if (!ended && S.listened < MIN_LISTEN) return;
   S.phase = 'fade'; $('stopBtn').classList.add('hidden'); $('skipBtn').classList.add('invis'); $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
   setP('Stop', 'Musiikki hiljenee taustalle…', ''); $('vinyl').classList.remove('spin');
-  const after = () => { S.phase = 'pre'; setP('Valmistaudu', 'Äänestys aukeaa pian…', 'Juontaja avaa äänestyksen.'); wait(4, vote, 'Avaa äänestys'); };
+  const after = () => vote(); // vaihtoehdot ja aika alkavat heti häivytyksen jälkeen
   if (ended) return after();
   fade(player.getVolume?.() ?? 100, BG_VOL, FADE_S, after); // ei pysäytystä: jää soimaan hiljaa
 }
@@ -1722,12 +1738,13 @@ function vote() {
   S.phase = 'vote'; S.voteStart = performance.now(); S.host = null;
   setP('Äänestys käynnissä', 'Tunnistitko biisin?', 'Vastaa chattiin a, b, c tai d.');
   $('opts').innerHTML = S.opts.map((o, i) => `<div class="opt" style="animation-delay:${i * .45}s"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="pct"></span></div>`).join('');
-  $('lock').textContent = 'Juontaja: lukitse vastaus näppäimellä 1, 2 tai 3'; $('lock').classList.remove('on');
+  $('lock').textContent = 'Juontaja: vastaa chattiin a–d (tai näppäimet 1–4)'; $('lock').classList.remove('on');
   drawVoters(); bots('vote');
-  let left = VOTE_S; $('timer').textContent = left;
-  const iv = setInterval(() => { left--; $('timer').textContent = Math.max(0, left); if (left <= 5 && left > 0) sfx('tick');
+  let left = VOTE_S; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / VOTE_S; $('vtimer').classList.toggle('low', left <= 5); };
+  $('vtimer').className = ''; vt();
+  const iv = setInterval(() => { left--; vt(); if (left <= 5 && left > 0) sfx('tick');
     if (left > 0) return; clearInterval(iv);
-    S.phase = 'grace'; $('timer').textContent = ''; setP('Striimiviive', 'Viimeiset vastaukset…', 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
+    S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', 'Viimeiset vastaukset…', 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
     later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, streamDelay() * 1000);
   }, 1000);
 }
@@ -1751,9 +1768,9 @@ function hostChat(raw) {
 }
 
 const pts = t => 100 + Math.round(50 * Math.max(0, 1 - t / VOTE_S));
-const PIC = { 'Kuuntele': 'headphones', 'Stop': 'stop', 'Valmistaudu': 'timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'music' };
+const PIC = { 'Kuuntele': 'headphones', 'Stop': 'stop', 'Valmistaudu': 'i-timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'i-timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'music' };
 function setP(label, head, sub) {
-  if (label != null) $('plabel').innerHTML = label ? `${ic(PIC[label] || 'wave')}${esc(label)}` : '';
+  if (label != null) $('plabel').innerHTML = label ? `${ic(PIC[label] || 'i-wave')}${esc(label)}` : '';
   if (head != null && $('prompt').textContent !== head) { $('prompt').textContent = head; try { $('prompt').animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 480, easing: 'cubic-bezier(.2,.8,.2,1)' }); } catch {} }
   if (sub != null) $('answer').textContent = sub;
 }
