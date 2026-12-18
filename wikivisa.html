@@ -3415,7 +3415,9 @@ function seatPeople() {
   const people = (S.q?.kind || 'abc') === 'abc' ? BiisiSeats.wrong(PREFS.own ? drinkChoices.attach(votes) : votes, 'ABCD'[S.correct])
     : (w => PREFS.own ? drinkChoices.attach(w) : w)(S.drinkers.wrong.map(w => ({ id: S.votes.get(w.u)?.id || w.u, u: w.u, name: w.name, answer: '' })));
   if (D.host) { const hp = S.picks?.get('__host') /* juontaja valitsee omansa asetuksista tai chatissa */; people.unshift(Object.assign({ id: '__host', u: '__host', name: hostName(), answer: S.host === null ? '–' : (S.q?.kind || 'abc') === 'abc' ? 'ABCD'[S.host] : '', host: 1 }, hp ? { drinkName: hp.d } : {})); }
-  return people;
+  { const seen = new Set(), ch = String(S.channel || '').toLowerCase(); // juontaja vain kerran: oma paikka, ei toista paikkaa katsojana
+    return people.filter(p => { if (!p.host && ch && (String(p.u || '').toLowerCase() === ch || String(p.id || '').toLowerCase() === ch)) return false;
+      const k = p.host ? '__host' : String(p.id || p.u); if (seen.has(k)) return false; seen.add(k); return true; }); }
 }
 // pöytäjako BiisiSeats.planilla; automaattiset juomat asetusten mukaan (ei toistoa saman pöydän sisällä)
 function planTables(people, n, round, first) {

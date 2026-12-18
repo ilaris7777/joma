@@ -1863,7 +1863,9 @@ function seatPeople() {
   const votes = [...S.votes.entries()].sort((a, b) => a[1].t - b[1].t).map(([u, v]) => ({ id: v.id || u, u, name: v.name, answer: 'ABCD'[v.i] }));
   const people = BiisiSeats.wrong(PREFS.own ? drinkChoices.attach(votes) : votes, 'ABCD'[S.correct]);
   if (D.host) { const hp = S.picks?.get('__host') /* juontaja valitsee omansa asetuksista tai chatissa */; people.unshift(Object.assign({ id: '__host', u: '__host', name: hostName(), answer: S.host === null ? '–' : 'ABCD'[S.host], host: 1 }, hp ? { drinkName: hp.d } : {})); }
-  return people;
+  { const seen = new Set(), ch = String(S.channel || '').toLowerCase(); // juontaja vain kerran: oma paikka, ei toista paikkaa katsojana
+    return people.filter(p => { if (!p.host && ch && (String(p.u || '').toLowerCase() === ch || String(p.id || '').toLowerCase() === ch)) return false;
+      const k = p.host ? '__host' : String(p.id || p.u); if (seen.has(k)) return false; seen.add(k); return true; }); }
 }
 // pöytäjako BiisiSeats.planilla; automaattiset juomat asetusten mukaan (ei toistoa saman pöydän sisällä)
 function planTables(people, n, round, first) {

@@ -17,6 +17,16 @@
   function drink(text) { // yksittäisen juoman kuva ja nimi (esim. Megaruksin "juo huikan" -ilmoitukseen)
     try { const m = BiisiSeats.matchDrink(String(text || '')); return { file: m.file || m.tuple?.[0], name: cap1(m.name || m.label), fallback: m.reason === 'fallback' }; } catch { return { file: FALLBACK[0], name: FALLBACK[1] }; }
   }
+  function merge(list) { // sama henkilö vain yhteen paikkaan: useampi juoma = ×n, valmis vasta kun kaikki on juotu
+    const by = new Map();
+    for (const p of list) {
+      const k = String(p.id); const o = by.get(k);
+      if (!o) { by.set(k, { ...p, n: p.n || 1, _w: [p.why].filter(Boolean) }); continue; }
+      o.n += p.n || 1; o.done = o.done && p.done; o.f = p.f ?? o.f; o.host ||= p.host; o.drink ||= p.drink;
+      if (p.why && !o._w.includes(p.why)) o._w.push(p.why);
+    }
+    return [...by.values()].map(o => { o.why = o._w.join(' · '); delete o._w; return o; });
+  }
   function create(host, opt = {}) {
     mountCss();
     const root = document.createElement('div'); root.className = 'jb' + (opt.bare ? ' bare' : '');
@@ -87,7 +97,7 @@
       T = setTimeout(() => tour(i + 1), 1300 + tables[i].length * 420);
     }
     function set(list, o = {}) {
-      stop(); people = list.slice(); seatOf = new Map(); plan(people, o.round);
+      stop(); people = merge(list); seatOf = new Map(); plan(people, o.round);
       const cap = capacity(); tables = people.length ? split(people, cap) : [];
       text();
       if (!people.length) { row.innerHTML = ''; dots(0, 1); return; }
@@ -95,9 +105,10 @@
       else tour(0);
     }
     function update(list) {
+      list = merge(list);
       const same = list.length === people.length && list.every(p => seatOf.has(p.id) && (seatOf.get(p.id).src || '') === (p.drink || ''));
       if (!same) return set(list, { anim: false });
-      people = list.slice(); const byId = new Map(people.map(p => [String(p.id), p]));
+      people = list; const byId = new Map(people.map(p => [String(p.id), p]));
       tables = tables.map(tb => tb.map(p => byId.get(String(p.id)) || p));
       root.querySelectorAll('.jb-seat').forEach(li => {
         const p = byId.get(li.dataset.id); if (!p) return; const was = li.classList.contains('done');
