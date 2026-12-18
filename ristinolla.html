@@ -608,7 +608,7 @@ function toResult(w, l, how) {
   S.drinkers.forEach(d => { S.drinks[d.name] = (S.drinks[d.name] || 0) + 1; rows.push({ name: d.name, p: 0, d: 1, a: 0 }); });
   record(rows);
   $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.map(esc).join(', ') : ''}. ` : '') + outList();
-  S.drinkStart = performance.now(); drawDrinkers(true);
+  S.drinkStart = 0; drawDrinkers(true); // juominen alkaa vasta pöytäesittelyn ja lähtölaskennan jälkeen
 }
 function outList() { const o = S.order.filter(u => S.players.get(u).out).map(u => esc(pname(u))); return o.length ? `<span class="out">Pudonneet varoituksilla: ${o.join(', ')}</span>` : ''; }
 /* kuvallinen baaripöytä (joma-baari.js): sama kuin Biisivisassa, omat !juoma-juomat lasissa */
@@ -621,17 +621,25 @@ function pubPeople(list) {
 }
 function drawDrinkers(anim) {
   const list = S.drinkers;
-  pub ??= JomaBaari.create($('pubHost'), { line: 'Ristinollaturnaus', title: 'Juomaan!', sub: 'Kirjoita <code>!juotu</code> chattiin, kun lasi on tyhjä' });
-  const people = pubPeople(list);
-  pub.text({ line: 'Ristinollaturnaus · kierros ' + ((S.cur?.r ?? 0) + 1), title: people.length ? 'Juomaan!' : 'Kukaan ei juo', sub: people.length ? 'Kirjoita <code>!juotu</code> chattiin, kun lasi on tyhjä' : 'Tällä kertaa kaikki selvisivät kuivin suin.' });
-  if (anim) pub.set(people, { round: (S.cur?.r || 0) * 7 + (S.cur?.i || 0) }); else pub.update(people);
+  pub ??= JomaBaari.create($('pubHost'), { line: 'Ristinollaturnaus · kierros ' + ((S.cur?.r ?? 0) + 1), title: 'Juomaan!', sub: '' });
+  const people = pubPeople(list), on = !!S.drinkStart;
+  pub.text({ line: 'Ristinollaturnaus · kierros ' + ((S.cur?.r ?? 0) + 1), title: !people.length ? 'Kukaan ei juo' : on ? 'Juokaa!' : 'Juomaan!',
+    sub: !people.length ? 'Tällä kertaa kaikki selvisivät kuivin suin.' : on ? 'Kirjoita <code>!juotu</code> chattiin, kun lasi on tyhjä' : 'Juojat esitellään · juominen alkaa lähtölaskennan jälkeen' });
+  if (!anim) return pub.update(people);
+  const tok = S.resTok = (S.resTok || 0) + 1;
+  pub.set(people, { round: (S.cur?.r || 0) * 7 + (S.cur?.i || 0), onShown: () => { if (S.phase !== 'result' || S.resTok !== tok || !people.length) return;
+    pub.countdown(() => { if (S.phase !== 'result' || S.resTok !== tok) return; S.drinkStart = performance.now(); drawDrinkers(); }, i => i < 3 ? sfx.tick() : sfx.win()); } });
 }
+const earlyNag = new Map(); // liian aikainen !juotu: huomautus kerran 8 s:ssa / käyttäjä
+function early(user, name) { const t = performance.now(); if (t - (earlyNag.get(user) || -1e9) < 8000) return; earlyNag.set(user, t);
+  toast(`⏳ ${esc(name || user)}, malta! Juominen ei ole vielä alkanut.`, 3000); }
+
 
 const fastest = { name: '', f: Infinity };
 function drank(user, name) {
   if (S.phase !== 'result') return;
   const d = S.drinkers.find(x => x.id === user && !x.done); if (!d) return;
-  if (performance.now() - S.drinkStart < 2000) return; // kuittaus vasta juomisen alettua: alle 2 s on kirjoitettu ennen tätä vaihetta
+  if (!S.drinkStart || performance.now() - S.drinkStart < 2000) return early(user, name); // kuittaus vasta juomisen alettua: alle 2 s on kirjoitettu ennen tätä vaihetta
   d.done = true; const f = Math.round((performance.now() - S.drinkStart) / 100) / 10; d.f = f; sfx.drink();
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }

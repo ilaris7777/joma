@@ -1444,27 +1444,33 @@ function verdict() {
 /* ---------- juomapöytä ---------- */
 /* kuvallinen baaripöytä: sama Baari-70-pöytä kuin Biisivisassa (joma-baari.js); oma !juoma lasissa, muille kiertävät juomat */
 let pub = null;
-function drawSeats(anim) {
+function drawSeats(anim, onShown) {
   pub ??= JomaBaari.create($('seats'), { bare: true });
   const people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
     token: d.pick >= 0 ? LET[d.pick] : '⏱', tokBg: d.pick >= 0 ? OPT[d.pick] : '#7b869c', drink: Picks.find(d.user)?.d || '' }));
-  if (anim) pub.set(people, { round: S.round }); else pub.update(people);
+  if (anim) pub.set(people, { round: S.round, onShown }); else pub.update(people);
 }
 function feed(html, rec) { const d = document.createElement('div'); if (rec) d.className = 'rec'; d.innerHTML = html; $('feed').append(d); while ($('feed').children.length > 5) $('feed').firstChild.remove(); }
 function toBar() {
   S.phase = 'bar'; show('bar'); const R = S.R, D = S.drinkers; $('feed').innerHTML = ''; $('clock').classList.add('hidden'); S.drinkStart = 0; $('count').textContent = ''; drawSabo();
   $('barKick').textContent = `Kierros ${S.round + 1}/${ROUNDS} · oikea vastaus ${LET[R.correct]}`;
   $('barTitle').textContent = R.final ? 'Tuplafinaali: väärästä kaksi juomaa' : 'Väärin vastanneet juovat';
-  $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun lasi on tyhjä';
-  $('allok').classList.add('hidden'); drawSeats(true);
+  $('allok').classList.add('hidden');
   nextBtn(S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros');
-  const steps = ['3', '2', '1', 'KIPPIS!']; let t = 900 + D.length * 90;
-  steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i < 3) sfx.count(); else { sfx.kippis(); S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, t + i * 850));
+  // juominen (ja !juotu-kuittaukset) alkaa vasta, kun kaikki pöydät on esitelty: sitten lähtölaskenta 3-2-1-KIPPIS!
+  $('barSub').innerHTML = 'Juojat esitellään · juominen alkaa lähtölaskennan jälkeen';
+  const tok = S.barTok = (S.barTok || 0) + 1;
+  drawSeats(true, () => { if (S.phase !== 'bar' || S.barTok !== tok) return; $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun lasi on tyhjä'; count(); });
+  const steps = ['3', '2', '1', 'KIPPIS!'], t = 0;
+  const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i < 3) sfx.count(); else { sfx.kippis(); S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, t + i * 850));
 }
 function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
 function drank(user) {
-  if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP) return; // vasta kun juominen on alkanut (alle 2 s = kirjoitettu ennen tätä vaihetta)
   const d = S.drinkers.find(x => x.user === user && !x.done); if (!d) return;
+  if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP) { // vasta kun juominen on alkanut (alle 2 s = kirjoitettu ennen tätä vaihetta)
+    const t = performance.now(); if (S.phase === 'bar' && t - (d.nag || -1e9) > 8000) { d.nag = t; feed(`⏳ <b>${esc(d.name)}</b>, malta! Juominen ei ole vielä alkanut. Kirjoita <code>!juotu</code> vasta KIPPIS!-merkin jälkeen.`); }
+    return;
+  }
   d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink();
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };
   feed(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}<b>${esc(d.name)}</b> joi ${fi(d.f)} sekunnissa`, rec);
