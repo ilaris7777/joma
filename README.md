@@ -11,7 +11,11 @@ Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C, ja väärin vastanneet s
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo) tai pelaa testitilassa boteilla.
 
-### Käynnistys (Windows)
+### Pelaa selaimessa
+
+https://ilaris7777.github.io/joma/biisivisa.html toimii suoraan ilman asennusta. Tilastot tallentuvat selaimeen sivukohtaisesti, joten verkkosivun ja oman koneen tilastot ovat erilliset.
+
+### Käynnistys omalta koneelta (Windows)
 
 1. Lataa repo (Code → Download ZIP) ja pura se.
 2. Kaksoisklikkaa `Kaynnista.bat`. Se käynnistää pienen paikallisen palvelimen osoitteeseen http://localhost:8642/ ja avaa pelin selaimeen. YouTube-soitin ei toimi suoraan tiedostosta, siksi palvelin tarvitaan.
