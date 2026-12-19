@@ -1,0 +1,92 @@
+/* JOMA ARENA -kerros pelisivuille (Ilari 2026-12-19: "yhtenäinen pääteeman kanssa, joka on nyt pääsivulla").
+   Ladataan teema.css:n JÄLKEEN kaikilla pelisivuilla. Tuo etusivun ilmeen peleihin:
+   - pelikohtainen väripari samasta kuin etusivun julistekortissa (--ga / --gb, html[data-peli] asettaa ylapalkki.js)
+   - areenan tausta himmennettynä niille ruuduille, joilla ei ole omaa taustakuvaa
+   - HUD-paneelit: tumma lasi, viistetyt kulmat ja etusivun kulmakoristeet (kuvat/index/12-kulmakoriste-*.webp)
+   - otsikot ja pienet yläotsikot kuten etusivulla (valkoinen → pelin väripari, harvat versaalit vinoneliöillä)
+   Ei koske juomapöytää (#bar), jolla on oma ilmeensä. */
+html{--ga:#ff72be;--gb:#aa83ff}
+html[data-peli=biisivisa]{--ga:#ff72be;--gb:#aa83ff}
+html[data-peli=wikivisa]{--ga:#ffc94a;--gb:#42f3ff}
+html[data-peli=ristinolla]{--ga:#42f3ff;--gb:#ff72be}
+html[data-peli=megaruksi]{--ga:#ffc94a;--gb:#ff72be}
+html[data-peli=labyrintti]{--ga:#aa83ff;--gb:#ff72be}
+html[data-peli=zoomikuva]{--ga:#42f3ff;--gb:#ff72be}
+html[data-peli=hinta]{--ga:#ffc94a;--gb:#5dffb0}
+
+/* ---------- tausta: areena himmeänä + pelin värivalo (Ristinolla, Megaruksi, Labyrintti ja Zoomikuva pelinäkymissä) ---------- */
+html:is([data-peli=ristinolla],[data-peli=megaruksi],[data-peli=labyrintti],[data-peli=zoomikuva]) body{
+  background:
+    radial-gradient(ellipse 70% 48% at 50% -8%,color-mix(in srgb,var(--ga) 22%,transparent),transparent 72%),
+    radial-gradient(ellipse 55% 45% at 100% 100%,color-mix(in srgb,var(--gb) 16%,transparent),transparent 70%),
+    radial-gradient(ellipse 50% 40% at 0% 90%,rgba(170,131,255,.12),transparent 70%),
+    linear-gradient(180deg,rgba(6,5,16,.8),rgba(6,5,16,.9) 45%,rgba(6,5,16,.95)),
+    #06050f url("../kuvat/index/03-areena.webp") center 35%/cover no-repeat fixed}
+html:is([data-peli=ristinolla],[data-peli=megaruksi],[data-peli=labyrintti],[data-peli=zoomikuva]) body:before{opacity:.45}
+
+/* ---------- otsikot ---------- */
+.stage h1.big{background:linear-gradient(100deg,#fff 26%,var(--ga) 58%,var(--gb));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px color-mix(in srgb,var(--ga) 30%,transparent)) drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+/* pienet yläotsikot kuten etusivun "Twitch ◆ Kick ◆ YouTube" */
+.stage>.kick{display:flex;align-items:center;justify-content:center;gap:12px;color:#dfe6f3;letter-spacing:.38em;padding-left:.38em;font-size:clamp(12px,1.4vh,15px)}
+.stage>.kick:before,.stage>.kick:after{content:"";flex:none;width:5px;height:5px;transform:rotate(45deg);background:var(--ga);box-shadow:0 0 10px var(--ga)}
+.stage>.kick:empty{display:none}
+
+/* ---------- HUD-paneelit ---------- */
+:is(#connect,#lobby,#end,#result,#bet,#bracket,#play) .card,.card.help,.card.how{
+  border-radius:16px 4px 16px 4px!important;corner-shape:bevel;
+  border:1px solid rgba(255,255,255,.12)!important;
+  background:linear-gradient(160deg,color-mix(in srgb,var(--ga) 8%,rgba(14,15,32,.86)),rgba(7,8,19,.9) 52%,color-mix(in srgb,var(--gb) 7%,rgba(7,8,19,.9)));
+  box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+/* kulmakoristeet isoihin paneeleihin: suorat kulmat koristeiden kohdalla (vasen ylä, oikea ala), viisteet muissa */
+:is(#connect,#lobby,#end) .card,.card.help,.card.how{border-radius:1px 16px 1px 16px!important;
+  background:url("../kuvat/index/12-kulmakoriste-pieni.webp") left -2px top -2px/66px no-repeat,url("../kuvat/index/12-kulmakoriste-ka.webp") right -2px bottom -2px/66px no-repeat,
+    linear-gradient(160deg,color-mix(in srgb,var(--ga) 9%,rgba(14,15,32,.86)),rgba(7,8,19,.9) 52%,color-mix(in srgb,var(--gb) 8%,rgba(7,8,19,.9)))}
+/* paneelien väliotsikot: pelin väri, harvat versaalit kuten etusivulla */
+:is(.card.help,.card.how) :is(h2,h3,.ch-h){color:var(--ga)!important}
+
+/* ---------- aloitusruutu: kaikissa peleissä sama järjestys ja otsikko ---------- */
+#connect{overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+#connect .card .ask-ch{margin:0;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(22px,2.4vh,30px);line-height:1.05;color:#fff}
+#connect .lead{max-width:640px;text-align:center;color:#dfe6f3}
+#connect .card .btn#go{width:100%;justify-content:center}
+/* valintakortit (Ristinolla: Turnaus / Megaruksi) */
+#connect .mode{border-radius:14px 4px 14px 4px!important}
+#connect .mode span{text-transform:none;font-family:var(--font)!important;letter-spacing:0;font-weight:500}
+#connect .mode.sel{border-color:var(--ga)!important;box-shadow:inset 3px 0 0 var(--ga),0 0 30px -6px var(--ga)!important}
+
+/* ---------- aula ---------- */
+#lobby .join h2 code,#lobby .team h2 code{color:var(--ga)}
+#here .pchip,#plist .pchip{border-radius:10px 3px 10px 3px;corner-shape:bevel}
+/* Labyrintti ja Zoomikuva: paikalla olevat isona vasemmassa paneelissa kuten Ristinollan ilmoittautuneet */
+.card.how #here .pchip{font-size:18px;padding:9px 15px}
+.card.how>h2:first-child{font-size:clamp(22px,2.6vh,30px)!important;letter-spacing:.08em!important}
+
+/* ---------- Biisivisa ja Wiki-visa: aloitusruutu JOMA ARENA -logolla ja kulmakoristeilla ---------- */
+#cform .arena-logo{display:block;height:clamp(64px,9vh,104px);width:auto;margin:0 0 4px -6px;filter:drop-shadow(0 0 18px color-mix(in srgb,var(--ga) 40%,transparent)) drop-shadow(0 10px 22px rgba(0,0,0,.6))}
+#connect #cbox{border-radius:1px 18px 1px 18px!important;corner-shape:bevel;
+  background:url("../kuvat/index/12-kulmakoriste-pieni.webp") left -2px top -2px/66px no-repeat,url("../kuvat/index/12-kulmakoriste-ka.webp") right -2px bottom -2px/66px no-repeat,
+    linear-gradient(160deg,color-mix(in srgb,var(--ga) 9%,rgba(14,15,32,.82)),rgba(7,8,19,.86) 52%,color-mix(in srgb,var(--gb) 8%,rgba(7,8,19,.86)))!important}
+#cform h2{text-transform:uppercase;letter-spacing:.03em}
+
+/* ---------- matala ruutu (≤ 820 px, esim. 1280×720): aloitusruutu mahtuu ilman vieritystä ---------- */
+@media (max-height:820px){
+  #connect.stage{padding-top:10px;padding-bottom:10px}
+  #connect h1.big{font-size:clamp(34px,7vh,56px)!important}
+  #connect .lead,#connect>.kick{display:none}
+  #connect .modes{margin-top:8px}
+  #connect .mode{padding:9px 14px!important}
+  #connect .mode b{font-size:18px}
+  #connect .card{padding:14px 20px!important;gap:9px!important;margin-top:8px!important}
+  #connect .card .ask-ch{font-size:19px}
+  #connect #channel{padding:9px 14px;font-size:17px}
+  #connect .stream{padding:5px 12px!important;font-size:15px!important}
+  #connect .logo{max-height:12vh!important}
+  #connect .ztitle img{height:10vh;width:auto}
+  #connect .jomaTilit{margin:2px 0;padding:7px 10px}
+  #connect .jomaTilit .hd{margin-bottom:3px}
+  #connect .jomaTilit label{margin:2px 0}
+  #connect .jomaTilit input{padding:4px 9px}
+  #bet.stage,#result.stage{justify-content:flex-start}
+}
+#bet.stage{justify-content:center}

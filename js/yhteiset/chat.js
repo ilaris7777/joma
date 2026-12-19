@@ -365,7 +365,7 @@
   const css = `.jomaTilit{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.04);font:600 13px/1.2 var(--font);text-align:left}
 .jomaTilit .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.jomaTilit .hd b{font-weight:800}.jomaTilit .hd small{opacity:.6;flex:1;font-weight:500}
 .jomaTilit .hd button{all:unset;cursor:pointer;font:600 12px var(--font);opacity:.7;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}.jomaTilit .hd button:hover{opacity:1}
-.jomaTilit label{display:flex;align-items:center;gap:8px;margin:5px 0}.jomaTilit label i{font-style:normal;width:74px;flex:none;display:flex;align-items:center;gap:6px}
+.jomaTilit label{display:flex;align-items:center;gap:8px;margin:5px 0}.jomaTilit [hidden]{display:none!important}.jomaTilit label i{font-style:normal;width:74px;flex:none;display:flex;align-items:center;gap:6px}
 .jomaTilit label i:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
 .jomaTilit input{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:inherit;font:500 14px var(--font)}
 .jomaTilit input:focus{outline:none;border-color:var(--c)}.jomaTilit label.off input{opacity:.55}
@@ -402,7 +402,9 @@
     box.onclick = e => { if (e.target.closest('button')?.dataset.a === 'reset') { resetAccounts(cur()); draw(); } };
     inp.addEventListener('input', draw);
     listeners.add(draw); redraw = draw; draw();
-    const row = inp.closest('.row') || inp;
+    // pikanapit (#streamers) ennen tilejä, jos ne ovat kentän alla samassa laatikossa: kenttä → pikanapit → tilit kaikissa peleissä
+    let row = inp.closest('.row') || inp; const sm = document.getElementById('streamers');
+    if (sm && sm.parentNode === row.parentNode && (row.compareDocumentPosition(sm) & Node.DOCUMENT_POSITION_FOLLOWING)) row = sm;
     row.parentNode.insertBefore(box, row.nextSibling);
   }
   window.JomaChat = { open, host, hostName: () => live ? live.nm || accounts(live.ch).twitch || live.ch : '', channel: () => live?.ch || '', parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),

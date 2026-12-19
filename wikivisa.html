@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="omaquu/omaquu.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
 <script src="omaquu/liike.js"></script>
@@ -74,11 +75,11 @@
   <div id="cbox" class="glass">
     <div class="art"><img src="kuvat/wiki/tietokirja.webp" alt=""></div>
     <div id="cform">
-      <div class="logo"><span class="wv"><i></i><i></i><i></i><i></i><i></i></span>Juomapelit</div>
+      <img class="arena-logo" src="kuvat/index/01-logo.webp" alt="JOMA ARENA">
       <h2>Mihin chattiin yhdistetään?</h2>
       
+      <div class="row"><input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
       <div class="row" id="streamers"></div>
-      <div class="row"><input id="channel" placeholder="tai kirjoita kanava / twitch.tv- tai kick.com-osoite" autocomplete="off" style="flex:1"><button id="connectBtn" class="pri">Yhdistä</button></div>
       <div id="status">Ei yhdistetty</div>
       <div class="or hidden" id="testOr"><span>tai</span></div>
       <button id="testBtn" class="hidden">Pelaa testitilassa ilman chattia</button>

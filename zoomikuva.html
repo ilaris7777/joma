@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/zoomikuva.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
 </head>
@@ -36,8 +37,9 @@
 <section id="connect" class="stage">
   <div class="kick" style="margin-top:3vh">Pelimuoto 5</div>
   <div class="ztitle"><img src="kuvat/zoomikuva/logo.webp" alt=""><h1 class="big">Zoomikuva</h1></div>
-  <p class="lead">Kuva aukeaa vähitellen todella läheltä. Kirjoita chattiin, mikä kuvassa on. Vain oikein arvanneet saavat pisteitä, ja mitä nopeammin arvaat, sitä enemmän.</p>
+  <p class="lead">Kuva paljastuu pala palalta. Ensimmäinen oikea nimi voittaa.</p>
   <div class="card">
+    <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set">
@@ -46,7 +48,7 @@
       <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään ja arvauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
     </div>
     <div class="set"><label>Aihe <select id="setCat"></select></label></div>
-    <button class="btn" id="go" style="justify-content:center">Yhdistä chattiin <kbd>Enter</kbd></button>
+    <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
@@ -55,32 +57,17 @@
   <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)"><img src="kuvat/zoomikuva/ikoni.webp" alt="" class="hico">Zoomikuva</h1>
   <div class="lobbyGrid">
     <div class="card how">
-      <h2>Näin pelataan</h2>
-      <ol class="steps">
-        <li><span>Ruudulle tulee kuva <b>todella läheltä</b>. Se loitontuu pikkuhiljaa, kunnes koko kuva näkyy.</span></li>
-        <li><span>Kirjoita chattiin, <b>mikä kuvassa on</b>, suomeksi. Arvata saa monta kertaa, mutta väärän arvauksen jälkeen on 2 sekunnin tauko.</span></li>
-        <li><span><b>Vain oikein arvanneet saavat pisteitä</b>: heti alussa jopa 20 000, mutta pistemäärä putoaa nopeasti ja lopussa saa enää 500. Jokainen sekunnin sadasosa vaikuttaa. Kun joku arvaa oikein, aikaa on jäljellä enintään 10 sekuntia.</span></li>
-        <li><span>Ruudulla näkyvät pisteet ja <b>nopein arvaaja</b>. Sen jälkeen <b>arvanneet mutta väärin vastanneet juovat</b>, ja 5 sekunnin laskurin jälkeen tulee uusi kuva. Lopuksi tulostaulu.</span></li>
-      </ol>
-      <h2>Mikä kelpaa vastaukseksi?</h2>
-      <ul class="rules">
-        <li>Nimen pitää olla <b>oikein suomeksi</b> ja täsmälleen se kohde: <b>Eiffel-torni</b>, ei pelkkä torni.</li>
-        <li>Isot kirjaimet, välilyönnit ja väliviivat eivät merkitse: <code>eiffeltorni</code> ja <code>eiffel torni</code> käyvät.</li>
-        <li>Pienet kirjoitusvirheet sallitaan: <code>eifeltorni</code> käy. Pitkissä nimissä saa olla 2–3 virhettä, alle 5 kirjaimen nimissä ei yhtään.</li>
-        <li>Ääkköset saa jättää pois, ja vakiintuneet muut nimet käyvät (norsu / elefantti). Julkkiksista riittää sukunimi ja lipuista maan nimi.</li>
-      </ul>
-      <div class="types" id="catChips"></div>
+      <h2>Paikalla chatissa</h2>
+      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimesi ilmestyy tähän.</span></div>
     </div>
     <div class="card help">
       <h2 class="ch-h">Chatin komennot</h2>
       <table>
-        <tr><td><code class="cmd">(nimi)</code></td><td>Arvaus: kirjoita vain kohteen nimi, esim. <code>vapaudenpatsas</code>. Juontaja arvaa chatissa samalla tavalla.</td></tr>
-        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
-        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">(nimi)</code></td><td>Arvaus suomeksi, esim. <code>vapaudenpatsas</code>. Pienet kirjoitusvirheet sallitaan</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
-      <h2>Paikalla chatissa</h2>
-      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>
       <div id="lobbyTop" class="board" style="padding:0"></div>
     </div>
   </div>
