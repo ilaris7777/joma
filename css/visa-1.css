@@ -34,7 +34,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 @keyframes spin{to{transform:rotate(360deg)}}
 
 /* ---------- 1. chat-valinta ---------- */
-#connect{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(800px 500px at 20% 20%,rgba(var(--acc),.14),transparent 70%),radial-gradient(800px 600px at 85% 80%,rgba(155,107,255,.18),transparent 70%),linear-gradient(rgba(5,8,15,.8),rgba(5,8,15,.95)),url("../kuvat/chat.jpg") center/cover no-repeat,var(--bg)}
+#connect{min-height:calc(100vh - var(--jbh,0px));display:grid;place-items:center;padding:24px;background:radial-gradient(800px 500px at 20% 20%,rgba(var(--acc),.14),transparent 70%),radial-gradient(800px 600px at 85% 80%,rgba(155,107,255,.18),transparent 70%),linear-gradient(rgba(5,8,15,.8),rgba(5,8,15,.95)),url("../kuvat/chat.jpg") center/cover no-repeat,var(--bg)}
 #cbox{width:min(1000px,100%);display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:36px;align-items:center;padding:40px}
 #cbox .art{display:grid;place-items:center}
 #cbox .art img{width:100%;max-width:340px;filter:drop-shadow(0 20px 60px rgba(var(--acc),.3));animation:float 6s ease-in-out infinite}
@@ -50,8 +50,8 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 .warn{background:rgba(255,201,74,.12);border:1px solid var(--gold);color:var(--gold);padding:12px 16px;border-radius:12px;font-weight:600}
 
 /* ---------- 2. genren valinta ---------- */
-#setup{min-height:100vh;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
-#poster{position:relative;overflow:hidden;padding:32px clamp(20px,3.5vw,52px) 40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:100vh;background:#0a1020}
+#setup{min-height:calc(100vh - var(--jbh,0px));display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:var(--bg)}
+#poster{position:relative;overflow:hidden;padding:32px clamp(20px,3.5vw,52px) 40px;display:flex;flex-direction:column;justify-content:space-between;gap:24px;min-height:calc(100vh - var(--jbh,0px));background:#0a1020}
 #poster .bgA,#poster .bgB{position:absolute;inset:0;background:center/cover no-repeat;transition:opacity .6s}
 #poster::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,8,15,.45),rgba(5,8,15,0) 25%,rgba(5,8,15,.15) 50%,rgba(5,8,15,.94))}
 #poster>.ptop,#poster>.pbot{position:relative;z-index:1}
@@ -85,7 +85,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #startMsg{color:var(--gold);font-weight:700;text-align:center}
 
 /* ---------- 3. peli ---------- */
-#game{height:100vh;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
+#game{height:calc(100vh - var(--jbh,0px));display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:var(--bg)}
 #media{position:relative;overflow:hidden;background:#000;display:flex;flex-direction:column}
 #media .bgA{position:absolute;inset:-12px;background:var(--scene) center/cover no-repeat;filter:blur(3px) brightness(.5) saturate(1.15)}
 #media .shade{position:absolute;inset:0;background:radial-gradient(circle at 50% 44%,rgba(5,8,15,0),rgba(5,8,15,.7) 78%),linear-gradient(rgba(5,8,15,.2),transparent 30%,transparent 55%,rgba(5,8,15,.92))}

@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ristinolla – Juomapelit</title>
 <link rel="stylesheet" href="css/ristinolla.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/valikkonappi.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
 <script src="js/yhteiset/pistenumerot.js"></script>
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
@@ -59,14 +61,14 @@
       <div id="plist"></div>
     </div>
     <div class="card help">
-      <h3>Säännöt</h3>
+      <h3 class="ch-h">Chatin komennot</h3>
       <table>
-        <tr><td>!pelaa1</td><td>Liity turnaukseen (<code>!pois</code> peruu ennen alkua)</td></tr>
-        <tr><td>numero</td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki. Numerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin.</td></tr>
-        <tr><td>j10</td><td>Oma siirto, kun on sinun vuorosi: sarake a–t ja rivi 1–20</td></tr>
-        <tr><td>!juotu</td><td>Kun lasi on tyhjä</td></tr>
-        <tr><td>!valitus</td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
-        <tr><td>!juoma …</td><td>Oma juoma näkyy nimen vieressä</td></tr>
+        <tr><td><code class="cmd">!pelaa1</code></td><td>Liity turnaukseen (<code>!pois</code> peruu ennen alkua)</td></tr>
+        <tr><td><code class="cmd">numero</code></td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki. Numerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin.</td></tr>
+        <tr><td><code class="cmd">j10</code></td><td>Oma siirto, kun on sinun vuorosi: sarake a–t ja rivi 1–20</td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma näkyy nimen vieressä</td></tr>
       </table>
       <p><b>Lauta 20×20, viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Häviäjä juo, ja väärin veikanneet juovat. Turnauksen pelaajien on veikattava muiden otteluita. Väliin jäänyt veikkaus tai siirto antaa varoituksen: kaksi menee, kolmas pudottaa turnauksesta.</p>
     </div>

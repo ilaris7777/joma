@@ -52,14 +52,15 @@
 .fastest span{color:var(--ok,#5dff9a);font-weight:900}
 
 /* Genren esikuuntelu ja tietoruutu (7-genretieto.js) */
-#gprev{position:fixed;top:92px;left:clamp(12px,3vw,48px);z-index:30;display:flex;align-items:center;gap:10px;padding:6px 8px 6px 6px;border-radius:14px;background:rgba(5,8,15,.82);border:1px solid rgba(var(--acc),.35);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);max-width:min(560px,92vw);animation:rise .35s both}
+#gprev{position:fixed;top:92px;left:clamp(12px,3vw,48px);z-index:30;display:grid;grid-template-columns:128px minmax(0,1fr) 34px;align-items:center;gap:12px;box-sizing:border-box;width:min(460px,calc(100vw - 24px));padding:6px 8px 6px 6px;border-radius:14px;background:rgba(5,8,15,.82);border:1px solid rgba(var(--acc),.35);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);max-width:min(560px,92vw);animation:rise .35s both}
 #gprev.hidden{display:none}
 #gprev .gp-vid{width:128px;height:72px;border-radius:9px;overflow:hidden;flex:none;background:#000}
 #gprev .gp-vid iframe,#gprev .gp-vid>div{width:128px;height:72px;pointer-events:none}
 #gprev .gp-meta{display:flex;flex-direction:column;min-width:0}
 #gprev .gp-meta small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800}
 #gprev .gp-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#gprev .gp-x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
+#gprev .gp-x{width:34px;height:34px;padding:0;margin:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer;line-height:0}
+#gprev .gp-x svg{width:14px;height:14px;display:block;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;fill:none}
 #gprev .gp-x:hover{background:rgba(var(--acc),.25)}
 #ginfoBtn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;max-width:640px}
 #ginfoBtn.hidden{display:none}
@@ -87,6 +88,12 @@
 #ginfo .gi-words{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}
 #ginfo .gi-words span{padding:8px 10px;border-radius:10px;background:rgba(var(--acc),.08);font-size:14px;line-height:1.35}
 #ginfo .gi-words b{display:block;color:var(--light)}
+#ginfo .gi-ex{display:block;text-align:left;padding:8px 10px;border-radius:10px;background:rgba(var(--acc),.08);border:1px solid transparent;color:inherit;font:inherit;font-size:14px;line-height:1.35;cursor:pointer;transition:background .15s,border-color .15s}
+#ginfo .gi-ex:hover,#ginfo .gi-ex:focus-visible{background:rgba(var(--acc),.18);border-color:rgba(var(--acc),.5);outline:none}
+#ginfo .gi-ex small{display:flex;align-items:center;gap:6px;margin-top:5px;font-size:12px;font-weight:700;color:var(--accent);opacity:.9}
+#ginfo .gi-pl{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent currentColor;flex:none}
+#ginfo .gi-ex.on{border-color:var(--accent);background:rgba(var(--acc),.24)}
+#ginfo .gi-ex.on .gi-pl{width:8px;height:10px;border:0;border-left:3px solid currentColor;border-right:3px solid currentColor;box-sizing:border-box}
 #ginfo .gi-foot{padding:12px 24px 18px;display:flex;justify-content:flex-end;border-top:1px solid rgba(255,255,255,.1)}
 #ginfo .gi-ok{min-width:160px}
 @media (max-width:640px){#ginfo .gi-list{grid-template-columns:1fr}#ginfo .gi-tab td:first-child{white-space:normal}}
@@ -100,3 +107,9 @@
   border:2px solid rgba(var(--acc),calc(min(var(--beat,0),1.2) * .7));transform:scale(calc(1 + var(--pulse,0) * .06));opacity:calc(.15 + min(var(--beat,0),1.2));
   box-shadow:0 0 24px rgba(var(--acc),calc(min(var(--beat,0),1.2) * .5))}
 #discIn #vis{z-index:1}#discIn #vinyl{z-index:2}
+
+/* 303: happoinen kuvaotsikko (kuvat/genret/303), numerot pulputtavat ~125 BPM */
+#gtitle.acid{display:flex;align-items:flex-end;gap:0;height:clamp(110px,15vh,190px);font-size:0!important;line-height:0;margin:10px 0 10px}
+#gtitle.acid img{height:100%;width:auto;margin-right:-1.2%;transform-origin:50% 92%;filter:drop-shadow(0 0 18px rgba(182,255,0,.35));animation:acidPulp .96s cubic-bezier(.3,0,.3,1) infinite;animation-delay:calc(var(--i) * -.32s)}
+@keyframes acidPulp{0%,100%{transform:scale(1,1)}12%{transform:scale(1.07,.9)}26%{transform:scale(.95,1.07)}40%{transform:scale(1.02,.98)}55%{transform:scale(1,1)}}
+@media (prefers-reduced-motion:reduce){#gtitle.acid img{animation:none}}

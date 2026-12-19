@@ -176,13 +176,13 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 
 /* aloitusnäkymä mahtuu aina ruutuun: aihe/genreruudukko joustaa, Aloita-nappi ja ohjeet näkyvät (Ilari 2026-12-18) */
 @media (min-width:901px){
-  #setup{height:100vh;min-height:0;overflow:hidden}
-  #poster{min-height:0;height:100vh;padding-bottom:24px}
+  #setup{height:calc(100vh - var(--jbh,0px));min-height:0;overflow:hidden}
+  #poster{min-height:0;height:calc(100vh - var(--jbh,0px));padding-bottom:24px}
   #poster .pbot{min-height:0;flex:0 1 auto;display:flex;flex-direction:column;overflow:hidden}
   #poster .pbot>*{flex:none}
   #poster .chathelp{flex:0 1 auto;min-height:0;overflow:auto;scrollbar-width:thin}
-  #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh,calc((100vh - 420px) * .55))}
-  #form{height:100vh;min-height:0;overflow:hidden;gap:12px;padding-top:22px;padding-bottom:18px}
+  #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh,calc((100vh - var(--jbh,0px) - 420px) * .55))}
+  #form{height:calc(100vh - var(--jbh,0px));min-height:0;overflow:hidden;gap:12px;padding-top:22px;padding-bottom:18px}
   #form>*{flex:none}
   #genres{flex:1 1 0;min-height:0;overflow-y:auto;grid-auto-rows:minmax(46px,1fr);align-content:stretch;scrollbar-width:thin;padding:3px;margin:-3px}
   #genres .gcard,#genres .gcard.wide{aspect-ratio:auto;height:100%}

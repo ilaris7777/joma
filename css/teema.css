@@ -185,3 +185,10 @@ html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .p
   box-shadow:inset 0 1px 0 rgba(255,255,255,.08);text-align:center}
 #choice .opt .n,#choice .opt .l{font-family:var(--fd);font-weight:800;letter-spacing:.03em}
 #choice .opt .d{font-family:var(--font);font-weight:500;letter-spacing:0}
+/* Chatin komennot -ruutu: sama ilme kaikissa peleissä (Ilari 2026-12-19, malli Biisivisan aloitusruudusta) */
+.card.help .ch-h,.chathelp .ch-h{margin:0;font:800 12px/1.2 var(--font);letter-spacing:.18em;text-transform:uppercase;color:var(--t-acc,var(--cy))}
+.card.help table{border-collapse:separate;border-spacing:0 7px;width:100%;margin:-4px 0}
+.card.help td{padding:0 0 0 0;border:0!important;vertical-align:middle;font-size:15px;font-weight:600;line-height:1.4;color:#dfe8f5}
+.card.help td:first-child{width:1%;white-space:nowrap;padding-right:16px!important}
+:is(.card.help code.cmd,.chathelp code){display:inline-block;font:800 15px/1.25 var(--font);color:#05080f;background:var(--t-acc,var(--cy));padding:3px 10px;border-radius:7px 3px;corner-shape:bevel;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
+.card.help td code:not(.cmd){font:700 .92em var(--font);color:var(--t-acc,var(--cy));background:rgba(255,255,255,.06);padding:1px 6px;border-radius:5px}

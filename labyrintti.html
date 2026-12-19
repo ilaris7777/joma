@@ -18,8 +18,10 @@
 <script src="js/yhteiset/juomat-chat.js"></script>
 <script src="js/yhteiset/baaripoyta.js"></script>
 <link rel="stylesheet" href="css/labyrintti.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <script src="js/yhteiset/teema.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
 </head>
 <body>
 <div id="top">
@@ -61,13 +63,13 @@
       <p class="hint">Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia ja 10–15 lähes mahdottomia. Teema ja kartan muoto arvotaan.</p>
     </div>
     <div class="card help">
-      <h2>Chat-komennot</h2>
+      <h2 class="ch-h">Chatin komennot</h2>
       <table>
-        <tr><td>a b c d</td><td>Vastaus (juontaja voi myös painaa näppäimiä 1–4). Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
-        <tr><td>!juoma …</td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
-        <tr><td>!juotu</td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
-        <tr><td>!valitus</td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
-        <tr><td>!sumu</td><td>Sabotaasi kerran pelissä: kun kolme katsojaa kirjoittaa tämän, seuraava kartta peittyy sumuun.</td></tr>
+        <tr><td><code class="cmd">a b c d</code></td><td>Vastaus (juontaja voi myös painaa näppäimiä 1–4). Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">!sumu</code></td><td>Sabotaasi kerran pelissä: kun kolme katsojaa kirjoittaa tämän, seuraava kartta peittyy sumuun.</td></tr>
       </table>
       <h2>Paikalla chatissa</h2>
       <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>
