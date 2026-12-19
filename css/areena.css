@@ -90,3 +90,7 @@ html:is([data-peli=ristinolla],[data-peli=megaruksi],[data-peli=labyrintti],[dat
   #bet.stage,#result.stage{justify-content:flex-start}
 }
 #bet.stage{justify-content:center}
+
+/* Biisivisa / Wiki-visa loppuruutu: tittelikortit keskelle, vaikka niitä olisi vain kaksi */
+#ov .titles{display:flex;flex-wrap:wrap;justify-content:center}
+#ov .titles .ttl{flex:1 1 300px;max-width:400px}
