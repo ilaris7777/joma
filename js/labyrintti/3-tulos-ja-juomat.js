@@ -15,7 +15,7 @@ function verdict() {
   const viewers = A.filter(a => !a.host), vr = viewers.filter(a => a.pick === c).length, hostOk = A.some(a => a.host && a.pick === c); let bonus = null;
   if (hostOk && viewers.length >= 3 && vr / viewers.length < .2) { const pool = D.filter(d => !d.host && d.pick >= 0); if (pool.length) { bonus = pick(pool); bonus.n++; bonus.bonus = true; } }
   for (const d of D) { const r = rows.find(r => r.user === d.user); r.d = d.n; S.players.get(d.user).drinks += d.n; }
-  record(rows); S.drinkers = D;
+  record(rows); S.drinkers = D; window.JomaKooste?.kierros(rows, `${TYPES[R.kind]?.n || 'Labyrintti'} · kierros ${S.round + 1}`, A.find(a => a.host)?.name);
   S.lowStreak = A.length >= 3 && right.length / A.length < .2 ? S.lowStreak + 1 : 0;
   const fast = right[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
   const v = $('verdict'); v.classList.remove('hidden');
@@ -83,8 +83,12 @@ function toEnd() {
   $('boards').innerHTML = `<div class="card board"><h3>Tämän pelin suunnistajat</h3>${list(game, (p, i) => `<li>${esc(p.name)} <b>${JomaNum.html(p.pts, { vari: i ? 'neon' : 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku', viive: .2 + i * .1 })}</b></li>`, 'Ei pisteitä.')}</div>` +
     `<div class="card board"><h3>Labyrintin kaikkien aikojen tietäjät</h3>${list(all, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v.p, { vari: i ? 'neon' : 'kulta', koko: '1.3em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
     `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.3em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
-  let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('#boards .board')]; // ei aulan #lobbyTop-listaa (sai muuten kultareunuksen aulaan) const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
+  let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('#boards .board')]; /* ei aulan #lobbyTop-listaa (sai muuten kultareunuksen aulaan) */ const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
+  window.JomaKooste?.valmis({ kanava: S.channel, // illan kooste -kortti
+    voittaja: best ? { n: best.name, v: `${best.pts} pistettä`, s: `${best.ok}/${S.round + 1} oikein` } : null, top: game.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
+    palkinnot: aw.filter(a => a[1] !== 'Paras suunnistaja').map(a => ({ ic: a[0], t: a[1], n: a[2], s: a[3] })),
+    luvut: [[S.round + 1, 'labyrinttia'], [P.filter(p => p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'juomaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
 }
 
 /* ---------- juontaja ---------- */

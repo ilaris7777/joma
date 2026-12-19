@@ -210,6 +210,7 @@ $('ov').onclick = e => { if (e.target.id !== 'againBtn' && leaveLoop()) return; 
 function end() {
   cancelWait(); clearLater(); Nirmo.finishGame(); tvOff(); Bar.hide(); $('lock').textContent = ''; $('lock').classList.remove('on'); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} }); // lock tyhjäksi: viimeisen kierroksen "Juontaja oikein" ei jää loppuruutuihin
   S.ment = mentions();
+  koosteVisa();
   if (S.ment.list.length || S.ment.honor.length) { showMentions(S.ment, true); wait(25, () => drawEnd('game'), 'Lopputulokset'); }
   else drawEnd('game');
 }
@@ -225,4 +226,4 @@ function drawEnd(sc, fromLoop) {
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();
 }
-function newGame() { stopLoop(); cancelWait(); clearLater(); clearInterval(S.cdIv); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }
+function newGame() { window.JomaKooste?.piilota(); stopLoop(); cancelWait(); clearLater(); clearInterval(S.cdIv); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }

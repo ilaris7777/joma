@@ -40,6 +40,7 @@ function toResult(wt, how) {
   const right = [], wrong = [];
   S.bets.forEach((b, u) => { const ok = b.pick === wt; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok && $('setBetDrink').checked) addDrinkQuiet(u, 'veikkasi väärin'); });
   record(rows);
+  if (S.bets.size >= 3 && !right.length) window.JomaKooste?.hetki({ key: 'ylla-' + S.matchNo, ic: '💥', t: 'Yllätysvoitto', n: win.map(pname).join(' & '), s: `yksikään ${S.bets.size} veikkaajasta ei uskonut`, w: 70 + S.bets.size });
   S.resultDrinkers = S.drinkers.slice(startIdx).concat(S.drinkers.slice(0, startIdx).filter(d => !d.done));
   S.drinkStart = 0; (S.resultDrinkers || []).forEach(d => { if (!d.done) d.t0 = Infinity; }); // juominen alkaa pöytäesittelyn ja lähtölaskennan jälkeen
   $('rInfo').innerHTML = (S.bets.size ? `Oikein veikkasi <b>${right.length}/${S.bets.size}</b>${right.length ? ': ' + right.map(esc).join(', ') : ''}. ` : '') + `Hahmot: ${S.T.map((T, i) => `${TEAM[i]} taso ${T.lvl}${T.cls ? ' ' + CLASSES[T.cls].n : ''}`).join(', ')}. Voittajat jatkavat, häviäjät jonon perälle.`;
@@ -90,8 +91,14 @@ function toEnd() {
     `<div class="card"><h3>Illan voittajat</h3>${list(tonight, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku' })}</b></li>`, '–')}<h3 style="margin-top:14px">Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${JomaNum.html(b.c + '/' + b.a, { koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
     `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fastest.f.toFixed(1)} s</p>` : ''}</div>` +
     `<div class="card"><h3>Kaikkien aikojen voitot</h3>${list(wins, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? '' : 'hehku' })}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${v.f.toFixed(1)} s</b></li>`, '')}` : ''}</div>`;
+  if (window.JomaKooste) { const fi = v => v.toFixed(1).replace('.', ','), pal = [], th = drinks[0], b = bets[0], w = tonight[0]; // illan kooste -kortti
+    if (b) pal.push({ ic: '🔮', t: 'Paras veikkaaja', n: b.name, s: `${b.c}/${b.a} veikkausta oikein` });
+    if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: `${th[1]} juomaa` });
+    if (fastest.name) pal.push({ ic: '⚡', t: 'Nopein party drinker', n: fastest.name, s: `kippis ${fi(fastest.f)} sekunnissa` });
+    JomaKooste.valmis({ kanava: S.channel, voittaja: w ? { n: w[0], v: `${w[1]} voittoa`, s: 'eniten matsivoittoja' } : null, top: tonight.slice(1, 3).map(([n, v]) => ({ n, v: v + ' voittoa' })), palkinnot: pal,
+      luvut: [[S.matchNo, 'matsia'], [Object.values(S.drinks).reduce((s, v) => s + v, 0), 'juomaa'], [fastest.name ? fi(fastest.f) + ' s' : '', 'nopein kippis']] }); }
 }
-function resetNight() { clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = {}; S.betStats = new Map(); S.game = {}; S.wins = {}; S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
+function resetNight() { window.JomaKooste?.nollaa(); clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = {}; S.betStats = new Map(); S.game = {}; S.wins = {}; S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
 
 /* ---------- juontaja ---------- */
 function advance() {

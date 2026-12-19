@@ -81,7 +81,8 @@ function recordKip(name, f) {
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
-  return best < Infinity && f < best;
+  const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
+  return rec;
 }
 function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; dbSave(d); }
 
@@ -157,7 +158,7 @@ function parseMove(t) {
 }
 
 /* ---------- aula ---------- */
-function toLobby() { S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn('Aloita turnaus'); }
+function toLobby() { window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn('Aloita turnaus'); }
 function join(user, name) {
   if (S.players.has(user)) return;
   S.players.set(user, { id: user, name, warn: 0, out: false, lost: false, w: 0 }); S.order.push(user);
@@ -358,6 +359,8 @@ function toResult(w, l, how) {
   const seen = new Set(); S.drinkers = drinkers.filter(d => !seen.has(d.id) && seen.add(d.id)).map(d => ({ ...d, done: false }));
   S.drinkers.forEach(d => { S.drinks[d.name] = (S.drinks[d.name] || 0) + 1; rows.push({ name: d.name, p: 0, d: 1, a: 0 }); });
   record(rows);
+  if (S.bets.size >= 3 && !right.length) window.JomaKooste?.hetki({ key: 'ylla-' + w, ic: '💥', t: 'Yllätysvoitto', n: pname(w), s: `yksikään ${S.bets.size} veikkaajasta ei uskonut`, w: 70 + S.bets.size });
+  if (/arpa/.test(how)) window.JomaKooste?.hetki({ key: 'arpa', ic: '🎲', t: 'Arpa ratkaisi', n: pname(w), s: 'lauta täyttyi, onni suosi', w: 40 });
   $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.slice(0, 12).map(esc).join(', ') + (right.length > 12 ? ` +${right.length - 12} muuta` : '') : ''}. ` : '') + outList();
   S.drinkStart = 0; drawDrinkers(true); // juominen alkaa vasta pöytäesittelyn ja lähtölaskennan jälkeen
 }
@@ -417,6 +420,18 @@ function toEnd() {
     `<div class="card"><h3>Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${JomaNum.html(b.c + '/' + b.a, { koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
     `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fastest.f.toFixed(1)} s</p>` : ''}</div>` +
     `<div class="card"><h3>Kaikkien aikojen mestarit</h3>${list(wins, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? '' : 'hehku' })}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${v.f.toFixed(1)} s</b></li>`, '')}` : ''}</div>`;
+  koosteTurnaus(fin, champ, bets, drinks);
+}
+function koosteTurnaus(fin, champ, bets, drinks) { // illan kooste -kortti
+  if (!window.JomaKooste) return; const fi = v => v.toFixed(1).replace('.', ','), ru = champ && [fin.a, fin.b].find(u => u !== undefined && u !== champ);
+  const pal = [], th = drinks[0], b = bets[0];
+  if (b) pal.push({ ic: '🔮', t: 'Paras veikkaaja', n: b.name, s: `${b.c}/${b.a} veikkausta oikein` });
+  if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: `${th[1]} juomaa` });
+  if (fastest.name) pal.push({ ic: '⚡', t: 'Nopein party drinker', n: fastest.name, s: `kippis ${fi(fastest.f)} sekunnissa` });
+  const pelatut = S.rounds.flat().filter(m => m.w !== undefined && m.a !== undefined && m.b !== undefined).length;
+  JomaKooste.valmis({ kanava: S.channel, voittaja: champ ? { n: pname(champ), v: 'Turnauksen mestari', s: `${S.players.get(champ)?.w || 0} voittoa` } : null,
+    top: ru ? [{ n: pname(ru), v: 'finaali' }] : [], palkinnot: pal,
+    luvut: [[S.order.length, 'pelaajaa'], [pelatut, 'matsia'], [Object.values(S.drinks).reduce((s, v) => s + v, 0), 'juomaa'], [fastest.name ? fi(fastest.f) + ' s' : '', 'nopein kippis']] });
 }
 function reset() {
   clearTimers(); S.players = new Map(); S.order = []; S.rounds = []; S.cur = null; S.drinks = {}; S.betStats = new Map(); S.game = {};
@@ -426,7 +441,7 @@ function reset() {
 /* ---------- juontaja ---------- */
 function advance() {
   switch (S.phase) {
-    case 'lobby': if (S.order.length >= 2) { buildBracket(); toBracket(); } break;
+    case 'lobby': if (S.order.length >= 2) { window.JomaKooste?.nollaa(); buildBracket(); toBracket(); } break;
     case 'bracket': toBet(); break;
     case 'result': toBracket(); break;
     case 'end': reset(); break;
@@ -444,7 +459,7 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
 });
-if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, toResult };
+if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, toResult, toEnd };
 /* Valikkonappi (Ilari 2026-12-18): kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
   JomaNav.busy = () => ['play', 'won', 'bet', 'bracket', 'result'].includes(S.phase);
