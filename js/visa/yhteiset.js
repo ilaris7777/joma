@@ -1,6 +1,8 @@
 /* Biisivisan ja Wiki-visan yhteiset funktiot (Ilari 2026-12-19: pelit moduuleihin). Ladataan ennen pelin omia tiedostoja;
    funktiot käyttävät pelin omia muuttujia (S, PREFS, $ ...) vasta kutsuhetkellä. */
 const ic = n => `<svg class="ic" aria-hidden="true"><use href="#${n}"/></svg>`;
+// CSS-muuttujan url(...) ratkeaa sen tyylitiedoston kansiosta, jossa var() on (css/), joten muuttujiin annetaan täysi osoite.
+const absUrl = p => new URL(p, document.baseURI).href;
 function preload(src) { if (!preImg[src]) { const i = new Image(); i.src = src; preImg[src] = (i.decode ? i.decode() : Promise.resolve()).catch(() => {}); } return preImg[src]; }
 function prefetch(src) { if (fetched.has(src)) return; fetched.add(src); const i = new Image(); i.decoding = 'async'; i.src = src; }
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, n >> 8 & 255, n & 255]; };

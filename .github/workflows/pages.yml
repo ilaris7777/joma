@@ -1,0 +1,46 @@
+# GitHub Pages -julkaisu (Ilari 2026-12-19): pelit niputetaan julkaisussa muutamaksi js/css-tiedostoksi,
+# jotta sivunlataus tekee vähän pyyntöjä eikä Pagesin latausraja ("Rate limit exceeded") tule vastaan.
+# Repo pysyy ennallaan (lähdemoduulit), niputus: tyokalut/julkaisu.py.
+# Vaatii kerran: Settings -> Pages -> Build and deployment -> Source: "GitHub Actions".
+name: Julkaise pelit (GitHub Pages)
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      lahde: ${{ steps.lahde.outputs.lahde }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Niputa pelit
+        run: python3 tyokalut/julkaisu.py _site
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - name: Tarkista Pagesin lähde
+        id: lahde
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo tuntematon)
+          echo "lahde=$t" >> "$GITHUB_OUTPUT"
+          if [ "$t" != "workflow" ]; then echo "::notice::Pages julkaistaan vielä suoraan main-haarasta (niputtamatta). Vaihda Settings -> Pages -> Source: GitHub Actions."; fi
+  deploy:
+    needs: build
+    if: needs.build.outputs.lahde == 'workflow'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

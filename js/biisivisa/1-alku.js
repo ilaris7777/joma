@@ -12,7 +12,7 @@ const preImg = {};
 const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
-function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
+function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`)); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
 let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa. Ensimmäinen vaihtoehto näkyy OPEN_AT s kuuntelun jälkeen,
@@ -53,12 +53,11 @@ function drawGenres() {
   $('gidx').textContent = `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}`;
   $('gtitle').textContent = S.genre; document.title = 'Biisivisa – ' + S.genre;
   posterTo(img(S.genre)); setScene(S.genre);
-  if (typeof GenreInfo !== 'undefined') GenreInfo.onGenre(S.genre, true); // esikuuntelu + tietoruutu (7-genretieto.js)
+  if (window.GenreInfoValmis) GenreInfo.onGenre(S.genre, true); // (typeof ei käy: julkaisun nipussa const on silloin vielä alustamatta) // esikuuntelu + tietoruutu (7-genretieto.js)
 }
 S.genre = ALLG().includes('EDM') ? 'EDM' : GENRES[0];
 drawGenres();
-ALLG().forEach(g => prefetch(img(g, 1)));
-setTimeout(() => ALLG().forEach((g, k) => setTimeout(() => preload(img(g)), k * 160)), 900); // taustat valmiiksi, ei välähdyksiä
+// Valikon kortit käyttävät pieniä kuvia; isoa taustaa ei esiladata kaikille genreille (Pagesin latausraja), posterTo lataa valitun.
 $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.genre = b.dataset.g; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
@@ -202,6 +201,5 @@ function start() {
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
-  setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
 }
