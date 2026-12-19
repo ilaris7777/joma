@@ -104,14 +104,15 @@ function barPreview() { // asetuksista: näytä baari esimerkkipelaajilla, ei va
   }
   Bar.show(people, { preview: true, round: Math.floor(Math.random() * 70), info: `${people.length} pelaajaa · esikatselu · nuolet vaihtavat pöytää, Esc sulkee` });
 }
-// 10 s varoitusaika: juoma käteen, numero sykkii soivan biisin tahtiin
+// varoitusaika (Wiki-visa 10 s, Biisivisa DRINK_WARN_S = 5 s, Ilari 2026-12-19): juoma käteen, numero sykkii soivan biisin tahtiin
 function drinkWarn() {
   if (S.phase !== 'drinkers') return; S.phase = 'drinkwarn'; Bar.group(); S.dkN = 0;
   bestPart();
   $('bonusArea').innerHTML = '';
   $('pubTimer').classList.remove('hidden'); $('pubTimer').classList.add('wtime'); $('pub').classList.add('timing'); $('ptLbl').textContent = 'Juoma käteen';
   $('pubInfo').innerHTML = 'Juominen alkaa kohta · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>'; Bar.done(true);
-  let n = 10; const show = () => { if (S.phase !== 'drinkwarn') return; $('dtNum').textContent = n; $('dtBar').style.width = n * 10 + '%'; sfx('tick'); };
+  const W = typeof DRINK_WARN_S !== 'undefined' ? DRINK_WARN_S : 10;
+  let n = W; const show = () => { if (S.phase !== 'drinkwarn') return; $('dtNum').textContent = n; $('dtBar').style.width = n * 100 / W + '%'; sfx('tick'); };
   show();
   const iv = setInterval(() => { if (S.phase !== 'drinkwarn') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); $('pubTimer').classList.remove('wtime'); drinkTimer(S.drinkers.final ? 30 : 20, () => wait(10, () => next(), nextLbl())); }, 1000);
   S.timers.push(iv);
@@ -295,7 +296,7 @@ function drinkCmd(id, name, rest) {
   const P = { n: name, d, id: m.id, file: m.file, t: now };
   S.picks.set(id, P); c.picks[id] = P; dbSave(x); S.said?.delete(String(id).toLowerCase());
   if (Bar.visible() && !Bar.isPreview()) Bar.setDrink(id, d);
-  pickChip(m.file, name, d + (m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin 💧' : ''));
+  pickChip(m.file, name, d + (m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin 💧 · nimi kirjattiin lisättäväksi' : ''));
 }
 function setHostDrink(v) { // asetuksista: juontajan oma juoma (tyhjä = peli valitsee)
   v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); S.picks ??= new Map();

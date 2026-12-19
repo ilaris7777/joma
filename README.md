@@ -24,7 +24,7 @@ Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet
 
 - 1 928 biisiä: 100 jokaisessa 16 genressä sekä Suomi-kategoria (540 suomalaista). Lisäksi Sekoitus ja Chat äänestää.
 - Aina neljä vaihtoehtoa. Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa). Vaihtoehtojen rakenne ei paljasta oikeaa: joskus kaikki neljä ovat samalta artistilta, joskus kaksi harhautusta on samalta vieraalta artistilta tai jakaa saman nimen, ja oikea on yhtä usein missä tahansa roolissa (`tyokalut/harhautus4.js`).
-- **Vastaa jo biisin soidessa:** vaihtoehdot tulevat näkyviin yksi kerrallaan 5 s kuuntelun jälkeen (2,5 s välein). Oikeasta vastauksesta 100 p + nopeusbonus enintään 200 p, joka hupenee 45 sekunnissa (striimin viive vähennetään). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika on viimeinen tilaisuus.
+- **Vastaa jo biisin soidessa:** kaikki neljä vaihtoehtoa tulevat näkyviin yhtä aikaa 5 s kuuntelun jälkeen, ja niiden teksti paljastuu hiljalleen vasemmalta oikealle (8 s). Oikeasta vastauksesta 100 p + nopeusbonus enintään 200 p, joka hupenee 45 sekunnissa (striimin viive vähennetään). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika (oletus 15 s) on viimeinen tilaisuus. Juomiseen valmistautuminen kestää 5 s.
 - **Arvataan: Biisi / Vain esittäjä** (aloitusruudulla, muistetaan): esittäjämoodissa vaihtoehdot ovat neljä esittäjää. Jokaiselle 1 027 esittäjälle on käsin kirjoitetut ovelat harhautukset (`data/esittajat.js`, lähde `tyokalut/esittajat/all.txt`; samalta kuulostavat, saman skenen aikalaiset, sooloura/yhtye, `~` = nimeltään sekoittuva). Valinta: `js/biisivisa/6-esittaja.js`. Sekoittuvia nimipareja tulee myös pelkistä harhautuksista, joten pari ei paljasta oikeaa.
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo). Testitilaa ei näytetä pelissä; automaattitestit avaavat sen piilotetulla osoiteparametrilla `?testi` (esim. `biisivisa.html?testi`).
@@ -176,7 +176,7 @@ Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. 
 
 Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on reilusti aikaa ja aika on säädettävissä. Pelit muistavat valinnan.
 
-- **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (15–90 s, oletus 30 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
+- **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (15–90 s; Biisivisassa oletus 15 s, koska vastata voi jo biisin aikana ja tämä on STOPin jälkeinen loppuaika; Wiki-visassa oletus 30 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
 - **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
 - **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
 - **Juomakuittaus:** `!juotu` / `kippis` lasketaan kaikissa peleissä vasta, kun juomisen ajastin on käynnistynyt (ei juojien esittelyn tai lähtölaskennan aikana, eikä alle 2 s ajastimen alusta). Juomisaika mitataan ajastimen alusta.
@@ -232,3 +232,10 @@ Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedost
 ## Megaruksi
 
 `megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+
+## Pyydetyt juomat, joita peli ei tunne
+
+Kun chatissa pyydetään `!juoma`-komennolla juomaa, jota peli ei tunnista (saa vesilasin), peli lähettää **pelkän juoman nimen** nimettömänä jonoon (ntfy.sh). Nimimerkkejä, kanavaa, käyttäjä-id:tä tai kellonaikaa ei lähetetä, ja tekstit, joissa on @-mainintoja, osoitteita tai pitkiä numerosarjoja, jätetään kokonaan pois. Selaimessa ei ole avaimia.
+
+GitHub Action *Kerää juomapyynnöt* kokoaa jonon tunnin välein haaraan `juomapyynnot`:
+[juomapyynnot.md](https://github.com/ilaris7777/joma/blob/juomapyynnot/juomapyynnot.md) (luettava lista, eniten pyydetyt ensin) ja `juomapyynnot.json`. Kun juoma lisätään peliin, se siirtyy listassa automaattisesti kohtaan "Jo tunnistetut".

@@ -68,8 +68,26 @@ function showOpt(i) { // NOPEUS: yksi vaihtoehto lisää näkyviin; ensimmäises
     if (S.phase === 'listen') setP('Vastaa nyt', isArt() ? 'Kuka esittää?' : 'Mikä biisi soi?', 'Vastaa chattiin a, b, c tai d heti kun tiedät. Mitä nopeammin oikein, sitä enemmän pisteitä!'); }
   S.shown = i + 1;
   const el = $('opts').children[i], o = S.opts[i];
-  if (el) { el.outerHTML = `<div class="opt pop"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="pct"></span></div>`; }
-  sfx('tick'); drawVoters();
+  if (el) { const wp = S.phase === 'listen'; // biisin aikana: teemavärinen valokeila paljastaa tekstin vasemmalta oikealle, kaikissa yhtä aikaa
+    el.outerHTML = `<div class="opt pop${wp ? ' revealing' : ''}" style="--wipe:${REVEAL_S}s"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span class="${wp ? 'wipe' : ''}"><b class="wt">${esc(o)}</b></span><span class="pct"></span></div>`;
+    if (wp && i === S.opts.length - 1) { // keila kulkee pisimmän tekstin levyisen alueen yli, sama pystysuora viiva kaikissa
+      const ws = [...document.querySelectorAll('#opts span.wipe')], tw = Math.max(...ws.map(w => { const t = w.querySelector('.wt'); t.style.display = 'inline-block'; const x = t.getBoundingClientRect().width; t.style.display = ''; return x; }));
+      ws.forEach(w => { w.style.width = Math.min(w.parentElement.clientWidth, Math.ceil(tw) + 24) + 'px'; });
+      revealSweep(REVEAL_S); later(() => document.querySelectorAll('#opts .opt.revealing').forEach(e => e.classList.remove('revealing')), (REVEAL_S + 1.4) * 1000); } }
+  drawVoters();
+}
+// paljastuksen ääni: hiljainen nouseva suodatettu kohina + kirkas "kling" lopussa (soi biisin päällä, ei peitä sitä)
+function revealSweep(sec) {
+  try {
+    ac ??= new AudioContext(); const t = ac.currentTime, n = Math.floor(ac.sampleRate * sec), buf = ac.createBuffer(1, n, ac.sampleRate), d = buf.getChannelData(0);
+    for (let k = 0; k < n; k++) d[k] = Math.random() * 2 - 1;
+    const src = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); src.buffer = buf; f.type = 'bandpass'; f.Q.value = 6;
+    f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(5200, t + sec);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .6); g.gain.linearRampToValueAtTime(.09, t + sec - .15); g.gain.linearRampToValueAtTime(0, t + sec);
+    src.connect(f); f.connect(g); g.connect(ac.destination); src.start(t); src.stop(t + sec);
+    [1318.5, 1975.5, 2637].forEach((hz, k) => { const o = ac.createOscillator(), og = ac.createGain(), at = t + sec + k * .06; o.type = 'triangle'; o.frequency.value = hz;
+      og.gain.setValueAtTime(0, at); og.gain.linearRampToValueAtTime(.07, at + .01); og.gain.exponentialRampToValueAtTime(.0005, at + 1.1); o.connect(og); og.connect(ac.destination); o.start(at); o.stop(at + 1.2); });
+  } catch {}
 }
 function stop(ended) {
   if (S.phase !== 'listen') return;

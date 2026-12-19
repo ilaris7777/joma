@@ -1,0 +1,41 @@
+# Tuntemattomat juomapyynnöt (Ilari 2026-12-19): pelit lähettävät ntfy.sh-jonoon pelkän juoman nimen, jota ne eivät tunne.
+# Tämä ajo kerää jonon tunnin välein haaraan "juomapyynnot" (juomapyynnot.md = luettava lista). Jono säilyy ntfy.sh:ssa 12 h.
+name: Kerää juomapyynnöt
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      testi:
+        description: 'Testijuoma (lähettää testiviestin ja tarkistaa, että se tulee perille; ei tallennu listaan)'
+        required: false
+        default: ''
+permissions:
+  contents: write
+concurrency:
+  group: juomakeruu
+  cancel-in-progress: false
+jobs:
+  keruu:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Hae aiempi lista
+        run: |
+          if git fetch --depth=1 origin juomapyynnot 2>/dev/null; then git worktree add keruu FETCH_HEAD; else
+            git worktree add --detach keruu && cd keruu && git checkout --orphan uusi && git rm -rfq . && cd ..; fi
+      - name: Kerää jonosta
+        env:
+          TESTI: ${{ github.event.inputs.testi }}
+        run: |
+          if [ -n "$TESTI" ]; then node tyokalut/juomakeruu.cjs keruu --testi "$TESTI"; else node tyokalut/juomakeruu.cjs keruu; fi
+      - name: Tallenna haaraan juomapyynnot
+        run: |
+          cd keruu
+          git add -A
+          if git diff --cached --quiet; then echo "Ei muutoksia"; exit 0; fi
+          git -c user.name="juomakeruu" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Juomapyynnöt päivitetty"
+          git push origin HEAD:refs/heads/juomapyynnot
