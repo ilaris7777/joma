@@ -458,7 +458,6 @@ globalThis.ZK_KOHTEET = [
 ["liput",["Japani"],"Flag of Japan.svg",900,600,"9/9e"],
 ["liput",["Kiina"],"Flag of the People's Republic of China.svg",900,600,"f/fa"],
 ["liput",["Etelä-Korea"],"Flag of South Korea.svg",900,600,"0/09"],
-["liput",["Pohjois-Korea"],"Flag of North Korea (Naenara Oct 2026).svg",1188,720,"f/fa"],
 ["liput",["Intia"],"Flag of India.svg",900,600,"4/41"],
 ["liput",["Pakistan"],"Flag of Pakistan.svg",900,600,"3/32"],
 ["liput",["Thaimaa"],"Flag of Thailand.svg",900,600,"a/a9"],
