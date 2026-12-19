@@ -4,35 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>JOMA ARENA – Juomapelit</title>
-<meta name="claude:search" content="JOMA ARENA, juomapelien alkuvalikko: Biisivisa, Wiki-visa, Ristinolla, Labyrintti, Zoomikuva ja Hinta oikein. Kanava ja chat-asetukset Studiossa, chat äänestää pelin, Hall of Fame.">
+<meta name="claude:search" content="JOMA ARENA, juomapelien päävalikko: Biisivisa, Wiki-visa, Ristinolla, Labyrintti, Zoomikuva ja Hinta oikein. Studio-asetukset, chat äänestää pelin, Hall of Fame.">
+<link rel="icon" type="image/png" href="kuvat/index/tunnus-128.png">
+<link rel="preload" as="image" href="kuvat/index/03-areena.webp">
+<link rel="preload" as="image" href="kuvat/index/01-logo.webp">
 <link rel="stylesheet" href="css/valikko.css">
+<link rel="stylesheet" href="css/valikko-efektit.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
 </head>
-<body>
+<body class="boot">
 <div id="intro" hidden aria-hidden="true">
+  <div class="in-cover"></div>
   <div class="in-sweep"></div>
-  <div class="in-logo"><b>JOMA</b><span>ARENA</span></div>
-  <div class="in-ring"></div>
+  <img class="in-logo" src="kuvat/index/01-logo.webp" alt="">
+  <div class="in-hint">Paina mitä tahansa</div>
 </div>
 
 <div class="bg" aria-hidden="true">
   <div class="bg-arena"></div>
   <div class="bg-game" id="bgGame"></div>
-  <div class="bg-beams"><i></i><i></i><i></i></div>
+  <div class="bg-beams"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>
+  <div class="bg-spark s1"></div><div class="bg-spark s2"></div>
   <div class="bg-shade"></div>
-  <div class="bg-grain"></div>
+  <div class="bg-smoke m1"></div><div class="bg-smoke m2"></div>
 </div>
 
 <main class="arena">
   <section class="hero">
-    <div class="brand">
-      <h1 class="logo" aria-label="JOMA ARENA"><b>JOMA</b><span>ARENA</span></h1>
-      <p class="tag">Chatin juomapelit <i></i> Twitch <i></i> Kick <i></i> YouTube</p>
-    </div>
-    <div class="live" id="live">
+    <div class="live hud" id="live">
+      <i class="cn tl"></i><i class="cn br"></i>
       <div class="lv-top">
         <i class="dot" aria-hidden="true"></i>
         <b id="lvState">Ei yhdistetty</b>
@@ -41,108 +44,95 @@
         <button type="button" class="sec2" id="studioBtn" title="Kanava, chat-tilit ja yhteiset asetukset">Studio <kbd>S</kbd></button>
       </div>
       <ol class="ticker" id="ticker" aria-live="polite"><li class="sys">Valitse kanava Studiosta, niin chat näkyy tässä.</li></ol>
-      <button type="button" class="vote-go" id="voteGo" hidden><small>Chatin valinta</small><b></b><kbd>V</kbd></button>
+      <button type="button" class="vote-go" id="voteGo" hidden></button>
     </div>
+    <div class="brand">
+      <p class="kick">Twitch <i></i> Kick <i></i> YouTube</p>
+      <h1 class="logo"><img src="kuvat/index/01-logo.webp" alt="JOMA ARENA"></h1>
+      <img class="divider" src="kuvat/index/13-erotin.webp" alt="">
+      <p class="pick">Valitse pelimuoto</p>
+    </div>
+    <div class="hof hud" id="hof" aria-label="Hall of Fame"><i class="cn tl"></i><i class="cn br"></i><div class="hof-in" id="hofIn"></div></div>
   </section>
 
   <section class="deck" id="deck" aria-label="Pelit">
-    <a class="card" href="biisivisa.html" data-g="biisivisa" data-k="1" style="--a:#ff72be;--b:#aa83ff">
-      <div class="poster"><img src="kuvat/genret/18-Sekoitus.webp" alt="" loading="lazy"></div>
-      <span class="num">01</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Musiikkivisa</small>
+    <div class="spot" id="spot" aria-hidden="true"></div>
+    <a class="card" href="biisivisa.html" data-g="biisivisa" data-k="1" style="--a:#ff72be;--b:#aa83ff" data-tag="Tunnistatko kappaleen ennen muita?" data-desc="Vain ääni soi. Ovelat vaihtoehdot ovat samaa artistia ja samaa aikakautta, ja nopein oikea vastaus saa eniten pisteitä." data-kind="Musiikkivisa" data-chips="6 170 biisiä|20 genreä|Nopeuspisteet">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/04-biisivisa.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">1</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Biisivisa</h2>
-        <div class="more">
-          <p>Vain ääni soi. Tunnista biisi ennen muita, ja ovelat vaihtoehdot ovat samaa artistia ja samaa aikakautta.</p>
-          <ul class="chips"><li>6 170 biisiä</li><li>20 genreä</li><li>Nopeuspisteet</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>1</kbd></span>
-        </div>
       </div>
     </a>
-    <a class="card" href="wikivisa.html" data-g="wikivisa" data-k="2" style="--a:#ffc94a;--b:#42f3ff">
-      <div class="poster"><img src="kuvat/wiki/aloitus.webp" alt="" loading="lazy"></div>
-      <span class="num">02</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Tietovisa</small>
+    <a class="card" href="wikivisa.html" data-g="wikivisa" data-k="2" style="--a:#ffc94a;--b:#42f3ff" data-tag="Kuinka paljon oikeasti tiedät?" data-desc="Kysymykset Wikidatan faktoista, joka peliin uusina. Välissä erikoiskierroksia ja chatin sabotaasi." data-kind="Tietovisa" data-chips="22 aihetta|Erikoiskierrokset|Valhe joukossa">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/05-wikivisa.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">2</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Wiki-visa</h2>
-        <div class="more">
-          <p>Kysymykset Wikidatan faktoista, joka peliin uusina. Välissä erikoiskierroksia ja chatin sabotaasi.</p>
-          <ul class="chips"><li>22 aihetta</li><li>Erikoiskierrokset</li><li>Valhe joukossa</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>2</kbd></span>
-        </div>
       </div>
     </a>
-    <a class="card" href="ristinolla.html" data-g="ristinolla" data-k="3" style="--a:#42f3ff;--b:#ff72be">
-      <div class="poster art-ttt"><svg viewBox="0 0 100 150" fill="none" stroke-linecap="round" stroke-width="4" aria-hidden="true"><path d="M38 30v90M62 30v90M14 60h72M14 90h72" stroke="rgba(255,255,255,.22)"/><path d="M20 38l12 14M32 38L20 52M44 68l12 14M56 68L44 82M68 98l12 14M80 98l-12 14" stroke="#42f3ff"/><circle cx="74" cy="45" r="7" stroke="#ff72be"/><circle cx="26" cy="105" r="7" stroke="#ff72be"/></svg></div>
-      <span class="num">03</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Chat vastaan chat</small>
+    <a class="card" href="ristinolla.html" data-g="ristinolla" data-k="3" style="--a:#42f3ff;--b:#ff72be" data-tag="Viisi suoraan. Yksi voittaja." data-desc="Turnaus 20×20-laudalla. Chat liittyy peliin, muut veikkaavat voittajaa, ja Megaruksissa pelataan 2 vs 2." data-kind="Chat vastaan chat" data-chips="Turnaus|Megaruksi 2 vs 2|Veikkaa voittajaa">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/06-ristinolla.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">3</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Ristinolla</h2>
-        <div class="more">
-          <p>Turnaus 20×20-laudalla, viisi suoraan voittaa. Muut veikkaavat voittajaa, ja Megaruksissa pelataan 2 vs 2.</p>
-          <ul class="chips"><li>Turnaus</li><li>Megaruksi 2 vs 2</li><li>Veikkaa voittajaa</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>3</kbd></span>
-        </div>
       </div>
     </a>
-    <a class="card" href="labyrintti.html" data-g="labyrintti" data-k="4" style="--a:#aa83ff;--b:#ff72be">
-      <div class="poster"><img src="kuvat/labyrintti/aloitus.webp" alt="" loading="lazy"></div>
-      <span class="num">04</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Reittipeli</small>
+    <a class="card" href="labyrintti.html" data-g="labyrintti" data-k="4" style="--a:#aa83ff;--b:#ff72be" data-tag="Neljä reittiä. Vain yksi vie perille." data-desc="Joka kierros uusi generoitu kartta. Aikaa on vähän, joten kaikkea ei ehdi tarkistaa." data-kind="Reittipeli" data-chips="12 kierrostyyppiä|8 teemaa|Sumu ja portaalit">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/07-labyrintti.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">4</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Labyrintti</h2>
-        <div class="more">
-          <p>Joka kierros uusi kartta ja neljä reittiä, joista vain yksi vie perille. Aikaa on vähän, joten kaikkea ei ehdi tarkistaa.</p>
-          <ul class="chips"><li>12 kierrostyyppiä</li><li>8 teemaa</li><li>Sumu ja portaalit</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>4</kbd></span>
-        </div>
       </div>
     </a>
-    <a class="card" href="zoomikuva.html" data-g="zoomikuva" data-k="5" style="--a:#42f3ff;--b:#aa83ff">
-      <div class="poster"><img src="kuvat/zoomikuva/aloitus.webp" alt="" loading="lazy"></div>
-      <span class="num">05</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Kuvavisa</small>
+    <a class="card" href="zoomikuva.html" data-g="zoomikuva" data-k="5" style="--a:#42f3ff;--b:#ff72be" data-tag="Näetkö sen ennen muita?" data-desc="Kuva aukeaa vähitellen erittäin läheltä. Chat kirjoittaa kohteen nimen, ja nopein oikea arvaus voittaa." data-kind="Kuvavisa" data-chips="686 kuvaa|10 aihetta|Nopeuspisteet">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/08-zoomikuva.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">5</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Zoomikuva</h2>
-        <div class="more">
-          <p>Kuva aukeaa vähitellen erittäin läheltä. Chat kirjoittaa kohteen nimen, ja nopein oikea arvaus saa eniten pisteitä.</p>
-          <ul class="chips"><li>686 kuvaa</li><li>10 aihetta</li><li>Nopeuspisteet</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>5</kbd></span>
-        </div>
       </div>
     </a>
-    <a class="card" href="hinta.html" data-g="hinta" data-k="6" style="--a:#ffc94a;--b:#5dffb0">
-      <div class="poster"><img src="kuvat/hinta/aloitus.webp" alt="" loading="lazy"></div>
-      <span class="num">06</span><span class="last" hidden>Viimeksi</span>
-      <div class="votes"><i></i><b>0</b></div>
-      <div class="info">
-        <small>Hintavisa</small>
+    <a class="card" href="hinta.html" data-g="hinta" data-k="6" style="--a:#ffc94a;--b:#5dffb0" data-tag="Kuinka tarkka hintavaistosi on?" data-desc="Oikea tuote kuvineen ja neljä hintaa. Speksejä paljastuu vähitellen, ja kauimmas arvanneet juovat." data-kind="Hintavisa" data-chips="Alko · IKEA · Tori.fi|Sekoitus|Chat äänestää">
+      <div class="tilt">
+        <div class="poster"><img src="kuvat/index/09-hinta.webp" alt="" decoding="async"></div>
+        <div class="frame"></div>
+        <kbd class="key">6</kbd><span class="last" hidden>Viimeksi</span>
+        <div class="votes"><i></i><b>0</b></div>
         <h2>Hinta oikein</h2>
-        <div class="more">
-          <p>Oikea tuote kuvineen ja neljä hintaa. Speksejä paljastuu vähitellen, ja kauimmas arvanneet juovat.</p>
-          <ul class="chips"><li>Alko · IKEA · Tori.fi</li><li>Sekoitus</li><li>Chat äänestää</li></ul>
-          <div class="cfg"></div>
-          <span class="go">Pelaa <kbd>6</kbd></span>
-        </div>
       </div>
     </a>
   </section>
 
-  <section class="hof" id="hof" aria-label="Hall of Fame"></section>
+  <section class="panel" id="panel" aria-live="polite">
+    <img class="pn-crest" src="kuvat/index/02-tunnus.webp" alt="">
+    <div class="pn-main">
+      <div class="pn-head"><span class="pn-num" id="pnNum">01</span><span class="pn-kind" id="pnKind"></span></div>
+      <h2 id="pnName"></h2>
+      <p class="pn-tag" id="pnTag"></p>
+    </div>
+    <div class="pn-info">
+      <p class="pn-desc" id="pnDesc"></p>
+      <ul class="chips" id="pnChips"></ul>
+      <div class="cfg" id="pnCfg"></div>
+    </div>
+    <div class="pn-go">
+      <a class="go" id="pnGo" href="biisivisa.html">Pelaa <kbd>Enter</kbd></a>
+    </div>
+  </section>
 </main>
 
 <aside class="studio" id="studio" aria-label="Studio" hidden>
-  <div class="st-hd"><h2>Studio</h2><small>Yhteiset asetukset kaikille peleille</small><button type="button" class="st-x" id="studioX" aria-label="Sulje Studio">Sulje <kbd>Esc</kbd></button></div>
+  <div class="st-hd"><img src="kuvat/index/02-tunnus.webp" alt=""><h2>Studio</h2><small>Yhteiset asetukset kaikille peleille</small><button type="button" class="st-x" id="studioX" aria-label="Sulje Studio">Sulje <kbd>Esc</kbd></button></div>
   <div class="st-sec">
     <h3>Kanava</h3>
     <div class="row chrow">
@@ -157,7 +147,7 @@
     <p class="st-note">Kaikki pelit pitävät vastaukset auki vielä viiveen verran, koska chat näkee kuvan myöhässä.</p>
   </div>
   <div class="st-sec">
-    <h3>Alkuvalikko</h3>
+    <h3>Päävalikko</h3>
     <label class="st-row"><span>Chat äänestää seuraavan pelin<small>Chat kirjoittaa 1–6 tai pelin nimen</small></span><input type="checkbox" id="stVote"></label>
     <label class="st-row"><span>Avausintro<small>Kerran istunnossa</small></span><input type="checkbox" id="stIntro"></label>
   </div>

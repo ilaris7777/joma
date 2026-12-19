@@ -1,7 +1,7 @@
 /* JOMA ARENA – alkuvalikko, osa 3: Hall of Fame -nauha kanavan tilastoista (juomapelit_v1, Ilari 2026-12-19).
    Illan juomat, kaikkien aikojen juojat, nopein kippis, pelikohtaiset tietäjät (vaihtuvat) ja baarin !juoma-tilaukset. */
 const Halli = (() => {
-  const box = document.getElementById('hof'), { esc } = Areena, KEY = 'juomapelit_v1';
+  const box = document.getElementById('hofIn'), { esc } = Areena, KEY = 'juomapelit_v1';
   const GAMES = [['biisivisa', 'Biisivisa', '#ff72be'], ['wikivisa', 'Wiki-visa', '#ffc94a'], ['ristinolla', 'Ristinolla', '#42f3ff'], ['megaruksi', 'Megaruksi', '#42f3ff'],
     ['labyrintti', 'Labyrintti', '#aa83ff'], ['zoomikuva', 'Zoomikuva', '#42f3ff'], ['hinta', 'Hinta oikein', '#ffc94a']];
   const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -16,20 +16,24 @@ const Halli = (() => {
     const [g, n, col] = have[gi % have.length];
     return card('Tietäjät', col, '<div class="fade">' + list(top(c.games[g].all, v => v.p || 0), v => v.p) + '</div>', '', n);
   }
+  let views = 0, vi = 0;
   function draw(channel) {
     if (channel != null) ch = channel;
     const c = db()[ch] || {}, n = c.nights?.[night()] || {};
     const tot = Object.values(n).reduce((s, v) => s + (v.d || 0), 0), who = Object.values(n).filter(v => v.d).length;
     const now = Date.now(), picks = Object.values(c.picks || {}).filter(p => p && p.d && now - (p.t || 0) < 16 * 3600e3).sort((a, b) => b.t - a.t).slice(0, 3);
-    box.innerHTML =
-      `<div class="hcard big" style="--hc:var(--a)"><h3>Illan juomat${ch ? `<small>#${esc(ch)}</small>` : ''}</h3><div class="tot">${tot}</div><p>${tot ? `${who} ${who === 1 ? 'juoja' : 'juojaa'} tänä iltana` : ch ? 'Ilta on vielä nuori' : 'Valitse kanava Studiosta'}</p></div>`
-      + card('Eniten juoneet', '#ff72be', list(top(c.all, v => v.d || 0), v => v.d), 'Kaikkien aikojen juojat näkyvät tässä.', 'kaikki ajat')
-      + card('Nopein kippis', '#42f3ff', list(top(c.all, v => v.f || Infinity, 3, true), v => String(v.f).replace('.', ',') + ' s'), 'Nopeimmat kuittaukset näkyvät tässä.')
-      + knowers(c)
-      + card('Baarin tilaukset', '#ffc94a', picks.length ? '<ol>' + picks.map(p => `<li><img src="baari/${encodeURI(p.file)}.webp" alt=""><span>${esc(p.n)}</span><b>${esc(p.d)}</b></li>`).join('') + '</ol>' : '', 'Chat tilaa juoman: <b>!juoma lonkero</b>');
+    const v = [
+      `<div class="hcard" style="--hc:var(--gold)"><h3>Illan juomat${ch ? `<small>#${esc(ch)}</small>` : ''}</h3><div class="tot"><b>${tot}</b><span>${tot ? `${who} ${who === 1 ? 'juoja' : 'juojaa'} tänä iltana` : ch ? 'Ilta on vielä nuori' : 'Valitse kanava Studiosta'}</span></div></div>`,
+      card('Eniten juoneet', '#ff72be', list(top(c.all, v => v.d || 0), v => v.d), 'Kaikkien aikojen juojat näkyvät tässä.', 'kaikki ajat'),
+      card('Nopein kippis', '#42f3ff', list(top(c.all, v => v.f || Infinity, 3, true), v => String(v.f).replace('.', ',') + ' s'), 'Nopeimmat kuittaukset näkyvät tässä.'),
+      knowers(c),
+      card('Baarin tilaukset', '#ffc94a', picks.length ? '<ol>' + picks.map(p => `<li><img src="baari/${encodeURI(p.file)}.webp" alt=""><span>${esc(p.n)}</span><b>${esc(p.d)}</b></li>`).join('') + '</ol>' : '', 'Chat tilaa juoman: <b>!juoma lonkero</b>')
+    ];
+    views = v.length; vi %= views;
+    box.innerHTML = v[vi] + '<div class="hdots">' + v.map((_, i) => `<i class="${i === vi ? 'on' : ''}"></i>`).join('') + '</div>';
   }
   function resetNight() { const d = db(); if (d[ch]?.nights) { delete d[ch].nights[night()]; try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} } draw(); }
-  clearInterval(rot); rot = setInterval(() => { gi++; draw(); }, 8000);
+  clearInterval(rot); rot = setInterval(() => { vi = (vi + 1) % (views || 1); if (vi === 3) gi++; draw(); }, 6500);
   addEventListener('storage', e => { if (e.key === KEY) draw(); });
   return { draw, resetNight };
 })();

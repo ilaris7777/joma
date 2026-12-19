@@ -1,13 +1,16 @@
-/* JOMA ARENA – alkuvalikko, osa 1: kortit, näppäimet, tausta, avausintro (Ilari 2026-12-19).
-   Valittu kortti levenee ja areenan valot vaihtuvat sen väriin. Kortti näyttää pelin tallennetut asetukset. */
+/* JOMA ARENA – päävalikko, osa 1: julisteet, tietopaneeli, näppäimet, valot, intro (Ilari 2026-12-19).
+   Valittu juliste nousee ja hehkuu, valokeila siirtyy sen taakse, tietopaneeli vaihtuu ja areenan valot saavat pelin värin.
+   Näppäimet: 1–6 käynnistää, ←/→ selaa, Enter pelaa, S Studio, V chatin valinta. Muistaa joma_viimeisin_peli. */
 const Areena = (() => {
-  const $ = id => document.getElementById(id), H = document.documentElement;
+  const $ = id => document.getElementById(id), H = document.documentElement, B = document.body;
   const cards = [...document.querySelectorAll('.card')], LAST = 'joma_viimeisin_peli';
   const ls = (k, d = '') => { try { const v = localStorage.getItem(k); return v == null ? d : v; } catch { return d; } };
   const lsj = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches;
   cards.forEach((c, i) => c.style.setProperty('--i', i));
 
-  /* pelin tallennetut asetukset kortille */
+  /* pelin tallennetut asetukset paneeliin */
   const CFG = {
     biisivisa: () => [['Vastausaika', ls('joma_aika_biisivisa', '30') + ' s'], ['Tila', ls('joma_bv_moodi') === 'esittaja' ? 'Vain esittäjä' : 'Biisi']],
     wikivisa: () => { const p = lsj('wikivisa_asetukset'); return [['Vastausaika', ls('joma_aika_wikivisa', '30') + ' s'], ['Vaikeus', ['', 'Helppo', 'Normaali', 'Vaikea'][p.diff || 2] || 'Normaali'], ['Sabotaasi', p.sabo === false ? 'pois' : 'päällä']]; },
@@ -16,56 +19,75 @@ const Areena = (() => {
     zoomikuva: () => [['Aikaa', ls('joma_aika_zoomikuva', '40') + ' s'], ['Kuvia', ls('zoomikuva_kuvia', '10')], ['Aihe', { elaimet: 'Eläimet', ruoka: 'Ruoka ja juoma', esineet: 'Esineet', kulkuneuvot: 'Kulkuneuvot', nahtavyydet: 'Nähtävyydet', suomi: 'Suomi', kasvit: 'Kasvit ja sienet', liput: 'Liput', logot: 'Logot', julkkikset: 'Julkkikset' }[ls('zoomikuva_aihe')] || 'Sekoitus']],
     hinta: () => [['Vastausaika', ls('joma_aika_hinta', '20') + ' s'], ['Tuotteet', { alko: 'Alko', ruoka: 'Ruokakauppa', elektro: 'Elektroniikka', ikea: 'IKEA', steam: 'Steam-pelit', tori: 'Tori.fi', mix: 'Sekoitus', chat: 'Chat äänestää' }[ls('joma_hinta_moodi', 'mix')] || 'Sekoitus']]
   };
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  function drawCfg() {
-    const viive = ls('joma_viive', '8');
-    cards.forEach(c => { let rows = []; try { rows = CFG[c.dataset.g]?.() || []; } catch {}
-      rows.push(['Viive', viive + ' s']);
-      c.querySelector('.cfg').innerHTML = rows.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join(''); });
+  function cfgHtml(c) {
+    let rows = []; try { rows = CFG[c.dataset.g]?.() || []; } catch {}
+    rows.push(['Viive', ls('joma_viive', '8') + ' s']);
+    return rows.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
   }
 
   /* valinta */
   const last = ls(LAST);
   let sel = Math.max(0, cards.findIndex(c => c.getAttribute('href') === last));
   cards.forEach(c => { if (c.getAttribute('href') === last) c.querySelector('.last').hidden = false; });
-  function setBg(c) {
-    const st = H.style, img = c.querySelector('.poster img');
-    st.setProperty('--a', c.style.getPropertyValue('--a')); st.setProperty('--b', c.style.getPropertyValue('--b'));
-    const g = $('bgGame'); g.classList.add('swap');
-    clearTimeout(setBg.t); setBg.t = setTimeout(() => { g.style.setProperty('--gimg', img ? `url("${img.currentSrc || img.src}")` : 'none'); g.classList.remove('swap'); }, 260);
+  function panel(c, anim) {
+    const p = $('panel'), d = c.dataset;
+    $('pnNum').textContent = String(+d.k).padStart(2, '0'); $('pnKind').textContent = d.kind;
+    $('pnName').textContent = c.querySelector('h2').textContent; $('pnTag').textContent = d.tag; $('pnDesc').textContent = d.desc;
+    $('pnChips').innerHTML = d.chips.split('|').map(x => `<li>${esc(x)}</li>`).join('');
+    $('pnCfg').innerHTML = cfgHtml(c); $('pnGo').href = c.getAttribute('href');
+    if (anim) { p.classList.remove('swap'); void p.offsetWidth; p.classList.add('swap'); }
+  }
+  function aim() { // valokeila valitun kortin taakse
+    const c = cards[sel], d = $('deck').getBoundingClientRect(), r = c.getBoundingClientRect();
+    const s = $('spot'); s.style.setProperty('--cw', r.width + 'px'); s.style.setProperty('--sx', (r.left - d.left + r.width / 2) + 'px');
   }
   function select(i, focus) {
-    sel = (i + cards.length) % cards.length;
+    const was = sel; sel = (i + cards.length) % cards.length;
     cards.forEach((c, j) => c.classList.toggle('sel', j === sel));
-    setBg(cards[sel]); if (focus) cards[sel].focus({ preventScroll: true });
-    Sfx.tick();
+    const c = cards[sel];
+    H.style.setProperty('--a', c.style.getPropertyValue('--a')); H.style.setProperty('--b', c.style.getPropertyValue('--b'));
+    const g = $('bgGame'); g.classList.add('swap'); clearTimeout(select.t);
+    select.t = setTimeout(() => { g.style.setProperty('--gimg', `url("${new URL(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-pieni.webp'), location.href).href}")`); g.classList.remove('swap'); }, 260);
+    panel(c, was !== sel); aim();
+    if (focus === true) c.focus({ preventScroll: true });
+    if (was !== sel) Sfx.tick();
   }
   let hoverT = 0;
   cards.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (sel !== i) select(i); }, 90); });
-    c.addEventListener('mouseleave', () => clearTimeout(hoverT));
+    c.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (sel !== i) select(i); }, 70); });
+    c.addEventListener('mouseleave', () => { clearTimeout(hoverT); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
     c.addEventListener('focus', () => { if (sel !== i) select(i); });
-    c.addEventListener('click', e => { if (sel !== i && matchMedia('(hover:none)').matches) { e.preventDefault(); return select(i); } go(c, e); });
+    c.addEventListener('pointermove', e => { // hienovarainen 3D-kallistus
+      if (still || e.pointerType !== 'mouse' || !c.classList.contains('sel')) return;
+      const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); c.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg');
+    });
+    c.addEventListener('click', e => { e.preventDefault(); if (sel !== i && matchMedia('(hover:none)').matches) return select(i); select(i); go(c); });
   });
-  function go(c, e) {
-    e?.preventDefault(); try { localStorage.setItem(LAST, c.getAttribute('href')); } catch {}
-    Sfx.go(); document.body.classList.add('leaving'); c.classList.add('sel');
-    setTimeout(() => { location.href = c.getAttribute('href'); }, 220);
+  $('pnGo').addEventListener('click', e => { e.preventDefault(); go(cards[sel]); });
+  let leaving = false;
+  function go(c) {
+    if (leaving) return; leaving = true;
+    try { localStorage.setItem(LAST, c.getAttribute('href')); } catch {}
+    Sfx.go(); c.classList.add('launch'); B.classList.add('leaving');
+    setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 380);
   }
+  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => c.classList.remove('launch')); } });
 
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target, typing = t.matches?.('input,select,textarea');
-    if (e.key === 'Escape') { if (!$('intro').hidden) return Intro.skip(); return Studio.toggle(false); }
+    if (!$('intro').hidden) { if (!typing) { e.preventDefault(); Intro.skip(); } return; }
+    if (e.key === 'Escape') return Studio.toggle(false);
     if (typing) return;
-    if (!$('intro').hidden) { e.preventDefault(); return Intro.skip(); }
     if (/^[1-9]$/.test(e.key) && cards[+e.key - 1]) { e.preventDefault(); select(+e.key - 1); go(cards[sel]); }
     else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1, true); }
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1, true); }
-    else if (e.key === 'Enter' && (t === document.body || t.classList?.contains('card'))) { e.preventDefault(); go(cards[sel]); }
+    else if (e.key === 'Enter' && (t === B || t.classList?.contains('card'))) { e.preventDefault(); go(cards[sel]); }
     else if (e.key === 's' || e.key === 'S') { e.preventDefault(); Studio.toggle(); }
     else if (e.key === 'v' || e.key === 'V') { const w = Votes.leader(); if (w != null) { e.preventDefault(); select(w); go(cards[w]); } }
   });
+  addEventListener('resize', () => aim());
 
   /* äänet: lyhyet syntetisoidut efektit, kulkevat yläpalkin äänenvoimakkuuden kautta */
   const Sfx = (() => {
@@ -88,18 +110,26 @@ const Areena = (() => {
   })();
   addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
 
-  /* avausintro: kerran istunnossa, ohitetaan millä tahansa painalluksella */
+  /* intro: kansikuva + logo kerran istunnossa; valikko avautuu sen alta */
   const Intro = (() => {
     const el = $('intro'); let t = 0;
-    function skip() { if (el.hidden || el.classList.contains('out')) return; clearTimeout(t); el.classList.add('out'); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 600); }
-    function play() { el.hidden = false; Sfx.sting(); t = setTimeout(skip, 2600); }
+    function reveal(delay) { // avautumiskoreografia: valot, logo, kortit porrastettuna, paneeli
+      B.classList.add('boot'); H.style.setProperty('--d0', delay + 's'); document.querySelector('.panel').style.setProperty('--d1', (delay + .55) + 's');
+      setTimeout(() => { B.classList.remove('boot'); aim(); }, (delay + 2.2) * 1000);
+    }
+    function skip() {
+      if (el.hidden || el.classList.contains('out')) return; clearTimeout(t);
+      el.classList.add('out'); B.classList.remove('wait'); reveal(.15); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 800);
+    }
+    function play() { el.hidden = false; B.classList.add('wait', 'boot'); Sfx.sting(); t = setTimeout(skip, 4200); }
     el.addEventListener('pointerdown', skip);
     let seen = false; try { seen = sessionStorage.getItem('joma_intro_nahty') === '1'; sessionStorage.setItem('joma_intro_nahty', '1'); } catch {}
-    if (ls('joma_valikko_intro', '1') === '1' && !seen && !matchMedia('(prefers-reduced-motion:reduce)').matches) play();
+    if (ls('joma_valikko_intro', '1') === '1' && !seen && !still) play(); else reveal(.05);
     return { skip, play };
   })();
 
-  drawCfg(); select(sel);
-  addEventListener('storage', drawCfg);
-  return { cards, select, go: i => go(cards[i]), sel: () => sel, Sfx, drawCfg, esc, ls, Intro };
+  select(sel);
+  requestAnimationFrame(aim);
+  addEventListener('storage', () => panel(cards[sel]));
+  return { cards, select, go: i => go(cards[i]), sel: () => sel, Sfx, drawCfg: () => panel(cards[sel]), esc, ls, Intro };
 })();
