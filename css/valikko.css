@@ -11,7 +11,7 @@ header{text-align:center}
 .kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--cy)}
 h1{margin:.15em 0 .1em;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(44px,7.4vw,104px);background:linear-gradient(100deg,#fff 30%,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 6px 30px rgba(0,0,0,.6))}
 header p{margin:0 auto;max-width:640px;color:#d7e1f2;font-size:clamp(15px,1.5vw,19px);text-shadow:0 2px 10px #000}
-.games{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
+.games{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(14px,2.4vw,28px)}
 .game{--a:var(--pink);--b:var(--cy);position:relative;display:grid;grid-template-rows:auto 1fr auto;gap:14px;padding:clamp(18px,2.4vw,30px);border-radius:22px;text-decoration:none;color:inherit;background:linear-gradient(160deg,rgba(18,24,42,.86),rgba(8,12,24,.9));border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.55);backdrop-filter:blur(8px);overflow:hidden;outline:none;transition:transform .35s cubic-bezier(.2,.8,.2,1),border-color .3s,box-shadow .3s;animation:up .7s cubic-bezier(.2,.8,.2,1) both}
 .game.wiki{--a:var(--gold);--b:var(--cy);animation-delay:.12s}
 .game.ttt{--a:var(--cy);--b:var(--pu);animation-delay:.24s}
@@ -50,10 +50,12 @@ footer{position:relative;z-index:1;text-align:center;padding:0 16px 18px;color:v
 footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1px solid var(--line);background:rgba(255,255,255,.06);color:#dfe7f4}
 @media (max-width:900px){.how{grid-template-columns:1fr}.how li{padding:10px 14px}}
 @media (min-width:1151px){.games .art{width:clamp(60px,5.6vw,112px)}.games .name h2{font-size:clamp(22px,2.15vw,40px)}.games .game{padding:clamp(14px,1.5vw,28px)}.games .top{gap:clamp(8px,1vw,20px)}.games .go{font-size:clamp(14px,1.15vw,20px);padding:12px 14px}}
-@media (min-width:1501px){.games{gap:clamp(12px,1.2vw,22px)}.games .game{min-width:0;padding:clamp(14px,1.2vw,24px)}.games .art{width:clamp(52px,4vw,92px)}.games .name h2{font-size:clamp(20px,1.7vw,34px)}.games .desc{font-size:clamp(13px,.88vw,16px)}.games .go{font-size:clamp(13px,.95vw,18px);padding:11px 12px}.games .chips li{font-size:12px;padding:5px 9px}}
+@media (min-width:1501px){.games{gap:clamp(12px,1.2vw,22px)}.games .game{min-width:0;padding:clamp(14px,1.2vw,24px)}.games .art{width:clamp(52px,4vw,92px)}.games .name h2{font-size:clamp(18px,1.5vw,32px)}.games .desc{font-size:clamp(13px,.88vw,16px)}.games .go{font-size:clamp(13px,.95vw,18px);padding:11px 12px}.games .chips li{font-size:12px;padding:5px 9px}}
 @media (max-width:1500px){.games{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1150px){.games{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1000px){.games{grid-template-columns:1fr}}
 @media (max-width:700px){.games{grid-template-columns:1fr}.art{width:84px}.desc{font-size:14px}}
 @media (max-height:760px) and (min-width:701px){main{gap:14px;padding-top:16px}h1{font-size:clamp(40px,6vw,72px)}.art{width:clamp(80px,9vw,112px)}.how li{padding:9px 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.game.price{--a:var(--gold);--b:#5dffb0;animation-delay:.48s}
+.game.price .art img{animation:bob 3.6s ease-in-out infinite alternate}
