@@ -90,7 +90,7 @@ let spotT = 0;
 function toEnd() {
   clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi peli'); $('roundTag').textContent = ''; sfx.win();
   const P = [...S.players.values()].sort((a, b) => b.pts - a.pts || b.ok - a.ok), w = P[0];
-  $('winner').innerHTML = w && w.pts ? `<div class="cup">🏆</div><div><small>Voittaja</small><b>${esc(w.name)}</b><span>${w.pts} pistettä · ${w.ok}/${S.hist.length} oikein</span></div>` : `<div class="cup">🏷️</div><div><small>Peli päättyi</small><b>Kukaan ei saanut pisteitä</b></div>`;
+  $('winner').innerHTML = w && w.pts ? `<div class="cup">${ico('pokaali')}${ico('jalusta', 'ped')}</div><div><small>Voittaja</small><b>${esc(w.name)}</b><span>${w.pts} pistettä · ${w.ok}/${S.hist.length} oikein</span></div>` : `<div class="cup">${ico('hintalappu')}</div><div><small>Peli päättyi</small><b>Kukaan ei saanut pisteitä</b></div>`;
   const top = (f, min = 1, low) => P.filter(p => f(p) >= min && f(p) < Infinity).sort((a, b) => low ? f(a) - f(b) : f(b) - f(a))[0];
   const fastP = P.filter(p => p.fastest < Infinity).sort((a, b) => a.fastest - b.fastest)[0], drunk = top(p => p.drinks), streak = top(p => p.best, 2), far = top(p => p.far, 2);
   const aw = [['⚡', 'Nopein oikea arvaus', fastP && fastP.name, fastP && `${fi(fastP.fastest)} sekunnissa`], ['🔥', 'Pisin putki', streak && streak.name, streak && `${streak.best} oikein peräkkäin`], ['🍺', 'Eniten huikkia', drunk && drunk.name, drunk && `${drunk.drinks} huikkaa`], ['🥇', 'Nopein party drinker', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['💸', 'Hinnat hukassa', far && far.name, far && `${far.far} kertaa kauimpana`]].filter(a => a[2]).slice(0, 4);

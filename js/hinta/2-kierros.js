@@ -71,7 +71,7 @@ function startCatVote() {
 }
 function drawCatVote() {
   const n = [0, 0, 0, 0]; S.cv.forEach(p => { if (p < (S.cvOpts || []).length) n[p]++; });
-  $('catVote').innerHTML = `<h2>Chat valitsee kategorian</h2><div class="row">${(S.cvOpts || []).map((k, i) => `<div class="c" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><div class="e">${CATS[k].e}</div><b>${esc(CATS[k].n)}</b><i>${n[i]}</i></div>`).join('')}</div><p>${S.cv.size} ääntä</p>`;
+  $('catVote').innerHTML = `<h2>Chat valitsee kategorian</h2><div class="row">${(S.cvOpts || []).map((k, i) => `<div class="c" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><div class="e">${ico(k)}</div><b>${esc(CATS[k].n)}</b><i>${n[i]}</i></div>`).join('')}</div><p>${S.cv.size} ääntä</p>`;
 }
 function endCatVote() {
   const n = [0, 0, 0, 0]; S.cv.forEach(p => { if (p < S.cvOpts.length) n[p]++; });
@@ -96,7 +96,7 @@ function beginItem(cat, it, im) {
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
   $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : 'Kaupan <b>normaalihinta</b> keruuhetkellä.';
-  const pi = $('pimg'); pi.className = c.dark ? 'dark' : ''; pi.innerHTML = `<span class="src">${c.e} ${esc(c.src)}</span>`; if (im) { im.alt = ''; pi.prepend(im); } else pi.insertAdjacentHTML('afterbegin', `<div style="font-size:120px">${c.e}</div>`);
+  const pi = $('pimg'); pi.className = c.dark ? 'dark' : ''; pi.innerHTML = `<span class="src">${ico(cat)}${esc(c.src)}</span>`; if (im) { im.alt = ''; pi.prepend(im); } else pi.insertAdjacentHTML('afterbegin', ico(cat, 'ph'));
   $('pname').textContent = name;
   $('opts').innerHTML = o.opts.map((v, i) => `<div class="opt" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><span class="pr">${fmtP(v)}</span><span class="n"></span></div>`).join('');
   const nb = numBase();
@@ -147,7 +147,7 @@ function closeVotes() {
 }
 function reveal() {
   S.phase = 'reveal'; const I = S.item, p = I.price;
-  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `<small>Oikea hinta</small><b>${fmtP(0)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
+  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
   const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
   const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && p >= 20 ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v); if (k < 1) { if (rnd() < .5) sfx.roll(); requestAnimationFrame(roll); } else { sfx.cash(); verdict(); } };
   requestAnimationFrame(roll);

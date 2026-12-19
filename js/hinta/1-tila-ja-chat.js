@@ -23,6 +23,7 @@ const CATS = {
 };
 const MODES = { mix: { n: 'Sekoitus', e: '🎲', d: 'Joka tuote eri kategoriasta, kaikkea mahdollista' }, chat: { n: 'Chat äänestää', e: '🗳️', d: 'Chat valitsee kategorian ennen jokaista tuotetta' } };
 const DATA = globalThis.HINTA || {};
+const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt="" draggable="false">`;
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
 
 const S = {
@@ -186,7 +187,7 @@ function drinkCmd(user, name, rest) {
 /* ---------- aula ---------- */
 function drawCats() {
   const all = { ...MODES, ...Object.fromEntries(catKeys().map(k => [k, CATS[k]])) };
-  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${c.e}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length} tuotetta` : ''}</small></button>`).join('');
+  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${ico(k)}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length} tuotetta` : ''}</small></button>`).join('');
   const tot = catKeys().reduce((s, k) => s + DATA[k].length, 0);
   $('catInfo').textContent = `Valikoimassa yhteensä ${tot.toLocaleString('fi-FI')} tuotetta. Hinnat kerätty ${globalThis.HINTA_PVM || 'joulukuussa 2026'}.`;
 }

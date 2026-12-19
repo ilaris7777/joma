@@ -58,3 +58,4 @@ footer kbd{font:700 11px var(--font);padding:2px 6px;border-radius:5px;border:1p
 @media (max-height:760px) and (min-width:701px){main{gap:14px;padding-top:16px}h1{font-size:clamp(40px,6vw,72px)}.art{width:clamp(80px,9vw,112px)}.how li{padding:9px 14px}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .game.price{--a:var(--gold);--b:#5dffb0;animation-delay:.48s}
+.game.price .art img{animation:bob 3.6s ease-in-out infinite alternate}
