@@ -12,7 +12,7 @@
 
   const css = `
 #jomaMenu{position:fixed;top:7px;left:12px;z-index:2147483000;display:inline-flex;align-items:center;gap:7px;height:28px;padding:0 12px 0 10px;border-radius:999px;
-  background:rgba(8,12,24,.78);border:1px solid rgba(255,255,255,.18);color:#eef4ff;font:800 13px/1 Inter,system-ui,sans-serif;letter-spacing:.01em;text-decoration:none;
+  background:rgba(8,12,24,.78);border:1px solid rgba(255,255,255,.18);color:#eef4ff;font:800 13px/1 var(--font);letter-spacing:.01em;text-decoration:none;
   backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 6px 20px rgba(0,0,0,.45);cursor:pointer;transition:background .15s,border-color .15s,transform .15s;user-select:none}
 #jomaMenu:hover,#jomaMenu:focus-visible{background:rgba(20,30,52,.92);border-color:#42f3ff;outline:none;transform:translateY(-1px)}
 #jomaMenu svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}

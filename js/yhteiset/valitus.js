@@ -22,39 +22,39 @@
 
   const css = `
 #jdChip{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:2147483001;display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
-  background:rgba(40,8,14,.88);border:1px solid #ff4d6d;color:#ffe9ee;font:800 14px/1.1 Inter,system-ui,sans-serif;box-shadow:0 6px 24px rgba(255,40,80,.35);backdrop-filter:blur(8px);cursor:default;user-select:none}
+  background:rgba(40,8,14,.88);border:1px solid #ff4d6d;color:#ffe9ee;font:800 14px/1.1 var(--font);box-shadow:0 6px 24px rgba(255,40,80,.35);backdrop-filter:blur(8px);cursor:default;user-select:none}
 #jdChip.on{display:inline-flex}#jdChip b{color:#fff;font-size:16px}#jdChip .bar{width:90px;height:7px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
 #jdChip .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ff2d55);transition:width .4s}
 #jdChip.wait{cursor:pointer;background:#ff2d55;color:#fff;animation:jdPulse 1.2s infinite}
 @keyframes jdPulse{50%{box-shadow:0 0 0 6px rgba(255,45,85,.25),0 6px 24px rgba(255,40,80,.5)}}
-#jdOv{position:fixed;inset:0;z-index:2147483100;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(80,6,20,.985),rgba(4,4,10,.995));backdrop-filter:blur(10px);color:#fff;font-family:Inter,system-ui,sans-serif;text-align:center;padding:4vh 4vw;box-sizing:border-box}
+#jdOv{position:fixed;inset:0;z-index:2147483100;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(80,6,20,.985),rgba(4,4,10,.995));backdrop-filter:blur(10px);color:#fff;font-family:var(--font);text-align:center;padding:4vh 4vw;box-sizing:border-box}
 #jdOv.on{display:grid}#jdOv *{box-sizing:border-box}
-#jdOv .k{font:900 clamp(14px,1.6vw,20px)/1 Inter,system-ui,sans-serif;letter-spacing:.28em;color:#ff7a90;text-transform:uppercase}
-#jdOv h2{margin:.25em 0 .2em;font:900 italic clamp(36px,6.4vw,92px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;text-shadow:0 0 30px rgba(255,45,85,.6)}
+#jdOv .k{font:900 clamp(14px,1.6vw,20px)/1 var(--fd);letter-spacing:.28em;color:#ff7a90;text-transform:uppercase}
+#jdOv h2{margin:.25em 0 .2em;font:900 clamp(36px,6.4vw,92px)/1 var(--fd);letter-spacing:.005em;text-shadow:0 0 30px rgba(255,45,85,.6)}
 #jdOv p{margin:.4em auto;max-width:900px;font-size:clamp(16px,1.7vw,23px);line-height:1.4;color:#ffdce3}
 #jdOv .vs{display:flex;align-items:stretch;justify-content:center;gap:clamp(12px,3vw,48px);margin:3vh 0}
 #jdOv .pl{min-width:min(36vw,380px);padding:2.4vh 2vw;border-radius:22px;background:rgba(255,255,255,.06);border:2px solid rgba(255,255,255,.14);transition:all .35s}
 #jdOv .pl .r{font-size:clamp(12px,1.2vw,16px);font-weight:800;letter-spacing:.2em;text-transform:uppercase;color:#ff9fb0}
-#jdOv .pl .n{margin-top:.25em;font:900 clamp(24px,3.4vw,48px)/1.05 Inter,system-ui,sans-serif;word-break:break-word}
+#jdOv .pl .n{margin-top:.25em;font:900 clamp(24px,3.4vw,48px)/1.05 var(--font);word-break:break-word}
 #jdOv .pl .s{margin-top:.5em;font-size:clamp(16px,1.8vw,24px);font-weight:700;color:#cfd6e6;min-height:1.3em}
 #jdOv .pl.ok{border-color:#3dff9a;background:rgba(61,255,154,.08)}#jdOv .pl.ok .s{color:#3dff9a}
 #jdOv .pl.win{border-color:#3dff9a;background:rgba(61,255,154,.14);transform:scale(1.04)}
 #jdOv .pl.lose{border-color:#ff2d55;background:rgba(255,45,85,.16)}
-#jdOv .pl .dr{display:none;margin-top:.35em;font:900 clamp(26px,3.6vw,52px)/1 Inter,system-ui,sans-serif;color:#ff2d55;animation:jdPulse2 .9s infinite}
+#jdOv .pl .dr{display:none;margin-top:.35em;font:900 clamp(26px,3.6vw,52px)/1 var(--fd);color:#ff2d55;animation:jdPulse2 .9s infinite}
 #jdOv .pl.lose .dr{display:block}@keyframes jdPulse2{50%{transform:scale(1.1)}}
-#jdOv .x{align-self:center;font:900 italic clamp(30px,4vw,60px)/1 Inter,system-ui,sans-serif;color:#ff2d55}
-#jdOv .q{margin:1vh 0;font:900 clamp(52px,9vw,140px)/1 Inter,system-ui,sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 0 40px rgba(255,140,160,.5)}
+#jdOv .x{align-self:center;font:900 clamp(30px,4vw,60px)/1 var(--fd);color:#ff2d55}
+#jdOv .q{margin:1vh 0;font:900 clamp(52px,9vw,140px)/1 var(--fd);letter-spacing:.005em;color:#fff;text-shadow:0 0 40px rgba(255,140,160,.5)}
 #jdOv .how{display:inline-block;margin-top:.6em;padding:.55em 1.1em;border-radius:14px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);font-size:clamp(15px,1.6vw,22px);font-weight:700}
 #jdOv .how code{font:900 1.1em ui-monospace,Consolas,monospace;color:#ffcf4a}
 #jdOv .tm{width:min(70vw,700px);height:12px;margin:2vh auto 0;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
 #jdOv .tm i{display:block;height:100%;background:linear-gradient(90deg,#ffcf4a,#ff2d55);transform-origin:left}
-#jdOv .sec{margin-top:.5em;font:900 clamp(20px,2.4vw,32px)/1 Inter,system-ui,sans-serif;color:#ffcf4a}
+#jdOv .sec{margin-top:.5em;font:900 clamp(20px,2.4vw,32px)/1 var(--fd);color:#ffcf4a}
 #jdOv .btns{display:flex;gap:12px;justify-content:center;margin-top:3vh;flex-wrap:wrap}
-#jdOv button{all:unset;cursor:pointer;padding:14px 28px;border-radius:999px;font:900 clamp(16px,1.6vw,21px)/1 Inter,system-ui,sans-serif;background:#ff2d55;color:#fff;box-shadow:0 8px 30px rgba(255,45,85,.45)}
+#jdOv button{all:unset;cursor:pointer;padding:14px 28px;border-radius:999px;font:900 clamp(16px,1.6vw,21px)/1 var(--font);background:#ff2d55;color:#fff;box-shadow:0 8px 30px rgba(255,45,85,.45)}
 #jdOv button.sec2{background:rgba(255,255,255,.1);box-shadow:none;border:1px solid rgba(255,255,255,.3)}
 #jdOv button:hover,#jdOv button:focus-visible{filter:brightness(1.15);outline:2px solid #fff;outline-offset:3px}
 #jdOv .roll{display:inline-block;min-width:8ch;padding:.1em .4em;border-radius:12px;background:rgba(255,255,255,.08);color:#ffcf4a}
-#jdOv .ans{font:900 clamp(22px,2.6vw,36px)/1.1 Inter,system-ui,sans-serif;color:#fff}`;
+#jdOv .ans{font:900 clamp(22px,2.6vw,36px)/1.1 var(--font);color:#fff}`;
 
   let chip, ov;
   function mount() {

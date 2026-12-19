@@ -1,7 +1,7 @@
 /* Megaruksi (Ilari 2026-12-18): Ristinollan toinen tila. 2vs2-tiimit chatista (!pelaa1 / !pelaa2), 20×20 lauta,
    viisi suoraan (Ilari 2026-12-18: 5 suoraa, ei 2×2-paloja). Jokaisessa ruudussa erikoisuus, joka tapahtuu heti vallattaessa.
    Tiimin hahmo kerää XP:tä, nousee tasoja ja saa luokan kykyjä. Valintanumerot vuorottelevat 1/2 ↔ 3/4. */
-:root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--red:#ff5a6e;--blue:#5aa9ff;--panel:rgba(12,17,32,.82);color-scheme:dark}
+:root{--font:"Barlow","Segoe UI",system-ui,sans-serif;--fd:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--red:#ff5a6e;--blue:#5aa9ff;--panel:rgba(12,17,32,.82);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);color:var(--ink);background:#05080f radial-gradient(ellipse 80% 60% at 50% 0%,#14203d,#05080f 70%) fixed;min-height:100vh;overflow:hidden}
@@ -11,14 +11,14 @@ code,kbd{font-family:ui-monospace,Consolas,monospace}
 .hidden{display:none!important}
 #top{position:fixed;top:0;left:0;right:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(5,8,15,.7);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 #top a{color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
-#top .t{font-weight:900;font-style:italic;letter-spacing:-.02em;font-size:20px;background:linear-gradient(100deg,#fff,var(--gold) 50%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .t{font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:20px;background:linear-gradient(100deg,#fff,var(--gold) 50%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
 #top .sp{flex:1}
 #status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
 #status:before{content:"";width:9px;height:9px;border-radius:50%;background:#555}
 #status.on:before{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 #vol{width:110px;accent-color:var(--cy)}
 .stage{position:fixed;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;padding:clamp(12px,2vh,26px) clamp(12px,2vw,30px)}
-h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--gold) 55%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--gold) 55%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
 .kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);text-align:center}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
 .btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:18px;color:#06101c;background:linear-gradient(110deg,var(--gold),var(--pu));box-shadow:0 10px 30px rgba(255,201,74,.25)}
@@ -38,7 +38,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 /* aula */
 .lobbyGrid{display:grid;grid-template-columns:1fr 1fr 380px;gap:18px;width:min(1400px,100%);flex:1;min-height:0;margin-top:14px}
 .team{padding:20px;display:flex;flex-direction:column;gap:10px;min-height:0}
-.team h2{margin:0;font-size:clamp(26px,2.8vw,40px);font-weight:900;font-style:italic}
+.team h2{margin:0;font-size:clamp(26px,2.8vw,40px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em}
 .team.t0 h2{color:var(--cy)}.team.t1 h2{color:var(--pink)}
 .team h2 code{color:var(--gold);font-style:normal;font-size:.7em}
 .slot{padding:12px 16px;border-radius:12px;border:1px dashed var(--line);font-weight:800;font-size:20px;color:var(--mute)}
@@ -59,10 +59,10 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .side{padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px}
 .side .num{font-size:clamp(50px,7vw,96px);font-weight:900;line-height:1}
 .side.t0 .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.t1 .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
-.side .nm{font-size:clamp(22px,2.6vw,36px);font-weight:900;font-style:italic;word-break:break-word}
+.side .nm{font-size:clamp(22px,2.6vw,36px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word}
 .side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:30vh;overflow:auto}
 .side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
-.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:900;font-style:italic;font-size:42px;color:var(--mute)}
+.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:42px;color:var(--mute)}
 .ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
 .ask code{color:var(--gold);font-size:1.1em}
 .ring{width:96px;height:96px;position:relative}
@@ -80,7 +80,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .thead{display:flex;align-items:center;gap:10px}
 .thead .mk{font-size:44px;font-weight:900;line-height:1;width:48px;text-align:center}.t1 .thead .mk{font-size:34px}
 .t0 .thead .mk{color:var(--cy)}.t1 .thead .mk{color:var(--pink)}
-.thead .tn{font-size:22px;font-weight:900;font-style:italic}
+.thead .tn{font-size:22px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em}
 .thead .cls{font-size:13px;color:var(--gold);font-weight:800}
 .hero{display:flex;align-items:center;gap:12px}
 .avatar{width:72px;height:72px;border-radius:18px;display:grid;place-items:center;font-size:42px;background:rgba(255,255,255,.06);border:1px solid var(--line);position:relative;transition:transform .4s}
@@ -166,7 +166,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 #choice .opt .v{font-size:13px;color:var(--ok);font-weight:800;margin-top:4px}
 /* tulos */
 #result{gap:16px}
-.winner{font-size:clamp(36px,5vw,72px);font-weight:900;font-style:italic;text-align:center;line-height:1.05}
+.winner{font-size:clamp(36px,5vw,72px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;text-align:center;line-height:1.05}
 .winner small{display:block;font-size:.32em;letter-spacing:.24em;text-transform:uppercase;color:var(--ok);font-style:normal}
 .drinkBox{width:min(1100px,100%);padding:22px;display:flex;flex-direction:column;gap:12px}
 .drinkBox h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}
