@@ -84,7 +84,8 @@ function recordKip(name, f) {
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
-  return best < Infinity && f < best;
+  const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
+  return rec;
 }
 /* !juoma-valinnat yhteiset kaikkien pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena käyttäjä-id */
 const UIDS = new Map();
@@ -193,7 +194,7 @@ function drawCats() {
 }
 $('cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; S.mode = b.dataset.k; try { localStorage.setItem('joma_hinta_moodi', S.mode); } catch {} drawCats(); };
 function toLobby() {
-  S.phase = 'lobby'; S.mode = ''; show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; S.mode = ''; show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen hinta-asiantuntijat</h2><ol>' + all.map(([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }

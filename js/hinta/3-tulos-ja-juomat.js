@@ -11,7 +11,7 @@ function verdict() {
     if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); p.fastest = Math.min(p.fastest, te); } else { p.bad++; p.streak = 0; }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0 });
   }
-  record(rows);
+  record(rows); window.JomaKooste?.kierros(rows, `${I.name} ${fmtP(I.price, I.int)}`);
   // kauimmas arvanneet: väärä vaihtoehto, joka on suhteessa kauimpana oikeasta hinnasta ja jota joku valitsi
   const dist = i => Math.abs(Math.log(I.opts[i] / I.price)), cand = [0, 1, 2, 3].filter(i => i !== c && A.some(a => a.pick === i));
   const far = cand.length ? cand.reduce((x, y) => dist(y) > dist(x) ? y : x) : -1, farA = A.filter(a => a.pick === far);
@@ -106,6 +106,10 @@ function toEnd() {
     `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.2em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('.board')]; const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
+  const sc = P.filter(p => p.pts); window.JomaKooste?.valmis({ kanava: S.channel, // illan kooste -kortti
+    voittaja: w && w.pts ? { n: w.name, v: `${w.pts} pistettä`, s: `${w.ok}/${S.hist.length} oikein` } : null, top: sc.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
+    palkinnot: aw.map(a => ({ ic: a[0], t: a[1], n: a[2], s: a[3] })),
+    luvut: [[S.hist.length, 'tuotetta'], [P.filter(p => p.pts || p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'huikkaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
 }
 
 /* ---------- juontaja ---------- */

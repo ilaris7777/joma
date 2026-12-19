@@ -113,7 +113,8 @@ function recordKip(name, f) {
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
-  return best < Infinity && f < best;
+  const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
+  return rec;
 }
 /* !juoma-valinnat yhteiset kaikkien pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena Twitchin käyttäjä-id */
 const UIDS = new Map();
@@ -228,7 +229,7 @@ function drawSabo() {
 
 /* ---------- aula ---------- */
 function toLobby() {
-  S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen suunnistajat</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
@@ -247,7 +248,7 @@ function makePlan() {
   });
 }
 function startGame() {
-  clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.lowStreak = 0; S.sab = new Set(); S.sabUsed = false; S.fogNext = false; S.fastest = { name: '', f: Infinity };
+  clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.lowStreak = 0; S.sab = new Set(); S.sabUsed = false; S.fogNext = false; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (QS.get('tyyppi')) S.plan.forEach(p => p.kind = QS.get('tyyppi')); if (QS.get('teema')) S.plan.forEach(p => p.theme = QS.get('teema')); if (QS.get('taso')) S.plan.forEach(p => p.tier = +QS.get('taso'));
   lataaYleiset(); lataaTeema(S.plan[0]?.theme);
   nextRound();

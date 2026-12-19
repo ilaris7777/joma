@@ -197,6 +197,7 @@ function end() {
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; 
   cancelWait(); clearLater(); Nirmo.finishGame(); tvOff(); Bar.hide(); Beat.stop(); clearInterval(S.vIv);
   S.ment = mentions();
+  koosteVisa();
   if (S.ment.list.length || S.ment.honor.length) { showMentions(S.ment, true); wait(25, () => drawEnd('game'), 'Lopputulokset'); }
   else drawEnd('game');
 }
@@ -212,4 +213,4 @@ function drawEnd(sc, fromLoop) {
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();
 }
-function newGame() { stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); Beat.stop(); clearInterval(S.vIv); clearInterval(S.gIv); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }
+function newGame() { window.JomaKooste?.piilota(); stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); Beat.stop(); clearInterval(S.vIv); clearInterval(S.gIv); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }

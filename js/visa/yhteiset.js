@@ -27,6 +27,7 @@ const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getF
 const chKey = () => S.channel || 'testi';
 function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
 function record(rows) { // rows: [{name,p,d,a,c}] – juomat yhteiset kaikille peleille, tietäjät pelikohtaisesti
+  koosteKierros(rows);
   const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
   for (const r of rows) {
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
@@ -34,12 +35,27 @@ function record(rows) { // rows: [{name,p,d,a,c}] – juomat yhteiset kaikille p
   }
   dbSave(d);
 }
+/* illan kooste (js/yhteiset/kooste.js): kierroksen huippuhetket talteen ja loppuruudun tiedot kortille */
+function koosteKierros(rows) { window.JomaKooste?.kierros(rows, (GAME_ID === 'biisivisa' ? S.song && disp(S.song) : S.q?.ans) || '', hostName()); }
+function koosteVisa() {
+  const K = window.JomaKooste; if (!K) return;
+  const g = Object.entries(S.game), byP = g.filter(([, v]) => v.p > 0).sort((a, b) => b[1].p - a[1].p || (b[1].c || 0) - (a[1].c || 0));
+  const w = byP[0], sum = k => g.reduce((s, [, v]) => s + (v[k] || 0), 0), fast = g.filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f)[0];
+  const pal = [], th = g.filter(([, v]) => v.d > 0).sort((a, b) => b[1].d - a[1].d)[0];
+  if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: `${th[1].d} juomaa` });
+  (S.ment?.list || []).filter(m => !m.warn && m.t !== 'Illan haastateltava').forEach(m => pal.push({ ic: m.ic, t: m.t, n: m.n, s: m.s }));
+  K.valmis({ kanava: S.channel, ala: S.genre || '',
+    voittaja: w && { n: w[0], v: `${w[1].p} pistettä`, s: `${w[1].c || 0}/${w[1].a} oikein` },
+    top: byP.slice(1, 3).map(([n, v]) => ({ n, v: v.p + ' p' })), palkinnot: pal,
+    luvut: [[S.qi + 1, GAME_ID === 'biisivisa' ? 'biisiä' : 'kysymystä'], [g.filter(([n]) => n !== hostName()).length, 'pelaajaa'], [sum('d'), 'juomaa'], [sum('k'), 'kippistä'], [fast ? fmtS(fast[1].f) : '', 'nopein kippis']] });
+}
 // kippis-kuittaus: k = kuittauksia, f = nopein aika sekunteina (yhteinen kaikille peleille)
 function recordKip(name, f) {
   const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity)), pb = c.all[name]?.f || Infinity;
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
+  if (f != null && best < Infinity && f < best) window.JomaKooste?.ennatys(name, f); // illan kooste
   return f == null ? '' : (best < Infinity && f < best) ? 'record' : (pb < Infinity && f < pb) ? 'pb' : '';
 }
 function scope(sc) { if (sc === 'game') return S.game; const c = db()[chKey()]; if (!c) return {}; return sc === 'night' ? (c.nights[night()] || {}) : c.all; }

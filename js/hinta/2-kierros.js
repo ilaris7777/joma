@@ -45,7 +45,7 @@ function mixCat() { const ks = catKeys(), last = S.hist.length ? S.hist[S.hist.l
 
 /* ---------- kierroksen kulku ---------- */
 function startGame() {
-  clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity };
+  clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (!catKeys().length) return toast('Tuotedataa ei löytynyt (data/hinta).', 6000);
   if (!S.mode) return toast('Valitse ensin tuotteet.', 3000);
   if (S.mode === 'chat') return startCatVote();
