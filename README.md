@@ -209,7 +209,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 **Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko.js` ja `css/valikko.css`.
 
 **Data** (`data/`)
-- `data/biisit/biisit-1…4.js` – Biisivisan 1 928 biisiä harhautuksineen (`globalThis.BIISIT`, järjestys säilyy osien välillä)
+- `data/biisit/biisit-1…13.js` – Biisivisan biisit harhautuksineen (1–4: alkuperäiset 1 928; 5–13: Trance, 303 sekä Hardstyle/Hardcore vuosittain 2000–2026) (`globalThis.BIISIT`, järjestys säilyy osien välillä)
 - `data/wiki/wiki-1…10.js` – Wiki-visan Wikidata-faktapankit (`globalThis.WIKI`), `data/maailmankartta.js` – karttakierroksen maailmankartta
 - `data/nirmo-repliikit.js` – Nirmo-juontajan repliikit (sama molemmissa visoissa)
 

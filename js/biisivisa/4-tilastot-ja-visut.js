@@ -26,7 +26,7 @@ const nz = x => String(x).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036
 const DW = { an: .3, pl: .5, ri: .6, tr: .6, ly: 1, sa: .8, da: .7, yr: .9, ra: .9, mx: .7, ty: .9, gd: .6, bp: .6, wd: .7, xg: .4, dy: .9, sw2: .6 }; // muut 1.25 (ovelat)
 const VAR = new Set(['an', 'pl', 'ri', 'tr']); // oikean nimen muunnelmat: vain yksi per kysymys
 const TSAME = new Set(['sw', 'hm', 'ft']);     // tavat, joissa nimi on sama kuin oikean
-const GFAM = g => ({ 'EDM': 1, 'Hardstyle': 1, 'Hardcore': 1, 'Dubstep': 1, "90's dance": 1 | 8, "80's disco": 8, 'Synthwave': 8, 'Pop': 4 | 8, '2000-luvun hitit': 4, 'Hip hop': 4, 'R&B': 4, 'Rock': 2, 'Metal': 2, 'Heavy': 2, 'Suomirock 80–90': 2 | 16, 'Suomalainen iskelmä': 16, 'Suomi': 2 | 4 | 16 })[g] || 0;
+const GFAM = g => ({ 'EDM': 1, 'Hardstyle': 1, 'Hardcore': 1, 'Trance': 1, '303': 1, 'Dubstep': 1, "90's dance": 1 | 8, "80's disco": 8, 'Synthwave': 8, 'Pop': 4 | 8, '2000-luvun hitit': 4, 'Hip hop': 4, 'R&B': 4, 'Rock': 2, 'Metal': 2, 'Heavy': 2, 'Suomirock 80–90': 2 | 16, 'Suomalainen iskelmä': 16, 'Suomi': 2 | 4 | 16 })[g] || 0;
 // muodot: [nimi, paino]. Paino on valittu niin, että oikean paikka on tasan arvottu (in:out = paikkojen suhde).
 const SHAPES = [['diff', .45], ['same', .11], ['31in', .09], ['31out', .03], ['211in', .14], ['211out', .14], ['22', .12]];
 // artistihakemisto: kaikki tunnetut (artisti, nimi)-parit biiseistä ja kaikkien biisien harhautuksista
@@ -195,9 +195,9 @@ const PICK_T = new Map(); // roskapostisuoja: sama katsoja enintään kerran 1,5
 const TIP_TXT = 'kirjoita chattiin !juoma ja juoman nimi, esim. !juoma lonkero';
 
 /* ---------- visualisointi biisin tempon (BPM) mukaan ---------- */
-const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120 };
+const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Trance': 138, '303': 128, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120 };
 // taajuusprofiili: [basso, keskiäänet, diskantti]
-const GPROF = { 'Hardstyle': [1.3, .6, .7], 'Hardcore': [1.3, .7, .8], 'Dubstep': [1.4, .9, .5], 'EDM': [1.1, .7, .8], 'Hip hop': [1.2, .6, .5], 'R&B': [1, .7, .5], 'Metal': [.9, 1.1, .9], 'Heavy': [.8, 1.1, .9], 'Rock': [.8, 1, .8], 'Synthwave': [.9, .8, 1], "80's disco": [.9, .8, 1], "90's dance": [1, .8, .9] };
+const GPROF = { 'Hardstyle': [1.3, .6, .7], 'Hardcore': [1.3, .7, .8], 'Trance': [1.1, .8, 1], '303': [1.2, 1, .8], 'Dubstep': [1.4, .9, .5], 'EDM': [1.1, .7, .8], 'Hip hop': [1.2, .6, .5], 'R&B': [1, .7, .5], 'Metal': [.9, 1.1, .9], 'Heavy': [.8, 1.1, .9], 'Rock': [.8, 1, .8], 'Synthwave': [.9, .8, 1], "80's disco": [.9, .8, 1], "90's dance": [1, .8, .9] };
 const V = { bpm: 120, prof: [1, .8, .8], t0: performance.now(), lvl: 0, bars: new Float32Array(64) };
 function visSong(s) { V.bpm = s.bpm || GBPM[s.g] || 118; V.prof = GPROF[s.g] || [1, .85, .8]; V.t0 = performance.now() + Math.random() * 400; $('vinyl').style.setProperty('--spin', (60 / V.bpm * 8).toFixed(2) + 's'); }
 function visFrame(now) {
