@@ -204,7 +204,7 @@ function start() {
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen pelin juontajarivi ei jää aiheäänestykseen
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
-  ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
+  ['poyta/osat/sali', 'poyta/osat/tiski-vasen', 'poyta/osat/tiski-keski', 'poyta/osat/tiski-oikea', 'poyta/osat/lasinalunen', 'baari/13-Savu', 'baari/14-Shottirivi'].forEach(f => prefetch(f + '.webp'));
   if (S.voteTopic) genreVote(() => { S.qi++; loadQuestion(); }); else begin(S.genre);
 }
 function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); const bk = S.bank || 0, muutos = el.dataset.b !== undefined && +el.dataset.b !== bk; el.dataset.b = bk;

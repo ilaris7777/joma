@@ -20,6 +20,9 @@
     ['12-Vihreä-shotti','Minttushotti',.55,.045]
   ];
   const lookup=scope.JuomaMatcher.create(drinks);
+  // Samalla juomalla on yksi virallinen nimi, vaikka chatissa kirjoitusasu vaihtelee (kossupiimä = piimäkossu, tunnus 76).
+  const ONE_NAME=new Set([76]), rawMatch=lookup.matchDrink;
+  const matchDrink=text=>{const m=rawMatch(text);return m&&ONE_NAME.has(m.id)?{...m,name:m.label}:m;};
   // Start with a spread of shapes and colours, then cycle through the complete set.
   const first=[15,35,37,34,39,65,68,43,20,45,24,44,74,3,46,22,32,28,66,8];
   const order=[...first.map(id=>lookup.catalog.find(d=>d.id===id)),...lookup.catalog.filter(d=>!first.includes(d.id))];
@@ -51,7 +54,7 @@
       const group=people.slice(start,start+count);
       const picks=group.map(p=>{
         const text=p.drinkName ?? p.drink;
-        return typeof text==='string' && text.trim() ? lookup.matchDrink(text) : null;
+        return typeof text==='string' && text.trim() ? matchDrink(text) : null;
       });
       const used=new Set(picks.filter(Boolean).map(d=>d.id));
       const table=group.map((person,j)=>{
@@ -67,5 +70,5 @@
       return table;
     });
   }
-  scope.BiisiSeats = Object.freeze({ drinks, wrong, plan, ...lookup });
+  scope.BiisiSeats = Object.freeze({ drinks, wrong, plan, ...lookup, matchDrink });
 })(globalThis);

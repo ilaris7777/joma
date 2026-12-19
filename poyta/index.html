@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Baaripöytä – Juomapelit</title>
+<link rel="stylesheet" href="poyta.css"><link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<main id="room"></main>
+<form id="settings">
+ <div class="controls">
+  <label for="count">Pelaajia</label>
+  <div class="count"><button type="button" id="less" aria-label="Vähennä pelaajia">−</button><input id="count" type="number" value="13" min="1" max="2000"><button type="button" id="more" aria-label="Lisää pelaajia">+</button></div>
+ </div>
+ <div class="presets" role="group" aria-label="Pelaajamäärä">
+  <button type="button">2</button><button type="button">6</button><button type="button">13</button><button type="button">24</button><button type="button">50</button><button type="button">100</button>
+ </div>
+ <label class="controls">Paikkoja / pöytä <select id="cap"><option>2</option><option>4</option><option selected>6</option><option>8</option><option>10</option><option>12</option></select></label>
+ <button type="button" id="toggle" aria-pressed="false">Piilota säädöt</button>
+</form>
+<script src="../js/yhteiset/juomat.js"></script>
+<script src="../js/yhteiset/juomat-tagit.js"></script>
+<script src="../js/yhteiset/juomat-sanasto.js"></script>
+<script src="../js/yhteiset/juomat-tunnistus.js"></script>
+<script src="../js/yhteiset/juomat-paikat.js"></script>
+<script src="poyta.js"></script><script src="demo.js"></script>
+</body></html>

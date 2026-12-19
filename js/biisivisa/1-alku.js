@@ -207,6 +207,6 @@ function start() {
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
-  ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
+  ['poyta/osat/sali', 'poyta/osat/tiski-vasen', 'poyta/osat/tiski-keski', 'poyta/osat/tiski-oikea', 'poyta/osat/lasinalunen', 'baari/13-Savu', 'baari/14-Shottirivi'].forEach(f => prefetch(f + '.webp'));
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
 }

@@ -66,7 +66,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .hint{font-size:13.5px;color:var(--mute)}
 /* juomapöytä */
-#bar{padding:0;background:#0b0705 url("../baari/01-Savubaari.webp") center bottom/cover no-repeat;justify-content:flex-start}
+#bar{padding:0;background:#070707;justify-content:flex-start} /* sali tulee yhteisestä pöydästä (poyta/) */
 #bar:before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,6,10,.82),rgba(5,6,10,.25) 38%,rgba(5,6,10,0) 60%,rgba(5,6,10,.5))}
 #bar>*{position:relative}
 .barHead{margin-top:clamp(14px,3vh,34px);text-align:center}
@@ -126,7 +126,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 #hostPick .o0{background:#42f3ff}#hostPick .o1{background:#ff72be}#hostPick .o2{background:#ffc94a}#hostPick .o3{background:#aa83ff}
 /* juomapöytä = joma-baari.js (bare): täyttää osion, otsikko pysyy päällä */
 #seats{inset:0;bottom:0;padding:0;display:block;pointer-events:none}
-#seats .jb{position:absolute;inset:0;--jb-bottom:clamp(54px,9vh,110px)}
+#seats .jp-room{position:absolute;inset:0;min-height:0;--jp-bottom:clamp(54px,9vh,110px)}
 #bar .barHead,#count,#clock,#feed,#sabo,#allok{z-index:3}
 /* Zoomikuva (Ilari 2026-12-19): kuva loitontuu erittäin läheltä, chat kirjoittaa nimen, nopeuspisteet, 10 kuvan sarja. */
 :root{--th:#42f3ff}

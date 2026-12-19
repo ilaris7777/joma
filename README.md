@@ -200,7 +200,8 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
-- `baaripoyta.js` – kuvallinen baaripöytä, `!juotu`-kuittaukset ja pöytäkierros Ristinollaan, Megaruksiin ja Labyrinttiin (`JomaBaari`)
+- `baaripoyta.js` – Ristinollan, Megaruksin, Labyrintin, Zoomikuvan ja Hinta oikein -pelin sovitin yhteiseen pöytään (`JomaBaari`)
+- `poyta/` – yhteinen modulaarinen baaripöytä kaikissa peleissä (`JomaPoyta`): `poyta.js`, `poyta.css`, kuvat `osat/` (sali, tiskin päädyt ja keskiosa, lasinalunen). Esimerkki: `poyta/index.html`. Biisivisan ja Wiki-visan kehys: `js/visa/baari.js`
 - `ylapalkki.js` – Biisivisan ja Wiki-visan yläpalkki: pelinvalinta ja äänenvoimakkuus
 
 **Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto, äänitehosteet …) ja yhteinen ulkoasu. Pelin omat osat:

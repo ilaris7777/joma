@@ -219,3 +219,16 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 #nirmoCard[hidden],.pnirmo[hidden],.nm-help[hidden]{display:none!important} /* Nirmo vain kanavalla #nirmo */
 /* Asetusikkunan Valmis-nappi pysyy näkyvissä, vaikka ikkuna vierittyisi matalassa ruudussa (Biisivisa ja Wiki-visa) */
 #settings #setDone{position:sticky;bottom:calc(-1 * clamp(20px,3.4vh,40px) + 8px);z-index:3;box-shadow:0 10px 0 8px rgb(var(--surf)),0 -8px 22px rgba(0,0,0,.45)}
+/* yhteinen JomaPoyta-pöytä (poyta/poyta.js) baarin taustana: sali, pöydät, lasit ja kyltit; pelin otsikko ja ajastin pysyvät päällä */
+#bar .pub:before,#bar .pub:after{display:none}
+.pub-jp{position:absolute;inset:0;z-index:-1}
+.pub-jp .jp-room{min-height:0;--jp-top:27%;--jp-bottom:2%;filter:brightness(.3) saturate(.8);transition:filter 2.8s ease}
+#bar.lit .pub-jp .jp-room{filter:none}
+#bar .pub-fx .light{opacity:.55}
+@media(min-width:901px){.pub.ranked .pub-jp .jp-tables{right:min(350px,31%)}}
+#bar.plain :is(.jp-glass,.jp-coaster,.jp-glow,.jp-lamp,.jp-shots,.jp-hahmo){display:none}
+/* juomisen ajastin vie otsikkoalueen: pöydät alkavat alempaa, numero pienempi */
+.pub.timing .pub-jp .jp-room{--jp-top:35%}
+.pub.timing .pt-num{font-size:clamp(44px,min(9cqh,7cqw),110px)}
+#bar #feed{max-height:32%}
+@media(max-width:699px){#bar #feed{display:none}#bar #pubSay{position:absolute;left:8px;right:8px;bottom:10px;width:auto;margin:0;max-height:130px}}
