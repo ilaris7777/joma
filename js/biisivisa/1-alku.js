@@ -149,7 +149,7 @@ setInterval(() => {
   const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
   if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
   S.lastCt = ct;
-  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < 120) { toast('Kappale on alle 2 min, vaihdetaan'); return loadSong(); } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun }
+  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < 120) { toast('Kappale on alle 2 min, vaihdetaan'); return loadSong(); } } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
   const rg = Math.min(1, S.listened / MIN_LISTEN); $('ring').style.setProperty('--ring', rg.toFixed(3)); $('ring').classList.toggle('ready', rg >= 1);
   $('heard').innerHTML = fmt(S.listened) + '<br>' + (rg >= 1 ? 'STOP valmis' : 'kuunneltu');
   $('pos').textContent = dur ? fmt(ct) + ' / ' + fmt(dur) : '';
