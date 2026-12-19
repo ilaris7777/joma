@@ -1,6 +1,6 @@
 /* Ristinollaturnaus (Ilari 2026-12-18): chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 lauta, viisi suoraan.
    Ennen ottelua chat veikkaa voittajaa (oletus 25 s, säädettävä). Häviäjä ja väärin veikanneet juovat. Kolmas varoitus pudottaa turnauksesta. */
-:root{--font:"Segoe UI Variable Text","Segoe UI",Inter,system-ui,-apple-system,sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.82);color-scheme:dark}
+:root{--font:"Barlow","Segoe UI",system-ui,sans-serif;--fd:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;--ink:#f4f8ff;--mute:#a7b3c7;--line:rgba(255,255,255,.12);--cy:#42f3ff;--pu:#aa83ff;--pink:#ff72be;--gold:#ffc94a;--ok:#4dffa0;--bad:#ff5a6e;--panel:rgba(12,17,32,.82);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{font-family:var(--font);color:var(--ink);background:#05080f radial-gradient(ellipse 80% 60% at 50% 0%,#14203d,#05080f 70%) fixed;min-height:100vh;overflow:hidden}
@@ -10,14 +10,14 @@ code,kbd{font-family:ui-monospace,Consolas,monospace}
 .hidden{display:none!important}
 #top{position:fixed;top:0;left:0;right:0;z-index:20;height:52px;display:flex;align-items:center;gap:14px;padding:0 18px;background:rgba(5,8,15,.7);border-bottom:1px solid var(--line);backdrop-filter:blur(8px)}
 #top a{color:var(--ink);text-decoration:none;font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.05)}
-#top .t{font-weight:900;font-style:italic;letter-spacing:-.02em;font-size:20px;background:linear-gradient(100deg,#fff,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
+#top .t{font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:20px;background:linear-gradient(100deg,#fff,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent}
 #top .sp{flex:1}
 #status{font-size:13px;color:var(--mute);display:flex;align-items:center;gap:8px}
 #status:before{content:"";width:9px;height:9px;border-radius:50%;background:#555}
 #status.on:before{background:var(--ok);box-shadow:0 0 10px var(--ok)}
 #vol{width:110px;accent-color:var(--cy)}
 .stage{position:fixed;inset:52px 0 0;display:flex;flex-direction:column;align-items:center;padding:clamp(14px,2.4vh,30px) clamp(14px,2.4vw,36px)}
-h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
+h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1;font-size:clamp(40px,6vw,86px);background:linear-gradient(100deg,#fff 30%,var(--cy) 60%,var(--pu));-webkit-background-clip:text;background-clip:text;color:transparent;text-align:center}
 .kick{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--cy);text-align:center}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:20px;box-shadow:0 24px 60px rgba(0,0,0,.5);backdrop-filter:blur(8px)}
 .btn{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:14px;padding:13px 22px;font-weight:900;font-size:18px;color:#06101c;background:linear-gradient(110deg,var(--cy),var(--pu));box-shadow:0 10px 30px rgba(66,243,255,.25)}
@@ -37,7 +37,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 /* pelitila */
 .modes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:min(760px,100%);margin-top:18px}
 .mode{text-align:left;padding:16px 18px;border-radius:16px;border:1px solid var(--line);background:rgba(12,17,32,.82);display:grid;gap:6px}
-.mode b{font-size:22px;font-weight:900;font-style:italic}
+.mode b{font-size:22px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em}
 .mode span{font-size:14px;color:var(--mute);line-height:1.4}
 .mode.sel{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 30px rgba(66,243,255,.25)}
 .mode.soon{opacity:.5;cursor:default}
@@ -46,7 +46,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 #lobby{gap:18px}
 .lobbyGrid{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;width:min(1280px,100%);flex:1;min-height:0}
 .join{padding:22px;display:flex;flex-direction:column;min-height:0}
-.join h2{margin:0 0 6px;font-size:clamp(26px,3vw,40px);font-weight:900;font-style:italic}
+.join h2{margin:0 0 6px;font-size:clamp(26px,3vw,40px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em}
 .join h2 code{color:var(--gold);font-style:normal}
 .count{font-size:15px;color:var(--mute);margin-bottom:12px}
 #plist{display:flex;flex-wrap:wrap;gap:10px;align-content:flex-start;overflow:auto;flex:1}
@@ -79,11 +79,11 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .side{padding:24px;text-align:center;display:flex;flex-direction:column;gap:10px;min-height:0}
 .side .num{font-size:clamp(50px,7vw,96px);font-weight:900;line-height:1}
 .side.x .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.o .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
-.side .nm{font-size:clamp(24px,3vw,42px);font-weight:900;font-style:italic;word-break:break-word}
+.side .nm{font-size:clamp(24px,3vw,42px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word}
 .side .mk{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
 .side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:28vh;overflow:auto}
 .side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
-.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-weight:900;font-style:italic;font-size:42px;color:var(--mute)}
+.vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:42px;color:var(--mute)}
 .ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
 .ask code{color:var(--gold);font-size:1.1em}
 .must{font-size:15px;color:var(--mute);text-align:center;max-width:1000px}
@@ -103,7 +103,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 .pcard.o.turn{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 50px rgba(255,114,190,.35)}
 .pcard .mark{font-size:64px;font-weight:900;line-height:1}
 .pcard.x .mark{color:var(--cy)}.pcard.o .mark{color:var(--pink)}
-.pcard .nm{font-size:clamp(20px,2vw,30px);font-weight:900;font-style:italic;word-break:break-word;margin:6px 0}
+.pcard .nm{font-size:clamp(20px,2vw,30px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word;margin:6px 0}
 .pcard .wr{font-size:13px;color:var(--mute);font-weight:700}
 .pcard .wr b{color:var(--gold)}
 .pcard .tag{position:absolute;top:-13px;left:50%;transform:translateX(-50%);padding:4px 12px;border-radius:999px;font-size:12px;font-weight:900;letter-spacing:.16em;text-transform:uppercase;background:var(--gold);color:#120b00;white-space:nowrap;display:none}
@@ -129,7 +129,7 @@ h1.big{margin:0;font-weight:900;font-style:italic;letter-spacing:-.04em;line-hei
 #feed b{color:var(--bad)}
 /* tulos ja juomat */
 #result{gap:16px}
-.winner{font-size:clamp(36px,5vw,72px);font-weight:900;font-style:italic;text-align:center;line-height:1.05}
+.winner{font-size:clamp(36px,5vw,72px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;text-align:center;line-height:1.05}
 .winner small{display:block;font-size:.32em;letter-spacing:.24em;text-transform:uppercase;color:var(--ok);font-style:normal}
 .drinkBox{width:min(1100px,100%);padding:22px;display:flex;flex-direction:column;gap:12px;min-height:0}
 .drinkBox h2{margin:0;font-size:clamp(22px,2.6vw,34px);font-weight:900}

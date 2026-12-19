@@ -1,0 +1,143 @@
+/* JOMA ARENA – yhteinen teema kaikkiin peleihin (Ilari 2026-12-19: "todella tyylikäs proper AAA", yksi teema joka kantaa).
+   Ladataan jokaisella sivulla VIIMEISENÄ tyylitiedostona. Fontit ovat repossa (fontit/), joten ne toimivat myös koneelta ilman nettiä.
+   Otsikot, napit ja tunnisteet: Barlow Condensed (kapea, terävä). Leipäteksti: Barlow. Molemmissa ä/ö/å ja latin-ext.
+   Napit: viistetyt kulmat (corner-shape: bevel; vanhemmissa selaimissa pieni pyöristys), isot kirjaimet, ohut reunaviiva, hover-kiilto.
+   Pelin omat korostusvärit (--cy, --pu, --accent, --grad) säilyvät: teema muuttaa muodon ja typografian, ei pelien värejä. */
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:block;src:url(../fontit/Barlow-400-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:400;font-display:block;src:url(../fontit/Barlow-400-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:block;src:url(../fontit/Barlow-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:500;font-display:block;src:url(../fontit/Barlow-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:block;src:url(../fontit/Barlow-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:600;font-display:block;src:url(../fontit/Barlow-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:block;src:url(../fontit/Barlow-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:700;font-display:block;src:url(../fontit/Barlow-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:block;src:url(../fontit/Barlow-800-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow';font-style:normal;font-weight:800;font-display:block;src:url(../fontit/Barlow-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:block;src:url(../fontit/BarlowCondensed-800i-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:italic;font-weight:800;font-display:block;src:url(../fontit/BarlowCondensed-800i-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:block;src:url(../fontit/BarlowCondensed-500-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:500;font-display:block;src:url(../fontit/BarlowCondensed-500-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:block;src:url(../fontit/BarlowCondensed-600-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:600;font-display:block;src:url(../fontit/BarlowCondensed-600-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:block;src:url(../fontit/BarlowCondensed-700-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:700;font-display:block;src:url(../fontit/BarlowCondensed-700-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:block;src:url(../fontit/BarlowCondensed-800-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:800;font-display:block;src:url(../fontit/BarlowCondensed-800-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:900;font-display:block;src:url(../fontit/BarlowCondensed-900-latin-ext.woff2) format('woff2');unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF}
+@font-face{font-family:'Barlow Condensed';font-style:normal;font-weight:900;font-display:block;src:url(../fontit/BarlowCondensed-900-latin.woff2) format('woff2');unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+
+:root{--font:"Barlow","Segoe UI",system-ui,sans-serif;--fd:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --t-acc:var(--cy,#42f3ff);--t-edge:rgba(255,255,255,.2);--t-edge2:rgba(255,255,255,.42);--t-dark:rgba(7,11,22,.72);--t-cut:11px;--t-cut2:4px}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;font-kerning:normal}
+body{font-family:var(--font);font-weight:500;font-feature-settings:"kern","liga"}
+:where(h1,h2,h3,h4){font-family:var(--fd);letter-spacing:.01em}
+:where(b,strong){font-weight:700}
+/* numerot tasalevyisinä kaikkialla, missä niitä lasketaan */
+:where(.pts,.score,.sc,.cnt,.num,.timer,#timer,#count,.time,.tn,kbd){font-variant-numeric:tabular-nums}
+
+/* ---------- Tunnisteet (pienet yläotsikot) ---------- */
+.kick{font-family:var(--fd);font-weight:700;letter-spacing:.32em}
+
+/* ---------- Näppäinvihjeet ---------- */
+kbd{font-family:var(--fd)!important;font-weight:700!important;letter-spacing:.06em;text-transform:uppercase;
+  border:1px solid rgba(255,255,255,.28);border-bottom-width:2px;border-radius:4px!important;padding:2px 7px!important;line-height:1.15}
+
+/* ---------- Napit: yhteinen muoto ---------- */
+:is(.btn,button.pri,.cta,.go,.stream,.modepick button,.mode,button.info,button.sec2,.cat,button#quitBtn,button#resetBtn,button#resetPicks,button#nTest,button#barPrevBtn,button#idleBtn,button#stopBtn,button#skipBtn,button#pauseBtn,button#againBtn,button#next,button#play,button#reset,button#endNight,
+  #top a,#jomaMenu,[data-joma-menu],.pub-tools button,.pub-tools a){
+  font-family:var(--fd)!important;font-weight:700;text-transform:uppercase;letter-spacing:.075em;line-height:1.1;
+  border-radius:var(--t-cut) var(--t-cut2) var(--t-cut) var(--t-cut2)!important;corner-shape:bevel;
+  transition:transform .16s cubic-bezier(.2,.8,.3,1),filter .2s,background-color .2s,border-color .2s,box-shadow .25s,color .2s;
+  -webkit-tap-highlight-color:transparent}
+
+/* Ensisijaiset (täytetyt) napit: pelin oma liukuväri + valokehys ja kiilto */
+:where(.btn,button.pri,.cta,.go){position:relative}
+:is(.btn,button.pri,.cta,.go,#jdOv button){overflow:hidden;font-weight:800;letter-spacing:.09em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -3px 0 rgba(0,0,0,.22),0 0 0 1px rgba(255,255,255,.18),0 10px 34px -8px rgba(var(--acc,66,243,255),.55)!important;
+  text-shadow:0 1px 0 rgba(255,255,255,.25)}
+:is(.btn,button.pri,.cta,.go):not(:disabled)::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.55) 45%,transparent 60%) no-repeat;background-size:250% 100%;background-position:130% 0;transition:background-position 0s}
+:is(.btn,button.pri,.cta,.go):not(:disabled):hover::after,.game:hover .go::after,.game.sel .go::after{background-position:-30% 0;transition:background-position .75s cubic-bezier(.2,.7,.3,1)}
+:is(.btn,button.pri,.cta,.go):not(:disabled):hover{filter:brightness(1.08) saturate(1.08);transform:translateY(-1px)}
+:is(.btn,button.pri,.cta,.go):not(:disabled):active{transform:translateY(1px) scale(.99);filter:brightness(.96)}
+:is(.btn,button.pri,.cta,.go) kbd{background:rgba(0,0,0,.2)!important;border-color:rgba(0,0,0,.28)!important;color:inherit}
+
+/* Toissijaiset (ääriviiva) napit */
+:is(.stream,.modepick button,.mode,button.info,button.sec2,.cat,button#quitBtn,button#resetBtn,button#resetPicks,button#nTest,button#barPrevBtn,button#idleBtn,button#stopBtn,button#skipBtn,button#pauseBtn,button#play,button#reset,#top a,#jomaMenu,[data-joma-menu]){
+  background:linear-gradient(180deg,rgba(255,255,255,.075),rgba(255,255,255,.02)),var(--t-dark)!important;
+  border:1px solid var(--t-edge)!important;color:var(--ink,#f4f8ff);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 20px -10px rgba(0,0,0,.8)}
+:is(.stream,.modepick button,.mode,button.info,button.sec2,.cat,button#quitBtn,button#resetBtn,button#resetPicks,button#nTest,button#barPrevBtn,button#idleBtn,button#stopBtn,button#skipBtn,button#pauseBtn,button#play,button#reset,#top a,#jomaMenu,[data-joma-menu]):is(:hover,:focus-visible):not(:disabled){
+  border-color:var(--t-acc)!important;color:#fff;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-acc) 22%,transparent),color-mix(in srgb,var(--t-acc) 6%,transparent)),var(--t-dark)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 3px 0 0 var(--t-acc),0 0 22px -6px var(--t-acc)}
+/* valittu tila */
+:is(.modepick button.on,.mode.sel,.cat.on,.stream.sel,.stream.on){
+  background:linear-gradient(180deg,color-mix(in srgb,var(--t-acc) 30%,transparent),color-mix(in srgb,var(--t-acc) 10%,transparent)),var(--t-dark)!important;
+  border-color:var(--t-acc)!important;color:#fff!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.18),inset 3px 0 0 var(--t-acc),0 0 26px -6px var(--t-acc)!important}
+:is(.mode,.cat,.modepick button){font-size:max(1em,16px)}
+/* korttimaiset valintanapit (Hinta oikein -kategoriat, Ristinollan pelimuodot): kuvaukset tavallisella tekstillä */
+:is(.cat,.mode){text-transform:none;letter-spacing:.01em;font-family:var(--font)!important}
+:is(.cat,.mode) b{font-family:var(--fd);text-transform:uppercase;letter-spacing:.06em;font-weight:800}
+:is(.cat,.mode) small{font-family:var(--font);text-transform:none;letter-spacing:0}
+#streamers .stream{font-size:24px;letter-spacing:.06em;text-transform:none}
+.stream{text-transform:none!important;letter-spacing:.04em!important}
+#top a,#jomaMenu,[data-joma-menu]{font-size:14px;letter-spacing:.12em}
+#jomaMenu{border-radius:9px 3px 9px 3px!important}
+
+/* Chat-tilit-laatikon Oletukset-nappi (chat.js lisää tyylinsä myöhemmin, siksi html-etuliite) */
+html .jomaTilit .hd button{font-family:var(--fd);font-weight:700;text-transform:uppercase;letter-spacing:.1em;border-radius:7px 2px 7px 2px;corner-shape:bevel}
+html .jomaTilit .hd button:hover{border-color:var(--t-acc);opacity:1}
+html .jomaTilit input{font-family:var(--font);border-radius:7px 2px 7px 2px;corner-shape:bevel}
+/* Valitus-kaksintaistelun nappi (lisätään JS:llä myöhemmin, siksi html-etuliite) */
+html #jdOv button{font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.1em;border-radius:12px 4px 12px 4px;corner-shape:bevel}
+
+/* ---------- Tekstikentät ja valintalistat ---------- */
+:is(input[type=text],input[type=search],input[type=password],input[type=number],input:not([type]),select,textarea){
+  font-family:var(--font);font-weight:600;border-radius:8px 3px 8px 3px;corner-shape:bevel;
+  transition:border-color .2s,box-shadow .2s,background-color .2s}
+:is(input[type=text],input[type=search],input[type=password],input[type=number],input:not([type]),textarea):focus{
+  outline:none!important;border-color:var(--t-acc)!important;box-shadow:inset 0 -2px 0 var(--t-acc),0 0 0 3px color-mix(in srgb,var(--t-acc) 18%,transparent)}
+input::placeholder,textarea::placeholder{color:rgba(220,230,245,.45);font-weight:500}
+select{-webkit-appearance:none;appearance:none;cursor:pointer;color:var(--ink,#f4f8ff)!important;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5l5-5' fill='none' stroke='%23e8f0ff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E") right .6em center/.7em auto no-repeat,linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),rgba(6,10,20,.8)!important;
+  border:1px solid var(--t-edge)!important;padding:.32em 2em .32em .7em!important;font-family:var(--fd)!important;font-weight:700!important;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+select:hover,select:focus{border-color:var(--t-acc)!important;outline:none}
+select option{background:#0b1222;color:#f4f8ff;font-family:var(--font)}
+
+/* ---------- Vivut (valintaruudut kytkimiksi) ---------- */
+input[type=checkbox]:not([hidden]){-webkit-appearance:none!important;appearance:none!important;position:relative;flex:none;display:inline-block!important;cursor:pointer;
+  width:46px!important;height:24px!important;min-height:0!important;margin:0 .35em 0 0!important;padding:0!important;vertical-align:middle;
+  border:1px solid rgba(255,255,255,.28)!important;border-radius:7px 2px 7px 2px!important;corner-shape:bevel;
+  background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(255,255,255,.04)),#0a1020!important;box-shadow:inset 0 2px 6px rgba(0,0,0,.6)!important;
+  transition:background .2s,border-color .2s,box-shadow .2s}
+input[type=checkbox]::before{content:""!important;position:absolute;top:3px;left:3px;width:18px!important;height:16px!important;border-radius:5px 2px 5px 2px!important;corner-shape:bevel;
+  background:linear-gradient(180deg,#f3f7ff,#aab6cc)!important;box-shadow:0 2px 5px rgba(0,0,0,.6),inset 0 1px 0 #fff;transform:none!important;transition:left .22s cubic-bezier(.3,1.4,.5,1),background .2s}
+input[type=checkbox]:checked{border-color:var(--t-acc)!important;
+  background:linear-gradient(90deg,color-mix(in srgb,var(--t-acc) 85%,#fff),var(--t-acc))!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 16px -3px var(--t-acc)!important}
+input[type=checkbox]:checked::before{left:24px;background:linear-gradient(180deg,#0d1424,#05080f)!important;box-shadow:0 1px 3px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.15)}
+input[type=checkbox]:focus-visible{outline:2px solid #fff!important;outline-offset:2px}
+input[type=checkbox]:disabled{opacity:.4;cursor:not-allowed}
+
+/* ---------- Liukusäätimet ---------- */
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:0;cursor:pointer;margin:0;
+  background:linear-gradient(90deg,var(--t-acc) var(--p,50%),rgba(255,255,255,.18) var(--p,50%))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:18px;border-radius:3px 1px 3px 1px;corner-shape:bevel;background:linear-gradient(180deg,#fff,#c5cfdf);
+  box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 12px var(--t-acc)}
+input[type=range]::-moz-range-thumb{width:12px;height:18px;border:0;border-radius:3px;background:#fff;box-shadow:0 0 0 2px rgba(0,0,0,.45),0 0 12px var(--t-acc)}
+
+/* ---------- Tekstit eivät koskaan karkaa reunojen yli ---------- */
+/* Sanoja ei katkota kesken: js/yhteiset/teema.js pienentää liian pitkän sanan mahtumaan. */
+:where(h1,h2,h3,.gcard span,#gtitle){overflow-wrap:normal;word-break:normal;hyphens:manual}
+.logo{white-space:nowrap}
+[data-sovita]{max-width:100%}
+/* Barlow on korkeampi kuin vanha fontti: yksiriviset leikatut nimet tarvitsevat väljemmän rivin, ettei ä-pisteet ja alaviivat katkea */
+html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .plate small,.award b,#rankBox li span,#vlist li span){line-height:1.25!important}
+/* Matalissa ikkunoissa aloitus- ja aulanäkymä vierittyy, ettei Yhdistä-nappi tai ohjeet jää ruudun alle piiloon */
+:is(#connect,#lobby).stage{overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent}
+/* Biisivisan / Wiki-visan aloitusnäkymän kanava- ja asetuskortit: teksti rivittyy eikä katkea kolmeen pisteeseen */
+@media (min-width:901px){.fcards .info b{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;line-height:1.2}}
+/* Aiheen/genren iso otsikko vie tilaa: alaosa vierittyy matalassa ikkunassa, ettei komentolista jää piiloon */
+.pbot{overflow-y:auto!important;scrollbar-width:none}
+.pbot::-webkit-scrollbar{display:none}
+.wlogo{flex:none}

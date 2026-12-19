@@ -279,7 +279,7 @@ function goalFrame(c, now) { // alussa renkaat supistuvat maaliin ja muu kartta 
     if (on > 0) { goalRing(c, s.x, s.y, s.r * (1 + .07 * Math.sin(t * 5.5)), sc * .1, on); if (t > 1.5) { const p = (t - 1.5) % 2.2 / 2.2; goalRing(c, s.x, s.y, s.r * (1 + 1.4 * p), sc * .06, (1 - p) * .75); } }
     if (s.t && t < 3.4) {
       const a = Math.min(1, t / .2) * clamp((3.4 - t) / .5, 0, 1), pop = t < .35 ? 1 + .35 * (1 - t / .35) : 1, fs = Math.round(sc * .6 * pop);
-      c.font = `900 italic ${fs}px ${FONT}`; const w = c.measureText(s.t).width + fs * .9, h = fs * 1.45;
+      c.font = `800 ${fs}px ${FONT}`; const w = c.measureText(s.t).width + fs * .9, h = fs * 1.45;
       let y = s.y - s.r - h * .95; if (y < h * .7) y = s.y + s.r + h * .95; const x = clamp(s.x, w / 2 + 6, VW - w / 2 - 6);
       c.globalAlpha = a; c.beginPath(); c.roundRect(x - w / 2, y - h / 2, w, h, h / 2); c.fillStyle = '#ffd24a'; c.shadowColor = '#ffd24a'; c.shadowBlur = fs * .6; c.fill(); c.shadowBlur = 0;
       c.fillStyle = '#06101c'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(s.t, x, y + fs * .05); c.globalAlpha = 1;

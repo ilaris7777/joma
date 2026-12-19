@@ -293,7 +293,7 @@
     function mark(r) { if (cur) cur.r.push(String(r)); }
     const css = `#jomaLog{position:fixed;right:10px;bottom:10px;z-index:2147483600;width:min(760px,96vw);height:min(70vh,640px);display:flex;flex-direction:column;
   background:rgba(6,9,18,.96);color:#e8eef8;border:1px solid #42f3ff;border-radius:12px;font:12px/1.35 ui-monospace,Consolas,monospace;box-shadow:0 10px 40px #000}
-#jomaLog header{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #263248;font:700 13px Inter,system-ui,sans-serif}
+#jomaLog header{display:flex;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px solid #263248;font:700 13px var(--font)}
 #jomaLog header b{flex:1}#jomaLog input{background:#111a2c;border:1px solid #31405c;color:inherit;border-radius:6px;padding:4px 8px;font:inherit;width:160px}
 #jomaLog button{background:#1b2740;border:1px solid #31405c;color:inherit;border-radius:6px;padding:4px 9px;cursor:pointer;font:inherit}
 #jomaLog .rows{flex:1;overflow:auto;padding:4px 8px}#jomaLog .row{padding:4px 0;border-bottom:1px solid #151d2e;word-break:break-word;text-align:left}
@@ -362,12 +362,12 @@
   }
 
   /* Chat-tilit kanavakentän alle kaikissa peleissä: Twitch, Kick, YouTube (tyhjä = ei seurata) */
-  const css = `.jomaTilit{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.04);font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:left}
+  const css = `.jomaTilit{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.04);font:600 13px/1.2 var(--font);text-align:left}
 .jomaTilit .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.jomaTilit .hd b{font-weight:800}.jomaTilit .hd small{opacity:.6;flex:1;font-weight:500}
-.jomaTilit .hd button{all:unset;cursor:pointer;font:600 12px Inter,system-ui,sans-serif;opacity:.7;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}.jomaTilit .hd button:hover{opacity:1}
+.jomaTilit .hd button{all:unset;cursor:pointer;font:600 12px var(--font);opacity:.7;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}.jomaTilit .hd button:hover{opacity:1}
 .jomaTilit label{display:flex;align-items:center;gap:8px;margin:5px 0}.jomaTilit label i{font-style:normal;width:74px;flex:none;display:flex;align-items:center;gap:6px}
 .jomaTilit label i:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
-.jomaTilit input{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:inherit;font:500 14px Inter,system-ui,sans-serif}
+.jomaTilit input{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:inherit;font:500 14px var(--font)}
 .jomaTilit input:focus{outline:none;border-color:var(--c)}.jomaTilit label.off input{opacity:.55}
 .jomaTilit label[data-p=twitch]{--c:#a970ff}.jomaTilit label[data-p=kick]{--c:#53fc18}.jomaTilit label[data-p=youtube],.jomaTilit label[data-p=key]{--c:#ff4e45}
 .jomaTilit label[data-p=key] i:before{display:none}.jomaTilit .note{opacity:.6;font-weight:500;font-size:12px;margin:2px 0 0 82px}.jomaTilit .note a{color:inherit}`;

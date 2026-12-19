@@ -1,0 +1,4 @@
+Joman teemafontit (Ilari 2026-12-19, "AAA-tyyli"): Barlow ja Barlow Condensed, Jeremy Tribby.
+Lisenssi: SIL Open Font License 1.1 (https://openfontlicense.org) – vapaa käyttää, jakaa ja upottaa.
+Lähde: Google Fonts. Mukana latin- ja latin-ext-osat (ä, ö, å ja muut eurooppalaiset merkit).
+Käyttö: css/teema.css (@font-face). Leipäteksti = Barlow, otsikot/napit = Barlow Condensed.
