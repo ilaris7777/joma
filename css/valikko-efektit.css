@@ -1,34 +1,35 @@
 /* JOMA ARENA – päävalikon taustat ja efektit (Ilari 2026-12-19): areena, valokeilat (14), kipinät (15), lavasavu (16),
    valitun pelin värivalo, avautumiskoreografia ja kansikuva-intro (00). Mustapohjaiset efektit sulautetaan screen-tilassa.
-   Vain transform/opacity-animaatioita (60 fps). */
+   Vain transform/opacity-animaatioita (60 fps). Suorituskyky (2026-12-19): CSS-suodattimet (blur, hue-rotate, saturate) on leivottu
+   valmiiksi kuviin (*-sumea, -s2, -m2, -b2, -spot), koska näytönohjain laskisi ne joka ruudulla uudestaan animoidun taustan päällä. */
 .bg{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .bg>*{position:absolute;pointer-events:none}
 .bg-arena{inset:-3%;background:url("../kuvat/index/03-areena.webp") center 35%/cover no-repeat;animation:drift 50s ease-in-out infinite alternate;will-change:transform}
 @keyframes drift{from{transform:scale(1.02) translate3d(0,0,0)}to{transform:scale(1.08) translate3d(-1%,-.6%,0)}}
-.bg-game{inset:-10%;background:var(--gimg,none) center/cover no-repeat;filter:blur(60px) saturate(1.5);opacity:.3;mix-blend-mode:screen;transition:opacity .8s}
+.bg-game{inset:-10%;background:var(--gimg,none) center/cover no-repeat;opacity:.3;mix-blend-mode:screen;transition:opacity .8s}
 .bg-game.swap{opacity:0;transition:opacity .25s}
 /* valokeilat ylhäältä; .b4 seuraa valittua korttia (--sx) */
 .bg-beams{inset:0}
 .bg-beams i{position:absolute;top:-6%;width:var(--w,22vw);aspect-ratio:2/3;background:url("../kuvat/index/14-valokeila.webp") top center/100% 100% no-repeat;mix-blend-mode:screen;
   transform-origin:50% 0;opacity:var(--o,.45);animation:beam var(--t,16s) ease-in-out var(--dl,0s) infinite alternate;will-change:transform}
 .bg-beams .b1{left:2%;--w:20vw;--t:17s;--r1:12deg;--r2:24deg}
-.bg-beams .b2{left:22%;--w:15vw;--t:13s;--dl:-5s;--r1:-4deg;--r2:9deg;--o:.32;filter:hue-rotate(60deg)}
+.bg-beams .b2{left:22%;--w:15vw;--t:13s;--dl:-5s;--r1:-4deg;--r2:9deg;--o:.32;background-image:url("../kuvat/index/14-valokeila-b2.webp")}
 .bg-beams .b3{right:4%;--w:20vw;--t:19s;--dl:-9s;--r1:-24deg;--r2:-12deg}
 @keyframes beam{from{transform:rotate(var(--r1,0deg))}to{transform:rotate(var(--r2,8deg))}}
 /* kipinät kahdessa kerroksessa eri nopeuksilla */
 .bg-spark{inset:-50% 0 0;background:url("../kuvat/index/15-kipinat.webp") center/var(--z,100%) auto repeat-y;mix-blend-mode:screen;opacity:var(--o,.5);animation:rise var(--t,60s) linear infinite;will-change:transform}
 .bg-spark.s1{--z:100%;--t:70s}
-.bg-spark.s2{--z:160%;--t:38s;--o:.35;filter:blur(1.5px)}
+.bg-spark.s2{--z:160%;--t:38s;--o:.35;background-image:url("../kuvat/index/15-kipinat-s2.webp")}
 @keyframes rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-33.333%,0)}}
 .bg-shade{inset:0;background:radial-gradient(ellipse 80% 65% at 50% 52%,transparent 40%,rgba(5,8,15,.65) 100%),linear-gradient(180deg,rgba(5,8,15,.35),rgba(5,8,15,.05) 28%,rgba(5,8,15,.25) 62%,rgba(5,8,15,.8))}
 /* lavasavu alhaalla */
 .bg-smoke{left:-25%;right:-25%;bottom:-4%;height:42vh;background:url("../kuvat/index/16-savu.webp") center bottom/50% 100% repeat-x;mix-blend-mode:screen;opacity:var(--o,.55);animation:smoke var(--t,60s) linear infinite;will-change:transform}
 .bg-smoke.m1{--t:80s}
-.bg-smoke.m2{--t:50s;--o:.35;bottom:-10%;transform:scaleX(-1);animation-direction:reverse;filter:hue-rotate(40deg)}
+.bg-smoke.m2{--t:50s;--o:.35;bottom:-10%;transform:scaleX(-1);animation-direction:reverse;background-image:url("../kuvat/index/16-savu-m2.webp")}
 @keyframes smoke{from{transform:translate3d(0,0,0)}to{transform:translate3d(-33.333%,0,0)}}
 /* valokeila valitun kortin takana kannessa */
-.spot{position:absolute;left:0;top:-30%;bottom:-6%;width:calc(var(--cw,300px) * 1.9);background:url("../kuvat/index/14-valokeila.webp") top center/100% 100% no-repeat;opacity:.55;
-  transform:translateX(calc(var(--sx,50%) - 50%));transition:transform .7s var(--ease);pointer-events:none;z-index:0;filter:saturate(1.6)}
+.spot{position:absolute;left:0;top:-30%;bottom:-6%;width:calc(var(--cw,300px) * 1.9);background:url("../kuvat/index/14-valokeila-spot.webp") top center/100% 100% no-repeat;opacity:.55;
+  transform:translateX(calc(var(--sx,50%) - 50%));transition:transform .7s var(--ease);pointer-events:none;z-index:0}
 
 /* ---------- avautuminen: valot syttyvät, logo, kortit porrastettuna ---------- */
 body.boot .bg-arena{animation:drift 50s ease-in-out infinite alternate,lightsOn 1.4s ease-out both}

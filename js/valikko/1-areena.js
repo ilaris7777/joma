@@ -47,7 +47,7 @@ const Areena = (() => {
     const c = cards[sel];
     H.style.setProperty('--a', c.style.getPropertyValue('--a')); H.style.setProperty('--b', c.style.getPropertyValue('--b'));
     const g = $('bgGame'); g.classList.add('swap'); clearTimeout(select.t);
-    select.t = setTimeout(() => { g.style.setProperty('--gimg', `url("${new URL(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-pieni.webp'), location.href).href}")`); g.classList.remove('swap'); }, 260);
+    select.t = setTimeout(() => { g.style.setProperty('--gimg', `url("${new URL(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-sumea.webp'), location.href).href}")`); g.classList.remove('swap'); }, 260);
     panel(c, was !== sel); aim();
     if (focus === true) c.focus({ preventScroll: true });
     if (was !== sel) Sfx.tick();
