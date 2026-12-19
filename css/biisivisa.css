@@ -61,9 +61,10 @@
 #gprev .gp-t{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #gprev .gp-x{flex:none;width:30px;height:30px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.06);color:#fff;cursor:pointer}
 #gprev .gp-x:hover{background:rgba(var(--acc),.25)}
-#ginfoBtn{display:inline-flex;margin:0 0 12px;padding:8px 14px;border-radius:999px;border:1px solid rgba(var(--acc),.55);background:rgba(5,8,15,.7);color:#fff;font-weight:800;font-size:15px;cursor:pointer}
+#ginfoBtn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:0 0 12px;max-width:640px}
 #ginfoBtn.hidden{display:none}
-#ginfoBtn:hover{background:rgba(var(--acc),.22)}
+#ginfoBtn .gi-short{margin:0;flex:1 1 260px;font-size:15px;line-height:1.4;color:rgba(255,255,255,.88)}
+#ginfoBtn .gi-more{flex:none;padding:8px 14px;font-size:14px;cursor:pointer}
 #ginfo{width:min(94vw,860px);display:flex;flex-direction:column;padding:0;overflow:hidden}
 #ginfo:not([open]){display:none}
 #ginfo .gi-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding:20px 24px 12px;border-bottom:1px solid rgba(255,255,255,.1)}

@@ -10,18 +10,19 @@ const GenreInfo = (() => {
     <button type="button" class="gp-x" title="Lopeta esikuuntelu" aria-label="Lopeta esikuuntelu">✕</button>`;
   $('setup').append(box);
   box.querySelector('.gp-x').addEventListener('click', () => { off = true; stop(); });
-  const sig = g => { const s = SIG[g], L = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g).filter(o => !BAD.has(o.id));
+  // Tunnusmerkintä voi sisältää oman videon (esim. 303: Bladen Blood Rave -kohtaus, Ilari 2026-12-19); jos se ei toimi, käytetään listan biisiä.
+  const sig = g => { const s = SIG[g], v = s && s[2]; if (v && !BAD.has(v.id)) return v; const L = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g).filter(o => !BAD.has(o.id));
     return (s && L.find(o => nz(mainA(o.a)) === nz(s[0]) && nz(o.t) === nz(s[1]))) || L[0] || null; };
   async function playSig(g) {
-    const s = sig(g); if (!s) return stop();
+    const s = sig(g); if (!s) return stop(); const st = s.alku ?? PREV_START;
     cur = s; S.prevId = s.id;
     box.querySelector('.gp-t').textContent = disp(s); box.classList.remove('hidden');
     await ytApi;
     if (cur !== s) return;
-    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: PREV_START },
-      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(PREV_VOL); e.target.playVideo(); r(); }, onError: () => { markBad(s.id); stop(); } } }); }); return; }
+    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: st },
+      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(PREV_VOL); e.target.playVideo(); r(); }, onError: () => { markBad(cur ? cur.id : s.id); const g2 = S.genre; stop(); if (sig(g2)) playSig(g2); } } }); }); return; }
     await ready; if (cur !== s) return;
-    try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: PREV_START }); } catch {}
+    try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: st }); } catch {}
   }
   function stop() { cur = null; box.classList.add('hidden'); try { yp?.stopVideo?.(); } catch {} }
   // tietoruutu
@@ -41,12 +42,14 @@ const GenreInfo = (() => {
     try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } dlg.querySelector('.gi-body').scrollTop = 0; }
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   // "Mikä on 303?" -nappi genren otsikon alle
-  const ib = document.createElement('button'); ib.type = 'button'; ib.id = 'ginfoBtn'; ib.className = 'hidden'; $('gtitle').after(ib);
-  ib.addEventListener('click', () => openInfo(S.genre));
+  // Lyhyt kuvaus genren otsikon alla + "Lisätietoa"-nappi avaa koko tietoruudun (Ilari 2026-12-19)
+  const ib = document.createElement('div'); ib.id = 'ginfoBtn'; ib.className = 'hidden';
+  ib.innerHTML = '<p class="gi-short"></p><button type="button" class="sec2 gi-more">ⓘ Lisätietoa</button>'; $('gtitle').after(ib);
+  ib.querySelector('.gi-more').addEventListener('click', () => openInfo(S.genre));
   function onGenre(g, user) {
-    const d = INFO[g]; ib.classList.toggle('hidden', !d); if (d) ib.textContent = 'ⓘ ' + d.otsikko;
+    const d = INFO[g]; ib.classList.toggle('hidden', !d);
+    if (d) { ib.querySelector('.gi-short').textContent = d.lyhyt || d.otsikko; ib.querySelector('.gi-more').textContent = 'ⓘ Lisätietoa: ' + d.otsikko; }
     if (!user) return;
-    if (d) openInfo(g);
     if (!off && g !== MIX && g !== CHATVOTE) playSig(g); else stop();
   }
   onGenre(S.genre, false);

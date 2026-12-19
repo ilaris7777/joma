@@ -3,6 +3,7 @@ globalThis.GENRETIETO = {
   '303': {
     otsikko: 'Mikä on 303?',
     kicker: 'Roland TB-303 · acid-soundi',
+    lyhyt: 'Rolandin pieni bassokone, jonka vinkuva, pulputtava ja kiemurteleva ääni on acid-musiikin tunnus.',
     ingressi: [
       '303-soundi on analoginen, monofoninen, erittäin elävä ja jatkuvasti muotoaan muuttava syntetisaattoriääni. Sen tunnusomaisia piirteitä ovat kumimainen joustavuus, nestemäinen soljuvuus, resonanssin muodostama metallinen vinkuna, rytminen pulputus ja särön tuottama aggressiivinen murina.',
       'Ääni voi liikkua pehmeästä, syvästä ja hypnoottisesta bassosta erittäin kirkkaaseen, läpitunkevaan, kirkuvaan ja lähes hallitsemattomaan acid-soundiin.'
