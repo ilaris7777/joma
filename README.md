@@ -122,6 +122,19 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttageneraattorit, puhdas logiikka ilman DOMia), `1-tila-ja-kierros.js`, `2-piirto.js` ja `3-tulos-ja-juomat.js`; tyylit `css/labyrintti.css`. Muokkaa tiedostoja suoraan, koontivaihetta ei ole. `node tyokalut/labyrintti/gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa generoidussa kierroksessa on täsmälleen yksi oikea vaihtoehto.
 
+## Hinta oikein
+
+`hinta.html` (https://ilaris7777.github.io/joma/hinta.html). Kymmenen oikeaa tuotetta kuvineen. Kuva ja nimi näkyvät heti, ja speksejä paljastuu tasaisesti arvausajan kuluessa (oletus 20 s, säädettävä 15–60 s). Chat valitsee neljästä hinnasta A–D. Lopuksi tulostaulu näyttää voittajan nimimerkillä.
+
+- **Kategoriat:** Alko, Ruokakauppa (S-kaupat), Elektroniikka (Verkkokauppa.com), IKEA, Steam-pelit (normaalihinta) ja Tori.fi (myyjän pyytämä hinta). Lisäksi **Sekoitus**, jossa joka tuote tulee eri kategoriasta, ja **Chat äänestää**, jossa chat valitsee kategorian ennen jokaista tuotetta (12 s + striimin viive).
+- **Pisteet:** oikea vastaus 100 + nopeusbonus enintään 200, joka pienenee tasaisesti arvausajan kuluessa (striimin viive vähennetään). Vastausta saa vaihtaa, viimeisimmän aika ratkaisee. Paljastuksessa näkyvät kolme nopeinta oikein vastannutta.
+- **Hinnat:** oikean hinnan sija 1–4 arvotaan tasaisesti, vaihtoehdot ovat halvimmasta kalleimpaan ja harhautushinnat pyöristetään samaan tyyliin kuin oikea (tasaluvut, ,99-loput, sentit).
+- **Juominen:** vain **kauimmas arvanneet** (väärä vaihtoehto, joka on suhteessa kauimpana oikeasta hinnasta) keräävät huikan. Huikat juodaan yhdessä juomatauoilla 5. ja 10. tuotteen jälkeen (baaripöytä, 3-2-1-KIPPIS!, `!juotu`).
+- **Kulku:** paljastuksen jälkeen 5 sekunnin ajastin ja seuraava tuote alkaa itsestään. Välilyönti ohittaa. Juontaja vastaa näppäimillä 1–4 tai chattiin.
+- **Tuotteet:** sama tuote ei toistu peräkkäisissä peleissä (muisti selaimessa). Jos tuotteen kuva ei lataudu, peli vaihtaa toiseen tuotteeseen.
+
+Koodi `js/hinta/` (`1-tila-ja-chat.js`, `2-kierros.js`, `3-tulos-ja-juomat.js`), tyylit `css/hinta.css`, tuotteet `data/hinta/<kategoria>-<n>.js` (`[nimi, hinta, kuva, [[otsikko, arvo], ...]]`) ja `data/hinta/hinnat.js` (kuvaosoitteiden alku, keruupäivä). Tuotteiden päivitys: `python3 tyokalut/hinta/keraa.py <lähde>` (ikea, skaupat, verkkokauppa, tori + tori_tiedot, steam) kirjoittaa `out/`-kansioon; Alkon lista `tyokalut/hinta/alko.tsv` haetaan selaimessa Alkon tuotehausta. Sen jälkeen `python3 tyokalut/hinta/rakenna_data.py <keruukansio>` kirjoittaa data-tiedostot ja päivittää skriptilistan `hinta.html`-sivulle. Savutesti: `node tyokalut/hinta/testi.cjs mix` (palvelin portissa 8650).
+
 ## Jouheva eteneminen (ei ylimääräisiä painalluksia)
 
 Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. Juontaja voi silti viedä peliä heti eteenpäin isolla napilla tai välilyönnillä, ja Biisivisassa ja Wiki-visassa P pysäyttää ajastimen puhumisen ajaksi.
@@ -177,7 +190,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 
 ## Kansiot
 
-- `index.html`, `biisivisa.html`, `wikivisa.html`, `ristinolla.html`, `megaruksi.html`, `labyrintti.html` – pelisivut (vain HTML-rakenne)
+- `index.html`, `biisivisa.html`, `wikivisa.html`, `ristinolla.html`, `megaruksi.html`, `labyrintti.html`, `hinta.html` – pelisivut (vain HTML-rakenne)
 - `js/`, `css/`, `data/` – pelien moduulit, tyylit ja data (ks. Tiedostorakenne)
 - `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät

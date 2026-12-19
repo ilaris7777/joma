@@ -6,7 +6,7 @@ const { chromium } = require('playwright');
 const ROOT = path.join(__dirname, '..');
 const RAJA = 50 * 1024;
 const TYYPIT = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.png': 'image/png', '.svg': 'image/svg+xml', '.ogg': 'audio/ogg' };
-const SIVUT = ['index.html', 'biisivisa.html?testi', 'wikivisa.html?testi', 'ristinolla.html?testi', 'megaruksi.html?testi', 'labyrintti.html?testi'];
+const SIVUT = ['index.html', 'biisivisa.html?testi', 'wikivisa.html?testi', 'ristinolla.html?testi', 'megaruksi.html?testi', 'labyrintti.html?testi', 'hinta.html?testi'];
 
 function koot(dir, out = []) {
   for (const f of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
