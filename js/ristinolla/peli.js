@@ -442,4 +442,10 @@ if (window.JomaNav) {
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit
+/* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä */
+if (window.JomaHiiri) {
+  JomaHiiri.on('#lobby .card.join', () => S.phase === 'lobby' ? '!pelaa' : null);
+  JomaHiiri.on('#bet .card.side', el => S.phase === 'bet' && S.betPair ? String(S.betPair[el.classList.contains('o') ? 1 : 0]) : null);
+  JomaHiiri.on('#boardWrap .c', el => { const k = +el.id.slice(1); return S.phase === 'play' && k >= 0 ? COLS[k % N] + (Math.floor(k / N) + 1) : null; });
+}
 })();

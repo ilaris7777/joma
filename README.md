@@ -8,6 +8,8 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 **Twitch, Kick ja YouTube:** jokaisen pelin alkuruudussa kirjoitetaan kanavan nimi (pikanapit ilaris, omaquu, nirmo, OfficialPappaPelaa). Sen alla on **Chat-tilit**-laatikko, jossa on kolme ruutua: Twitch, Kick ja YouTube. Peli seuraa kaikkia täytettyjä ruutuja yhtä aikaa; tyhjä ruutu = sieltä ei seurata. Oletuksena Twitch ja Kick = kanavan nimi ja YouTube tyhjä (OfficialPappaPelaalla valmiina `@OfficialPappaPelaa`). Muutokset muistetaan kanavakohtaisesti (`joma_tilit`), "Oletukset" palauttaa ne. Kanavan omistaja tunnistetaan juontajaksi kaikilla kolmella. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`, pikanappien lista `STREAMERS`).
 
+**Juontaja pelaa myös hiirellä (kaikki pelit):** juontaja voi klikata pelin vaihtoehtoja hiirellä, ja klikkaus lasketaan täsmälleen kuin juontaja olisi kirjoittanut saman chattiin. Juontaja on aina se kanava, jonka chattia luetaan, ja nimenä näkyy juontajan oma chatnimi (oletus Twitch-tili). Klikattavat: A–D-vaihtoehdot, aihe-/genre- ja kilpajuoksuäänestys (Biisivisa, Wiki-visa; Järjestä-kierroksessa neljä klikkausta järjestyksessä, uusi klikkaus poistaa), hinta- ja kategoriavaihtoehdot (Hinta oikein), reitin kirjain kartalla tai vastausohjeessa (Labyrintti), ilmoittautuminen, veikkaus ja laudan ruudut (Ristinolla, Megaruksi; Megaruksissa esine tai kyky repusta/kyvyistä ja sen jälkeen kohderuudut, Esc peruu) sekä Megaruksin äänestykset. Zoomikuvassa ei ole vaihtoehtoja: nimi kirjoitetaan chattiin. Klikattu vaihtoehto ei korostu ruudulla, ettei valinta paljastu chatille. Testi: `node tyokalut/yhteiset/hiiri_testi.cjs`.
+
 **YouTube-chat** luetaan YouTuben virallisella rajapinnalla (YouTube Data API v3, `liveChat/messages/stream`). YouTube-ruutuun käy `@kanava`, kanavan UC-tunnus tai livelähetyksen osoite. Peli etsii kanavan käynnissä olevan lähetyksen itse (ja odottaa, jos lähetys ei ole vielä alkanut). Tarvitaan kerran ilmainen API-avain:
 1. Avaa https://console.cloud.google.com/, luo projekti ja ota käyttöön **YouTube Data API v3** (APIs & Services → Library).
 2. APIs & Services → Credentials → Create credentials → **API key**. Rajaa avain mieluiten: Application restrictions → Websites → `https://ilaris7777.github.io/*` ja `http://localhost:*/*`, API restrictions → YouTube Data API v3.
@@ -194,6 +196,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
 - `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
+- `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
 - `baaripoyta.js` – kuvallinen baaripöytä, `!juotu`-kuittaukset ja pöytäkierros Ristinollaan, Megaruksiin ja Labyrinttiin (`JomaBaari`)

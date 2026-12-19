@@ -145,3 +145,9 @@ if (window.JomaNav) {
 }
 if (TEST && QS.get('kanava')) { $('channel').value = QS.get('kanava'); }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect };
+
+/* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama kirjain chattiin juontajan nimellä */
+if (window.JomaHiiri) {
+  JomaHiiri.on('#opts .opt[data-i]', el => 'abcd'[+el.dataset.i]);
+  JomaHiiri.on('#catVote .c[data-i]', el => 'abcd'[+el.dataset.i]);
+}
