@@ -27,12 +27,12 @@ const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
 
 const S = {
-  channel: '', phase: 'connect', round: -1, mode: 'mix', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
+  channel: '', phase: 'connect', round: -1, mode: '', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
   owe: new Map(), drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, item: null, hist: [], cv: new Map()
 };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
-try { const m = localStorage.getItem('joma_hinta_moodi'); if (m && (MODES[m] || CATS[m])) S.mode = m; } catch {}
+// Ilari 2026-12-19: tuotteita ei valita valmiiksi, juontaja valitsee itse joka pelin alussa (joma_hinta_moodi vain valikon yhteenvetoon).
 
 /* ---------- ääni ---------- */
 const VKEY = 'joma_aanenvoimakkuus';
@@ -193,7 +193,7 @@ function drawCats() {
 }
 $('cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; S.mode = b.dataset.k; try { localStorage.setItem('joma_hinta_moodi', S.mode); } catch {} drawCats(); };
 function toLobby() {
-  S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
+  S.phase = 'lobby'; S.mode = ''; show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen hinta-asiantuntijat</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }

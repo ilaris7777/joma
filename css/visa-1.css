@@ -283,3 +283,4 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #test input{width:100%}
 #test.min{width:auto}#test.min>:not(.tt){display:none}
 #test .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
+#startBtn.odottaa{opacity:.6;filter:saturate(.35)}

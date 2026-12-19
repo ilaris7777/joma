@@ -207,4 +207,4 @@ function drawEnd(sc, fromLoop) {
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();
 }
-function newGame() { stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); Beat.stop(); clearInterval(S.vIv); clearInterval(S.gIv); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; }
+function newGame() { stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); Beat.stop(); clearInterval(S.vIv); clearInterval(S.gIv); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }

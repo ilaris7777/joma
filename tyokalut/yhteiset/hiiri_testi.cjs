@@ -35,7 +35,7 @@ async function until(pg, expr, ms = 20000, step) {
 
   { // Hinta oikein: kategoriaäänestys ja hintavaihtoehto
     const pg = await page('hinta.html?testi&nopea=4&aika=30&viive=0');
-    await pg.evaluate(`document.getElementById('channel').value='${CH}'; HV.connect(); ${openChat}; HV.advance()`);
+    await pg.evaluate(`document.getElementById('channel').value='${CH}'; HV.connect(); ${openChat}; HV.S.mode='mix'; HV.advance()`);
     if (await until(pg, `HV.S.phase==='catvote'`, 6000)) { await pg.click('#catVote .c[data-i="1"]'); check('Hinta: kategoriaääni klikkaamalla', await pg.evaluate(`HV.S.cv.get('${CH}')===1`)); }
     check('Hinta: hintakysymys alkaa', await until(pg, `HV.S.phase==='play' && document.querySelector('#opts .opt')`, 20000));
     await pg.click('#opts .opt[data-i="2"]');
@@ -95,6 +95,7 @@ async function until(pg, expr, ms = 20000, step) {
     const pg = await page('wikivisa.html?testi');
     await pg.click('#testBtn'); await sleep(400);
     await pg.evaluate(`__wv.S.channel='${CH}'; ${openChat}; __wv.$('delay').value='0'`);
+    await pg.click('#genres [data-g="Sekalainen"]'); // juontaja valitsee aiheen itse (ei valmiiksi valittua)
     await pg.click('#startBtn');
     const got = await until(pg, `['read','vote'].includes(__wv.S.phase) && __wv.S.q && __wv.S.q.kind==='abc' && document.querySelectorAll('#opts .opt').length===4`, 40000,
       () => pg.evaluate(`(__wv.S.phase==='read'||__wv.S.phase==='vote') && __wv.S.q && __wv.S.q.kind!=='abc' && __wv.A.fn ? __wv.A.fn() : 0`));
