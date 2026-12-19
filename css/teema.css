@@ -192,3 +192,19 @@ html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .p
 .card.help td:first-child{width:1%;white-space:nowrap;padding-right:16px!important}
 :is(.card.help code.cmd,.chathelp code){display:inline-block;font:800 15px/1.25 var(--font);color:#05080f;background:var(--t-acc,var(--cy));padding:3px 10px;border-radius:7px 3px;corner-shape:bevel;white-space:nowrap;box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .card.help td code:not(.cmd){font:700 .92em var(--font);color:var(--t-acc,var(--cy));background:rgba(255,255,255,.06);padding:1px 6px;border-radius:5px}
+/* ---------- Nimilaput, merkit ja pillerit teemaan (Ilari 2026-12-19: "laita myös nämä seuraamaan teemaa ... käy kaikki läpi") ----------
+   Pyöreät pillerit -> viistetyt laput kuten napeissa. Nimet pitävät kirjainkoon, pienet merkit ovat isoilla kirjaimilla. */
+html :is(.chip,.pchip,.chips li,.types span,.rpath span,.honor span,.plr,.ypins i em,#voters span){border-radius:8px 3px!important;corner-shape:bevel;font-family:var(--fd)!important;font-weight:700;letter-spacing:.02em;font-style:normal}
+html :is(.chip,.pchip){font-size:clamp(14px,1.1vw,18px);line-height:1.2;padding:6px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
+html .chip.host{background:rgba(var(--acc,80,238,220),.16);box-shadow:inset 3px 0 0 var(--cy),inset 0 1px 0 rgba(255,255,255,.1)}
+html :is(.chip,.pchip) :is(small,.ct){font-family:var(--font);font-weight:600;letter-spacing:0;text-transform:none}
+html :is(#intro .sab,#flash,#sabo,#toast div,#toast,#pimg .src,#nextIn,#catVote .c em,.pcard .tag,.last,#cover .chead .kick,#zoomTag,#catNow,.pub-rank,.pub-tour,.seat .x2,.opt.far::after,#jdChip,.jomaTilit .hd button,#picks>*){border-radius:7px 2px!important;corner-shape:bevel}
+html :is(#flash,#sabo,#toast div,#nextIn,#zoomTag,#catNow,.pcard .tag,.last,.pub-tour,#intro .sab,#jdChip){font-family:var(--fd)!important;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-style:normal}
+html #voters span{font-size:14px;padding:4px 11px;font-weight:600}
+html #voters .hostv{background:var(--cy);color:#04121a;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+/* Juomapöydän nimikyltit: pitkä nimi ei levitä kylttiä naapurin päälle (kutistuu/katkeaa ellipsiin) */
+html .jb-seat{grid-template-columns:minmax(0,1fr)}
+html jb-plate{min-width:0;max-width:100%;border-radius:10px 3px!important;corner-shape:bevel}
+html jb-plate>*{max-width:100%;min-width:0}
+/* Pelaajan nimi sivupaneelissa (Ristinolla/Megaruksi) ja turnauskortit: ei katkaista sanan keskeltä, JomaSovita pienentää */
+html :is(.side .nm,.pcard .nm){word-break:normal;overflow-wrap:normal;max-width:100%;overflow:hidden}
