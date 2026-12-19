@@ -356,7 +356,7 @@ function reveal() {
   record(rows); S.drinkers = D;
   const f = R[0], a = $('answer');
   a.innerHTML = `<div class="k">${esc(CATS[it.cat][0])} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
-    (f ? `<div class="f">👑 Nopein: <b>${esc(f.name)}</b> ${fi(f.t)} s · +${f.pts} pistettä</div><div class="n">Oikein ${R.length} / ${S.guess.size}${R.length > 1 ? ' · ' + R.slice(1, 6).map(r => `${esc(r.name)} +${r.pts}`).join(' · ') + (R.length > 6 ? ' …' : '') : ''}</div>`
+    (f ? `<div class="f"><img src="kuvat/zoomikuva/nopein.webp" alt="" class="fico">Nopein: <b>${esc(f.name)}</b> ${fi(f.t)} s · +${f.pts} pistettä</div><div class="n">Oikein ${R.length} / ${S.guess.size}${R.length > 1 ? ' · ' + R.slice(1, 6).map(r => `${esc(r.name)} +${r.pts}`).join(' · ') + (R.length > 6 ? ' …' : '') : ''}</div>`
        : `<div class="f">${S.guess.size ? 'Kukaan ei arvannut oikein!' : 'Kukaan ei arvannut.'}</div>`) +
     `<div class="cr">Kuva: Wikimedia Commons · ${esc(it.file.replace(/\.[a-z]+$/i, ''))}</div>`;
   a.classList.remove('hidden');
@@ -429,9 +429,9 @@ function toEnd() {
   const P = [...S.players.values()], N = S.plan.length, top = (f, min = 1) => P.filter(p => f(p) >= min).sort((a, b) => f(b) - f(a))[0];
   const best = top(p => p.pts), drunk = top(p => p.drinks), sharp = top(p => p.ok, 2);
   $('endTitle').textContent = best ? `${best.name} voitti!` : 'Tulostaulu';
-  const aw = [['🏆', 'Voittaja', best?.name, best && `${best.pts} pistettä · ${best.ok}/${N} oikein`], ['👁️', 'Nopein silmä', S.quick.name, S.quick.name && `${fi(S.quick.t)} s · ${S.quick.item}`], ['⚡', 'Nopein party drinker', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['🍺', 'Eniten juonut', drunk?.name, drunk && `${drunk.drinks} juomaa`], ['🎯', 'Eniten oikein', sharp?.name, sharp && `${sharp.ok}/${N} kuvaa`]]
+  const aw = [['kuvat/zoomikuva/pokaali.webp', 'Voittaja', best?.name, best && `${best.pts} pistettä · ${best.ok}/${N} oikein`], ['kuvat/zoomikuva/nopein.webp', 'Nopein silmä', S.quick.name, S.quick.name && `${fi(S.quick.t)} s · ${S.quick.item}`], ['⚡', 'Nopein party drinker', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['🍺', 'Eniten juonut', drunk?.name, drunk && `${drunk.drinks} juomaa`], ['kuvat/zoomikuva/oikein.webp', 'Eniten oikein', sharp?.name, sharp && `${sharp.ok}/${N} kuvaa`]]
     .filter(a => a[2]).slice(0, 4);
-  $('awards').innerHTML = aw.length ? aw.map((a, i) => `<div class="card award" style="animation-delay:${i * .15}s"><div class="ic">${a[0]}</div><h3>${a[1]}</h3><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div>`).join('') : '<div class="card award" style="grid-column:1/-1"><b>Kukaan ei arvannut tällä kertaa</b></div>';
+  $('awards').innerHTML = aw.length ? aw.map((a, i) => `<div class="card award" style="animation-delay:${i * .15}s"><div class="ic">${a[0].startsWith('kuvat/') ? `<img src="${a[0]}" alt="">` : a[0]}</div><h3>${a[1]}</h3><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div>`).join('') : '<div class="card award" style="grid-column:1/-1"><b>Kukaan ei arvannut tällä kertaa</b></div>';
   const rank = P.filter(p => p.tried).sort((a, b) => b.pts - a.pts || b.ok - a.ok || a.best - b.best).slice(0, 12);
   const c = db()[chKey()] || {}, list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
   const all = Object.entries(c.games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
