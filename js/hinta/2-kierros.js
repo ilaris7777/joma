@@ -40,6 +40,7 @@ function mixCat() { const ks = catKeys(), last = S.hist.length ? S.hist[S.hist.l
 function startGame() {
   clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity };
   if (!catKeys().length) return toast('Tuotedataa ei löytynyt (data/hinta).', 6000);
+  if (S.mode === 'chat') return startCatVote();
   nextRound();
 }
 function nextRound() {
@@ -47,7 +48,7 @@ function nextRound() {
   if (S.round >= ROUNDS) return toEnd();
   $('roundTag').textContent = `Tuote ${S.round + 1}/${ROUNDS}`;
   show('play'); nextBtn(null); clearProduct();
-  if (S.mode === 'chat') return startCatVote();
+  if (S.mode === 'chat') { const k = S.plan?.[S.round]; return loadItem(k && k !== 'mix' && DATA[k]?.length ? k : mixCat()); }
   loadItem(CATS[S.mode] && DATA[S.mode]?.length ? S.mode : mixCat());
 }
 function clearProduct() {
@@ -56,29 +57,49 @@ function clearProduct() {
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('fast').innerHTML = ''; $('verdict').classList.add('hidden'); $('hostPick').classList.add('hidden');
   $('ring').classList.add('off'); setRing(TIME); document.getElementById('bigPrice')?.remove();
 }
-/* chat äänestää kategorian: neljä vaihtoehtoa A–D, 12 s + striimin viive */
-const CV_TIME = 12;
+/* chat äänestää kategoriat kerran alussa: jokainen äänestää omaa suosikkiaan (myös Sekoitus),
+   ja 10 tuotetta jaetaan äänten suhteessa (10 % äänistä = 1 tuote, jäljelle jäävät paikat suurimmille
+   jakojäännöksille, tasatilanteessa arvotaan). 20 s + striimin viive. */
+const CV_TIME = 20;
+const cvOpts = () => [...catKeys(), 'mix'];
+const CV_SHORT = { alko: 'Alko', ruoka: 'Ruoka', elektro: 'Elektro', ikea: 'IKEA', steam: 'Pelit', tori: 'Tori', mix: 'Sekoitus' };
+const cvInfo = k => k === 'mix' ? MODES.mix : CATS[k];
+const CV_WORDS = { alko: 'alko', ruoka: 'ruoka ruokakauppa ruokaa s-kaupat skaupat kauppa', elektro: 'elektro elektroniikka verkkokauppa vk', ikea: 'ikea huonekalut huonekalu', steam: 'steam pelit peli', tori: 'tori tori.fi käytetyt kirppis', mix: 'sekoitus mix random randomizer kaikki' };
+function parseCat(raw) { // numero 1–7 tai kategorian nimi
+  const t = raw.trim().toLowerCase().replace(/^!/, ''), o = cvOpts();
+  const m = /^([1-9])\b/.exec(t); if (m) return +m[1] <= o.length ? +m[1] - 1 : -1;
+  const w = t.split(/\s+/)[0]; return o.findIndex(k => (CV_WORDS[k] || k).split(' ').includes(w));
+}
+function allocate(votes, n = ROUNDS) { // suurimman jakojäännöksen menetelmä
+  const tot = votes.reduce((a, b) => a + b, 0), o = cvOpts();
+  if (!tot) return o.map(k => k === 'mix' ? n : 0);
+  const q = votes.map(v => v * n / tot), c = q.map(Math.floor); let left = n - c.reduce((a, b) => a + b, 0);
+  const order = shuffle(o.map((k, i) => i).filter(i => votes[i] > 0)).sort((x, y) => (q[y] - c[y]) - (q[x] - c[x]));
+  for (const i of order) { if (left <= 0) break; c[i]++; left--; }
+  return c;
+}
 function startCatVote() {
-  const ks = shuffle(catKeys().slice()).slice(0, 4); S.cvOpts = ks; S.cv = new Map(); S.phase = 'catvote';
-  const nb = numBase();
-  $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · Chat äänestää`; $('question').textContent = 'Mistä seuraava tuote?'; $('rule').innerHTML = 'Äänestä kategoriaa kirjaimella <b>a–d</b>. Eniten ääniä saanut voittaa.';
-  $('keys').innerHTML = ks.map((k, i) => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
-  $('fmtNote').textContent = 'Ääni kategorialle. Tasapelissä arvotaan.';
+  S.cvOpts = cvOpts(); S.cv = new Map(); S.phase = 'catvote'; S.plan = null;
+  $('roundTag').textContent = 'Kategoriaäänestys'; show('play'); nextBtn(null); clearProduct();
+  $('kick').textContent = 'Chat äänestää · 10 tuotetta'; $('question').textContent = 'Mistä tuotteet tulevat?';
+  $('rule').innerHTML = `Äänestä numerolla <b>1–${S.cvOpts.length}</b> tai nimellä (esim. <b>alko</b>, <b>ikea</b>, <b>sekoitus</b>). 10 % äänistä = 1 tuote.`;
+  $('keys').innerHTML = S.cvOpts.map((k, i) => `<div class="o${i % 4}">${i + 1}<small>${CV_SHORT[k] || esc(cvInfo(k).n)}</small></div>`).join('');
+  $('fmtNote').textContent = 'Yksi ääni per katsoja, viimeisin jää voimaan. Kymmenen tuotetta jaetaan äänten suhteessa.';
   const el = $('catVote'); el.classList.remove('hidden'); drawCatVote();
   S.t0 = performance.now(); $('ring').classList.remove('off'); sfx.intro();
   const loop = () => { if (S.phase !== 'catvote') return; const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) { S.phase = 'catgrace'; $('ring').classList.add('off'); const d = streamDelay(); el.querySelector('p').textContent = d ? 'Viimeiset äänet…' : ''; return later(endCatVote, d * 1000); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
-function drawCatVote() {
-  const n = [0, 0, 0, 0]; S.cv.forEach(p => { if (p < (S.cvOpts || []).length) n[p]++; });
-  $('catVote').innerHTML = `<h2>Chat valitsee kategorian</h2><div class="row">${(S.cvOpts || []).map((k, i) => `<div class="c" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><div class="e">${ico(k)}</div><b>${esc(CATS[k].n)}</b><i>${n[i]}</i></div>`).join('')}</div><p>${S.cv.size} ääntä</p>`;
+function cvVotes() { const n = S.cvOpts.map(() => 0); S.cv.forEach(p => { if (p < n.length) n[p]++; }); return n; }
+function drawCatVote(alloc) {
+  const n = cvVotes(), tot = S.cv.size, a = alloc || allocate(n);
+  $('catVote').innerHTML = `<h2>Chat äänestää kategoriat</h2><div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u><em>${tot || alloc ? `${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}` : '&nbsp;'}</em></div>`).join('')}</div><p>${tot} ääntä</p>`;
 }
 function endCatVote() {
-  const n = [0, 0, 0, 0]; S.cv.forEach(p => { if (p < S.cvOpts.length) n[p]++; });
-  const mx = Math.max(...n), best = S.cvOpts.map((k, i) => i).filter(i => n[i] === mx && i < S.cvOpts.length), w = pick(best);
-  drawCatVote(); $('catVote').querySelectorAll('.c').forEach(c => c.classList.add(+c.dataset.i === w ? 'win' : 'lose')); sfx.cash();
-  $('catVote').querySelector('p').textContent = mx ? `Voittaja: ${CATS[S.cvOpts[w]].n}` : 'Ei ääniä, arvottiin';
-  S.phase = 'loading'; later(() => { $('catVote').classList.add('hidden'); loadItem(S.cvOpts[w]); }, 1800);
+  const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
+  drawCatVote(a); sfx.cash();
+  $('catVote').querySelector('p').textContent = S.cv.size ? S.cvOpts.map((k, i) => a[i] ? `${cvInfo(k).n} ${a[i]}` : '').filter(Boolean).join(' · ') : 'Ei ääniä, kaikki tuotteet sekoituksesta';
+  S.phase = 'loading'; later(() => { $('catVote').classList.add('hidden'); nextRound(); }, 4500);
 }
 const imgUrl = (cat, u) => u && u[0] === '~' ? (globalThis.HINTA_IMG?.[cat] || '') + u.slice(1) : u;
 function loadItem(cat, tries = 0) {

@@ -21,7 +21,7 @@ const CATS = {
   steam: { n: 'Steam-pelit', e: '🎮', d: 'Pelien normaalihinnat ilman alennuksia', src: 'Steam', dark: true },
   tori: { n: 'Tori.fi', e: '📦', d: 'Käytettyjä ja kummallisia myynti-ilmoituksia', src: 'Tori.fi' }
 };
-const MODES = { mix: { n: 'Sekoitus', e: '🎲', d: 'Joka tuote eri kategoriasta, kaikkea mahdollista' }, chat: { n: 'Chat äänestää', e: '🗳️', d: 'Chat valitsee kategorian ennen jokaista tuotetta' } };
+const MODES = { mix: { n: 'Sekoitus', e: '🎲', d: 'Joka tuote eri kategoriasta, kaikkea mahdollista' }, chat: { n: 'Chat äänestää', e: '🗳️', d: 'Chat äänestää alussa, 10 tuotetta jaetaan äänten mukaan' } };
 const DATA = globalThis.HINTA || {};
 const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt="" draggable="false">`;
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
@@ -162,7 +162,7 @@ function onChat(user, name, text, uid) {
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
   if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user); }
-  if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseAnswer(raw); if (p < 0) return JNO('ei kategoriaääni A–D'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + LET[p]); }
+  if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
   const p = parseAnswer(raw); if (p < 0) return JNO('ei hinta-arvaus A–D');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'hinta ' + LET[p]);
