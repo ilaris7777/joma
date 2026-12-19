@@ -505,9 +505,9 @@ window.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPrev
 
 /* ---------- äänet ---------- */
 let ac;
-/* Valikkonappi ja pelin vaihto (Ilari 2026-12-18): sama kanava yhdistyy itsestään, joten juomat ja !juoma-valinnat jatkuvat. */
+/* Valikkonappi ja pelin vaihto: viimeksi käytetty kanava valmiiksi kenttään, mutta juontaja yhdistää ja valitsee itse (Ilari 2026-12-19: peli ei hyppää valintojen yli). */
 if (window.JomaNav) {
   JomaNav.busy = () => !['setup', 'end', 'loop', 'mentions'].includes(S.phase) && $('setup').classList.contains('hidden') && $('connect').classList.contains('hidden');
   const k = (new URLSearchParams(location.search).get('kanava') || (JomaNav.test ? '' : JomaNav.channel())).toLowerCase();
-  if (k && !$('channel').value) { $('channel').value = k; connect(); }
+  if (k && !$('channel').value) $('channel').value = k;
 }
