@@ -4,9 +4,15 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 ## Alkuvalikko
 
-`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti (näppäimet 1–4). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla, Labyrintti tai Zoomikuva (näppäimet 1–5). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
-**Twitch ja Kick:** jokaisen pelin alkuruudussa valitaan chat: Twitch, Kick tai Molemmat (sama kanavanimi molemmissa, pikanapit ilaris, omaquu ja nirmo toimivat kaikilla). Valinta muistetaan (`joma_alusta`). Myös kick.com-osoitteen voi liittää kenttään. Kickissä kanavan omistaja tunnistetaan juontajaksi kuten Twitchissä. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`).
+**Twitch, Kick ja YouTube:** jokaisen pelin alkuruudussa kirjoitetaan kanavan nimi (pikanapit ilaris, omaquu, nirmo, OfficialPappaPelaa). Sen alla on **Chat-tilit**-laatikko, jossa on kolme ruutua: Twitch, Kick ja YouTube. Peli seuraa kaikkia täytettyjä ruutuja yhtä aikaa; tyhjä ruutu = sieltä ei seurata. Oletuksena Twitch ja Kick = kanavan nimi ja YouTube tyhjä (OfficialPappaPelaalla valmiina `@OfficialPappaPelaa`). Muutokset muistetaan kanavakohtaisesti (`joma_tilit`), "Oletukset" palauttaa ne. Kanavan omistaja tunnistetaan juontajaksi kaikilla kolmella. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`, pikanappien lista `STREAMERS`).
+
+**YouTube-chat** luetaan YouTuben virallisella rajapinnalla (YouTube Data API v3, `liveChat/messages/stream`). YouTube-ruutuun käy `@kanava`, kanavan UC-tunnus tai livelähetyksen osoite. Peli etsii kanavan käynnissä olevan lähetyksen itse (ja odottaa, jos lähetys ei ole vielä alkanut). Tarvitaan kerran ilmainen API-avain:
+1. Avaa https://console.cloud.google.com/, luo projekti ja ota käyttöön **YouTube Data API v3** (APIs & Services → Library).
+2. APIs & Services → Credentials → Create credentials → **API key**. Rajaa avain mieluiten: Application restrictions → Websites → `https://ilaris7777.github.io/*` ja `http://localhost:*/*`, API restrictions → YouTube Data API v3.
+3. Liitä avain pelin Chat-tilit-laatikon API-avain-ruutuun (näkyy, kun YouTube-ruutu on täytetty). Avain tallentuu selaimeen (`joma_yt_avain`).
+Kiintiö: oletuksena 10 000 yksikköä / vrk, chatin luku vie noin 1 800 / tunti, eli noin 5 tuntia striimiä päivässä.
 
 Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on kansiossa `js/yhteiset/` (ks. Tiedostorakenne).
 
@@ -16,6 +22,8 @@ Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet
 
 - 1 928 biisiä: 100 jokaisessa 16 genressä sekä Suomi-kategoria (540 suomalaista). Lisäksi Sekoitus ja Chat äänestää.
 - Aina neljä vaihtoehtoa. Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa). Vaihtoehtojen rakenne ei paljasta oikeaa: joskus kaikki neljä ovat samalta artistilta, joskus kaksi harhautusta on samalta vieraalta artistilta tai jakaa saman nimen, ja oikea on yhtä usein missä tahansa roolissa (`tyokalut/harhautus4.js`).
+- **Vastaa jo biisin soidessa:** vaihtoehdot tulevat näkyviin yksi kerrallaan 5 s kuuntelun jälkeen (2,5 s välein). Oikeasta vastauksesta 100 p + nopeusbonus enintään 200 p, joka hupenee 45 sekunnissa (striimin viive vähennetään). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika on viimeinen tilaisuus.
+- **Arvataan: Biisi / Vain esittäjä** (aloitusruudulla, muistetaan): esittäjämoodissa vaihtoehdot ovat neljä esittäjää. Jokaiselle 1 027 esittäjälle on käsin kirjoitetut ovelat harhautukset (`data/esittajat.js`, lähde `tyokalut/esittajat/all.txt`; samalta kuulostavat, saman skenen aikalaiset, sooloura/yhtye, `~` = nimeltään sekoittuva). Valinta: `js/biisivisa/6-esittaja.js`. Sekoittuvia nimipareja tulee myös pelkistä harhautuksista, joten pari ei paljasta oikeaa.
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo). Testitilaa ei näytetä pelissä; automaattitestit avaavat sen piilotetulla osoiteparametrilla `?testi` (esim. `biisivisa.html?testi`).
 
@@ -122,6 +130,20 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttageneraattorit, puhdas logiikka ilman DOMia), `1-tila-ja-kierros.js`, `2-piirto.js` ja `3-tulos-ja-juomat.js`; tyylit `css/labyrintti.css`. Muokkaa tiedostoja suoraan, koontivaihetta ei ole. `node tyokalut/labyrintti/gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa generoidussa kierroksessa on täsmälleen yksi oikea vaihtoehto.
 
+## Zoomikuva
+
+`zoomikuva.html` (https://ilaris7777.github.io/joma/zoomikuva.html). Kuva alkaa todella läheltä ja loitontuu tasaisesti, kunnes koko kuva näkyy. Chat kirjoittaa kohteen nimen suomeksi (ei A–D-vaihtoehtoja).
+
+- **Sarja:** 5, 10 (oletus), 15 tai 20 kuvaa, aikaa 20–90 s kuvaa kohden (oletus 40 s) ja striimin viive. Aihe: Sekoitus tai yksi aihe (eläimet, ruoka ja juoma, esineet, kulkuneuvot, nähtävyydet, Suomi, kasvit ja sienet, liput, logot, julkkikset). Sama kuva ei toistu, ennen kuin suurin osa on nähty (`zoomikuva_nahdyt`).
+- **Pisteet:** vain oikein arvanneet saavat pisteitä nopeuden mukaan, heti alussa 1000 ja lopussa 100 (striimin viive vähennetään ajasta). Kun ensimmäinen arvaa oikein, aikaa on jäljellä enintään 10 s. Väärän arvauksen jälkeen 2 s tauko. Vihjeet: puolivälissä kirjainten määrä, 72 %:n kohdalla alkukirjaimet.
+- **Kuvan jälkeen:** oikea vastaus, nopein arvaaja ja pisteet näkyvät kuvan päällä. Arvanneet mutta väärin vastanneet juovat (juomapöytä, `!juotu`), sitten 5 s:n laskuri seuraavaan kuvaan. Jos kukaan ei juo, laskuri alkaa heti.
+- **Loppu:** tulostaulu (pisteet, oikein x/N, nopein arvaus), erityismaininnat ja kaikkien aikojen listat.
+- **Vastaussäännöt** (`js/zoomikuva/1-tunnistus.js`): isot kirjaimet, välilyönnit, väliviivat ja ääkköset eivät merkitse (`eiffeltorni`, `eiffel torni`). Kirjoitusvirheitä sallitaan nimen pituuden mukaan: 1–4 kirjainta 0, 5–7 kirjainta 1, 8–12 kirjainta 2, pidemmissä 3 (`eifeltorni` käy). Pelkkä osa ei käy (`torni`), eikä toisen kohteen nimi tai sitä lähempänä oleva arvaus (`merikotka` ei käy maakotkaksi). Julkkiksista riittää sukunimi, lipuista maan nimi tai "X:n lippu".
+- **Kuvat:** Wikidatan pääkuvat (P18) Wikimedia Commonsista, haetaan pelin aikana `Special:FilePath`-osoitteella. Jos kuva ei lataudu 12 s:ssa, tilalle vaihtuu toinen saman aiheen kuva. Kohdelista on `tyokalut/zoomikuva/kohteet.txt` (`aihe|vastaus;muut nimet|tiedosto|leveys|korkeus`); muokkauksen jälkeen `python3 tyokalut/zoomikuva/kohteet.py` kirjoittaa `data/zoomikuva/kohteet.js`:n.
+- **Testit:** `node tyokalut/zoomikuva/match_test.cjs` (vastaussäännöt) ja `node tyokalut/zoomikuva/smoke.cjs` (3 kuvan sarja nopeutettuna). Testiparametrit: `?testi&nopea=4&kohde=Eiffel-torni,kissa`.
+
+Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu) ja `2-peli.js`, tyylit `css/zoomikuva.css`.
+
 ## Hinta oikein
 
 `hinta.html` (https://ilaris7777.github.io/joma/hinta.html). Kymmenen oikeaa tuotetta kuvineen. Kuva ja nimi näkyvät heti, ja speksejä paljastuu tasaisesti arvausajan kuluessa (oletus 20 s, säädettävä 15–60 s). Chat valitsee neljästä hinnasta A–D. Lopuksi tulostaulu näyttää voittajan nimimerkillä.
@@ -168,7 +190,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 
 **Yhteiset kaikille peleille** (`js/yhteiset/`)
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
-- `chat.js` – Twitch- ja Kick-chat, chat-loki ja viestien siivous (`JomaChat`)
+- `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
@@ -189,6 +211,8 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 **Testit:** `node tyokalut/lataustesti.cjs` avaa kaikki pelit ja kertoo JS-virheet, puuttuvat tiedostot ja yli 50 kt:n koodimoduulit (ei tarvitse palvelinta). Muut selaintestit (`tyokalut/yhteiset/*.cjs`, `tyokalut/wikivisa/*_test.cjs`, `smoke2.cjs`) odottavat palvelinta `python3 -m http.server 8650` repojuuressa. `tyokalut/lataa.cjs` lataa sivun skriptit Nodeen (käyttävät `test_q.cjs` ja `harhautus_testi.cjs`).
 
 ## Kansiot
+
+- `index.html`, `biisivisa.html`, `wikivisa.html`, `ristinolla.html`, `megaruksi.html`, `labyrintti.html`, `zoomikuva.html` – pelisivut (vain HTML-rakenne)
 
 - `index.html`, `biisivisa.html`, `wikivisa.html`, `ristinolla.html`, `megaruksi.html`, `labyrintti.html`, `hinta.html` – pelisivut (vain HTML-rakenne)
 - `js/`, `css/`, `data/` – pelien moduulit, tyylit ja data (ks. Tiedostorakenne)

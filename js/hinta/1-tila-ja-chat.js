@@ -2,7 +2,7 @@
 /* Hinta oikein: 1-tila-ja-chat.js (pelin osat ladataan järjestyksessä: data/hinta/*.js, 1, 2, 3). Pohja: Labyrintti. */
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const GAME_ID = 'hinta', ROUNDS = 10, BREAKS = [4, 9]; let TIME = 20; // 10 tuotetta, juomatauot 5. ja 10. tuotteen jälkeen
 const NEXT_IN = 5; // sekuntia ennen seuraavaa tuotetta
 const QS = new URLSearchParams(location.search), TEST = QS.has('testi'), SP = TEST ? +(QS.get('nopea') || 1) : 1;

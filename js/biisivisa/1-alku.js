@@ -1,6 +1,6 @@
 /* Biisivisa: 1-alku.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 const SONGS = globalThis.BIISIT;
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const ORDER = ['Pop', 'Rock', 'Hip hop', 'R&B', 'EDM', 'Metal', 'Heavy', '2000-luvun hitit', 'Hardstyle', 'Hardcore', 'Dubstep', "90's dance", 'Suomalainen iskelmä', 'Suomirock 80–90', 'Synthwave', "80's disco", 'Suomi'];
 const GENRES = [...new Set(SONGS.map(s => s.g).concat(SONGS.some(s => s.fi) ? ['Suomi'] : []))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
 const MIX = 'Sekoitus', CHATVOTE = 'Chat äänestää';
@@ -14,7 +14,14 @@ const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170
 let curTheme = '';
 function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
-let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
+let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
+// NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa. Ensimmäinen vaihtoehto näkyy OPEN_AT s kuuntelun jälkeen,
+// sitten yksi joka OPEN_STEP s. Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
+const OPEN_AT = 5, OPEN_STEP = 2.5, SPEED_MAX = 200, SPEED_S = 45;
+let MODE = (() => { try { return localStorage.getItem('joma_bv_moodi') === 'esittaja' ? 'esittaja' : 'biisi'; } catch { return 'biisi'; } })();
+const isArt = () => MODE === 'esittaja';
+const VOTING = ['listen', 'fade', 'vote', 'grace'];
+const canVote = () => VOTING.includes(S.phase) && (S.shown || 0) > 0; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
 const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; // tietäjät-lista on pelikohtainen
 // baarin asetukset (tallentuvat selaimeen)
 const PREF_KEY = 'biisivisa_asetukset';
@@ -54,6 +61,9 @@ setTimeout(() => ALLG().forEach((g, k) => setTimeout(() => preload(img(g)), k * 
 $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.genre = b.dataset.g; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
+function drawMode() { document.querySelectorAll('#modePick button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE)); }
+document.querySelectorAll('#modePick button').forEach(b => b.addEventListener('click', () => { MODE = b.dataset.m; try { localStorage.setItem('joma_bv_moodi', MODE); } catch {} drawMode(); }));
+drawMode();
 function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${PREFS.bar ? '' : ' · ei baaria'}`; }
 ['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
@@ -94,9 +104,10 @@ function onChat(user, name, text, uid) {
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
   if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('genreäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt genreä'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('genreääni ' + m[1]); }
-  if (S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'fade', 'countdown'].includes(S.phase) ? ': vaihtoehdot eivät ole vielä näkyvissä' : ''));
+  if (!canVote()) return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'countdown', 'intro'].includes(S.phase) ? ': vaihtoehdot eivät ole vielä näkyvissä' : ''));
   const m = t.match(/^!?([abcd1234])(?![\w])/); if (!m) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
   const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i >= (S.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole');
+  if (i >= S.shown) return JNO('vaihtoehto ' + 'ABCD'[i] + ' ei ole vielä näkyvissä');
   S.votes.set(user, { name, i, t: (performance.now() - S.voteStart) / 1000, id: uid || user });
   drawVoters(); JOK('vastaus ' + 'ABCD'[i]);
 }
@@ -108,7 +119,7 @@ function bots(kind) {
   const NB = window.__botNames || BOTS, n = Math.min(+$('bots').value || 0, NB.length);
   shuffle(NB).slice(0, n).forEach(b => later(() => {
     if (kind === 'gvote') onChat('b_' + b, b, '!' + (1 + Math.floor(Math.random() * 3)));
-    else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle(S.opts.map((_, x) => x).filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); }
+    else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle(S.opts.map((_, x) => x).filter(x => x !== S.correct))[0]; if (i >= S.shown && S.phase === 'listen') return later(() => onChat('b_' + b, b, 'abcd'[i]), (OPEN_STEP * 4 + 1) * 1000); onChat('b_' + b, b, 'abcd'[i]); }
   }, 800 + Math.random() * (kind === 'gvote' ? 9000 : 16000)));
 }
 
@@ -147,6 +158,7 @@ setInterval(() => {
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
   if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP itsestään ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
+  while (S.shown < S.opts.length && S.listened >= OPEN_AT + S.shown * OPEN_STEP) showOpt(S.shown);
   if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);
 function skip() {

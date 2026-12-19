@@ -1,23 +1,47 @@
-/* Joma: chat Twitchistä, Kickistä tai molemmista (Ilari 2026-12-18). Sama kanavanimi molemmissa (ilaris, omaquu, nirmo).
+/* Joma: chat Twitchistä, Kickistä ja YouTubesta (Ilari 2026-12-18 / 2026-12-19).
+   Pääkanavan nimi (esim. ilaris) on pelin "kanava". Sen vieressä on kolme tilikenttää: Twitch, Kick, YouTube.
+   Tyhjä kenttä = sieltä ei seurata. Oletus: Twitch ja Kick = kanavan nimi, YouTube tyhjä. Muutokset muistetaan kanavakohtaisesti (joma_tilit).
    JomaChat.open(kanava, { chat(user, name, text, uid), status(teksti, ok), joined() }) → { close(), onclose }
    Kick: kanavan chatroom-id haetaan kick.com/api/v2/channels/<nimi>, viestit tulevat Pusherin kautta (julkinen, ei kirjautumista).
-   Jos Kick vaihtaa Pusher-avaimen, päivitä KICK_KEY (löytyy POST web.kick.com/api/v1/realtime/channels/<id>/chat/connection, provider pusher). */
+   Jos Kick vaihtaa Pusher-avaimen, päivitä KICK_KEY (löytyy POST web.kick.com/api/v1/realtime/channels/<id>/chat/connection, provider pusher).
+   YouTube: virallinen YouTube Data API v3 (liveChat/messages/stream). Tarvitsee API-avaimen (joma_yt_avain), ks. README. */
 (() => {
-  const PK = 'joma_alusta', KICK_KEY = '34bf7a0ff419a2a775b9', KICK_CLUSTER = 'us2';
+  const KICK_KEY = '34bf7a0ff419a2a775b9', KICK_CLUSTER = 'us2';
   const KICK_ROOMS = { ilaris: 25416821, omaquu: 605983, nirmo: 5760873 }; // varalla, jos kick.com-haku ei onnistu
-  const LABEL = { twitch: 'Twitch', kick: 'Kick', both: 'Twitch + Kick' };
-  const platform = () => { try { const p = localStorage.getItem(PK); return LABEL[p] ? p : 'twitch'; } catch { return 'twitch'; } };
+  const LABEL = { twitch: 'Twitch', kick: 'Kick', youtube: 'YouTube' }, PLATS = ['twitch', 'kick', 'youtube'];
+  // Pikanappien striimaajat (kaikki pelit). Näytetään tällä kirjoitusasulla, kanava itse on pienillä kirjaimilla.
+  const STREAMERS = ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa'];
+  const PRESET = { officialpappapelaa: { youtube: '@OfficialPappaPelaa' } }; // kanavakohtaiset oletustilit
+  const TK = 'joma_tilit', YK = 'joma_yt_avain', YT_KEY = ''; // YT_KEY: halutessa repoon (rajaa avain Googlessa sivuston osoitteeseen)
   const listeners = new Set();
-  const setPlatform = p => { if (!LABEL[p]) return; try { localStorage.setItem(PK, p); } catch {} listeners.forEach(f => { try { f(p); } catch {} }); };
-  function parse(v) {
-    v = String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)/, '');
-    let m = v.match(/^kick\.com\/([^/?#\s]+)/);
-    if (m) { if (platform() === 'twitch') setPlatform('kick'); v = m[1]; }
-    else if ((m = v.match(/^twitch\.tv\/([^/?#\s]+)/))) { if (platform() === 'kick') setPlatform('twitch'); v = m[1]; }
-    return v.replace(/^[#@]/, '').replace(/[^a-z0-9_-].*$/, '');
+  const ovAll = () => { try { const o = JSON.parse(localStorage.getItem(TK) || '{}'); return o && typeof o === 'object' ? o : {}; } catch { return {}; } };
+  const defaults = ch => ({ twitch: ch, kick: ch, youtube: '', ...(PRESET[ch] || {}) });
+  function accounts(ch) { // { twitch, kick, youtube }, tyhjä = ei seurata
+    ch = String(ch || '').toLowerCase(); const d = defaults(ch), o = ovAll()[ch] || {}, r = {};
+    for (const p of PLATS) r[p] = String(typeof o[p] === 'string' ? o[p] : d[p]).trim();
+    return r;
+  }
+  function setAccount(ch, p, v) {
+    ch = String(ch || '').toLowerCase(); if (!ch || !LABEL[p]) return;
+    const all = ovAll(), o = all[ch] || {}; v = String(v ?? '').trim();
+    if (v === defaults(ch)[p]) delete o[p]; else o[p] = v;
+    if (Object.keys(o).length) all[ch] = o; else delete all[ch];
+    try { localStorage.setItem(TK, JSON.stringify(all)); } catch {}
+    listeners.forEach(f => { try { f(ch); } catch {} });
+  }
+  function resetAccounts(ch) { const all = ovAll(); delete all[String(ch || '').toLowerCase()]; try { localStorage.setItem(TK, JSON.stringify(all)); } catch {} listeners.forEach(f => { try { f(ch); } catch {} }); }
+  const ytKey = () => { try { return (localStorage.getItem(YK) || '').trim() || YT_KEY; } catch { return YT_KEY; } };
+  const active = ch => { const a = accounts(ch); return PLATS.filter(p => a[p]); };
+  const labelOf = ch => active(ch).map(p => LABEL[p]).join(' + ') || 'Ei chattia';
+  const slug = v => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)/, '').replace(/^(?:twitch\.tv|kick\.com)\//, '').replace(/^[#@]/, '').replace(/[^a-z0-9_-].*$/, '');
+  function parse(v) { // kanavakenttä: nimi tai twitch.tv-, kick.com- tai youtube.com/@-osoite
+    const raw = String(v || '').trim();
+    const y = raw.match(/youtube\.com\/@([\w.-]+)/i);
+    if (y) { const n = y[1].toLowerCase().replace(/[^a-z0-9_-]/g, ''); if (n) setAccount(n, 'youtube', '@' + y[1]); return n; }
+    return slug(raw);
   }
 
-  function twitch(ch, h) {
+  function twitch(acct, ch, h) { // acct = Twitch-tili, ch = pelin kanava (juontajan viestit kirjataan sillä nimellä)
     let ws, retry, stop = false;
     const go = () => {
       ws = new WebSocket('wss://irc-ws.chat.twitch.tv:443');
@@ -29,7 +53,7 @@
         if (Date.now() - alive > 75000) { h.log?.('Twitch-yhteys ei vastannut 75 s, avataan uudelleen'); try { ws.close(); } catch {} return; }
         try { ws.send('PING :joma'); } catch {}
       }, 30000);
-      ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + ch.replace(/-/g, '_')); };
+      ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + acct.replace(/-/g, '_')); };
       ws.onmessage = e => e.data.split('\r\n').forEach(line => {
         if (!line) return;
         if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
@@ -38,7 +62,8 @@
         const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
         if (!m) return;
         const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
-        h.chat(m[2].toLowerCase(), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '',
+        const login = m[2].toLowerCase(), own = login === acct.replace(/-/g, '_') || /(?:^|,)broadcaster\//.test(tags.badges || '');
+        h.chat(own ? ch : login, (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '',
           { emotes: tags.emotes || '', reply: tags['reply-parent-user-login'] || '', badges: tags.badges || '' });
       });
       ws.onclose = () => { if (stop) return; h.lost('yhdistetään uudelleen…'); retry = setTimeout(go, 3000); };
@@ -59,11 +84,11 @@
     const c = KICK_ROOMS[ch] || +(localStorage.getItem(ck) || 0);
     return c ? { id: c, owner: '' } : undefined;
   }
-  function kick(ch, h) {
+  function kick(acct, ch, h) {
     let ws, retry, stop = false;
     const later = (f, ms) => { if (!stop) retry = setTimeout(f, ms); };
     const go = async () => {
-      const room = await kickRoom(ch);
+      const room = await kickRoom(acct);
       if (stop) return;
       if (room === null) { h.lost('kanavaa ei löydy Kickistä'); return later(go, 30000); }
       if (!room) { h.lost('kick.com ei vastaa, yritetään uudelleen…'); return later(go, 8000); }
@@ -86,7 +111,7 @@
         let d; try { d = typeof o.data === 'string' ? JSON.parse(o.data) : o.data; } catch { return; }
         if (!d || !d.sender || (d.type && d.type !== 'message' && d.type !== 'reply')) return;
         const s = d.sender, badges = s.identity?.badges || [];
-        const owner = badges.some(b => b.type === 'broadcaster') || (room.owner && String(s.id) === room.owner) || String(s.slug || '').toLowerCase() === ch;
+        const owner = badges.some(b => b.type === 'broadcaster') || (room.owner && String(s.id) === room.owner) || String(s.slug || '').toLowerCase() === acct;
         const content = String(d.content || ''), noEm = content.replace(/\[emote:\d+:[^\]]*\]/g, ' ').trim();
         const text = (noEm || content.replace(/\[emote:\d+:([^\]]*)\]/g, '$1')).trim(); // emojit/emotet pois vastauksen tieltä
         if (!text) return h.log?.('Kick: tyhjä viesti käyttäjältä ' + (s.username || s.slug || '?'));
@@ -97,6 +122,128 @@
     go();
     return () => { stop = true; clearTimeout(retry); if (ws) { ws.onclose = null; try { ws.close(); } catch {} } };
   }
+
+
+  /* YouTube-livechat (Ilari 2026-12-19). Tili voi olla @kahva, kanavan UC-tunnus tai livelähetyksen osoite / videotunnus.
+     Haku: kanava → uusimmat lataukset → käynnissä oleva lähetys → liveChatId. Viestit: liveChat/messages/stream (palvelin pitää
+     yhteyttä ~10 s, avataan heti uudelleen nextPageTokenilla). Kiintiö: 5 yksikköä / avaus → n. 1 800 / tunti, oletuskiintiö 10 000 / päivä. */
+  const YT_API = 'https://youtube.googleapis.com/youtube/v3/';
+  async function ytGet(path, key, signal) {
+    const r = await fetch(YT_API + path + (path.includes('?') ? '&' : '?') + 'key=' + encodeURIComponent(key), { signal });
+    let j = null; try { j = await r.json(); } catch {}
+    if (!r.ok) { const e = new Error(j?.error?.message || ('HTTP ' + r.status)); e.status = r.status; e.reason = j?.error?.errors?.[0]?.reason || ''; throw e; }
+    return j;
+  }
+  function ytVideoId(a) {
+    const m = String(a).match(/(?:youtu\.be\/|[?&]v=|\/live\/|\/shorts\/|\/embed\/)([\w-]{11})/) || String(a).match(/^([\w-]{11})$/);
+    return m && !/^UC[\w-]{22}$/.test(a) && !/^@/.test(a) ? m[1] : '';
+  }
+  async function ytChannelId(a, key, signal) {
+    const s = String(a).trim(), uc = s.match(/(UC[\w-]{22})/);
+    if (uc) return uc[1];
+    const handle = (s.match(/@([\w.-]+)/) || [, s.replace(/^https?:\/\/\S*\//, '')])[1];
+    const j = await ytGet('channels?part=id&forHandle=' + encodeURIComponent('@' + handle), key, signal);
+    return j?.items?.[0]?.id || null;
+  }
+  async function ytFindChat(a, key, signal) { // → { chat, video } | { none: syy }
+    let ids = [];
+    const vid = ytVideoId(a);
+    if (vid) ids = [vid];
+    else {
+      const cid = await ytChannelId(a, key, signal);
+      if (!cid) return { none: 'kanavaa ei löydy YouTubesta' };
+      const pl = await ytGet('playlistItems?part=contentDetails&maxResults=8&playlistId=UU' + cid.slice(2), key, signal).catch(() => null);
+      ids = (pl?.items || []).map(i => i.contentDetails?.videoId).filter(Boolean);
+      const hit = await ytPick(ids, key, signal);
+      if (hit) return hit;
+      const sr = await ytGet('search?part=id&type=video&eventType=live&maxResults=3&channelId=' + cid, key, signal).catch(() => null); // varalla
+      ids = (sr?.items || []).map(i => i.id?.videoId).filter(Boolean);
+    }
+    return await ytPick(ids, key, signal) || { none: 'kanavalla ei ole livelähetystä käynnissä' };
+  }
+  async function ytPick(ids, key, signal) {
+    if (!ids.length) return null;
+    const v = await ytGet('videos?part=liveStreamingDetails,snippet&id=' + ids.join(','), key, signal);
+    const it = (v?.items || []).find(i => i.liveStreamingDetails?.activeLiveChatId && !i.liveStreamingDetails?.actualEndTime);
+    return it ? { chat: it.liveStreamingDetails.activeLiveChatId, video: it.id, title: it.snippet?.title || '' } : null;
+  }
+  // Poimii JSON-oliot virrasta (JSON-taulukko, rivit tai SSE "data:" -rivit käyvät kaikki)
+  function jsonObjects() {
+    let buf = '', depth = 0, inS = false, esc = false, start = -1, i = 0;
+    return chunk => {
+      buf += chunk; const out = [];
+      for (; i < buf.length; i++) {
+        const c = buf[i];
+        if (inS) { if (esc) esc = false; else if (c === '\\') esc = true; else if (c === '"') inS = false; continue; }
+        if (c === '"') { if (depth) inS = true; continue; }
+        if (c === '{') { if (!depth++) start = i; }
+        else if (c === '}' && depth && !--depth) { try { out.push(JSON.parse(buf.slice(start, i + 1))); } catch {} buf = buf.slice(i + 1); i = -1; start = -1; }
+      }
+      if (!depth && buf.length > 4096) { buf = ''; i = 0; }
+      return out;
+    };
+  }
+  function youtube(acct, ch, h) {
+    let stop = false, retry, ctl = null, chatId = null, token = '', since = Date.now() - 4000, seen = new Set(), okNow = false, quiet = 0;
+    const lost = t => { okNow = false; h.lost(t); };
+    const later = (f, ms) => { clearTimeout(retry); if (!stop) retry = setTimeout(f, ms); };
+    const handle = o => {
+      if (o.offlineAt) { chatId = null; token = ''; lost('lähetys päättyi, odotetaan uutta…'); return 'end'; }
+      if (o.nextPageToken) token = o.nextPageToken;
+      for (const m of o.items || []) {
+        if (!m || seen.has(m.id)) continue; seen.add(m.id); if (seen.size > 5000) seen = new Set([...seen].slice(-2000));
+        const sn = m.snippet || {}, au = m.authorDetails || {};
+        if (Date.parse(sn.publishedAt || '') < since) continue; // vanhat viestit ennen yhdistämistä eivät ole vastauksia
+        const text = String(sn.textMessageDetails?.messageText ?? sn.superChatDetails?.userComment ?? sn.superStickerDetails?.userComment ?? sn.displayMessage ?? '').trim();
+        if (!text || !/^(textMessageEvent|superChatEvent|memberMilestoneChatEvent)$/.test(sn.type || 'textMessageEvent')) continue;
+        const name = String(au.displayName || '').replace(/^@/, '');
+        const own = !!au.isChatOwner;
+        const user = own ? ch : (name.toLowerCase().replace(/[^\p{L}\p{N}_.-]/gu, '') || 'yt' + String(au.channelId || '').slice(-6).toLowerCase());
+        h.chat(user, name || user, text.replace(/^(?::[\w-]+:\s*)+(?=\S)/, ''), own ? '' : 'y' + (au.channelId || ''), { youtube: 1, raw: text });
+      }
+    };
+    const find = async () => {
+      if (stop) return;
+      const key = ytKey();
+      if (!key) { lost('YouTube-API-avain puuttuu (kirjoita se Chat-tilit-laatikkoon)'); return later(find, 5000); }
+      try {
+        ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 15000);
+        const r = await ytFindChat(acct, key, ctl.signal); clearTimeout(t);
+        if (stop) return;
+        if (r.none) { lost(r.none + ', tarkistetaan 30 s välein'); return later(find, 30000); }
+        chatId = r.chat; token = ''; h.log?.('YouTube: lähetys ' + r.video + (r.title ? ' "' + r.title + '"' : ''));
+        pull();
+      } catch (e) { if (stop) return; lost(ytErr(e)); later(find, e.reason === 'quotaExceeded' || e.status === 403 ? 120000 : 10000); }
+    };
+    const ytErr = e => e.reason === 'quotaExceeded' ? 'YouTube-kiintiö loppui tältä päivältä' : /key/i.test(e.reason + e.message) ? 'YouTube-API-avain ei kelpaa' : 'YouTube: ' + (e.message || 'yhteysvirhe');
+    const pull = async () => { // yksi stream-avaus; palvelin sulkee sen n. 10 s päästä
+      if (stop || !chatId) return;
+      const key = ytKey(), q = 'liveChat/messages/stream?part=snippet&part=authorDetails&maxResults=500&liveChatId=' + encodeURIComponent(chatId) + (token ? '&pageToken=' + encodeURIComponent(token) : '') + '&key=' + encodeURIComponent(key);
+      ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 40000), t0 = Date.now();
+      let ended = false;
+      try {
+        const r = await fetch(YT_API + q, { signal: ctl.signal });
+        if (!r.ok) { let j = null; try { j = await r.json(); } catch {} const e = new Error(j?.error?.message || 'HTTP ' + r.status); e.status = r.status; e.reason = j?.error?.errors?.[0]?.reason || ''; throw e; }
+        quiet = 0; if (!okNow) { okNow = true; h.ok(); }
+        const feed = jsonObjects(), dec = new TextDecoder();
+        if (r.body?.getReader) { const rd = r.body.getReader(); for (;;) { const { value, done } = await rd.read(); if (done) break; for (const o of feed(dec.decode(value, { stream: true }))) if (handle(o) === 'end') ended = true; } }
+        else for (const o of feed(await r.text())) if (handle(o) === 'end') ended = true;
+        clearTimeout(t);
+        if (ended) return later(find, 30000);
+        later(pull, Date.now() - t0 < 1500 ? 2000 : 0); // jos palvelin sulki heti, ei pommiteta
+      } catch (e) {
+        clearTimeout(t); if (stop) return;
+        if (e.status === 403 || e.status === 404 || e.reason === 'liveChatEnded' || e.reason === 'liveChatNotFound') {
+          if (/ended|notfound|disabled/i.test(e.reason)) { chatId = null; lost('lähetyksen chat ei ole auki, etsitään uudelleen…'); return later(find, 20000); }
+          lost(ytErr(e)); return later(find, e.reason === 'quotaExceeded' ? 300000 : 30000);
+        }
+        quiet++; lost('yhdistetään uudelleen…'); later(pull, Math.min(30000, 2000 * quiet));
+      }
+    };
+    find();
+    return () => { stop = true; clearTimeout(retry); try { ctl?.abort(); } catch {} };
+  }
+
 
   /* Chat-loki ja diagnostiikka (Ilari 2026-12-18): jokainen saapunut viesti kirjataan, ja peli kertoo, mihin se käytettiin
      tai miksi sitä ei laskettu. Ei näy pelissä. Avaa: osoitteen perään ?debug, tai Ctrl+Shift+L, tai konsolissa JomaChat.debug().
@@ -129,7 +276,7 @@
     function msg(p, ch, user, name, text, uid, meta, g) {
       const host = String(user) === String(ch), t = clean(text, meta);
       let ph = ''; try { ph = String(g.phase?.() ?? '') } catch {}
-      const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
+      const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : p === 'youtube' ? 'Y' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
       if (t !== String(text)) e.raw = String(text).slice(0, 200);
       try {
         if (window.JomaDuel?.chat(ch, user, name, t, uid)) { if (!e.r.length) e.r.push('✓ !valitus-kaksintaistelu käsitteli viestin'); }
@@ -157,7 +304,7 @@
       if (!panel) return; const f = filt.toLowerCase();
       const rows = list.slice(-600).filter(e => !f || (e.u + ' ' + e.nm + ' ' + e.x + ' ' + (e.r || []).join(' ')).toLowerCase().includes(f)).reverse();
       panel.querySelector('.rows').innerHTML = rows.map(e => e.s ? `<div class="row sys">${hhmmss(e.t)} · ${escH(e.g)} · ${escH(e.x)}</div>`
-        : `<div class="row"><div class="l1">${hhmmss(e.t)} <span class="mu">${escH(e.g)} ${e.p === 'K' ? 'Kick' : 'Twitch'}${e.ph ? ' · ' + escH(e.ph) : ''}</span> <span class="${e.h ? 'h' : ''}">${escH(e.nm || e.u)}${e.h ? ' (juontaja)' : ''}</span>: ${escH(e.x)}${e.raw ? ` <span class="mu">[alkup. ${escH(e.raw)}]</span>` : ''}</div><div class="l2">${(e.r || []).map(r => `<span class="${r[0] === '✓' ? 'ok' : r[0] === '✗' ? 'no' : 'mu'}">${escH(r)}</span>`).join(' · ')}</div></div>`).join('');
+        : `<div class="row"><div class="l1">${hhmmss(e.t)} <span class="mu">${escH(e.g)} ${e.p === 'K' ? 'Kick' : e.p === 'Y' ? 'YouTube' : 'Twitch'}${e.ph ? ' · ' + escH(e.ph) : ''}</span> <span class="${e.h ? 'h' : ''}">${escH(e.nm || e.u)}${e.h ? ' (juontaja)' : ''}</span>: ${escH(e.x)}${e.raw ? ` <span class="mu">[alkup. ${escH(e.raw)}]</span>` : ''}</div><div class="l2">${(e.r || []).map(r => `<span class="${r[0] === '✓' ? 'ok' : r[0] === '✗' ? 'no' : 'mu'}">${escH(r)}</span>`).join(' · ')}</div></div>`).join('');
       const c = list.filter(e => !e.s).length, bad = list.filter(e => !e.s && (e.r || []).some(r => r[0] === '✗')).length;
       panel.querySelector('b').textContent = `Chat-loki · ${c} viestiä · ${bad} ei laskettu`;
     }
@@ -180,47 +327,76 @@
     return { clean, msg, sys, mark, panel: open, all: () => list.slice() };
   })();
 
+
+  let lastCh = '', redraw = null;
   function open(ch, g) {
-    const plat = platform(), want = plat === 'both' ? ['twitch', 'kick'] : [plat], st = {}, stops = [];
+    ch = String(ch || '').toLowerCase(); lastCh = ch; redraw?.();
+    const acc = accounts(ch), want = active(ch), st = {}, stops = [];
+    const tag = p => acc[p] === ch ? '' : ' (' + acc[p] + ')';
+    if (!want.length) { g.status?.('Kaikki chat-tilit ovat tyhjiä: kirjoita vähintään yksi tili (Twitch, Kick tai YouTube)'); return { platform: '', onclose: null, close() {} }; }
     let first = true;
-    const where = () => plat === 'both' ? 'Twitch- ja Kick-chattiin' : LABEL[plat] + '-chattiin';
+    const where = () => want.map(p => LABEL[p]).join(' + ') + (want.length > 1 ? ' -chatteihin' : '-chattiin');
     const show = () => {
       if (want.every(p => st[p] === true)) return g.status?.('Yhdistetty ' + where() + ' #' + ch, true);
-      g.status?.(want.map(p => LABEL[p] + ': ' + (st[p] === true ? 'yhdistetty' : st[p] || 'yhdistetään…')).join(' · ') + ' (#' + ch + ')', want.some(p => st[p] === true));
+      g.status?.(want.map(p => LABEL[p] + tag(p) + ': ' + (st[p] === true ? 'yhdistetty' : st[p] || 'yhdistetään…')).join(' · ') + ' (#' + ch + ')', want.some(p => st[p] === true));
     };
     const hooks = p => ({
       chat: (user, name, text, uid, meta) => Log.msg(p, ch, user, name, text, uid, meta || {}, g),
-      ok: () => { st[p] = true; show(); Log.sys(LABEL[p] + ': yhdistetty #' + ch); if (first) { first = false; g.joined?.(); } },
+      ok: () => { st[p] = true; show(); Log.sys(LABEL[p] + ': yhdistetty ' + acc[p] + ' (#' + ch + ')'); if (first) { first = false; g.joined?.(); } },
       lost: why => { st[p] = why; show(); Log.sys(LABEL[p] + ': ' + why); },
       log: t => Log.sys(t)
     });
     g.status?.('Yhdistetään ' + where() + ' #' + ch + '…');
-    for (const p of want) stops.push((p === 'kick' ? kick : twitch)(ch, hooks(p)));
-    return { platform: plat, onclose: null, close() { stops.forEach(f => f()); } };
+    const fn = { twitch, kick, youtube };
+    for (const p of want) stops.push(fn[p](p === 'youtube' ? acc[p] : slug(acc[p]), ch, hooks(p)));
+    return { platform: want.join('+'), onclose: null, close() { stops.forEach(f => f()); } };
   }
 
-  /* Alustan valinta kanavakentän yläpuolelle kaikissa peleissä */
-  const css = `.jomaPlat{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 10px;font:700 14px/1 Inter,system-ui,sans-serif}
-.jomaPlat>span{opacity:.75;margin-right:4px}
-.jomaPlat button{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);color:inherit;font:inherit;transition:background .15s,border-color .15s,color .15s}
-.jomaPlat button:hover,.jomaPlat button:focus-visible{border-color:rgba(255,255,255,.55)}
-.jomaPlat button[aria-pressed=true]{color:#0b0f1a}
-.jomaPlat button[data-p=twitch][aria-pressed=true]{background:#a970ff;border-color:#a970ff}
-.jomaPlat button[data-p=kick][aria-pressed=true]{background:#53fc18;border-color:#53fc18}
-.jomaPlat button[data-p=both][aria-pressed=true]{background:linear-gradient(90deg,#a970ff,#53fc18);border-color:transparent}`;
-  function mountPicker() {
-    const inp = document.getElementById('channel'); if (!inp || document.querySelector('.jomaPlat')) return;
+  /* Chat-tilit kanavakentän alle kaikissa peleissä: Twitch, Kick, YouTube (tyhjä = ei seurata) */
+  const css = `.jomaTilit{margin:10px 0 4px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:rgba(255,255,255,.04);font:600 13px/1.2 Inter,system-ui,sans-serif;text-align:left}
+.jomaTilit .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}.jomaTilit .hd b{font-weight:800}.jomaTilit .hd small{opacity:.6;flex:1;font-weight:500}
+.jomaTilit .hd button{all:unset;cursor:pointer;font:600 12px Inter,system-ui,sans-serif;opacity:.7;padding:3px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.2)}.jomaTilit .hd button:hover{opacity:1}
+.jomaTilit label{display:flex;align-items:center;gap:8px;margin:5px 0}.jomaTilit label i{font-style:normal;width:74px;flex:none;display:flex;align-items:center;gap:6px}
+.jomaTilit label i:before{content:'';width:9px;height:9px;border-radius:50%;background:var(--c)}
+.jomaTilit input{flex:1;min-width:0;box-sizing:border-box;padding:7px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.18);background:rgba(0,0,0,.28);color:inherit;font:500 14px Inter,system-ui,sans-serif}
+.jomaTilit input:focus{outline:none;border-color:var(--c)}.jomaTilit label.off input{opacity:.55}
+.jomaTilit label[data-p=twitch]{--c:#a970ff}.jomaTilit label[data-p=kick]{--c:#53fc18}.jomaTilit label[data-p=youtube],.jomaTilit label[data-p=key]{--c:#ff4e45}
+.jomaTilit label[data-p=key] i:before{display:none}.jomaTilit .note{opacity:.6;font-weight:500;font-size:12px;margin:2px 0 0 82px}.jomaTilit .note a{color:inherit}`;
+  const PH = { twitch: 'ei seurata', kick: 'ei seurata', youtube: 'ei seurata (@kanava tai lähetyksen osoite)' };
+  function mountPanel() {
+    const inp = document.getElementById('channel'); if (!inp || document.querySelector('.jomaTilit')) return;
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
-    const box = document.createElement('div'); box.className = 'jomaPlat'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Chat-palvelu');
-    box.innerHTML = '<span>Chat:</span>' + Object.entries(LABEL).map(([p, l]) => `<button type="button" data-p="${p}">${p === 'both' ? 'Molemmat' : l}</button>`).join('');
-    const draw = () => { const p = platform(); box.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === p))); };
-    box.onclick = e => { const b = e.target.closest('button'); if (b) setPlatform(b.dataset.p); };
-    listeners.add(draw); draw();
-    const anchor = document.getElementById('streamers');
-    const row = anchor && anchor.compareDocumentPosition(inp) & Node.DOCUMENT_POSITION_FOLLOWING ? anchor : (inp.closest('.row') || inp);
-    row.parentNode.insertBefore(box, row);
+    const box = document.createElement('div'); box.className = 'jomaTilit'; box.setAttribute('role', 'group'); box.setAttribute('aria-label', 'Chat-tilit');
+    box.innerHTML = '<div class="hd"><b>Chat-tilit</b><small>tyhjä ruutu = sieltä ei seurata</small><button type="button" data-a="reset" title="Twitch ja Kick = kanavan nimi">Oletukset</button></div>'
+      + PLATS.map(p => `<label data-p="${p}"><i>${LABEL[p]}</i><input data-p="${p}" autocomplete="off" spellcheck="false"></label>`).join('')
+      + '<label data-p="key" hidden><i>API-avain</i><input data-p="key" type="password" autocomplete="off" placeholder="YouTube Data API -avain (tarvitaan kerran)"></label>'
+      + '<div class="note" data-n="key" hidden>YouTube-chatin lukeminen vaatii ilmaisen avaimen, ks. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>. Avain tallentuu vain tähän selaimeen.</div>';
+    const cur = () => slug(inp.value) || lastCh;
+    const draw = () => {
+      const ch = cur(), a = accounts(ch);
+      for (const p of PLATS) {
+        const el = box.querySelector(`input[data-p=${p}]`);
+        if (document.activeElement !== el) el.value = ch ? a[p] : '';
+        el.placeholder = ch ? PH[p] : 'kirjoita ensin kanava'; el.disabled = !ch; el.parentNode.classList.toggle('off', !el.value.trim());
+      }
+      const needKey = !!(ch && a.youtube) && !YT_KEY, k = box.querySelector('input[data-p=key]');
+      k.parentNode.hidden = !needKey; box.querySelector('[data-n=key]').hidden = !needKey || !!ytKey();
+      if (document.activeElement !== k) k.value = ytKey() === YT_KEY ? '' : ytKey();
+    };
+    box.addEventListener('input', e => {
+      const p = e.target.dataset.p; if (!p) return;
+      if (p === 'key') { try { localStorage.setItem(YK, e.target.value.trim()); } catch {} return draw(); }
+      const ch = cur(); if (ch) setAccount(ch, p, e.target.value);
+    });
+    box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const b = document.getElementById('connectBtn'); if (b) b.click(); else inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
+    box.addEventListener('focusout', () => setTimeout(draw, 0));
+    box.onclick = e => { if (e.target.closest('button')?.dataset.a === 'reset') { resetAccounts(cur()); draw(); } };
+    inp.addEventListener('input', draw);
+    listeners.add(draw); redraw = draw; draw();
+    const row = inp.closest('.row') || inp;
+    row.parentNode.insertBefore(box, row.nextSibling);
   }
-  window.JomaChat = { open, parse, platform, setPlatform, label: () => LABEL[platform()], onPlatform: f => listeners.add(f),
+  window.JomaChat = { open, parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),
     clean: Log.clean, mark: Log.mark, ok: r => Log.mark('✓ ' + r), no: r => Log.mark('✗ ' + r), log: () => Log.all(), debug: on => Log.panel(on) };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPicker); else mountPicker();
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPanel); else mountPanel();
 })();

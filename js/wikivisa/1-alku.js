@@ -1,5 +1,5 @@
 /* Wiki-visa: 1-alku.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const MIX = 'Sekalainen', CHATVOTE = 'Chat äänestää';
 const TOPICS = WQ.TOPICS; const GENRES = TOPICS.filter(x => x !== MIX);
 // aiheiden teemat: korostusväri, toinen valo, paneelin sävy, otsikkotyyli (Baari-70:n tyylit), kuvake, kuvaus

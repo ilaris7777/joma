@@ -37,3 +37,13 @@
 #vtimer.low b{color:#ff8fa3;animation:vtpulse 1s infinite}
 @keyframes vtpulse{50%{transform:scale(1.15)}}
 .pmid:has(#vtimer:not(.hidden)) #prompt,.pmid:has(#vtimer:not(.hidden)) #answer{padding-right:clamp(84px,9vw,116px)}
+/* NOPEUS + esittäjämoodi (Ilari 2026-12-19) */
+.modepick{display:flex;align-items:center;gap:8px;margin:12px 0 0;flex-wrap:wrap}
+.modepick>span{font-size:13px;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin-right:4px}
+.modepick button{flex:1;min-width:120px;padding:9px 14px;border-radius:12px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:inherit;font:inherit;font-weight:800;cursor:pointer}
+.modepick button.on{background:var(--grad);color:#04121a;border-color:transparent;box-shadow:0 0 18px rgba(var(--acc),.35)}
+.opt.pop{animation:optPop .55s cubic-bezier(.2,.9,.25,1.2) both}
+@keyframes optPop{from{opacity:0;transform:translateY(14px) scale(.94)}to{opacity:1;transform:none}}
+.chip .ct{opacity:.7;font-weight:600;font-size:.8em;margin-left:4px}
+.fastest{margin-top:8px;font-weight:700;font-size:clamp(14px,1.5vw,19px)}
+.fastest span{color:var(--ok,#5dff9a);font-weight:900}

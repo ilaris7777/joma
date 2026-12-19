@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zoomikuva – Juomapelit</title>
+<meta name="claude:search" content="Zoomikuva: kuva aukeaa vähitellen erittäin läheltä. Chat kirjoittaa kohteen nimen suomeksi, nopein oikea arvaus saa eniten pisteitä. 10 kuvan sarjat, väärin arvanneet juovat.">
+<script src="js/yhteiset/valikkonappi.js"></script>
+<script src="js/yhteiset/chat.js"></script>
+<script src="js/yhteiset/valitus.js"></script>
+<script src="js/yhteiset/juomat.js"></script>
+<script src="js/yhteiset/juomat-tagit.js"></script>
+<script src="js/yhteiset/juomat-sanasto.js"></script>
+<script src="js/yhteiset/juomat-tunnistus.js"></script>
+<script src="js/yhteiset/juomat-paikat.js"></script>
+<script src="js/yhteiset/juomat-chat.js"></script>
+<script src="js/yhteiset/baaripoyta.js"></script>
+<link rel="stylesheet" href="css/zoomikuva.css">
+</head>
+<body>
+<div id="top">
+  <a href="index.html" id="menuBtn" data-joma-menu title="Takaisin alkuvalikkoon: vaihda peliä, juomat pysyvät muistissa">← Valikko</a>
+  <span class="t">Zoomikuva</span>
+  <span id="roundTag"></span>
+  <span class="sp"></span>
+  <span id="status">Ei yhdistetty</span>
+  <input id="vol" type="range" min="0" max="100" value="70" title="Äänenvoimakkuus">
+</div>
+
+<section id="connect" class="stage">
+  <div class="kick" style="margin-top:3vh">Pelimuoto 5</div>
+  <h1 class="big">Zoomikuva</h1>
+  <p class="lead">Kuva aukeaa vähitellen todella läheltä. Kirjoita chattiin, mikä kuvassa on. Vain oikein arvanneet saavat pisteitä, ja mitä nopeammin arvaat, sitä enemmän.</p>
+  <div class="card">
+    <input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
+    <div class="streams" id="streamers"></div>
+    <div class="set">
+      <label>Kuvia <select id="setCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Aikaa kuvaa kohden <select id="setTime"><option>20</option><option>30</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select> s</label>
+      <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään ja arvauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
+    </div>
+    <div class="set"><label>Aihe <select id="setCat"></select></label></div>
+    <button class="btn" id="go" style="justify-content:center">Yhdistä chattiin <kbd>Enter</kbd></button>
+  </div>
+</section>
+
+<section id="lobby" class="stage hidden">
+  <div class="kick"><span class="nCount">10</span> kuvaa · <span class="tSec">40</span> sekuntia kuvaa kohden · <span class="catName">Sekoitus</span></div>
+  <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)">🔍 Zoomikuva</h1>
+  <div class="lobbyGrid">
+    <div class="card how">
+      <h2>Näin pelataan</h2>
+      <ol class="steps">
+        <li><span>Ruudulle tulee kuva <b>todella läheltä</b>. Se loitontuu pikkuhiljaa, kunnes koko kuva näkyy.</span></li>
+        <li><span>Kirjoita chattiin, <b>mikä kuvassa on</b>, suomeksi. Arvata saa monta kertaa, mutta väärän arvauksen jälkeen on 2 sekunnin tauko.</span></li>
+        <li><span><b>Vain oikein arvanneet saavat pisteitä</b>: heti alussa 1000, lopussa 100. Kun joku arvaa oikein, aikaa on jäljellä enintään 10 sekuntia.</span></li>
+        <li><span>Ruudulla näkyvät pisteet ja <b>nopein arvaaja</b>. Sen jälkeen <b>arvanneet mutta väärin vastanneet juovat</b>, ja 5 sekunnin laskurin jälkeen tulee uusi kuva. Lopuksi tulostaulu.</span></li>
+      </ol>
+      <h2>Mikä kelpaa vastaukseksi?</h2>
+      <ul class="rules">
+        <li>Nimen pitää olla <b>oikein suomeksi</b> ja täsmälleen se kohde: <b>Eiffel-torni</b>, ei pelkkä torni.</li>
+        <li>Isot kirjaimet, välilyönnit ja väliviivat eivät merkitse: <code>eiffeltorni</code> ja <code>eiffel torni</code> käyvät.</li>
+        <li>Pienet kirjoitusvirheet sallitaan: <code>eifeltorni</code> käy. Pitkissä nimissä saa olla 2–3 virhettä, alle 5 kirjaimen nimissä ei yhtään.</li>
+        <li>Ääkköset saa jättää pois, ja vakiintuneet muut nimet käyvät (norsu / elefantti). Julkkiksista riittää sukunimi ja lipuista maan nimi.</li>
+      </ul>
+      <div class="types" id="catChips"></div>
+    </div>
+    <div class="card help">
+      <h2>Chat-komennot</h2>
+      <table>
+        <tr><td>(nimi)</td><td>Arvaus: kirjoita vain kohteen nimi, esim. <code>vapaudenpatsas</code>. Juontaja arvaa chatissa samalla tavalla.</td></tr>
+        <tr><td>!juoma …</td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
+        <tr><td>!juotu</td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
+        <tr><td>!valitus</td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+      </table>
+      <h2>Paikalla chatissa</h2>
+      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>
+      <div id="lobbyTop" class="board" style="padding:0"></div>
+    </div>
+  </div>
+</section>
+
+<section id="play" class="stage hidden">
+  <div class="phead">
+    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2><div id="rule">Kirjoita nimi chattiin suomeksi. Nopein oikea arvaus saa eniten pisteitä.</div></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>40</span></div>
+  </div>
+  <div class="pbody">
+    <div id="ph"><img id="zimg" alt=""><div id="zoomTag"></div><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
+    <aside>
+      <div class="fmt"><h3>Vastaa chattiin</h3><div id="catNow"></div><p>Kirjoita kohteen nimi suomeksi. Pienet kirjoitusvirheet sallitaan. Väärän arvauksen jälkeen 2 s tauko.</p><div id="hintBox" class="hidden"></div></div>
+      <div id="votes"><h3><span id="vTitle">Oikein arvanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
+      <div id="verdict" class="hidden"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="bar" class="stage hidden">
+  <div class="barHead"><div class="kick" id="barKick" style="color:var(--gold)"></div><h2 id="barTitle"></h2><p id="barSub"></p></div>
+  <div id="clock" class="hidden">0,0 s</div>
+  <div id="count"></div>
+  <div id="seats"></div>
+  <div id="feed"></div>
+</section>
+
+<section id="end" class="stage hidden">
+  <div class="kick">Sarja päättyi · Tulostaulu ja erityismaininnat</div>
+  <h1 class="big" style="font-size:clamp(34px,4.4vw,60px)" id="endTitle">Tulostaulu</h1>
+  <div class="endGrid" id="awards"></div>
+  <div class="boards" id="boards"></div>
+</section>
+
+<button class="btn hidden" id="next"><span>Seuraava</span> <kbd>Välilyönti</kbd><i class="auto"></i></button>
+<div id="toast"></div>
+
+<script src="data/zoomikuva/kohteet.js"></script>
+<script src="js/zoomikuva/1-tunnistus.js"></script>
+<script src="js/zoomikuva/2-peli.js"></script>
+</body>
+</html>
