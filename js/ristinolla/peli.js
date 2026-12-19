@@ -2,7 +2,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const GAME_ID = 'ristinolla', N = 20, WIN = 5, MAX_WARN = 3;
 const COLS = 'abcdefghijklmnopqrst';
 const BET_PAIRS = [[3, 4], [1, 2]]; // vuorottelu 1/2 ja 3/4, ensimmäinen ottelu saa 1/2

@@ -8,7 +8,7 @@ const FAKE = `(()=>{ const RW = window.WebSocket; window.__irc = [];
     emit(d){ const e={data:d}; this.onmessage&&this.onmessage(e); (this.ls.message||[]).forEach(f=>f(e)); }
     addEventListener(k,f){ (this.ls[k]??=[]).push(f); } close(){ this.readyState=3; (this.ls.close||[]).forEach(f=>f()); this.onclose&&this.onclose(); } }
   window.WebSocket = F;
-  window.__say = (user, text, tags='') => { const w = window.__irc.filter(x=>x.readyState===1).pop(); w.emit('@display-name='+user+';user-id=1'+user.length+(tags?';'+tags:'')+' :'+user+'!'+user+'@'+user+'.tmi.twitch.tv PRIVMSG #ilaris :'+text); };
+  window.__say = (user, text, tags='') => { const w = window.__irc.filter(x=>x.readyState===1 && /twitch/.test(x.url)).pop(); w.emit('@display-name='+user+';user-id=1'+user.length+(tags?';'+tags:'')+' :'+user+'!'+user+'@'+user+'.tmi.twitch.tv PRIVMSG #ilaris :'+text); };
 })();`;
 const which = process.argv[2] || 'wv';
 (async () => {

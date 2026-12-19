@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const GAME_ID = 'labyrintti', ROUNDS = 15; let TIME = 25; // vastausaika säädettävä (oletus 25 s striimiviiveen takia), 15 kierrosta
 const QS = new URLSearchParams(location.search), TEST = QS.has('testi'), SP = TEST ? +(QS.get('nopea') || 1) : 1; // testeissä ajan voi nopeuttaa
 const OPT = ['#42f3ff', '#ff72be', '#ffc94a', '#aa83ff'], LET = 'ABCD';

@@ -1,6 +1,6 @@
 /* Biisivisa: 1-alku.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 const SONGS = globalThis.BIISIT;
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const ORDER = ['Pop', 'Rock', 'Hip hop', 'R&B', 'EDM', 'Metal', 'Heavy', '2000-luvun hitit', 'Hardstyle', 'Hardcore', 'Dubstep', "90's dance", 'Suomalainen iskelmä', 'Suomirock 80–90', 'Synthwave', "80's disco", 'Suomi'];
 const GENRES = [...new Set(SONGS.map(s => s.g).concat(SONGS.some(s => s.fi) ? ['Suomi'] : []))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
 const MIX = 'Sekoitus', CHATVOTE = 'Chat äänestää';

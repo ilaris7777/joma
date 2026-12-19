@@ -3,7 +3,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
-const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
 const GAME_ID = 'megaruksi', N = 20, COLS = 'abcdefghijklmnopqrst';
 const EVENT_EVERY = 10, MAX_WARN = 3;
 const LEVELS = [0, 4, 9, 15, 22]; // XP tasoille 1–5
