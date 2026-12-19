@@ -1,0 +1,14 @@
+# Työkalut
+
+Pelit ovat moduuleissa (`js/`, `css/`, `data/`, ks. README "Tiedostorakenne"), joten koontia ei tarvita: muokkaa tiedostoja suoraan.
+
+- `lataustesti.cjs` – avaa kaikki pelit ja kertoo JS-virheet, puuttuvat tiedostot ja yli 50 kt:n koodimoduulit: `node tyokalut/lataustesti.cjs`
+- `lataa.cjs` – lataa pelisivun skriptit Nodeen testejä varten (`test_q.cjs`, `harhautus_testi.cjs`)
+- `yhteiset/*.cjs` – chat-loki- ja juontajatestit (palvelin `python3 -m http.server 8650` repojuuressa)
+- `wikivisa/` – Wikidata-haut ja faktapankin tiivistys (`wiki.json`), `test_q.cjs` (kaikki kysymystyypit), selaintestit
+- `labyrintti/gen_test.cjs` – karttageneraattorien riippumaton tarkistus
+- biisien valinta ja harhautukset: `songs*.py/json`, `harhautus4.js`, `harhautus_testi.cjs`
+
+Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-N.js` muodossa `(globalThis.BIISIT ||= []).push(...[...])` ja Wiki-visan pankit tiedostoihin `data/wiki/wiki-N.js` muodossa `WIKI.avain = [...]` (alle 200 kt tiedostoa kohden).
+
+`arkisto/` – vanhat koonti- ja paikkausskriptit (apply_*.py, build.py, template*.html …) ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja. Niitä ei enää ajeta.

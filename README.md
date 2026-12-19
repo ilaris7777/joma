@@ -6,9 +6,9 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 `index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti (näppäimet 1–4). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
-**Twitch ja Kick:** jokaisen pelin alkuruudussa valitaan chat: Twitch, Kick tai Molemmat (sama kanavanimi molemmissa, pikanapit ilaris, omaquu ja nirmo toimivat kaikilla). Valinta muistetaan (`joma_alusta`). Myös kick.com-osoitteen voi liittää kenttään. Kickissä kanavan omistaja tunnistetaan juontajaksi kuten Twitchissä. Yhteinen koodi on `joma-yhteinen.js`:ssä (`JomaChat`).
+**Twitch ja Kick:** jokaisen pelin alkuruudussa valitaan chat: Twitch, Kick tai Molemmat (sama kanavanimi molemmissa, pikanapit ilaris, omaquu ja nirmo toimivat kaikilla). Valinta muistetaan (`joma_alusta`). Myös kick.com-osoitteen voi liittää kenttään. Kickissä kanavan omistaja tunnistetaan juontajaksi kuten Twitchissä. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`).
 
-Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on tiedostossa `joma-yhteinen.js`.
+Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on kansiossa `js/yhteiset/` (ks. Tiedostorakenne).
 
 ## Biisivisa
 
@@ -120,7 +120,7 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - **Chatin sabotaasi:** kun kolme katsojaa kirjoittaa `!sumu`, seuraava kartta peittyy sumuun (kerran pelissä). Jos kaksi kierrosta peräkkäin menee huonosti, peli poistaa yhden väärän reitin kesken kierroksen.
 - **Juontaja:** välilyönti etenee. Pisteet 100 + nopeusbonus, Labyrintin tietäjälista on oma, juomatilastot yhteiset.
 
-Lähteet ovat kansiossa `tyokalut/labyrintti/`: `lab_gen.js` (karttageneraattorit), `lab_game.js`, `lab.css`, `body.html` ja `build.py`, joka kokoaa `labyrintti.html`:n (aja repon juuressa `python3 tyokalut/labyrintti/build.py`; juomien tunnistus kopioidaan `biisivisa.html`:stä ja kansion `kuvat/labyrintti/` kuvat otetaan mukaan nimen perusteella). `node gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa kartassa on täsmälleen yksi oikea vastaus. Testi: `labyrintti.html?testi` (window.LB.chat; lisäksi `nopea`, `tyyppi`, `teema`, `taso`, `muoto`).
+Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttageneraattorit, puhdas logiikka ilman DOMia), `1-tila-ja-kierros.js`, `2-piirto.js` ja `3-tulos-ja-juomat.js`; tyylit `css/labyrintti.css`. Muokkaa tiedostoja suoraan, koontivaihetta ei ole. `node tyokalut/labyrintti/gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa generoidussa kierroksessa on täsmälleen yksi oikea vaihtoehto.
 
 ## Jouheva eteneminen (ei ylimääräisiä painalluksia)
 
@@ -131,7 +131,7 @@ Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. 
 - Megaruksi: tulos siirtyy aulaan samoin, ja aulasta seuraava matsi alkaa 15 s:n jälkeen, kun molemmissa tiimeissä on pelaaja. Illan ensimmäinen matsi aloitetaan napilla.
 - Labyrintti: tulos siirtyy 7 s:n jälkeen aina eteenpäin, ja juomapöytä jatkaa seuraavaan kierrokseen samoin säännöin kuin Ristinollassa.
 - Napilla aloitetaan edelleen: pelin aloitus, ensimmäinen turnaus- tai matsiaula ja uusi peli lopputulosten jälkeen.
-- Muutokset tekee `tyokalut/yhteiset/apply_jouheva.py` (Labyrintin lähde `tyokalut/labyrintti/lab_game.js` myös).
+- Muutokset teki aikanaan `tyokalut/arkisto/yhteiset/apply_jouheva.py`; nyt ne ovat suoraan pelien moduuleissa.
 
 ## Vastausaika ja striimin viive
 
@@ -147,18 +147,43 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 
 - Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja äänenvoimakkuussäädin, joka säätää kaikkia pelin ääniä yhdessä (biisit, efektit, biitti, Nirmon puhe). Sama säädin on myös pelinäkymän yläkulmassa.
 
+## Tiedostorakenne (moduulit)
+
+Pelit on pilkottu moduuleihin (Ilari 2026-12-19). Jokainen peli on kevyt HTML-sivu (pelkkä rakenne), joka lataa tyylit, datan ja logiikan erillisistä tiedostoista tavallisina `<script src>`-tiedostoina. Koontivaihetta ei ole: muokkaa tiedostoja suoraan, ja muutos näkyy heti (myös GitHub Pagesissa). Yksikään koodimoduuli ei ole yli 50 kt; isot tiedostot ovat pelkkää dataa.
+
+Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvyys, joten pelin osa voi käyttää aiemmin ladatun osan muuttujia (`S`, `PREFS`, `$` …). Funktioita voi kutsua tiedostosta toiseen; latauksen aikana ajettava koodi saa käyttää vain aiemmin ladattuja tiedostoja. Kaksi tiedostoa samalla sivulla ei saa määritellä samaa nimeä (`const`, `let`, `function`), eikä nimeä `top`, `location` tai `document`.
+
+**Yhteiset kaikille peleille** (`js/yhteiset/`)
+- `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
+- `chat.js` – Twitch- ja Kick-chat, chat-loki ja viestien siivous (`JomaChat`)
+- `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
+- `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
+- `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
+- `baaripoyta.js` – kuvallinen baaripöytä, `!juotu`-kuittaukset ja pöytäkierros Ristinollaan, Megaruksiin ja Labyrinttiin (`JomaBaari`)
+- `ylapalkki.js` – Biisivisan ja Wiki-visan yläpalkki: pelinvalinta ja äänenvoimakkuus
+
+**Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto, äänitehosteet …) ja yhteinen ulkoasu. Pelin omat osat:
+- `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys); tyylit `css/biisivisa.css`
+- `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
+
+**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko.js` ja `css/valikko.css`.
+
+**Data** (`data/`)
+- `data/biisit/biisit-1…4.js` – Biisivisan 1 928 biisiä harhautuksineen (`globalThis.BIISIT`, järjestys säilyy osien välillä)
+- `data/wiki/wiki-1…10.js` – Wiki-visan Wikidata-faktapankit (`globalThis.WIKI`), `data/maailmankartta.js` – karttakierroksen maailmankartta
+- `data/nirmo-repliikit.js` – Nirmo-juontajan repliikit (sama molemmissa visoissa)
+
+**Testit:** `node tyokalut/lataustesti.cjs` avaa kaikki pelit ja kertoo JS-virheet, puuttuvat tiedostot ja yli 50 kt:n koodimoduulit (ei tarvitse palvelinta). Muut selaintestit (`tyokalut/yhteiset/*.cjs`, `tyokalut/wikivisa/*_test.cjs`, `smoke2.cjs`) odottavat palvelinta `python3 -m http.server 8650` repojuuressa. `tyokalut/lataa.cjs` lataa sivun skriptit Nodeen (käyttävät `test_q.cjs` ja `harhautus_testi.cjs`).
+
 ## Kansiot
 
-- `biisivisa.html` – Biisivisa: pelisivu ja biisilista
-- `wikivisa.html` – Wiki-visa yhtenä tiedostona (faktapankki mukana)
-- `ristinolla.html` – Ristinolla, Turnaus-tila ja tilavalinta
-- `megaruksi.html` – Ristinollan Megaruksi-tila
-- `labyrintti.html` – Labyrintti yhtenä tiedostona (kuvat kansiossa `kuvat/labyrintti/`)
+- `index.html`, `biisivisa.html`, `wikivisa.html`, `ristinolla.html`, `megaruksi.html`, `labyrintti.html` – pelisivut (vain HTML-rakenne)
+- `js/`, `css/`, `data/` – pelien moduulit, tyylit ja data (ks. Tiedostorakenne)
 - `omaquu/` – Omaquun hahmokuvat, liike ja esikatselu
 - `baari/` – baaripöydän juomat ja näkymät
 - `kuvat/` – genrekuvat ja esineet
 - `nirmo/` – Nirmo-hahmon kuvat ja ääninäytteet sekä `puhe/`: paikallinen puhepalvelu (`nirmo_puhe.py`, portti 8643) ja asennus (`Asenna-aani.bat`)
-- `tyokalut/` – rakennustyökalut: biisien valinta (Deezer + YouTube), harhautukset, Baari-70-muutokset (`baari70.py`), rakennus (`check.sh`) ja selaintestit (Playwright). `tyokalut/wikivisa/` – Wiki-visan Wikidata-haut, faktapankin tiivistys, kysymysgeneraattori ja rakennus. Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`), joten ne ovat lähdettä ja dokumentaatiota, eivät suoraan ajettavia.
+- `tyokalut/` – biisien valinta (Deezer + YouTube), harhautukset, Wiki-visan Wikidata-haut ja faktapankin tiivistys sekä testit. Skriptien polut viittaavat rakennusympäristöön (`/tmp/bv`, `/tmp/wv`), joten ne ovat lähdettä ja dokumentaatiota. `tyokalut/arkisto/` – vanhat koonti- ja paikkausskriptit ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja; niitä ei enää ajeta.
 
 Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedostoja.
 
