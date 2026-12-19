@@ -95,7 +95,7 @@ const Chat = (() => {
     if (/^(?:pois|reset|auto)$/i.test(rest)) { delete c.picks[k]; save(d); Halli.draw(ch); return pop(`${esc(name)}: oma juoma poistettu, peli valitsee juoman`); }
     const m = globalThis.BiisiSeats?.matchDrink(rest); if (!m) return;
     c.picks[k] = { n: name, u: user, d: m.name.charAt(0).toUpperCase() + m.name.slice(1), id: m.id, file: m.file, t: now }; save(d);
-    pop(`<img src="baari/${encodeURI(m.file)}.webp" alt="">${esc(name)}: <b>${esc(c.picks[k].d)}</b>${m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin · nimi kirjattiin lisättäväksi' : ''}`);
+    pop(`<img src="baari/${encodeURI(m.file)}.webp" alt="">${esc(name)}: <b>${esc(c.picks[k].d)}</b>${m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin' : ''}`);
     line(`<b style="--c:${color(user)}">${esc(name)}</b> tilasi: ${esc(c.picks[k].d)}`, 'hi');
     Halli.draw(ch);
   }
