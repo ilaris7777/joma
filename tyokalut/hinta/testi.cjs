@@ -12,7 +12,7 @@ const { chromium } = require('playwright');
   let shots = 0;
   for (let t = 0; t < 400; t++) {
     const ph = await p.evaluate(() => HV.S.phase);
-    if (ph === 'catvote') { for (const u of users) await p.evaluate(([u, a]) => HV.chat(u, a), [u, 'abcd'[Math.floor(Math.random() * 4)]]); await p.waitForTimeout(400); continue; }
+    if (ph === 'catvote') { const V = ['1', 'alko', 'ikea', '7', 'sekoitus', 'pelit', '2', 'tori']; for (const u of users) await p.evaluate(([u, a]) => HV.chat(u, a), [u, V[Math.floor(Math.random() * V.length)]]); await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/h_vote.png' }); await p.evaluate(() => HV.advance()); await p.waitForTimeout(800); await p.screenshot({ path: '/tmp/h_vote2.png' }); await p.waitForTimeout(4000); continue; }
     if (ph === 'play') {
       for (const u of users) await p.evaluate(([u, a]) => HV.chat(u, a), [u, 'abcd'[Math.floor(Math.random() * 4)]]);
       if (shots === 0) { await p.waitForTimeout(1200); await p.screenshot({ path: '/tmp/h_play.png' }); shots++; }
