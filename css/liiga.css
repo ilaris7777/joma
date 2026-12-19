@@ -1,0 +1,75 @@
+/* Liigataulukko (liiga.html): JOMA ARENA -ilme, yksi 16:9-ruutu striimiin. Kultaiset mitalivärit, areenan tausta. */
+:root{--font:"Barlow","Segoe UI",system-ui,sans-serif;--fd:"Barlow Condensed","Arial Narrow","Segoe UI",sans-serif;--ink:#f4f8ff;--mute:#9fb0c8;
+  --cy:#42f3ff;--gold:#ffc94a;--silver:#d6dfec;--bronze:#e0995a;--ga:#ffc94a;--gb:#ff72be;--t-acc:#ffc94a;color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%}
+html.jbar-pad body{padding-top:var(--jbh)}
+body{font-family:var(--font);color:var(--ink);overflow:hidden;
+  background:radial-gradient(ellipse 70% 48% at 50% -8%,rgba(255,201,74,.2),transparent 72%),radial-gradient(ellipse 55% 45% at 100% 100%,rgba(255,114,190,.13),transparent 70%),
+  linear-gradient(180deg,rgba(6,5,16,.78),rgba(6,5,16,.9) 45%,rgba(6,5,16,.96)),#06050f url("../kuvat/index/03-areena.webp") center 35%/cover no-repeat fixed}
+.liiga{height:calc(100vh - var(--jbh,52px));width:min(1700px,100%);margin:0 auto;padding:clamp(10px,2.2vh,30px) clamp(14px,2.4vw,56px) clamp(12px,2.4vh,32px);
+  display:grid;grid-template-rows:auto minmax(0,1fr);gap:clamp(10px,2.2vh,28px)}
+
+/* otsikko */
+.lhead{display:grid;justify-items:center;gap:6px;text-align:center}
+.kick{display:flex;align-items:center;gap:12px;font:700 clamp(12px,1.4vh,15px)/1 var(--fd);letter-spacing:.38em;padding-left:.38em;text-transform:uppercase;color:#dfe6f3}
+.kick:before,.kick:after{content:"";width:5px;height:5px;transform:rotate(45deg);background:var(--gold);box-shadow:0 0 10px var(--gold)}
+.ltitle{display:flex;align-items:center;gap:clamp(10px,2vw,30px)}
+.ltitle h1{margin:0;font:900 clamp(40px,7.5vh,92px)/1 var(--fd);text-transform:uppercase;letter-spacing:.02em;
+  background:linear-gradient(100deg,#fff 26%,var(--gold) 60%,var(--gb));-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 26px rgba(255,201,74,.3)) drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+html .ltitle .kk{width:44px;height:44px;padding:0;display:grid;place-items:center;font:800 28px/1 var(--fd);background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.16);color:#fff;
+  border-radius:10px 3px;corner-shape:bevel}
+html .ltitle .kk:disabled{opacity:.25;cursor:default}
+.sub{font:700 clamp(15px,2vh,22px)/1.2 var(--fd);letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.chs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}.chs:empty{display:none}
+html .chs .ch{padding:5px 12px;font:700 14px/1 var(--fd);letter-spacing:.06em;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);color:#c9d3e3;border-radius:7px 2px;corner-shape:bevel}
+html .chs .ch.on{background:var(--gold);color:#140d00;border-color:var(--gold)}
+
+/* HUD-laatikot kuten etusivulla */
+.hud{position:relative;padding:clamp(12px,2vh,24px) clamp(14px,1.6vw,26px);border:1px solid rgba(255,255,255,.12);border-radius:1px 16px 1px 16px;corner-shape:bevel;
+  background:url("../kuvat/index/12-kulmakoriste-pieni.webp") left -2px top -2px/66px no-repeat,url("../kuvat/index/12-kulmakoriste-ka.webp") right -2px bottom -2px/66px no-repeat,
+  linear-gradient(160deg,rgba(255,201,74,.08),rgba(7,8,19,.9) 52%,rgba(255,114,190,.06));box-shadow:0 24px 60px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07)}
+.hud .cn{display:none}
+.hud h3{margin:0 0 10px;font:800 15px/1 var(--fd);letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
+
+.lgrid{min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,24vw,400px);gap:clamp(12px,1.6vw,28px)}
+.ltab{min-height:0;overflow:auto;scrollbar-width:thin}
+.lside{min-height:0;display:flex;flex-direction:column;gap:clamp(10px,1.8vh,22px);overflow:auto;scrollbar-width:none}
+
+/* taulukko */
+table{width:100%;border-collapse:separate;border-spacing:0 4px;font-variant-numeric:tabular-nums}
+th{position:sticky;top:0;z-index:1;padding:4px 12px 8px;font:800 13px/1 var(--fd);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);text-align:right;background:rgba(7,8,19,.92)}
+th.n{text-align:left}
+td{padding:0 12px;height:clamp(38px,5vh,56px);text-align:right;font:700 clamp(17px,2.1vh,24px)/1 var(--fd);color:#dfe6f3;background:rgba(255,255,255,.035);white-space:nowrap}
+td:first-child{border-radius:10px 0 0 2px}td:last-child{border-radius:0 2px 10px 0}
+td.r{width:1%;text-align:center;font-weight:900;font-size:clamp(20px,2.6vh,30px);color:#fff}
+td.mv{width:1%;padding:0 4px;text-align:left}
+td.mv em{font:800 14px/1 var(--fd);font-style:normal;letter-spacing:.04em}
+td.mv .up{color:#5dffb0}td.mv .dn{color:#ff7a8a}
+td.n{text-align:left;width:60%;max-width:0}
+td.n span{font-family:var(--font);font-weight:700;font-size:clamp(17px,2.1vh,24px);overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:calc(100% - 180px);vertical-align:middle}
+td.n small{margin-left:12px;font:700 12px/1 var(--fd);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);vertical-align:middle}
+td.n .crown{font-style:normal;margin-left:8px;vertical-align:middle;filter:drop-shadow(0 0 8px rgba(255,201,74,.8))}
+td.lp{font-weight:900;font-size:clamp(20px,2.7vh,32px);color:#fff}
+tr.m1 td{background:rgba(255,201,74,.13)}tr.m1 td.r,tr.m1 td.lp{color:var(--gold);text-shadow:0 0 16px rgba(255,201,74,.6)}
+tr.m2 td{background:rgba(214,223,236,.09)}tr.m2 td.r{color:var(--silver)}
+tr.m3 td{background:rgba(224,153,90,.1)}tr.m3 td.r{color:var(--bronze)}
+tr.m1 td:first-child{box-shadow:inset 3px 0 0 var(--gold)}tr.m2 td:first-child{box-shadow:inset 3px 0 0 var(--silver)}tr.m3 td:first-child{box-shadow:inset 3px 0 0 var(--bronze)}
+.empty{margin:auto;padding:8vh 0;text-align:center;font:700 clamp(20px,3vh,32px)/1.3 var(--fd);letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+
+/* sivupalkki */
+.lside ol{margin:0;padding:0;list-style:none;display:grid;gap:4px}
+.lside li{display:flex;align-items:center;gap:10px;min-width:0;font-size:16px;line-height:24px}
+.lside li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:700}
+.lside li em{font:800 18px/1 var(--fd);font-style:normal;font-variant-numeric:tabular-nums;color:#fff}
+#nightList li em{color:#5dffb0}
+.cs+.cs{margin-top:12px;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.cs>b{display:block;margin-bottom:6px;font:800 14px/1 var(--fd);letter-spacing:.14em;text-transform:uppercase;color:#fff}
+.cs li i{width:10px;height:10px;flex:none;transform:rotate(45deg);background:var(--mc)}
+.cs li.m1{--mc:var(--gold)}.cs li.m2{--mc:var(--silver)}.cs li.m3{--mc:var(--bronze)}
+.cs li.m1 span{color:var(--gold)}
+.cmds{margin:auto 0 0;text-align:center;font:700 14px/1.4 var(--fd);letter-spacing:.12em;text-transform:uppercase;color:var(--mute)}
+.cmds code{margin:0 3px;padding:3px 9px;font:800 14px/1 var(--fd);letter-spacing:.04em;text-transform:none;color:#140d00;background:var(--gold);border-radius:6px 2px;corner-shape:bevel}
+@media (max-width:900px){.lgrid{grid-template-columns:1fr}.lside{display:none}}

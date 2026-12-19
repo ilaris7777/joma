@@ -76,6 +76,7 @@ html{transition:--a .7s,--b .7s}
 .hcard li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .hcard li b{font-family:var(--fd);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcard li img{height:22px;width:auto;flex:none}
+.hlink{display:block;color:inherit;text-decoration:none}.hlink:hover h3,.hlink:focus-visible h3{text-shadow:0 0 12px var(--hc)}
 .hcard .empty{margin:0;font-size:14px;color:var(--mute);line-height:1.45}
 .hcard .tot{display:flex;align-items:baseline;gap:12px}
 .hcard .tot b{font-family:var(--fd);font-weight:900;font-size:clamp(40px,6vh,64px);line-height:1;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--hc) 60%,transparent)}

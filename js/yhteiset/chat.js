@@ -281,7 +281,8 @@
       const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : p === 'youtube' ? 'Y' : p === 'hiiri' ? 'H' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
       if (t !== String(text)) e.raw = String(text).slice(0, 200);
       try {
-        if (window.JomaDuel?.chat(ch, user, name, t, uid)) { if (!e.r.length) e.r.push('✓ !valitus-kaksintaistelu käsitteli viestin'); }
+        if (window.JomaKausi?.chat(ch, user, name, t)) e.r.push('✓ !sija / !liiga: liigatilanne näytetty');
+        else if (window.JomaDuel?.chat(ch, user, name, t, uid)) { if (!e.r.length) e.r.push('✓ !valitus-kaksintaistelu käsitteli viestin'); }
         else if (!t) e.r.push('✗ tyhjä viesti siivouksen jälkeen');
         else g.chat(user, name, t, uid);
       } catch (err) { e.r.push('✗ VIRHE pelin koodissa: ' + (err && err.message || err)); console.error(err); }
