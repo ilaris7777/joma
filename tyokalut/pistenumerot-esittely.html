@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fi"><head><meta charset="utf-8"><title>Pistenumerot – efektit</title>
+<script>window.JOMANUM_BASE = '../kuvat/pistenumerot/';</script>
+<script src="../js/yhteiset/pistenumerot.js"></script>
+<style>
+body{margin:0;padding:28px;background:radial-gradient(circle at 30% 0,#2a1d55,#0b0a18 70%);color:#fff;font:600 16px system-ui,sans-serif}
+h1{margin:0 0 6px}p{color:#b9b3d8;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:16px}
+.k{overflow:hidden;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:16px 18px;min-height:150px;cursor:pointer}
+.k small{display:block;color:#b9b3d8;margin-bottom:10px;font-family:monospace}
+.n{height:96px;display:flex;align-items:center}
+button{font:inherit;padding:8px 16px;border-radius:10px;border:0;background:#6d5cff;color:#fff;cursor:pointer;margin:0 8px 18px 0}
+</style></head><body>
+<h1>Pistenumerot – efektit</h1>
+<p>Klikkaa korttia, niin efekti toistuu. Käyttö peleissä: <code>JomaNum.html(arvo, { vari, koko, efekti })</code>, ks. js/yhteiset/pistenumerot.js.</p>
+<button id="lento">Lentävä +250</button><button id="lask">Laskuri 0 → 1250</button><span id="laskuri" style="font-size:64px"></span>
+<div class="grid" id="g"></div>
+<script>
+const E = [['pomppu', '+250', 'neon'], ['veny', '1250', 'kulta'], ['litsa', '-1', 'punainen'], ['sisaan', '98765', 'neon'], ['aalto', '+1000!', 'kulta'],
+  ['heilu', '×2', 'punainen'], ['hehku', '100%', 'kulta'], ['sykki', '3', 'punainen'], ['kiilto', '4250', 'neon'], ['tarina', '+3', 'punainen'],
+  ['rajahdys', '500', 'neon'], ['pomppu hehku', '+1500', 'kulta'], ['sisaan aalto', '777', 'neon'], ['veny kiilto', '12 juomaa', 'punainen']];
+document.getElementById('g').innerHTML = E.map(([e, v, c]) => `<div class="k" data-e="${e}" data-v="${v}" data-c="${c}"><small>${c} · ${e}</small><div class="n"></div></div>`).join('');
+const piirra = k => JomaNum.aseta(k.querySelector('.n'), k.dataset.v, { vari: k.dataset.c, koko: '64px', efekti: k.dataset.e });
+document.querySelectorAll('.k').forEach(k => { piirra(k); k.onclick = () => piirra(k); });
+document.getElementById('lento').onclick = e => JomaNum.lenna('+250', { x: e.clientX, y: e.clientY - 60 }, { vari: 'kulta' });
+document.getElementById('lask').onclick = () => JomaNum.laskuri(document.getElementById('laskuri'), 1250, { vari: 'kulta', efekti: 'veny hehku' });
+</script></body></html>
