@@ -18,11 +18,12 @@ function verdict() {
   for (const a of farA) { const o = S.owe.get(a.user) || { user: a.user, name: a.name, host: a.host, n: 0 }; o.n++; o.pick = far; o.name = a.name; S.owe.set(a.user, o); S.players.get(a.user).far++; }
   document.querySelectorAll('#opts .opt').forEach(o => { const i = +o.dataset.i; o.classList.add(i === c ? 'win' : i === far ? 'far' : 'lose'); });
   document.querySelectorAll('#groups .grp').forEach(g => g.classList.add(+g.dataset.i === c ? 'win' : 'lose'));
-  $('fast').innerHTML = right.length ? '<h3 style="margin:6px 0 2px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)">Nopeimmat oikein</h3>' + right.slice(0, 3).map((a, k) => `<div style="animation-delay:${k * .15}s">${['🥇', '🥈', '🥉'][k]} ${esc(a.name)} <small>${fi(a.te)} s</small><b>${JomaNum.html('+' + a.pts, { vari: k ? 'neon' : 'kulta', koko: '1.25em', efekti: k ? 'pomppu' : 'pomppu hehku', viive: .2 + k * .15 })}</b></div>`).join('') : '';
+  $('fast').innerHTML = right.length ? '<h3 style="margin:6px 0 2px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)">Nopeimmat oikein</h3>' + right.slice(0, 3).map((a, k) => `<div style="animation-delay:${k * .15}s">${['🥇', '🥈', '🥉'][k]} <span class="fn">${esc(a.name)}</span> <small>${fi(a.te)} s</small><b>${JomaNum.html('+' + a.pts, { vari: k ? 'neon' : 'kulta', koko: '1.25em', efekti: k ? 'pomppu' : 'pomppu hehku', viive: .2 + k * .15 })}</b></div>`).join('') : '';
   const v = $('verdict'); v.classList.remove('hidden');
   if (right[0]) JomaNum.lenna('+' + right[0].pts, { el: $('fast') }, { vari: 'kulta' }); // nopeimman pisteet lentävät
-  v.innerHTML = `<div class="big">Oikea hinta: ${fmtP(I.price)}</div><div>Oikein <b>${right.length}/${A.length}</b>${right[0] ? ` · nopein <b>${esc(right[0].name)}</b>` : ''}</div>` +
-    `<div>${far >= 0 ? `🍺 Kauimpana ${LET[far]} (${fmtP(I.opts[far])}): <b>${farA.map(a => esc(a.name)).join(', ')}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>`;
+  v.innerHTML = `<div class="big">Oikea hinta: ${fmtP(I.price, I.int)}</div><div>Oikein <b>${right.length}/${A.length}</b>${right[0] ? ` · nopein <b>${esc(right[0].name)}</b>` : ''}</div>` +
+    `<div>${far >= 0 ? `🍺 Kauimpana ${LET[far]} (${fmtP(I.opts[far], I.int)}): <b>${farA.slice(0, farA.length > 6 ? 5 : 6).map(a => esc(a.name)).join(', ')}${farA.length > 6 ? ` +${farA.length - 5} muuta` : ''}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>`;
+  fitGroups();
   later(countdown, 2600);
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava tuote');
 }
@@ -99,10 +100,10 @@ function toEnd() {
   const c = db()[chKey()] || {}, list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
   const all = Object.entries(c.games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
   const drinks = Object.entries(c.all || {}).filter(([, v]) => v.d).sort((a, b) => b[1].d - a[1].d).slice(0, 4), fast = Object.entries(c.all || {}).filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f).slice(0, 4);
-  $('boards').innerHTML = `<div class="card board res spot"><h3>Tulostaulu</h3>${list(P.filter(p => p.pts || p.ok || p.bad).slice(0, 10), (p, i) => `<li class="${i ? '' : 'me1'}">${esc(p.name)}<span>${p.ok} oikein</span> <b>${JomaNum.html(p.pts, { vari: i ? 'neon' : 'kulta', koko: '1.2em', efekti: i ? '' : 'hehku' })}</b></li>`, 'Ei vastauksia.')}</div>` +
-    `<div class="card board"><h3>Kaikkien aikojen hinta-asiantuntijat</h3>${list(all, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v.p, { koko: '1.2em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
+  $('boards').innerHTML = `<div class="card board res spot"><h3>Tulostaulu</h3>${list(P.filter(p => p.pts || p.ok || p.bad).slice(0, 10), (p, i) => `<li class="${i ? '' : 'me1'}"><span class="nm">${esc(p.name)}</span><span>${p.ok} oikein</span> <b>${JomaNum.html(p.pts, { vari: i ? 'neon' : 'kulta', koko: '1.2em', efekti: i ? '' : 'hehku' })}</b></li>`, 'Ei vastauksia.')}</div>` +
+    `<div class="card board"><h3>Kaikkien aikojen hinta-asiantuntijat</h3>${list(all, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${JomaNum.html(v.p, { koko: '1.2em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
     `<div class="card board prods"><h3>Tämän pelin tuotteet</h3><ol>${S.hist.map(h => `<li><span class="nm">${CATS[h.cat].e} ${esc(h.name)}</span> <b>${fmtP(h.price)}</b></li>`).join('')}</ol></div>` +
-    `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.2em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
+    `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.2em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('.board')]; const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
 }
@@ -154,5 +155,5 @@ if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect };
 /* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama kirjain chattiin juontajan nimellä */
 if (window.JomaHiiri) {
   JomaHiiri.on('#opts .opt[data-i]', el => 'abcd'[+el.dataset.i]);
-  JomaHiiri.on('#catVote .c[data-i]', el => 'abcd'[+el.dataset.i]);
+  JomaHiiri.on('#catVote .c[data-i]', el => S.phase === 'catvote' || S.phase === 'catgrace' ? String(+el.dataset.i + 1) : null); // kategoriaääni numerona 1–7
 }

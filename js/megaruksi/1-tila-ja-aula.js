@@ -208,7 +208,7 @@ function onChat(user, name, text, uid) {
   if (uid) UIDS.set(user, uid);
   const raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim().replace(/[\u{E0000}-\u{E007F}\u200b-\u200d]/gu, '').trim(), t = raw.toLowerCase();
   S.names.set(user, name);
-  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,60}))?$/i);
   if (dm) { const v = (dm[1] || '').trim(); if (!v) return JNO('!juoma ilman juoman nimeä'); if (/^(?:pois|reset|auto)$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v, name); return JOK('!juoma ' + v); }
   if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user, name); }
   const jm = t.match(/^!(?:pelaa|join)\s*([12])?\b/);
@@ -242,7 +242,7 @@ function join(user, name, want) {
 function leave(user) {
   if (S.phase !== 'lobby' && inMatch(user)) return;
   for (const a of [...S.teams, ...S.queue]) { const i = a.indexOf(user); if (i >= 0) a.splice(i, 1); }
-  fillFromQueue(); if (S.phase === 'lobby') drawLobby();
+  if (S.phase === 'lobby') drawLobby(); // jonosta täytetään vain aulassa: kesken matsin ei uusia pelaajia tiimiin (drawLobby täyttää)
 }
 function fillFromQueue() {
   for (const t of [0, 1]) {

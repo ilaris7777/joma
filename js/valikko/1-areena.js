@@ -77,7 +77,7 @@ const Areena = (() => {
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target, typing = t.matches?.('input,select,textarea');
-    if (!$('intro').hidden) { if (!typing) { e.preventDefault(); Intro.skip(); } return; }
+    if (!$('intro').hidden) { e.preventDefault(); Intro.skip(); return; } // intro peittää kaiken: Studion kanavakenttä voi olla jo fokuksessa sen alla
     if (e.key === 'Escape') return Studio.toggle(false);
     if (typing) return;
     if (/^[1-9]$/.test(e.key) && cards[+e.key - 1]) { e.preventDefault(); select(+e.key - 1); go(cards[sel]); }

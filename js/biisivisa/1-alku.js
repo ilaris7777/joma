@@ -12,7 +12,8 @@ const preImg = {};
 const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
-function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`)); }
+let sceneWant = ''; // nopeasti vaihdettaessa hitaammin latautunut vanha kuva ei saa jäädä taustaksi
+function setScene(g) { const src = img(g); sceneWant = src; applyTheme(g); preload(src).then(() => { if (sceneWant === src) document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`); }); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
 let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa. Ensimmäinen vaihtoehto näkyy OPEN_AT s kuuntelun jälkeen,
@@ -48,7 +49,8 @@ $('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${
 $('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; $('testMode').checked = false; connect(); };
 const ALLG = () => [...GENRES, MIX, CHATVOTE];
 let posterTop = 'A';
-function posterTo(src) { preload(src).then(() => { const P = $('setup'), a = P.querySelector('.bgA'), b = P.querySelector('.bgB'); const [on, off] = posterTop === 'A' ? [b, a] : [a, b]; on.style.backgroundImage = `url("${src}")`; on.style.opacity = 1; off.style.opacity = 0; posterTop = posterTop === 'A' ? 'B' : 'A'; }); }
+let posterWant = '';
+function posterTo(src) { posterWant = src; preload(src).then(() => { if (posterWant !== src) return; const P = $('setup'), a = P.querySelector('.bgA'), b = P.querySelector('.bgB'); const [on, off] = posterTop === 'A' ? [b, a] : [a, b]; on.style.backgroundImage = `url("${src}")`; on.style.opacity = 1; off.style.opacity = 0; posterTop = posterTop === 'A' ? 'B' : 'A'; }); }
 function drawGenres() {
   const all = ALLG(), i = all.indexOf(S.genre);
   $('genres').innerHTML = all.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === S.genre}" class="gcard ${g === S.genre ? 'sel' : ''} ${g === CHATVOTE ? 'wide' : ''}" style="background-image:url('${img(g, 1)}');background-position:0% ${th(g).y}%"><span>${esc(g)}</span><i>${ic('check')}</i></button>`).join('');
@@ -67,7 +69,7 @@ $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFul
 function drawMode() { document.querySelectorAll('#modePick button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE)); }
 document.querySelectorAll('#modePick button').forEach(b => b.addEventListener('click', () => { MODE = b.dataset.m; try { localStorage.setItem('joma_bv_moodi', MODE); } catch {} drawMode(); }));
 drawMode();
-function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${PREFS.bar ? '' : ' · ei baaria'}`; }
+function setSum() { $('setSum').textContent = `${$('count').value}\u00a0kysymystä · ${$('voteS').value}\u00a0s vastausaika · viive\u00a0${$('delay').value}\u00a0s${PREFS.bar ? '' : ' · ei\u00a0baaria'}`; } // sitovat välilyönnit: "8 s" ei katkea kahdelle riville
 ['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
@@ -160,7 +162,7 @@ setInterval(() => {
   const canStop = S.listened >= MIN_LISTEN;
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
-  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP itsestään ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
+  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
   while (S.shown < S.opts.length && S.listened >= OPEN_AT + S.shown * OPEN_STEP) showOpt(S.shown);
   if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);

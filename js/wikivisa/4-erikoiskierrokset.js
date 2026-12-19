@@ -111,7 +111,7 @@ function showTallyFree() {
   S.phase = 'counting'; $('afmt').classList.add('hidden'); const q = S.q;
   const ok = [...S.votes.entries()].filter(([, v]) => v.ok).sort((a, b) => a[1].t - b[1].t), bad = [...S.votes.entries()].filter(([, v]) => !v.ok);
   showOv('tally', `<div class="thead"><div><div class="kick">Arvaa artikkeli</div><h2>Kuka tai mikä oli oikea vastaus?</h2><div class="sub" id="tsub">${ok.length} arvasi oikein, ${bad.length} arvasi väärin.</div></div><div class="tvslot" id="tvSlot"></div></div>
-    <div class="tcols two"><div class="tcol"><div class="th"><span>Oikein (nopein ensin)</span><span class="n">${ok.length}</span></div><div class="chips" id="okc"></div></div><div class="tcol"><div class="th"><span>Väärin</span><span class="n">${bad.length}</span></div><div class="chips" id="badc"></div></div></div>`);
+    <div class="tcols two"><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Oikein (nopein ensin)</span><span class="n">${ok.length}</span></div><div class="chips" id="okc"></div></div><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Väärin</span><span class="n">${bad.length}</span></div><div class="chips" id="badc"></div></div></div>`);
   let t = 600; const step = Math.max(120, Math.min(380, 6000 / Math.max(1, ok.length + bad.length)));
   ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); sfx('tick'); }, t += step));
   bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); sfx('tick'); }, t += step));
@@ -173,14 +173,15 @@ function raceOpts() {
 }
 function raceStep() {
   const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map();
-  if (R.opts.length < 2) return raceEnd(false);
+  if (!R.opts.length) return raceEnd(false, 'Umpikuja: artikkelista ei päässyt eteenpäin.'); // yksikin linkki riittää jatkamaan
   let left = 15 + streamDelay();
-  const draw = () => { const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length);
+  const draw = full => { const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length);
+    if (!full && document.querySelector('#ov .rgo')) { [...document.querySelectorAll('#ov .rgo .opt')].forEach((el, i) => { el.querySelector('.fill').style.width = (S.rv.size ? 100 * c[i] / S.rv.size : 0) + '%'; el.querySelector('.pct').textContent = c[i]; }); return; } // äänet päivittyvät paikallaan, ettei liukuanimaatio ala alusta joka äänellä
     showOv('race', `<div class="kick">Wiki-kilpajuoksu · askel ${R.step + 1} / ${R.max}</div><h2>${esc(R.at)} <span class="arrow">→</span> <span class="tgt">${esc(q.target)}</span></h2>
       <div class="rpath">${R.path.map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
       <div class="sub">Mihin artikkeliin mennään? Kirjoita chattiin !1, !2 tai !3 · <b id="rtime">${left}</b> s</div>
-      <div class="gopts" style="width:min(900px,100%)">${R.opts.map((o, i) => `<div class="opt"><div class="fill" style="width:${S.rv.size ? 100 * c[i] / S.rv.size : 0}%"></div><div class="l">${i + 1}</div><span>${esc(o)}</span><span class="pct">${c[i]}</span></div>`).join('')}</div>`); };
-  S.raceDraw = draw; draw(); bots('rvote'); Beat.play(100, .5);
+      <div class="gopts rgo" style="width:min(900px,100%)">${R.opts.map((o, i) => `<div class="opt"><div class="fill" style="width:${S.rv.size ? 100 * c[i] / S.rv.size : 0}%"></div><div class="l">${i + 1}</div><span>${esc(o)}</span><span class="pct">${c[i]}</span></div>`).join('')}</div>`); };
+  S.raceDraw = () => draw(); draw(true); bots('rvote'); Beat.play(100, .5);
   clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left); if (left > 0) return; clearInterval(iv); Beat.stop();
     const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length); const max = Math.max(...c); const win = shuffle(R.opts.map((_, i) => i).filter(i => c[i] === max))[0];
     S.rv.forEach((_, u) => R.voters.add(u));
@@ -188,17 +189,17 @@ function raceStep() {
     const go = R.opts[win]; R.path.push(go); R.step++;
     if (go === q.target) return later(() => raceEnd(true), 1600);
     if (R.step >= R.max) return later(() => raceEnd(false), 1600);
-    wikiLinks(go).then(r => { R.at = r.title; R.links = r.links; wait(4, raceStep, 'Seuraava askel'); }).catch(() => later(() => raceEnd(false), 800));
+    wikiLinks(go).then(r => { R.at = r.title; R.links = r.links; wait(4, raceStep, 'Seuraava askel'); }).catch(() => later(() => raceEnd(false, 'Wikipedia ei vastannut.'), 800));
   }, 1000);
 }
-function raceVote(user, t) { const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (+m[1] > S.race.opts.length) return JNO('linkkiä ' + m[1] + ' ei ole'); S.rv.set(user, +m[1] - 1); S.raceDraw?.(); JOK('kilpajuoksuääni ' + m[1]); }
-function raceEnd(ok) {
+function raceVote(user, t, name) { if (name) (S.race.names ??= new Map()).set(user, name); const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (+m[1] > S.race.opts.length) return JNO('linkkiä ' + m[1] + ' ei ole'); S.rv.set(user, +m[1] - 1); S.raceDraw?.(); JOK('kilpajuoksuääni ' + m[1]); }
+function raceEnd(ok, why) {
   const R = S.race, q = S.q, final = S.qi + 1 === S.total;
-  const rows = [...R.voters].map(u => ({ name: u.replace(/^[bt]_/, ''), p: ok ? 80 : 0, d: 0, a: 1, c: ok ? 1 : 0 }));
+  const rows = [...R.voters].map(u => ({ name: R.names?.get(u) || u.replace(/^[bt]_/, ''), p: ok ? 80 : 0, d: 0, a: 1, c: ok ? 1 : 0 }));
   rows.push({ name: hostName(), p: 0, d: ok ? 0 : mul(final), a: 1, c: 0 }); record(rows);
   S.votes = new Map(); S.drinkers = { wrong: [], host: !ok, hostNone: false, bonus: null, final }; S.phase = 'reveal';
   showOv('race', `<div class="kick">Wiki-kilpajuoksu</div><h2 class="${ok ? 'okt' : 'badt'}">${ok ? 'Maalissa!' : 'Ei päästy maaliin'}</h2><div class="rpath big">${R.path.map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
-    <div class="sub">${ok ? `Chat pääsi kohteeseen ${esc(q.target)} ${R.step} askeleella. Juontaja selvisi.` : `${R.max} askelta ei riittänyt. Juontaja juo.`}</div>`);
+    <div class="sub">${ok ? `Chat pääsi kohteeseen ${esc(q.target)} ${R.step} askeleella. Juontaja selvisi.` : `${why || R.max + ' askelta ei riittänyt.'} Juontaja juo.`}</div>`);
   sfx(ok ? 'ok' : 'buzz'); Nirmo.result();
   wait(8, ok ? () => next() : toTable, ok ? nextLbl() : 'Juontaja pöytään');
 }

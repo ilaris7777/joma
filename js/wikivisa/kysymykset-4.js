@@ -50,7 +50,7 @@
     ['avaruuslento', 'vanhin', ['Avaruus'], () => wqTop(W.avaruuslennot, 60), m => m[1], 0, 4, -1, yrF, 3, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä avaruuslennoista laukaistiin ${s}?`, c => `Kumpi laukaistiin ${c}?`, 1],
   ];
   const sci = v => { const e = Math.floor(Math.log10(v)); return (v / 10 ** e).toFixed(1).replace('.', ',') + ' × 10^' + e; };
-  const money = v => v >= 1e9 ? (v / 1e9).toFixed(1).replace('.', ',') + ' mrd. $' : fmtN(v / 1e6) + ' milj. $';
+  const money = v => v >= 1e9 ? (v / 1e9).toFixed(1).replace('.', ',') + ' mrd. $' : v < 1e6 ? fmtN(v) + ' $' : v < 1e7 ? (v / 1e6).toFixed(1).replace('.', ',') + ' milj. $' : fmtN(v / 1e6) + ' milj. $'; // alle miljoona ei näy "0 milj. $"
   const hki = ([la, lo]) => { const R = 6371, r = x => x * Math.PI / 180, a = r(60.17), b = r(la), dl = r(lo - 24.94); return Math.round(R * Math.acos(Math.min(1, Math.sin(a) * Math.sin(b) + Math.cos(a) * Math.cos(b) * Math.cos(dl)))); };
   const WQ_PF = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri|säveltäjä/.test(o)), Elokuvat: p => p[8].some(o => /näyttelijä|elokuvaohjaaja/.test(o)), Urheilu: p => !!p[7], Historia: p => p[8].some(o => /poliitikko|tutkimusmatkailija|filosofi|keksijä/.test(o)), Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|filosofi|säveltäjä/.test(o)) };
   function pickCmp(pool, val, n, gap, isYear) {

@@ -79,6 +79,7 @@ const JomaNum = (() => {
     return out;
   }
   function html(arvo, o = {}) {
+    if (arvo == null || (typeof arvo === 'number' && !Number.isFinite(arvo))) arvo = 0; // puuttuva tilasto ei näy ruudulla "undefined"/"NaN"
     const v = vari(o.vari), st = (o.koko ? `font-size:${o.koko};` : '') + (o.viive ? `animation-delay:${o.viive}s;` : '');
     return `<span class="jnum jn-${v}${fx(o.efekti)}${o.luokka ? ' ' + esc(o.luokka) : ''}" role="img" aria-label="${esc(arvo)}"${st ? ` style="${st}"` : ''}><span class="jw">${merkit(arvo, v)}</span></span>`;
   }
@@ -113,6 +114,9 @@ const JomaNum = (() => {
     const ms = o.ms ?? 1600, d = document.createElement('div'); d.className = 'jnum-lento';
     d.style.cssText = `left:${x}px;top:${y}px;--jms:${ms}ms`; d.innerHTML = html(arvo, { vari: o.vari, koko: o.koko || 'clamp(48px,7vw,110px)', efekti: o.efekti || 'hehku' });
     document.body.append(d); setTimeout(() => d.remove(), ms + 100);
+    // koko numero ruudulla myös reunan lähellä (lentää 1,5 em ylöspäin)
+    const w = d.offsetWidth, h = d.offsetHeight, cl = (a, lo, hi) => Math.max(lo, Math.min(hi, a));
+    if (w && h) { d.style.left = cl(x, w / 2 + 8, innerWidth - w / 2 - 8) + 'px'; d.style.top = cl(y, h * 2 + 8, innerHeight - h / 2 - 8) + 'px'; }
   }
   function esilataa(v) { (v ? [vari(v)] : VARIT).forEach(c => [...new Set(Object.values(MERKIT))].forEach(f => { const i = new Image(); i.src = `${BASE}${c}/${f}.webp`; })); }
   return { html, el, aseta, efekti, laskuri, lenna, esilataa, EFEKTIT, VARIT };

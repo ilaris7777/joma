@@ -74,6 +74,14 @@ function drawVoters() { // juontaja lasketaan mukaan, kun hän on lukinnut vasta
 }
 // äänten laskenta: nimet tulevat vaihtoehdoittain yksi kerrallaan
 const colEl = i => document.querySelector(`.tcol[data-i="${i}"]`);
+function addChip(i, html) { // paljon vastaajia: loput nimet tiivistetään "+N muuta" -lapuksi, ettei sarake valu ruudun alareunan (ja juontajan palkin) yli
+  const box = colEl(i).querySelector('.chips'), more = box.querySelector('.chip.more');
+  if (more) { more.dataset.n = +more.dataset.n + 1; more.textContent = '+' + more.dataset.n + ' muuta'; return; }
+  box.insertAdjacentHTML('beforeend', html);
+  if (box.lastElementChild.getBoundingClientRect().bottom <= innerHeight - 190) return; // tilaa myös paljastuksen OIKEIN-leimalle
+  let k = 1; box.lastElementChild.remove(); if (box.children.length > 1) { box.lastElementChild.remove(); k++; }
+  box.insertAdjacentHTML('beforeend', `<span class="chip more" data-n="${k}">+${k} muuta</span>`);
+}
 function setLvl(l) { document.documentElement.style.setProperty('--lvl', l.toFixed(3)); }
 // pöytäjako BiisiSeats.planilla; automaattiset juomat asetusten mukaan (ei toistoa saman pöydän sisällä)
 function planTables(people, n, round, first) {

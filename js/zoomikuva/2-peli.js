@@ -114,7 +114,7 @@ $('setCat').innerHTML = '<option value="">Sekoitus (kaikki aiheet)</option>' + O
 const ldSel = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
 const sv = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 function applySet() {
-  TIME = +$('setTime').value || 40; COUNT = +$('setCount').value || 10;
+  TIME = TEST && +QS.get('aika') || +$('setTime').value || 40; COUNT = +$('setCount').value || 10;
   document.querySelectorAll('.tSec').forEach(e => e.textContent = TIME); document.querySelectorAll('.nCount').forEach(e => e.textContent = COUNT);
   const c = $('setCat').value; document.querySelectorAll('.catName').forEach(e => e.textContent = c ? CATS[c][0] : 'Sekoitus');
 }
@@ -180,8 +180,8 @@ function guess(user, name, raw) {
   S.right.push(entry); JOK((entry.host ? 'JUONTAJA ' : '') + 'oikein +' + pts + ' (' + r.why + ')');
   if (te < S.quick.t) S.quick = { name, t: te, item: S.item.name };
   if (S.right.length === 1) {
-    sfx.first(); flash(`✓ ${name} arvasi oikein! Aikaa enintään ${CUT} s`, '', 3200);
-    const left = TIME - t; if (left > CUT && S.phase === 'play') { S.cut = t + CUT; $('ring').classList.add('cut'); }
+    const left = TIME - t, cut = left > CUT && S.phase === 'play'; if (cut) { S.cut = t + CUT; $('ring').classList.add('cut'); }
+    sfx.first(); flash(`✓ ${name} arvasi oikein!${cut ? ` Aikaa enintään ${CUT} s` : ''}`, '', 3200);
   } else sfx.right();
   drawRight(); drawTries();
 }
@@ -208,17 +208,18 @@ function drawHere() {
 const SEEN_K = 'zoomikuva_nahdyt';
 const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN_K)) || []; } catch { return []; } };
 function makePlan() {
-  const cat = $('setCat').value, seen = new Set(seenList());
-  const pool = c => { const all = ITEMS.filter(it => it.cat === c); const fresh = all.filter(it => !seen.has(it.file)); return shuffle(fresh.length >= 3 ? fresh : all); };
+  const cat = $('setCat').value, seenArr = seenList(), seen = new Map(seenArr.map((f, i) => [f, i]));
+  // näkemättömät ensin satunnaisessa järjestyksessä, sitten jo nähdyt vanhimmasta alkaen: sarjaan tulee aina valittu määrä kuvia
+  const pool = c => { const all = ITEMS.filter(it => it.cat === c); return [...shuffle(all.filter(it => !seen.has(it.file))), ...all.filter(it => seen.has(it.file)).sort((x, y) => seen.get(x.file) - seen.get(y.file))]; };
   if (QS.get('kohde')) return QS.get('kohde').split(',').map(n => ITEMS.find(it => ZMatch.norm(it.name) === ZMatch.norm(n))).filter(Boolean);
   if (cat) return pool(cat).slice(0, COUNT);
   const cats = Object.keys(CATS), pools = Object.fromEntries(cats.map(c => [c, pool(c)])), out = [];
   let order = shuffle(cats.slice());
-  while (out.length < COUNT) { if (!order.length) order = shuffle(cats.slice()); const c = order.shift(); const it = pools[c].shift(); if (it && out[out.length - 1]?.cat !== c) out.push(it); }
+  for (let guard = 0; out.length < COUNT && guard < 1000; guard++) { if (!order.length) order = shuffle(cats.slice()); const c = order.shift(); if (pools[c].length && out[out.length - 1]?.cat !== c) out.push(pools[c].shift()); }
   return out;
 }
 function startGame() {
-  clearTimers(); applySet(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' };
+  clearTimers(); applySet(); S.round = -1; S.fails = 0; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' };
   preload(S.plan[0]); nextRound();
 }
 
@@ -290,9 +291,14 @@ function nextRound() {
   $('zimg').classList.remove('on'); $('ph').classList.toggle('light', it.light); $('zoomTag').textContent = '';
   show('play'); nextBtn(null);
   const rec = preload(it);
+  $('loading').textContent = 'Ladataan kuvaa…'; S.loadErr = false;
   const go = () => {
     if (S.item !== it || S.phase !== 'load') return;
     if (!rec.ok) { // kuva ei latautunut: vaihdetaan toiseen saman aiheen kuvaan
+      if (++S.fails >= 3) { // Commons ei vastaa: ei kahlata kaikkia kuvia läpi, vaan kerrotaan juontajalle ja annetaan yrittää uudelleen
+        S.loadErr = true; $('loading').textContent = 'Kuvat eivät lataudu: Wikimedia Commons ei vastaa. Tarkista verkkoyhteys.'; $('loading').classList.remove('hidden');
+        return nextBtn('Yritä uudelleen');
+      }
       const alt = shuffle(ITEMS.filter(x => x.cat === it.cat && !S.plan.includes(x) && !IMG.get(x.file)?.fail))[0];
       if (alt) { S.plan[S.round] = alt; S.round--; return nextRound(); } return advanceRound();
     }
@@ -307,7 +313,7 @@ function beginPlay(rec) {
   Z.z0 = it.vec ? 11 : clamp(src / 170, 5, 11);
   layout(); applyZoom(Z.z0);
   requestAnimationFrame(() => z.classList.add('on'));
-  S.phase = 'play'; S.t0 = performance.now(); S.lastSec = TIME + 1; S.hint = 0; $('ring').classList.remove('off'); sfx.go();
+  S.phase = 'play'; S.fails = 0; S.t0 = performance.now(); S.lastSec = TIME + 1; S.hint = 0; $('ring').classList.remove('off'); sfx.go();
   const seen = seenList().filter(f => f !== it.file); seen.push(it.file); sv(SEEN_K, JSON.stringify(seen.slice(-Math.floor(ITEMS.length * .8))));
   cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame);
 }
@@ -335,7 +341,7 @@ function tick(el) {
   }
 }
 function hint() { // 50 %: kirjainten määrä, 72 %: ensimmäinen kirjain
-  const n = S.item.name, mask = [...n].map((ch, i) => /[\s-]/.test(ch) ? (ch === ' ' ? '\u2003' : '-') : (S.hint >= 2 && (i === 0 || /[\s-]/.test(n[i - 1])) ? ch.toUpperCase() : '_')).join(' ');
+  const n = [...S.item.name], mask = n.map((ch, i) => !/[\p{L}\p{N}]/u.test(ch) ? (ch === ' ' ? '\u2003' : ch) : (S.hint >= 2 && (i === 0 || /[\s-]/.test(n[i - 1])) ? ch.toUpperCase() : '_')).join(' '); // välimerkit (-, ', &, .) näkyvät sellaisinaan
   const b = $('hintBox'); b.innerHTML = `<small>Vihje ${S.hint}/2 · ${S.hint === 1 ? 'kirjaimia' : 'alkukirjaimet'}</small><code>${esc(mask)}</code>`; b.classList.remove('hidden');
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; flash(S.hint === 1 ? '💡 Vihje: kirjainten määrä' : '💡 Vihje: alkukirjain', 'warn', 2000);
 }
@@ -368,7 +374,7 @@ function reveal() {
   a.classList.remove('hidden'); if (f) JomaNum.lenna('+' + f.pts, { el: a }, { vari: 'kulta' }); // nopeimman pisteet lentävät
   $('vTitle').textContent = 'Pisteet tästä kuvasta';
   const v = $('verdict'); v.classList.remove('hidden');
-  v.innerHTML = D.length ? `<b class="dr">Juomaan ${D.length}:</b> ${D.slice(0, 12).map(d => esc(d.name)).join(', ')}${D.length > 12 ? ' …' : ''}<br><small style="color:var(--mute)">Arvasivat, mutta eivät osuneet oikeaan.</small>` : (S.guess.size ? '<b>Kukaan ei juo!</b> Kaikki arvanneet osuivat oikeaan.' : 'Kukaan ei arvannut, kukaan ei juo.');
+  v.innerHTML = D.length ? `<span class="dn"><b class="dr">Juomaan ${D.length}:</b> ${D.slice(0, 12).map(d => esc(d.name)).join(', ')}${D.length > 12 ? ' …' : ''}</span><small style="color:var(--mute)">Arvasivat, mutta eivät osuneet oikeaan.</small>` : (S.guess.size ? '<b>Kukaan ei juo!</b> Kaikki arvanneet osuivat oikeaan.' : 'Kukaan ei arvannut, kukaan ei juo.');
   if (!R.length && S.guess.size) sfx.end(); else if (R.length) sfx.right();
   cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame);
   const last = S.round >= S.plan.length - 1;
@@ -453,6 +459,7 @@ function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
     case 'lobby': startGame(); break;
+    case 'load': if (S.loadErr) { S.fails = 0; for (const [f, r] of IMG) if (r.fail) IMG.delete(f); S.round--; nextRound(); } break; // Yritä uudelleen
     case 'play': case 'grace': clearTimers(); reveal(); break; // juontaja voi lopettaa kuvan etuajassa
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;
@@ -470,7 +477,7 @@ setInterval(() => { // JOUHEVA: juomapöytä jatkuu itsestään, kun kaikki ovat
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else if (S.phase !== 'load') advance(); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else if (S.phase !== 'load' || S.loadErr) advance(); }
 });
 if (TEST) window.ZK = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, Z, advance, connect, ITEMS, ZMatch, layout };
 if (window.JomaNav) {

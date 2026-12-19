@@ -1,7 +1,7 @@
 /* Yhteinen yläpalkki #jbar kaikissa peleissä ja ruuduissa (Ilari 2026-12-19): Valikko aina vasemmassa yläkulmassa.
    Palkin korkeus --jbh. Sivut, joilla ei ollut omaa kiinteää #top-palkkia (Biisivisa, Wiki-visa, alkuvalikko), saavat yläreunaan tilaa (html.jbar-pad). */
 html.jbar-on{--jbh:52px}
-@media (max-height:820px){html.jbar-pad{--jbh:44px}html.jbar-pad #jbar .jgames a{height:30px}html.jbar-pad #jbar .jvol,html.jbar-pad #jbar .jb-fs{height:34px}html.jbar-pad #jbar .jb-fs{width:34px}}
+@media (max-height:820px){html.jbar-on{--jbh:44px}html.jbar-on #jbar .jgames a{height:30px}html.jbar-on #jbar .jvol,html.jbar-on #jbar .jb-fs{height:34px}html.jbar-on #jbar .jb-fs{width:34px}html.jbar-on #jbar #status{font-size:12px;line-height:1.1}} /* kaikilla sivuilla sama palkki: Valikko samassa kohdassa */
 html.jbar-pad body{padding-top:var(--jbh);box-sizing:border-box}
 html.jbar-on #top.jb-vanha,html.jbar-on #jomaMenu{display:none!important}
 #jbar{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--jbh,52px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px 0 10px;
@@ -24,7 +24,7 @@ html.jbar-on #top.jb-vanha,html.jbar-on #jomaMenu{display:none!important}
 #jbar .jb-sp{flex:1;min-width:0}
 #jbar .jb-oma{display:flex;align-items:center;gap:10px;min-width:0}
 #jbar .jb-oma:empty{display:none}
-#jbar #status{font-size:13px;font-weight:600;color:#aeb8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+#jbar #status{font-size:13px;font-weight:600;line-height:1.2;color:#aeb8c8;white-space:normal;overflow:hidden;max-height:calc(var(--jbh,52px) - 4px);text-align:right} /* pitkä tila rivittyy, ei leikkaudu */
 #jbar .jvol{display:flex;flex:none;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 12px 0 3px;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);backdrop-filter:none}
 #jbar .jvol button{width:30px;height:30px;border-radius:6px 2px;corner-shape:bevel;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.08);border:0;color:#fff;cursor:pointer}
 #jbar .jvol .x{display:none}#jbar .jvol.muted .x{display:inline}#jbar .jvol.muted .w1,#jbar .jvol.muted .w2{display:none}#jbar .jvol.muted button{color:#ff8fa3}
@@ -32,12 +32,12 @@ html.jbar-on #top.jb-vanha,html.jbar-on #jomaMenu{display:none!important}
   background:linear-gradient(90deg,var(--t-acc,var(--cy,#50eedc)) var(--p,80%),rgba(255,255,255,.2) var(--p,80%));cursor:pointer}
 #jbar .jvol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
 #jbar .jvol input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
-#jbar .jvol b{font:700 13px/1 var(--fd);color:#cfd8e6;min-width:40px;white-space:nowrap}
+#jbar .jvol b{display:inline;font:700 13px/1 var(--fd);color:#cfd8e6;min-width:40px;white-space:nowrap} /* visa-3.css piilottaa .jvol b alle 1300 px: sama palkki kaikissa peleissä */
 #jbar .jb-fs{flex:none;width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer}
 #jbar .jb-fs:hover,#jbar .jvol button:hover{background:rgba(255,255,255,.14)}
 /* kapeammat näytöt: palkki pysyy yhdellä rivillä, Valikko pysyy aina paikallaan */
 @media (max-width:1500px){#jbar .jgames a{padding:0 10px;font-size:13px}#jbar .jvol input[type=range]{width:84px}}
-@media (max-width:1240px){#jbar .jvol b{display:none}#jbar #status{max-width:14vw}}
+@media (max-width:1240px){#jbar .jvol b{display:none}}
 @media (max-width:1080px){#jbar .jgames a:not(.on):not(.jb-menu){display:none}#jbar #status{display:none}}
 @media (max-width:560px){#jbar .jgames a.on:not(.jb-menu){display:none}#jbar .jvol input[type=range]{width:64px}#jbar{gap:8px;padding:0 8px}}
 @media print{#jbar{display:none}html.jbar-pad body{padding-top:0}}

@@ -155,7 +155,7 @@ Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu) ja `2-peli.js`, tyylit `c
 - **Hinnat:** oikean hinnan sija 1–4 arvotaan tasaisesti, vaihtoehdot ovat halvimmasta kalleimpaan ja harhautushinnat pyöristetään samaan tyyliin kuin oikea (tasaluvut, ,99-loput, sentit).
 - **Juominen:** vain **kauimmas arvanneet** (väärä vaihtoehto, joka on suhteessa kauimpana oikeasta hinnasta) keräävät huikan. Huikat juodaan yhdessä juomatauoilla 5. ja 10. tuotteen jälkeen (baaripöytä, 3-2-1-KIPPIS!, `!juotu`).
 - **Kulku:** paljastuksen jälkeen 5 sekunnin ajastin ja seuraava tuote alkaa itsestään. Välilyönti ohittaa. Juontaja vastaa näppäimillä 1–4 tai chattiin.
-- **Valikoima (19.12.2026):** noin 7 400 tuotetta: Alko 288, IKEA 1 258, S-kaupat 2 200, Verkkokauppa.com 1 500, Steam 520, Tori.fi 1 628. Torista näytetään vain kunta ja maakunta, ja puhelinnumerot ja sähköpostit poistetaan kuvauksista. Kuvat haetaan suoraan kauppojen palvelimilta (ei tallenneta repoon).
+- **Valikoima (19.12.2026):** noin 7 400 tuotetta: Alko 288, IKEA 1 258, S-kaupat 2 200, Verkkokauppa.com 1 500, Steam 520, Tori.fi 1 617. Torista näytetään vain kunta ja maakunta, ja puhelinnumerot ja sähköpostit poistetaan kuvauksista. Kuvat haetaan suoraan kauppojen palvelimilta (ei tallenneta repoon).
 - **Kuvat:** Ilarin tekemät kuvat ovat kansiossa `kuvat/hinta/` (kategoriakuvakkeet, tausta, logo, hintalappu, pokaali ja jalusta). Autot- ja Asunnot-kuvakkeet odottavat dataa (autot.tori.fi ja Oikotie eivät ole vielä mukana).
 - **Tuotteet:** sama tuote ei toistu peräkkäisissä peleissä (muisti selaimessa). Jos tuotteen kuva ei lataudu, peli vaihtaa toiseen tuotteeseen.
 

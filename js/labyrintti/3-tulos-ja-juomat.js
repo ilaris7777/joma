@@ -83,7 +83,7 @@ function toEnd() {
   $('boards').innerHTML = `<div class="card board"><h3>Tämän pelin suunnistajat</h3>${list(game, (p, i) => `<li>${esc(p.name)} <b>${JomaNum.html(p.pts, { vari: i ? 'neon' : 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku', viive: .2 + i * .1 })}</b></li>`, 'Ei pisteitä.')}</div>` +
     `<div class="card board"><h3>Labyrintin kaikkien aikojen tietäjät</h3>${list(all, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v.p, { vari: i ? 'neon' : 'kulta', koko: '1.3em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
     `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.3em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
-  let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('.board')]; const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
+  let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('#boards .board')]; // ei aulan #lobbyTop-listaa (sai muuten kultareunuksen aulaan) const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
 }
 

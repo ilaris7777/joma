@@ -5,11 +5,19 @@ const Studio = (() => {
   const el = $('studio'), inp = $('channel');
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   function toggle(on = el.hidden) {
+    clearTimeout(toggle.t);
+    if (!on && el.contains(document.activeElement)) document.activeElement.blur(); // muuten piilotettu kanavakenttä nielee näppäimet 1–6, nuolet ja Enterin
     el.hidden = !on; $('studioBtn').classList.toggle('on', on);
-    if (on) setTimeout(() => { if (!inp.value) inp.focus(); }, 50);
+    if (on) toggle.t = setTimeout(() => { if (!inp.value && !el.hidden) inp.focus(); }, 50);
   }
   $('studioBtn').onclick = () => toggle(); $('studioX').onclick = () => toggle(false);
-  document.addEventListener('pointerdown', e => { if (!el.hidden && !el.contains(e.target) && !e.target.closest('#studioBtn,#live')) toggle(false); });
+  document.addEventListener('pointerdown', e => {
+    if (el.hidden || el.contains(e.target) || e.target.closest('#studioBtn,#live')) return;
+    toggle(false);
+    if (!e.target.closest('.arena')) return; // Studion sulkeva klikkaus ei saa samalla käynnistää korttia tai Pelaa-nappia
+    const eat = ev => { ev.preventDefault(); ev.stopPropagation(); };
+    addEventListener('click', eat, { capture: true, once: true }); setTimeout(() => removeEventListener('click', eat, true), 700);
+  });
 
   /* pikanapit samassa järjestyksessä kuin peleissä */
   $('streamers').innerHTML = (JomaChat.STREAMERS || ['ilaris', 'omaquu', 'nirmo']).map(s => `<button type="button" class="stream" data-c="${esc(s)}">${esc(s)}</button>`).join('');
@@ -28,7 +36,7 @@ const Studio = (() => {
   const rb = $('stReset'); let rbT = 0;
   rb.onclick = () => {
     if (!rb.classList.contains('sure')) { rb.classList.add('sure'); rb.textContent = 'Varmasti? Klikkaa uudelleen'; clearTimeout(rbT); rbT = setTimeout(() => { rb.classList.remove('sure'); rb.textContent = 'Nollaa illan tilastot'; }, 3500); return; }
-    clearTimeout(rbT); rb.classList.remove('sure'); rb.textContent = 'Illan tilastot nollattu'; Halli.resetNight(); setTimeout(() => { rb.textContent = 'Nollaa illan tilastot'; }, 2500);
+    clearTimeout(rbT); rb.classList.remove('sure'); rb.textContent = 'Illan tilastot nollattu'; Halli.resetNight(); rbT = setTimeout(() => { rb.textContent = 'Nollaa illan tilastot'; }, 2500);
   };
   return { toggle, markStream, open: () => !el.hidden };
 })();
@@ -125,7 +133,7 @@ const Votes = (() => {
     deck.classList.toggle('voting', on && tot > 0);
     cards.forEach((c, i) => { c.querySelector('.votes b').textContent = n[i]; c.querySelector('.votes i').style.setProperty('--p', tot ? Math.round(n[i] / tot * 100) + '%' : '0%'); c.classList.toggle('lead', w === i); });
     btn.hidden = w == null;
-    if (w != null) { btn.style.setProperty('--vc', cards[w].style.getPropertyValue('--a')); btn.querySelector('b').textContent = cards[w].querySelector('h2').textContent + ' · ' + n[w] + (n[w] === 1 ? ' ääni' : ' ääntä'); }
+    if (w != null) { btn.style.setProperty('--vc', cards[w].style.getPropertyValue('--a')); btn.querySelector('b').textContent = cards[w].querySelector('h2').textContent + ' · ' + n[w] + (n[w] === 1 ? ' ääni' : ' ääntä'); btn.parentNode.style.setProperty('--vgw', btn.offsetWidth + 'px'); }
   }
   btn.innerHTML = '<span><small>Chatin valinta</small><b></b></span><kbd>V</kbd>';
   btn.onclick = () => { const w = leader(); if (w != null) { Areena.select(w); Areena.go(w); } };
@@ -133,7 +141,8 @@ const Votes = (() => {
 })();
 
 /* käynnistys: muistettu kanava yhdistetään heti, muuten Studio auki */
-setTimeout(() => {
+/* DOMContentLoaded: 3-halli.js voi olla vielä latautumatta, kun tämä tiedosto ajetaan (setTimeout 0 ehti ennen sitä → Halli is not defined) */
+((f) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : setTimeout(f, 0))(() => {
   const c = JomaNav.channel();
   if (c) Chat.connect(c); else { Studio.toggle(true); Halli.draw(''); }
-}, 0);
+});

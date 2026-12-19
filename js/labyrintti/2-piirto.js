@@ -33,7 +33,7 @@ function layout() {
   } else {
     const s1 = Math.min(VH * .62, VW * .34), s2 = Math.min(VH * .43, VW * .25), gap = Math.min(VW, VH) * .035, tw = s1 + gap * 2.5 + s2 * 2 + gap, x0 = (VW - tw) / 2, y0 = (VH - (s2 * 2 + gap)) / 2;
     V.mr = { ref: { x: x0, y: (VH - s1) / 2 + VH * .03, s: s1 }, opt: [0, 1, 2, 3].map(i => ({ x: x0 + s1 + gap * 2.5 + (i % 2) * (s2 + gap), y: y0 + (i >> 1) * (s2 + gap), s: s2 })) };
-    V.sc = s2 / 6; V.br = clamp(s2 * .1, 15 * DPR, 30 * DPR); V.badge = V.mr.opt.map(o => ({ x: o.x + V.br * 1.25, y: o.y + V.br * 1.25, nx: 1, ny: 1 }));
+    V.sc = s2 / 6; V.br = clamp(s2 * .075, 15 * DPR, 30 * DPR); V.badge = V.mr.opt.map(o => ({ x: o.x + o.s * .06, y: o.y + o.s * .06, nx: 1, ny: 1 })); // kulmaan, ettei kirjain peitä reitin päätä (ruudukko alkaa o.s * .16)
   }
 }
 function emoji(c, ch, x, y, size) { c.font = `${Math.round(size)}px ${EMOJI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x, y + size * .05); }
@@ -120,7 +120,7 @@ function paintMaze(c) {
     else if (ic.t === 'key') { c.beginPath(); c.arc(x, y, isz * .78, 0, 7); c.fillStyle = KEYC[ic.color] + '40'; c.shadowColor = KEYC[ic.color]; c.shadowBlur = sc * .5; c.fill(); c.shadowBlur = 0; drawKey(c, x, y, isz * 1.4, KEYC[ic.color]); }
     else if (ic.t === 'portal') drawPortal(c, x, y, sc * .43, ic.color);
     else if (ic.t === 'hero') { c.beginPath(); c.arc(x, y, sc * .62, 0, 7); c.fillStyle = 'rgba(255,255,255,.95)'; c.shadowColor = '#fff'; c.shadowBlur = sc * .9; c.fill(); c.shadowBlur = 0; glyph(c, 'seikkailija', '🤠', x, y, sc * .9);
-      c.font = `900 ${Math.round(sc * .5)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.lineWidth = sc * .16; c.strokeStyle = '#05080f'; c.strokeText('LÄHTÖ', x, y - sc * .68); c.fillStyle = '#fff'; c.fillText('LÄHTÖ', x, y - sc * .68); }
+      c.font = `900 ${Math.round(sc * .5)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'bottom'; c.lineWidth = sc * .16; c.strokeStyle = '#05080f'; c.strokeText('LÄHTÖ', x, y - sc * 1.08); c.fillStyle = '#fff'; c.fillText('LÄHTÖ', x, y - sc * 1.08); } // renkaan (sc * .95) yläpuolelle
   }
   if (R.goal >= 0) {
     const x = X(G.cx[R.goal]), y = Y(G.cy[R.goal]), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.25); g.addColorStop(0, 'rgba(255,214,90,.75)'); g.addColorStop(1, 'rgba(255,214,90,0)');

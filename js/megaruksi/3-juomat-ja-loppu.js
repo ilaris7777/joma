@@ -24,7 +24,7 @@ function drank(user, name) {
 
 /* ---------- matsin loppu ---------- */
 function finish(wt, how) {
-  S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; $('choice').classList.add('hidden');
+  S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; S.afterChoices = null; $('choice').classList.add('hidden');
   sfx.win(); drawAll();
   $('banner').innerHTML = `<span class="t${wt}">${MARK[wt]} ${TEAM[wt]}</span> voitti (${esc(how)})!`;
   later(() => toResult(wt, how), 3500);
@@ -79,7 +79,7 @@ function early(user, name) { const t = performance.now(); if (t - (earlyNag.get(
 
 /* ---------- loppu ---------- */
 function toEnd() {
-  S.phase = 'end'; show('end'); nextBtn('Uusi ilta');
+  S.phase = 'end'; show('end'); nextBtn('Uusi ilta'); $('next').disabled = false; // aulan vajaa tiimi ei saa lukita Uusi ilta -nappia
   const bets = [...S.betStats.values()].filter(b => b.c).sort((a, b) => b.c - a.c || a.a - b.a).slice(0, 5);
   const drinks = Object.entries(S.drinks).sort((a, b) => b[1] - a[1]).slice(0, 5);
   const c = db()[chKey()] || {}, wins = Object.entries(c.games?.[GAME_ID]?.wins || {}).sort((a, b) => b[1] - a[1]).slice(0, 5);
@@ -130,8 +130,10 @@ if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain
    Ruutu = siirto (jaetussa ruudussa klikattu neljännes a–d). Esine tai kyky: klikkaa sitä repusta/kyvyistä ja sitten
    kohderuudut; komento lähtee, kun ruutuja on tarpeeksi. Sama esine/kyky uudelleen tai Esc peruu. */
 if (window.JomaHiiri) {
-  const ARM = { w: '', need: 0, cells: [], el: null };
-  const disarm = () => { ARM.el?.classList.remove('jhArm'); ARM.w = ''; ARM.cells = []; ARM.el = null; };
+  const ARM = { w: '', u: '', need: 0, cells: [], el: null, tid: 0 };
+  const disarm = () => { ARM.el?.classList.remove('jhArm'); ARM.w = ''; ARM.u = ''; ARM.cells = []; ARM.el = null; };
+  // tiimikortti piirretään uudelleen (drawTeam): valittu esine/kyky pysyy korostettuna
+  window.mrArmMark = card => { if (!ARM.w) return; if (ARM.tid !== S.turnId) return disarm(); if (ARM.el?.isConnected) return; const x = [...card.querySelectorAll('.bag span, .abil > div')].find(d => d.querySelector('code')?.textContent.trim() === ARM.u); if (x) { ARM.el = x; x.classList.add('jhArm'); } };
   const st = document.createElement('style'); st.textContent = '.jhArm{outline:3px solid var(--gold,#ffc94a);outline-offset:2px;border-radius:8px}'; document.head.append(st);
   addEventListener('keydown', e => { if (e.key === 'Escape' && ARM.w) disarm(); });
   JomaHiiri.on('#lobby .card.team', el => '!pelaa ' + (el.classList.contains('t1') ? 2 : 1));
@@ -140,16 +142,17 @@ if (window.JomaHiiri) {
   JomaHiiri.on('.bag span:not(.empty), .abil > div.rdy', el => {
     const u = el.querySelector('code')?.textContent.trim(); if (!u || S.phase !== 'play') return null;
     const [w, ...rest] = u.split(/\s+/);
-    if (ARM.w === w) { disarm(); toast('Peruttu'); return true; }
+    if (ARM.w && ARM.u === u && ARM.tid === S.turnId) { disarm(); toast('Peruttu'); return true; }
     disarm(); const need = rest.filter(x => /^[a-t]\d{1,2}$/.test(x)).length;
     if (!need) return w;
-    Object.assign(ARM, { w, need, cells: [], el }); el.classList.add('jhArm');
+    Object.assign(ARM, { w, u, need, cells: [], el, tid: S.turnId }); el.classList.add('jhArm');
     toast(`Klikkaa ${need === 1 ? 'kohderuutu' : need + ' kohderuutua'}: <b>${esc(u)}</b> (Esc peruu)`); return true;
   });
   JomaHiiri.on('#board .c', (el, e) => {
     if (S.phase !== 'play') return null;
     const k = +el.id.slice(1); if (!(k >= 0)) return null;
     let cell = COLS[k % N] + (Math.floor(k / N) + 1);
+    if (ARM.w && ARM.tid !== S.turnId) disarm(); // vuoro vaihtui: valinta ei siirry seuraavaan vuoroon
     if (ARM.w) { ARM.cells.push(cell); if (ARM.cells.length < ARM.need) return true; const t = ARM.w + ' ' + ARM.cells.join(' '); disarm(); return t; }
     const q = e.target.closest('.q'); if (q && el.classList.contains('split')) cell += 'abcd'[JomaHiiri.idx(q)];
     return cell;

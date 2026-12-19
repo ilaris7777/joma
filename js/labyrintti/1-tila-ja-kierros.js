@@ -281,7 +281,7 @@ function nextRound() {
   V.lights = [0, 1, 2].map(() => ({ wx: .45 + rnd() * .5, wy: .4 + rnd() * .5, px: rnd() * 7, py: rnd() * 7 }));
   (R.gates || []).forEach(g => g.f = g.st[0] ? 1 : 0);
   S.hint = S.lowStreak >= 2 && !R.final; if (S.hint) S.lowStreak = 0;
-  show('play'); nextBtn(null); layout(); paintStatic();
+  $('play').classList.remove('closed'); show('play'); nextBtn(null); layout(); paintStatic();
   const it = $('intro');
   it.innerHTML = `<div class="n">Kierros ${S.round + 1} / ${ROUNDS}${R.final ? ' · Tuplafinaali: väärästä kaksi juomaa' : ''}</div>${IMG['tyyppi-' + R.kind] ? `<img class="tyi" src="kuvat/labyrintti/tyyppi-${R.kind}.webp" alt="">` : ''}<div class="ty" style="color:${th.th}">${ty.n}</div><div class="qq">${ty.q}</div><div class="tm">${th.n} · ${['Lämmittely', 'Kova', 'Lähes mahdoton'][pl.tier]}</div>${R.sabotaged ? '<div class="sab">🌫️ Chatin sabotaasi: kartta on sumussa</div>' : ''}${S.hint ? '<div class="sab" style="background:rgba(77,255,160,.14);border-color:var(--ok);color:#d6ffe9">💡 Vihje tulossa: yksi väärä reitti poistetaan kesken kierroksen</div>' : ''}<div class="bar"><i></i></div>`;
   it.classList.remove('out'); const bar = it.querySelector('.bar i'); requestAnimationFrame(() => { bar.style.transition = `width ${3400 / SP}ms linear`; bar.style.width = '100%'; });
@@ -309,7 +309,7 @@ function tick(now) { // kutsutaan joka ruudulla pelin aikana
   }
 }
 function closeVotes() {
-  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
+  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; $('play').classList.add('closed'); // matalalla ruudulla vastausohje pois, jotta ryhmät ja tulos mahtuvat (css) setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t), miss = [];
   if ($('setMiss').checked) for (const p of S.players.values()) if (!S.ans.has(p.user) && p.miss < 2) miss.push(p);
   for (const p of S.players.values()) p.miss = S.ans.has(p.user) ? 0 : p.miss + 1; // kaksi väliin jäänyttä kierrosta: katsotaan poistuneeksi
