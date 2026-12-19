@@ -12,7 +12,7 @@ const preImg = {};
 const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
-function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
+function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`)); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
 let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa. Ensimmäinen vaihtoehto näkyy OPEN_AT s kuuntelun jälkeen,
@@ -53,7 +53,7 @@ function drawGenres() {
   $('gidx').textContent = `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}`;
   $('gtitle').textContent = S.genre; document.title = 'Biisivisa – ' + S.genre;
   posterTo(img(S.genre)); setScene(S.genre);
-  if (typeof GenreInfo !== 'undefined') GenreInfo.onGenre(S.genre, true); // esikuuntelu + tietoruutu (7-genretieto.js)
+  if (window.GenreInfoValmis) GenreInfo.onGenre(S.genre, true); // (typeof ei käy: julkaisun nipussa const on silloin vielä alustamatta) // esikuuntelu + tietoruutu (7-genretieto.js)
 }
 S.genre = ALLG().includes('EDM') ? 'EDM' : GENRES[0];
 drawGenres();

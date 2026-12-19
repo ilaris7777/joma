@@ -1,7 +1,8 @@
 // The scoreboard owns the count. Seat creation and animation are read-only.
 (function(root) {
   'use strict';
-  const base = typeof document === 'undefined' ? '' : new URL('.', document.currentScript.src).href;
+  // Julkaisussa tiedosto on niputettu (nippu/…js), joten kansio päätellään vain, jos skripti on oma omaquu.js.
+  const base = typeof document === 'undefined' ? '' : /omaquu\.js(\?|$)/.test(document.currentScript?.src || '') ? new URL('.', document.currentScript.src).href : new URL('omaquu/', document.baseURI).href;
   const level = n => Number.isFinite(n) ? Math.min(20, Math.max(0, Math.floor(n))) : 0;
   const file = n => 'kuvat/omaquu-' + String(level(n)*5).padStart(3,'0') + '.webp';
   function host(channel, p) {

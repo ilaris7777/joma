@@ -13,8 +13,9 @@ Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-
 
 `arkisto/` – vanhat koonti- ja paikkausskriptit (apply_*.py, build.py, template*.html …) ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja. Niitä ei enää ajeta.
 
+`trance303/rakenna.py` – Trance- ja 303-genret sekä Hardstyle/Hardcore vuosittain 2000–2026 (top 50 / vuosi, 303 suosituimmasta alkaen): kokoaa keruun tulokset (Deezer-soittolistat → artistien diskografioista julkaisuvuosi → agenttien genretarkistus → YouTube-haku) tiedostoihin `data/biisit/biisit-5..N.js` ja `data/esittajat-2.js`. Uusien tiedostojen script-rivit lisätään `biisivisa.html`:ään. 303:n tietoruudun teksti ja genrejen esikuuntelun tunnusbiisit: `data/genretieto.js`.
+
 ## GitHub Pages -julkaisu (niputus)
 
 `.github/workflows/pages.yml` julkaisee pelit Pagesiin jokaisella mainin pushilla: `tyokalut/julkaisu.py _site` kopioi repon ja yhdistää kunkin sivun peräkkäiset paikalliset `<script src>`/`<link rel=stylesheet>` -rivit yhdeksi `nippu/<tiiviste>.js/.css`-tiedostoksi (Pagesin latausraja, "Rate limit exceeded"). Repoon ei tule koottuja tiedostoja: lisää moduulit HTML:ään kuten ennenkin. Koneella (Kaynnista.bat, file://) käytetään lähdetiedostoja suoraan. Kokeilu: `python3 tyokalut/julkaisu.py /tmp/site` ja testit sitä vasten.
 Kuvia ei esiladata kaikkia kerralla: valikoissa pienet versiot, isot taustat ja juomakuvat vasta tarvittaessa.
-`trance303/rakenna.py` – Trance- ja 303-genret sekä Hardstyle/Hardcore vuosittain 2000–2026 (top 50 / vuosi, 303 suosituimmasta alkaen): kokoaa keruun tulokset (Deezer-soittolistat → artistien diskografioista julkaisuvuosi → agenttien genretarkistus → YouTube-haku) tiedostoihin `data/biisit/biisit-5..N.js` ja `data/esittajat-2.js`. Uusien tiedostojen script-rivit lisätään `biisivisa.html`:ään. 303:n tietoruudun teksti ja genrejen esikuuntelun tunnusbiisit: `data/genretieto.js`.

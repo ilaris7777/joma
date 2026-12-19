@@ -9,7 +9,7 @@ julkaisussa (.github/workflows/pages.yml):
     python3 tyokalut/julkaisu.py _site
 
 Peräkkäiset paikalliset script- ja stylesheet-rivit (välissä vain tyhjää tai kommentteja) korvataan
-yhdellä nippu/<tiiviste>.css- ja .js-tiedostolla samassa kohdassa. Tiiviste nimessä pitää
+yhdellä nippu-<tiiviste>.css- ja nippu/<tiiviste>.js-tiedostolla samassa kohdassa. Tiiviste nimessä pitää
 välimuistin oikeana: uusi julkaisu = uusi tiedostonimi.
 """
 import hashlib, os, posixpath, re, shutil, sys
@@ -33,14 +33,14 @@ def lue(rel):
 
 
 def css_osoitteet(teksti, lahde):
-    """Kirjoittaa url(...)-polut niin, että ne toimivat nippu/-kansiosta käsin."""
+    """Kirjoittaa url(...)-polut niin, että ne toimivat juuren nippu-*.css-tiedostosta käsin."""
     kansio = posixpath.dirname(lahde)
 
     def vaihda(m):
         q, u = m.group(1), m.group(2).strip()
         if not paikallinen(u) or u.startswith('/') or u.startswith('data:'):
             return m.group(0)
-        uusi = posixpath.relpath(posixpath.normpath(posixpath.join(kansio, u)), 'nippu')
+        uusi = posixpath.relpath(posixpath.normpath(posixpath.join(kansio, u)), '.')
         return f'url({q}{uusi}{q})'
     return URL.sub(vaihda, teksti)
 
@@ -82,7 +82,8 @@ def niputa(sivu, kohde):
                 sisalto = ';\n' + '\n;\n'.join(f'// ==== {u} ====\n' + lue(u) for u in lista) + '\n'
             data = sisalto.encode('utf-8')
             h = hashlib.sha1(data).hexdigest()[:10]
-            tied = f'nippu/{h}.{laji}'  # sisällön mukaan: sama nippu (esim. yhteiset moduulit) on välimuistissa kaikille peleille
+            # CSS juureen: CSS-muuttujien url(...) (esim. --tbg tyylissä) ratkeaa tyylitiedoston kansiosta, ja lähteissä ne on kirjoitettu sivun juuresta.
+            tied = f'nippu/{h}.js' if laji == 'js' else f'nippu-{h}.css'  # sisällön mukaan: sama nippu (esim. yhteiset moduulit) on välimuistissa kaikille peleille
             with open(os.path.join(kohde, tied), 'wb') as f:
                 f.write(data)
             lisa.append(f'<link rel="stylesheet" href="{tied}">' if laji == 'css' else f'<script src="{tied}"></script>')

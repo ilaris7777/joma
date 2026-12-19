@@ -52,3 +52,4 @@ const GenreInfo = (() => {
   onGenre(S.genre, false);
   return { onGenre, stop, openInfo };
 })();
+window.GenreInfoValmis = true;
