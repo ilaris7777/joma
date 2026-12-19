@@ -22,6 +22,8 @@ Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet
 
 - 1 928 biisiä: 100 jokaisessa 16 genressä sekä Suomi-kategoria (540 suomalaista). Lisäksi Sekoitus ja Chat äänestää.
 - Aina neljä vaihtoehtoa. Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa). Vaihtoehtojen rakenne ei paljasta oikeaa: joskus kaikki neljä ovat samalta artistilta, joskus kaksi harhautusta on samalta vieraalta artistilta tai jakaa saman nimen, ja oikea on yhtä usein missä tahansa roolissa (`tyokalut/harhautus4.js`).
+- **Vastaa jo biisin soidessa:** vaihtoehdot tulevat näkyviin yksi kerrallaan 5 s kuuntelun jälkeen (2,5 s välein). Oikeasta vastauksesta 100 p + nopeusbonus enintään 200 p, joka hupenee 45 sekunnissa (striimin viive vähennetään). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika on viimeinen tilaisuus.
+- **Arvataan: Biisi / Vain esittäjä** (aloitusruudulla, muistetaan): esittäjämoodissa vaihtoehdot ovat neljä esittäjää. Jokaiselle 1 027 esittäjälle on käsin kirjoitetut ovelat harhautukset (`data/esittajat.js`, lähde `tyokalut/esittajat/all.txt`; samalta kuulostavat, saman skenen aikalaiset, sooloura/yhtye, `~` = nimeltään sekoittuva). Valinta: `js/biisivisa/6-esittaja.js`. Sekoittuvia nimipareja tulee myös pelkistä harhautuksista, joten pari ei paljasta oikeaa.
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo). Testitilaa ei näytetä pelissä; automaattitestit avaavat sen piilotetulla osoiteparametrilla `?testi` (esim. `biisivisa.html?testi`).
 

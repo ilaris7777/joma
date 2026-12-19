@@ -71,7 +71,7 @@
       <h1 id="gtitle"></h1>
       <div class="chathelp">
         <div class="ch-h">Chatin komennot</div>
-        <div class="ch-r"><code>a · b · c · d</code><span>Vastaa, kun äänestys on auki</span></div>
+        <div class="ch-r"><code>a · b · c · d</code><span>Vastaa jo biisin soidessa: nopein oikea saa eniten pisteitä</span></div>
         <div class="ch-r"><code>!juoma lonkero</code><span>Valitse oma juomasi chatissa kirjoittamalla !juoma ja juoman nimi.</span></div>
         <div class="ch-r"><code>!juoma pois</code><span>Peli valitsee juoman taas itse</span></div>
         <div class="ch-r"><code>!juotu</code><span>Kun lasi on tyhjä. Nopein kuittaus palkitaan</span></div>
@@ -87,6 +87,7 @@
       <button class="info" id="changeChat"><svg class="ic"><use href="#chat"/></svg><span><small>Chat-kanava</small><b id="chName">Testitila</b></span><svg class="ic chev"><use href="#next"/></svg></button>
       <button class="info" id="setBtn"><svg class="ic"><use href="#sliders"/></svg><span><small>Asetukset</small><b id="setSum"></b></span><svg class="ic chev"><use href="#next"/></svg></button>
     </div>
+    <div class="modepick" id="modePick"><span>Arvataan</span><button type="button" data-m="biisi">Biisi</button><button type="button" data-m="esittaja">Vain esittäjä</button></div>
     <button id="startBtn" class="cta"><svg class="ic"><use href="#play"/></svg>Aloita peli</button>
     <div id="startMsg"></div>
   </div>
@@ -183,12 +184,14 @@
 <script src="data/biisit/biisit-2.js"></script>
 <script src="data/biisit/biisit-3.js"></script>
 <script src="data/biisit/biisit-4.js"></script>
+<script src="data/esittajat.js"></script>
 <script src="js/visa/yhteiset.js"></script>
 <script src="js/biisivisa/1-alku.js"></script>
 <script src="js/biisivisa/2-kierros.js"></script>
 <script src="js/biisivisa/3-baari.js"></script>
 <script src="js/biisivisa/4-tilastot-ja-visut.js"></script>
 <script src="js/biisivisa/5-nirmo.js"></script>
+<script src="js/biisivisa/6-esittaja.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
 </body>
 </html>
