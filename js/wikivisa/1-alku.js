@@ -57,14 +57,16 @@ $('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${
 $('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; $('testMode').checked = false; connect(); };
 const ALLG = () => [MIX, ...GENRES, CHATVOTE];
 let posterTop = 'A';
-function posterTo() {}
+// Valitun aiheen iso kuva vasemman puolen taustaksi (Ilari 2026-12-19); ladataan vasta kun aihe valitaan.
+function posterTo(f) { wimg(f).then(ok => { if (th(S.genre).f !== f) return; const P = $('setup'), a = P.querySelector('.sbg .bgA'), b = P.querySelector('.sbg .bgB'); const [on, off] = posterTop === 'A' ? [b, a] : [a, b];
+  on.style.backgroundImage = ok ? `url("kuvat/wiki/${f}.webp")` : 'none'; on.style.opacity = 1; off.style.opacity = 0; $('poster').classList.toggle('kuva', ok); posterTop = posterTop === 'A' ? 'B' : 'A'; }); }
 function drawGenres() {
   const all = ALLG(), i = all.indexOf(S.genre);
   $('genres').innerHTML = all.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === S.genre}" class="gcard tcard ${g === S.genre ? 'sel' : ''} ${g === CHATVOTE ? 'wide' : ''}" style="--ta:${th(g).a};--tl:${th(g).l};--tk:${th(g).k}">${ic(th(g).i)}<span>${esc(g)}</span></button>`).join('');
   all.forEach(g => wimg(th(g).f, 1).then(ok => { const b = ok && document.querySelector(`.tcard[data-g="${CSS.escape(g)}"]`); if (b) { b.style.setProperty('--tbg', `url("${absUrl(`kuvat/wiki/pienet/${th(g).f}.webp`)}")`); b.classList.add('hasimg'); } }));
   $('gidx').textContent = `Aihe ${String(i + 1).padStart(2, '0')} / ${all.length}`;
   $('gtitle').textContent = S.genre; $('gdesc').textContent = th(S.genre).d; document.title = 'Wiki-visa – ' + S.genre;
-  $('poster').dataset.topic = th(S.genre).f; $('poster').style.setProperty('--pi', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(th(S.genre).i))}")`); setScene(S.genre);
+  $('poster').dataset.topic = th(S.genre).f; posterTo(th(S.genre).f); $('poster').style.setProperty('--pi', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(th(S.genre).i))}")`); setScene(S.genre);
 }
 function iconSvg(id) { const s = document.getElementById(id); return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">${s ? s.innerHTML : ''}</svg>`; }
 S.genre = MIX;
