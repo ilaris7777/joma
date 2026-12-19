@@ -2,7 +2,8 @@
 /* Hinta oikein: 2-kierros.js — tuotteen valinta, neljä hintaa, speksien paljastus, vastausten keruu ja oikean hinnan paljastus. */
 
 /* ---------- hinnan muotoilu ja harhautushinnat ---------- */
-const fmtP = v => (Number.isInteger(v) && v >= 20 ? v.toLocaleString('fi-FI').replace(/\u00a0/g, ' ') : v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) + ' €';
+const fmtP = (v, int) => (Number.isInteger(v) && (v >= 20 || int) ? // int: kaikki vaihtoehdot tasalukuja → kaikki ilman senttejä
+  v.toLocaleString('fi-FI').replace(/\u00a0/g, ' ') : v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) + ' €';
 function rounder(p) {
   const cents = Math.round(p * 100) % 100;
   if (cents === 0) { // tasahinnat: sama pyöristystarkkuus kuin oikeassa hinnassa (esim. Tori 250 €, IKEA 499 €)
@@ -12,7 +13,8 @@ function rounder(p) {
     return v => Math.max(g, Math.round(v / g) * g);
   }
   const ends = [cents, cents, 99, 95, 49, 90, 89, 79, 98, 69, 59, 29, 19, 39, 50, 45, 25];
-  return v => { const e = rnd() < .25 ? Math.floor(rnd() * 100) : pick(ends); const w = Math.floor(v) + e / 100; return Math.max(.05, +(w > 0 ? w : e / 100).toFixed(2)); };
+  if (p < 5) { const ld = cents % 10, E = [ld, ld, 9, 5, 9, 0]; return v => { const d = pick(E) / 100, w = Math.round((v - d) * 10) / 10 + d; return Math.max(.05, +w.toFixed(2)); }; } // pienet hinnat: kymmenyssenttien tarkkuus, ettei väli kasva moninkertaiseksi
+  return v => { const e = rnd() < .25 ? Math.floor(rnd() * 100) : pick(ends); const w = Math.round(v - e / 100) + e / 100; return Math.max(.05, +(w > 0 ? w : e / 100).toFixed(2)); }; // lähin luku halutulla loppuosalla (ei alaspäin: pienet hinnat karkasivat moninkertaisiksi)
 }
 function makeOptions(p) {
   const R = rounder(p), r = Math.floor(rnd() * 4); // oikean hinnan sija 0–3 halvimmasta kalleimpaan
@@ -22,7 +24,12 @@ function makeOptions(p) {
     const ok = o.every((v, i) => !i || v > o[i - 1] * 1.06) && o.every((v, i) => i === r || Math.abs(v - p) / p > .07) && o[0] > 0;
     if (ok) return { opts: o, correct: r };
   }
-  const o = [p / 2.2, p / 1.5, p, p * 1.6].map((v, i) => i === 2 ? p : +v.toFixed(p < 20 ? 2 : 0)); return { opts: o, correct: 2 };
+  // varaväli: oikea hinta pysyy arvotulla sijalla r (ennen aina C, mikä paljasti vastauksen)
+  const F = [1 / 3.2, 1 / 2.2, 1 / 1.5, 1, 1.6, 2.4, 3.5], inc = o => o.every((v, i) => v > 0 && (!i || v > o[i - 1]));
+  let o = [0, 1, 2, 3].map(i => i === r ? p : R(p * F[3 + i - r]));
+  if (!inc(o)) o = [0, 1, 2, 3].map(i => i === r ? p : Number.isInteger(p) ? Math.max(.5, Math.round(p * F[3 + i - r] * 2) / 2) : +(p * F[3 + i - r]).toFixed(2));
+  if (!inc(o)) o = [0, 1, 2, 3].map(i => i === r ? p : +(p * F[3 + i - r]).toFixed(2));
+  return { opts: o, correct: r };
 }
 
 /* ---------- tuotteen valinta (ei samoja tuotteita peräkkäisissä peleissä) ---------- */
@@ -56,7 +63,7 @@ function clearProduct() {
   $('pimg').innerHTML = '<span class="src" id="psrc"></span>'; $('pname').textContent = ''; $('specs').innerHTML = ''; $('hintNo').textContent = ''; $('opts').innerHTML = '';
   $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('fast').innerHTML = ''; $('verdict').classList.add('hidden'); $('hostPick').classList.add('hidden');
-  $('ring').classList.add('off'); setRing(TIME); document.getElementById('bigPrice')?.remove();
+  $('ring').classList.add('off'); setRing(TIME); document.getElementById('bigPrice')?.remove(); $('play').classList.remove('closed');
 }
 /* chat äänestää kategoriat kerran alussa: jokainen äänestää omaa suosikkiaan (myös Sekoitus),
    ja 10 tuotetta jaetaan äänten suhteessa (10 % äänistä = 1 tuote, jäljelle jäävät paikat suurimmille
@@ -95,6 +102,7 @@ function cvVotes() { const n = S.cvOpts.map(() => 0); S.cv.forEach(p => { if (p 
 function drawCatVote(alloc) {
   const n = cvVotes(), tot = S.cv.size, a = alloc || allocate(n);
   $('catVote').innerHTML = `<h2>Chat äänestää kategoriat</h2><div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u><em>${tot || alloc ? `${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}` : '&nbsp;'}</em></div>`).join('')}</div><p>${tot} ääntä</p>`;
+  $('vCount').textContent = tot; $('vlist').innerHTML = [...S.cv.keys()].map(u => `<span class="${isHost(u) ? 'host' : ''}">${isHost(u) ? '👑 ' : ''}${esc(S.seen.get(u) || u)}</span>`).join(''); // äänestäneet
 }
 function endCatVote() {
   const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
@@ -104,23 +112,23 @@ function endCatVote() {
 }
 const imgUrl = (cat, u) => u && u[0] === '~' ? (globalThis.HINTA_IMG?.[cat] || '') + u.slice(1) : u;
 function loadItem(cat, tries = 0) {
-  S.phase = 'loading'; const skip = new Set(S.hist.map(h => h.name)), it = pickItem(cat, skip);
+  S.phase = 'loading'; const skip = new Set([...S.hist.map(h => h.name), ...(S.bad ??= new Set())]), it = pickItem(cat, skip); // S.bad: kuva ei latautunut
   if (!it) return toast('Kategoriassa ei ole tuotteita', 4000);
   const im = new Image(); let done = false;
-  const fail = () => { if (done) return; done = true; skip.add(it[0]); if (tries < 6) loadItem(tries > 3 ? mixCat() : cat, tries + 1); else beginItem(cat, it, null); };
+  const fail = () => { if (done) return; done = true; S.bad.add(it[0]); if (tries < 6) loadItem(tries > 3 ? mixCat() : cat, tries + 1); else beginItem(cat, it, null); };
   im.onload = () => { if (done) return; if (im.naturalWidth < 40) return fail(); done = true; beginItem(cat, it, im); };
   im.onerror = fail; later(fail, 6000); im.referrerPolicy = 'no-referrer'; im.src = imgUrl(cat, it[2]);
 }
 function beginItem(cat, it, im) {
   clearTimers(); const [name, price, , specs] = it, o = makeOptions(price), c = CATS[cat];
-  S.item = { cat, name, price, specs: specs || [], opts: o.opts, correct: o.correct, shown: 0 }; S.ans = new Map();
+  S.item = { cat, name, price, specs: specs || [], opts: o.opts, correct: o.correct, shown: 0, int: o.opts.every(Number.isInteger) }; S.ans = new Map();
   S.hist.push({ cat, name, price }); markUsed(cat + ':' + name);
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
   $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : 'Kaupan <b>normaalihinta</b> keruuhetkellä.';
   const pi = $('pimg'); pi.className = c.dark ? 'dark' : ''; pi.innerHTML = `<span class="src">${ico(cat)}${esc(c.src)}</span>`; if (im) { im.alt = ''; pi.prepend(im); } else pi.insertAdjacentHTML('afterbegin', ico(cat, 'ph'));
   $('pname').textContent = name;
-  $('opts').innerHTML = o.opts.map((v, i) => `<div class="opt" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><span class="pr">${fmtP(v)}</span><span class="n"></span></div>`).join('');
+  $('opts').innerHTML = o.opts.map((v, i) => `<div class="opt" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><span class="pr">${fmtP(v, S.item.int)}</span><span class="n"></span></div>`).join('');
   const nb = numBase();
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
   $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Vastausta saa vaihtaa; viimeisin jää voimaan ja sen aika ratkaisee nopeusbonuksen. Juontaja voi vastata myös näppäimillä 1–4.';
@@ -154,23 +162,36 @@ function tick(now) {
 function closeVotes() {
   const wasGrace = S.phase === 'grace'; S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end();
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
-  $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden');
+  $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
   g.innerHTML = [0, 1, 2, 3].map(i => `<div class="grp" data-i="${i}"><div class="L" style="background:${OPT[i]}">${LET[i]}</div><div class="names"></div></div>`).join('');
   let t = 200;
   for (let i = 0; i < 4; i++) {
-    const el = g.querySelector(`[data-i="${i}"]`), names = A.filter(a => a.pick === i);
-    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; $('opts').querySelector(`[data-i="${i}"] .n`).textContent = names.length ? names.length + ' 👤' : ''; }, t); t += 220;
+    const el = g.querySelector(`[data-i="${i}"]`), all = A.filter(a => a.pick === i), MAXN = 8, names = all.slice(0, all.length > MAXN ? MAXN - 1 : MAXN); // isoissa ryhmissä loput "+N"-merkintänä, ettei A–D leikkaannu
+    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; $('opts').querySelector(`[data-i="${i}"] .n`).textContent = all.length ? all.length + ' 👤' : ''; }, t); t += 220;
     const step = clamp(700 / (names.length || 1), 35, 140);
     names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); sfx.pop(); }, t); t += step; });
+    if (all.length > names.length) { const more = all.length - names.length; later(() => { const s = document.createElement('i'); s.className = 'more'; s.dataset.n = more; s.textContent = `+${more} muuta`; el.querySelector('.names').append(s); }, t); t += step; }
     t += 100;
   }
   later(reveal, t + 700);
 }
+function fitGroups() { // pienellä näytöllä nimiä karsitaan "+N muuta" -merkinnäksi, ettei A–D-ryhmiä tai nopeimpia leikkaannu
+  const v = $('votes'), G = [...document.querySelectorAll('#groups .grp')], F = $('fast').children;
+  const over = () => $('fast').getBoundingClientRect().bottom > v.getBoundingClientRect().bottom - 4; // layoutin mitta (animaatioiden siirrot eivät vaikuta)
+  const trim = multi => { // multi: vain monirivisistä ryhmistä
+    const g = G.map(x => [x, x.querySelectorAll('.names span')]).filter(([x, l]) => l.length && (!multi || x.querySelector('.names').offsetHeight > x.querySelector('.L').offsetHeight + 4)).sort((a, b) => b[1].length - a[1].length)[0]; if (!g) return false;
+    const nm = g[0].querySelector('.names'), m = nm.querySelector('i.more') || Object.assign(document.createElement('i'), { className: 'more' }), n = (+m.dataset.n || 0) + 1;
+    g[1][g[1].length - 1].remove(); m.dataset.n = n; m.textContent = `+${n} muuta`; nm.append(m); return true;
+  };
+  for (let k = 0; k < 300 && over() && trim(true); k++); // 1) ryhmät yksirivisiksi
+  while (over() && F.length > 2) F[F.length - 1].remove(); // 2) nopeimpien lista lyhyemmäksi
+  for (let k = 0; k < 300 && over() && trim(false); k++); // 3) tarvittaessa loputkin nimet
+}
 function reveal() {
   S.phase = 'reveal'; const I = S.item, p = I.price;
-  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
+  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
   const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
-  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && p >= 20 ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v); if (k < 1) { if (rnd() < .5) sfx.roll(); requestAnimationFrame(roll); } else { sfx.cash(); verdict(); } };
+  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { if (rnd() < .5) sfx.roll(); requestAnimationFrame(roll); } else { sfx.cash(); verdict(); } };
   requestAnimationFrame(roll);
 }

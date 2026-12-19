@@ -27,7 +27,7 @@ const ZMatch = (() => {
     }
     return p[n];
   }
-  const FILL = new Set(['onko', 'onks', 'onkse', 'onkos', 'se', 'sen', 'on', 'o', 'oo', 'ehka', 'ehkä', 'vastaus', 'arvaus', 'arvaan', 'veikkaan', 'veikkaus', 'veikkais', 'taitaa', 'olla', 'olis', 'ois', 'eiks', 'eiko', 'eikö', 'taa', 'tää', 'tama', 'tämä', 'toi', 'tuo', 'kai', 'mun', 'mielesta', 'mielestä', 'siis', 'no', 'nyt', 'joo', 'eli', 'aa', 'ah', 'hmm', 'ihan', 'varmaan', 'varmasti', 'pakko', 'olla']);
+  const FILL = new Set(['onko', 'onks', 'onkse', 'onkos', 'se', 'sen', 'on', 'o', 'oo', 'ehka', 'ehkä', 'vastaus', 'arvaus', 'arvaan', 'veikkaan', 'veikkaus', 'veikkais', 'taitaa', 'olla', 'olis', 'ois', 'eiks', 'eiko', 'eikö', 'taa', 'tää', 'tama', 'tämä', 'toi', 'tuo', 'kai', 'mun', 'mielesta', 'mielestä', 'siis', 'no', 'nyt', 'joo', 'eli', 'aa', 'ah', 'hm', 'hmm', 'hmmm', 'ihan', 'varmaan', 'varmasti', 'pakko', 'olla']);
   const words = s => String(s || '').toLowerCase().split(/[\s,.;:!?"“”()]+/).filter(Boolean);
 
   let INDEX = new Map(); // normalisoitu nimi → kohteiden indeksit (toisen kohteen nimeä ei hyväksytä)
@@ -47,9 +47,13 @@ const ZMatch = (() => {
     let best = { ok: false, d: 99, why: 'ei osunut' };
     for (const alt of item.alts) {
       const a = norm(alt), aw = words(alt).length, lim = allow(a.length) + (flagBonus && aw === 1 ? flagBonus : 0);
-      const cands = [whole];
-      if (w.length > aw && w.length <= aw + 2) for (let k = Math.max(1, aw - 1); k <= aw + 1; k++) for (let s = 0; s + k <= w.length; s++) cands.push(norm(w.slice(s, s + k).join('')));
-      for (const c of cands) { if (!c) continue; const d = dist(c, a, lim); if (d <= lim && d < best.d) best = { ok: true, d, alt, why: d ? d + ' kirjoitusvirhe' + (d > 1 ? 'ttä' : '') + ' sallittu' : 'täsmälleen' }; }
+      const cands = [[whole, null]];
+      if (w.length > aw && w.length <= aw + 2) for (let k = Math.max(1, aw - 1); k <= aw + 1; k++) for (let s = 0; s + k <= w.length; s++) cands.push([norm(w.slice(s, s + k).join('')), [s, k]]);
+      for (const [c, win] of cands) { if (!c) continue; const d = dist(c, a, lim); if (d <= lim && d < best.d) best = { ok: true, d, alt, win, why: d ? d + ' kirjoitusvirhe' + (d > 1 ? 'ttä' : '') + ' sallittu' : 'täsmälleen' }; }
+    }
+    if (best.ok && best.win && idx != null) { // monta arvausta samassa viestissä ("koira kissa hevonen"): muut sanat eivät saa olla toisen kohteen nimiä
+      const rest = w.filter((_, j) => j < best.win[0] || j >= best.win[0] + best.win[1]).filter(r => !FILL.has(r)).map(norm).filter(r => r.length >= 2);
+      for (const r of [...rest, rest.join('')]) for (const [k, set] of INDEX) { if (set.has(idx) || Math.abs(k.length - r.length) > allow(k.length)) continue; if (dist(r, k, allow(k.length)) <= allow(k.length)) return { ok: false, why: 'monta arvausta yhdessä viestissä' }; }
     }
     if (best.ok && best.d > 0 && idx != null) { // lähempänä jotain toista kohdetta? (esim. "maakotka" ↔ "merikotka")
       for (const [k, set] of INDEX) { if (set.has(idx) || Math.abs(k.length - whole.length) > best.d) continue; if (dist(whole, k, best.d - 1) < best.d) return { ok: false, why: 'lähempänä toista kohdetta' }; }

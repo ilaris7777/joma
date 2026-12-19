@@ -132,3 +132,26 @@
 @keyframes wpBeam{0%{opacity:0}6%{opacity:1}92%{opacity:1}100%{opacity:0}}
 .opt.revealing .l{box-shadow:0 0 calc(6px + var(--beat,0)*16px) rgba(var(--acc),.7);border-color:rgba(var(--acc),.8)}
 @media (prefers-reduced-motion:reduce){#opts .opt.revealing{animation:none}.opt.revealing span.wipe .wt{-webkit-mask-image:none;mask-image:none}.opt span.wipe::after{display:none}}
+
+/* Matala ikkuna (esim. 1280×720) ja Nirmo-kortti: koko genreruudukko (myös Chat äänestää) mahtuu näkyviin ilman vieritystä,
+   ja asetusikkunan Valmis-nappi pysyy aina näkyvissä. */
+#startMsg:empty{display:none}
+@media (min-width:901px) and (max-height:820px){
+  #genres{gap:7px;grid-auto-rows:minmax(30px,1fr)}
+  #genres .gcard{padding:5px 9px}
+  #form .fhead h2{font-size:24px}
+  .modepick{margin-top:0}.modepick button{padding:4px 12px}.modepick button img{width:34px;height:34px;margin:-3px 0}
+  #form #startBtn{min-height:48px;font-size:18px}
+  .fcards .info.nirmo{padding-top:5px;padding-bottom:5px}.fcards .info.nirmo img{width:36px;height:36px}
+}
+#settings:has(.pnirmo:not([hidden])) .pform>img{width:64px}
+#settings:has(.pnirmo:not([hidden])) .pform{gap:12px}
+#settings:has(.pnirmo:not([hidden])) .pnirmo{margin-top:4px}
+@media (max-height:820px){
+  #settings .pform>img{width:56px}#settings .pform{gap:12px}
+  #settings .pcol{gap:8px;padding-top:12px;padding-bottom:12px}
+  #settings .pcol select{min-height:38px;padding-top:6px;padding-bottom:6px}
+}
+#settings .pnirmo input[type=range]{min-height:0;height:6px;padding:0;border:0;border-radius:6px;width:min(220px,50%)}
+/* genren numero näkyy myös kirkkaan vihreää 303-taustaa vasten */
+#poster .glabel .kick{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85)}

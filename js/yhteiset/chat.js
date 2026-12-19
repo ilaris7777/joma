@@ -34,10 +34,12 @@
   const active = ch => { const a = accounts(ch); return PLATS.filter(p => a[p]); };
   const labelOf = ch => active(ch).map(p => LABEL[p]).join(' + ') || 'Ei chattia';
   const slug = v => String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^(www\.|m\.)/, '').replace(/^(?:twitch\.tv|kick\.com)\//, '').replace(/^[#@]/, '').replace(/[^a-z0-9_-].*$/, '');
+  const ytName = raw => { const y = String(raw || '').match(/youtube\.com\/@([\w.-]+)/i); return y ? [y[1].toLowerCase().replace(/[^a-z0-9_-]/g, ''), y[1]] : null; };
+  const chOf = v => { const y = ytName(v); return y ? y[0] : slug(v); }; // sama kanava kuin parse(), ilman tallennusta (Chat-tilit-laatikko)
   function parse(v) { // kanavakenttä: nimi tai twitch.tv-, kick.com- tai youtube.com/@-osoite
     const raw = String(v || '').trim();
-    const y = raw.match(/youtube\.com\/@([\w.-]+)/i);
-    if (y) { const n = y[1].toLowerCase().replace(/[^a-z0-9_-]/g, ''); if (n) setAccount(n, 'youtube', '@' + y[1]); return n; }
+    const y = ytName(raw);
+    if (y) { const n = y[0]; if (n) setAccount(n, 'youtube', '@' + y[1]); return n; }
     return slug(raw);
   }
 
@@ -380,9 +382,10 @@
       + PLATS.map(p => `<label data-p="${p}"><i>${LABEL[p]}</i><input data-p="${p}" autocomplete="off" spellcheck="false"></label>`).join('')
       + '<label data-p="key" hidden><i>API-avain</i><input data-p="key" type="password" autocomplete="off" placeholder="YouTube Data API -avain (tarvitaan kerran)"></label>'
       + '<div class="note" data-n="key" hidden>YouTube-chatin lukeminen vaatii ilmaisen avaimen, ks. <a href="https://console.cloud.google.com/apis/library/youtube.googleapis.com" target="_blank" rel="noopener">Google Cloud</a>. Avain tallentuu vain tähän selaimeen.</div>';
-    const cur = () => slug(inp.value) || lastCh;
+    const cur = () => chOf(inp.value) || lastCh;
     const draw = () => {
-      const ch = cur(), a = accounts(ch);
+      const ch = cur(), a = accounts(ch), y = ytName(inp.value);
+      if (y && y[0] === ch && typeof ovAll()[ch]?.youtube !== 'string') a.youtube = '@' + y[1]; // youtube.com/@-osoite kentässä: näytetään jo ennen yhdistämistä
       for (const p of PLATS) {
         const el = box.querySelector(`input[data-p=${p}]`);
         if (document.activeElement !== el) el.value = ch ? a[p] : '';

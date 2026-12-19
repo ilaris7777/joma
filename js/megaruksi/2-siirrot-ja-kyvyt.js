@@ -13,7 +13,7 @@ function command(t) {
   const team = curTeam(), T = S.T[team];
   const one = parseCell(t.replace(/\s+/g, ''));
   if (one && !/^(kyky|siirra|siirrä)/.test(t)) return doMove(one.k, one.q);
-  const w = t.split(/\s+/)[0].replace('ä', 'a').replace('ö', 'o').replace('ä', 'a');
+  const w = t.split(/\s+/)[0].replace(/ä/g, 'a').replace(/ö/g, 'o'); // kaikki ä/ö: jäädytä, työntö
   const ar = cellsIn(t.slice(w.length));
   if (w === 'kyky') return useAbility(T, ar);
   if (w === 'siirra' || w === 'siirrä') return arch(T, ar);
@@ -31,9 +31,10 @@ function lineLenAt(k, o) {
   return best;
 }
 const pieceLine = (p, o) => Math.max(...p.cells.map(k => lineLenAt(k, o)));
-function protectedP(p, src) {
-  const o = p.kind === 'split' ? 0 : p.owner; if (!o && p.kind !== 'split') return false;
+function protectedP(p, src, vo) { // vo = kohteen omistaja (jaetussa ruudussa pakollinen luokkasuojalle)
+  const o = p.kind === 'split' ? vo || 0 : p.owner; if (!o && p.kind !== 'split') return false;
   if (p.shield || (p.shUntil || 0) > S.turnNo) return true;
+  if (!o) return false;
   const T = S.T[(o || 1) - 1];
   if (T.cls === 'ritari' && T.lvl >= 2 && pieceLine(p, o) >= 4) return true;
   if (T.cls === 'ritari' && T.lvl >= 4 && src === 'square') return true;
@@ -46,14 +47,14 @@ function setOwner(p, o, team, q) {
 }
 function removeMark(p, attacker, src) { // poistaa vastustajan merkin, palauttaa true jos onnistui
   const vo = 2 - attacker; // vastustajan omistaja-arvo
-  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src)) return false; p.q = p.q.map(v => v === vo ? 0 : v); flash(p, 'boom'); return true; }
-  if (p.owner !== vo || protectedP(p, src)) return false;
+  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src, vo)) return false; p.q = p.q.map(v => v === vo ? 0 : v); flash(p, 'boom'); return true; }
+  if (p.owner !== vo || protectedP(p, src, vo)) return false;
   p.owner = 0; flash(p, 'boom'); return true;
 }
 function convertMark(p, attacker, src, ignoreLine) {
   const vo = 2 - attacker, mo = attacker + 1;
-  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src)) return false; p.q = p.q.map(v => v === vo ? mo : v); flash(p, 'fx'); return true; }
-  if (p.owner !== vo || protectedP(p, src)) return false;
+  if (p.kind === 'split') { if (!p.q.includes(vo) || protectedP(p, src, vo)) return false; p.q = p.q.map(v => v === vo ? mo : v); flash(p, 'fx'); return true; }
+  if (p.owner !== vo || protectedP(p, src, vo)) return false;
   if (!ignoreLine && pieceLine(p, vo) >= 5) return false;
   p.owner = mo; flash(p, 'fx'); return true;
 }
@@ -113,7 +114,7 @@ function capture(p, team, code) {
     case 'Ba': barDrink(team); break;
     case 'Ku': gainXP(team, 2); addDrink(curPlayer(), 'kirottu ruutu'); say('juo huikka, +2 XP'); break;
     case 'Rä': { if (mirrorBlock(opp)) break; let c = 0; for (const q of area3(p.cells[0])) if (removeMark(q, team, 'square')) c++; sfx.boom(); say(c + ' vastustajan merkkiä räjähti'); break; }
-    case 'Kä': { if (mirrorBlock(opp)) break; const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square')), team); if (t2 && convertMark(t2, team, 'square', true)) say(cname(t2.cells[0]) + ' muuttui omaksi'); break; }
+    case 'Kä': { if (mirrorBlock(opp)) break; const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square', 2 - team)), team); if (t2 && convertMark(t2, team, 'square', true)) say(cname(t2.cells[0]) + ' muuttui omaksi'); break; }
     case 'Li': S.extra = 1; say('lisävuoro!'); break;
     case 'Ja': { const need = LEVELS[Math.min(T.lvl, 4)] - T.xp; if (T.lvl < 5) gainXP(team, Math.max(1, need)); say('taso ylös!'); break; }
   }
@@ -149,8 +150,8 @@ function gainXP(team, n) {
 function levelUp(team) {
   const T = S.T[team]; sfx.lvl(); toast(`⭐ ${TEAM[team]} nousi tasolle <b>${T.lvl}</b>!`, 4000);
   const av = document.querySelector(`#tc${team} .avatar`); if (av) { av.classList.remove('lv'); void av.offsetWidth; av.classList.add('lv'); }
-  if (T.lvl === 2 && !T.cls) S.choiceQ.push(() => classVote(team));
-  if (T.lvl === 3) S.choiceQ.push(() => chest(team, true, 'Taso 3: valitse esine'));
+  if (T.lvl === 2 && !T.cls) { const who = curPlayer(); S.choiceQ.push(() => classVote(team, who)); }
+  if (T.lvl === 3) chest(team, true, 'Taso 3: valitse esine'); // chest() jonottaa valinnan itse (kaksinkertainen jonotus jätti vuoron alkamatta)
   if (T.lvl === 5) toast(`🔥 ${TEAM[team]}: huipentuma käytettävissä! <code>kyky</code>`, 5000);
 }
 function famReward(team, f) {
@@ -174,20 +175,21 @@ function chest(team, rare, title) {
 function barDrink(team) {
   const opp = [...new Set(S.teams[team ^ 1])];
   if (opp.length === 1) { addDrink(opp[0], 'baaritiski'); return; }
+  const who = curPlayer(); // valitsija = siirron tekijä (valinta avautuu vasta vuoron vaihduttua)
   S.choiceQ.push(() => openChoice({
-    title: '🍺 Baaritiski: kuka vastustajista juo?', sub: `${esc(pname(curPlayer()))} valitsee`, voters: [curPlayer()], sec: 15,
+    title: '🍺 Baaritiski: kuka vastustajista juo?', sub: `${esc(pname(who))} valitsee.`, voters: [who], tie: who, sec: 15,
     opts: opp.map(u => ({ l: pname(u), d: 'juo huikan' })), done: i => addDrink(opp[i], 'baaritiski')
   }));
 }
 function itemChoice(team, opts, title, after) {
   openChoice({
-    title: `${MARK[team]} ${title}`, sub: `${TEAM[team]} valitsee (${S.teams[team].map(u => esc(pname(u))).join(', ')})`, voters: S.teams[team], sec: 15,
+    title: `${MARK[team]} ${title}`, sub: `${TEAM[team]} valitsee (${[...new Set(S.teams[team])].map(u => esc(pname(u))).join(', ')}).`, voters: S.teams[team], sec: 15,
     opts: opts.map(k => ({ l: ITEMS[k].n, d: ITEMS[k].d })), done: i => { addItem(team, opts[i]); after && after(opts[i ^ 1]); }
   });
 }
-function classVote(team) {
+function classVote(team, who) {
   openChoice({
-    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], sec: 20,
+    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], tie: who, sec: 20,
     opts: CLASS_KEYS.map(k => ({ l: CLASSES[k].ic + ' ' + CLASSES[k].n, d: CLASSES[k].d + ': ' + CLASSES[k].ab[0].d })),
     done: i => { S.T[team].cls = CLASS_KEYS[i]; toast(`${CLASSES[CLASS_KEYS[i]].ic} ${TEAM[team]} on nyt <b>${CLASSES[CLASS_KEYS[i]].n}</b>!`, 4000); drawTeam(team); }
   });
@@ -218,13 +220,14 @@ function closeChoice() {
   const cnt = c.opts.map(() => 0); c.votes.forEach(i => cnt[i]++);
   const max = Math.max(...cnt); let win;
   if (max === 0) win = c.def ?? rnd(c.opts.length);
-  else { const tops = cnt.map((v, i) => v === max ? i : -1).filter(i => i >= 0); const cv = c.votes.get(curPlayer()); win = tops.length > 1 && tops.includes(cv) ? cv : tops[rnd(tops.length)]; }
+  else { const tops = cnt.map((v, i) => v === max ? i : -1).filter(i => i >= 0); const cv = c.votes.get(c.tie || curPlayer()); win = tops.length > 1 && tops.includes(cv) ? cv : tops[rnd(tops.length)]; }
   S.choice = null; $('choice').classList.add('hidden');
   S.turnEnd = performance.now() + Math.max(3000, S.pausedLeft || 0);
   c.done(win); drawAll();
-  const next = S.afterChoices; if (S.choiceQ.length) S.choiceQ.shift()(); else if (next) { S.afterChoices = null; next(); }
+  while (S.choiceQ.length && !S.choice && !S.ended) S.choiceQ.shift()();
+  const next = S.afterChoices; if (!S.choice && next) { S.afterChoices = null; next(); }
 }
-function runChoices(then) { if (S.ended) return; if (S.choiceQ.length) { S.afterChoices = then; S.choiceQ.shift()(); } else then(); }
+function runChoices(then) { if (S.ended) return; S.afterChoices = then; while (S.choiceQ.length && !S.choice) S.choiceQ.shift()(); if (!S.choice && S.afterChoices === then) { S.afterChoices = null; then(); } }
 function drawChoice() {
   const c = S.choice; if (!c) return; const cnt = c.opts.map(() => 0); c.votes.forEach(i => cnt[i]++);
   $('choice').classList.remove('hidden');
@@ -247,7 +250,7 @@ function queueEvent() {
   const ev = shuffle([...EVENTS]).slice(0, 4);
   S.choiceQ.push(() => openChoice({
     title: '🎲 Chat päättää: mitä tapahtuu?', sub: 'Katsojat äänestävät, pelaajat eivät.', exclude: [...S.teams[0], ...S.teams[1]], sec: 15,
-    opts: ev.map(e => ({ l: e.l, d: e.d })), def: ev.findIndex(e => e.l === 'Rauha'), done: i => { (ev[i] || ev[0]).f(); }
+    opts: ev.map(e => ({ l: e.l, d: e.d })), def: (i => i < 0 ? undefined : i)(ev.findIndex(e => e.l === 'Rauha')), done: i => { (ev[i] || ev[0]).f(); }
   }));
 }
 function cheer(user, t) {
@@ -266,7 +269,7 @@ function useItem(T, key, ar) {
   const ok = (() => {
     switch (key) {
       case 'pommi': if (!tgt) return false; if (mirrorBlock(opp)) return true; for (const q of area3(ar[0].k)) if (q.kind !== 'rock' && !protectedP(q, 'item')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } sfx.boom(); return true;
-      case 'tupla': { if (ar.length < 2) return false; const [a, b] = ar; const pa = P(a.k), pb = P(b.k); if (!pa || !pb || pa === pb || !isEmpty(pa) || !isEmpty(pb)) return false; T.bag.splice(i, 1); doMove(a.k, a.q, { noEnd: 1 }); if (S.ended) return 'done'; doMove(b.k, b.q); return 'done'; }
+      case 'tupla': { if (ar.length < 2) return false; const [a, b] = ar; const pa = P(a.k), pb = P(b.k); const resv = p => { const r = S.reserved.get(p.id); return r && r.team !== team && r.until > S.turnNo; }; if (!pa || !pb || pa === pb || !isEmpty(pa) || !isEmpty(pb) || resv(pa) || resv(pb)) return false; T.bag.splice(i, 1); doMove(a.k, a.q, { noEnd: 1 }); if (S.ended) return 'done'; doMove(b.k, b.q); return 'done'; }
       case 'varasta': if (!tgt) return false; if (mirrorBlock(opp)) return true; return convertMark(tgt, team, 'item');
       case 'kilpi': if (!tgt) return false; for (const q of area3(ar[0].k)) if ((q.kind === 'split' ? q.q.includes(team + 1) : q.owner === team + 1)) { q.shUntil = S.turnNo + 8; flash(q, 'fx'); } return true;
       case 'kivi': return tgt ? makeRock(tgt) : false;
@@ -308,7 +311,9 @@ function useAbility(T, ar) {
   const ultOk = T.lvl >= 5 && !T.used.ult;
   const want = { ritari: 0, velho: 3, varas: 2, rakentaja: 2 }[T.cls];
   let use = null;
-  if (ultOk && (T.cls === 'ritari' ? ar.length === 0 : ar.length >= want)) use = 3;
+  // Rakentaja: kaksi ruutua suoralla linjalla (≤ 6) = Muuri, muuten Portaalinvetäjä (kyky a1 t20 toimii myös tasolla 5)
+  const wallOk = () => { const [s, e] = ar, dx = Math.abs(e.k % N - s.k % N), dy = Math.abs(Math.floor(e.k / N) - Math.floor(s.k / N)); return (!dx || !dy || dx === dy) && Math.max(dx, dy) < 6; };
+  if (ultOk && (T.cls === 'ritari' ? ar.length === 0 : ar.length >= want) && (T.cls !== 'rakentaja' || wallOk())) use = 3;
   else { const reg = { ritari: 1, velho: 0, varas: 1, rakentaja: T.lvl >= 3 && ar.length >= 2 ? 1 : 0 }[T.cls]; if (T.lvl >= reg + 2) use = reg; }
   if (use == null) return feed('Kyky ei ole vielä käytössä.');
   const a = ab[use]; const key = 'a' + use;
@@ -385,7 +390,7 @@ function drawTeam(t) {
   const pct = next ? Math.min(100, (T.xp - prev) / (next - prev) * 100) : 100;
   const plist = [...new Set(S.teams[t])].map(u => { const now = curPlayer() === u && turn; const w = S.warn.get(u) || 0; return `<div class="plr${now ? ' now' : ''}">${esc(pname(u))}${S.juomat.get(u) ? ` <small>🍺 ${esc(S.juomat.get(u))}</small>` : ''}${w ? ` <small>⚠ ${w}/${MAX_WARN}</small>` : ''}${now ? ringHtml(S.turnSec || 15) : ''}</div>`; }).join('');
   let abil = '';
-  if (C) abil = C.ab.map((a, i) => { const lv = i + 2, have = T.lvl >= lv; const cd = T.cd['a' + i] || 0; const st = !have ? 'lock' : a.once ? (T.used.ult ? 'cd' : 'rdy') : a.p ? '' : cd ? 'cd' : 'rdy';
+  if (C) abil = C.ab.map((a, i) => { const lv = i + 2, have = T.lvl >= lv; const cd = T.cd['a' + i] || 0; const st = !have ? 'lock' : a.once ? (T.used.ult ? 'cd' : 'rdy') : a.p ? (a.u ? 'rdy' : '') : cd ? 'cd' : 'rdy'; // Arkkitehti (siirra) käytettävissä joka vuoro
     return `<div class="${st}"><b>T${lv} ${a.n}</b>${a.u && have ? ` <code>${a.u}</code>` : ''}${cd && have ? ` · latautuu ${cd}` : ''}<br>${a.d}</div>`; }).join('');
   else abil = `<div>Taso 2 (${LEVELS[1]} XP): tiimi valitsee luokan: 🛡️ Ritari, 🧙 Velho, 🦹 Varas tai 🧱 Rakentaja.</div>`;
   el.innerHTML = `<div class="thead"><div class="mk">${MARK[t]}</div><div><div class="tn">${TEAM[t]}</div><div class="cls">${C ? C.ic + ' ' + C.n : 'Ei luokkaa vielä'}</div></div></div>
@@ -395,6 +400,7 @@ function drawTeam(t) {
     <div class="sec">Reppu${T.mirror ? ' · 🪞 peili päällä' : ''}</div><div class="bag">${T.bag.length ? T.bag.map(k => `<span title="${ITEMS[k].d}">${ITEMS[k].n} <code>${ITEMS[k].u}</code></span>`).join('') : '<span class="empty">Tyhjä</span>'}</div>
     <div class="sec">Kyvyt</div><div class="abil">${abil}</div>
     <div class="sec">Chatin tsemppi <code style="color:var(--gold)">!tsemppaa ${t + 1}</code></div><div class="cheer"><i style="width:${T.cheer / 6 * 100}%"></i></div>`;
+  window.mrArmMark?.(el);
 }
 function drawAll() {
   if (!S.T) return; drawBoard(); drawTeam(0); drawTeam(1);

@@ -244,7 +244,7 @@
   });
   add('astronautti', ['Avaruus'], 1.5, () => {
     const p = wqRnd(people(p => p[8].includes('astronautti') && p[6], 40)); if (!p) return null;
-    const r = three(p[6], ['Yhdysvallat', 'Venäjä', 'Neuvostoliitto', 'Kiina', 'Saksa', 'Ranska', 'Japani', 'Kanada', 'Italia', 'Iso-Britannia', 'Ruotsi'].filter(x => x !== p[6])); if (!r) return null;
+    const r = three(p[6], ['Yhdysvallat', 'Venäjä', 'Neuvostoliitto', 'Kiina', 'Saksa', 'Ranska', 'Japani', 'Kanada', 'Italia', 'Iso-Britannia', 'Ruotsi'].filter(x => x !== p[6] && !(['Venäjä', 'Neuvostoliitto'].includes(p[6]) && ['Venäjä', 'Neuvostoliitto'].includes(x)))); if (!r) return null; // Venäjä/Neuvostoliitto eivät molemmat vaihtoehtoina
     return { text: `Minkä maan astronautti ${p[2] ? 'oli' : 'on'} ${p[0]}?`, ...r, ans: p[6], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('planeetta kuva', ['Avaruus'], 1.2, () => {

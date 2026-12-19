@@ -106,7 +106,7 @@ function setRing(el, left, total) {
 $('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
 $('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; connect(); };
 $('go').onclick = () => connect();
-$('modes').onclick = e => { const b = e.target.closest('.mode'); if (b && b.dataset.m === 'megaruksi') location.href = 'megaruksi.html' + ($('channel').value.trim() ? '?kanava=' + encodeURIComponent($('channel').value.trim()) : '') + (TEST ? (location.search.includes('kanava') || $('channel').value.trim() ? '&' : '?') + 'testi' : ''); };
+$('modes').onclick = e => { const b = e.target.closest('.mode'); if (b && b.dataset.m === 'megaruksi') location.href = 'megaruksi.html' + ($('channel').value.trim() ? '?kanava=' + encodeURIComponent($('channel').value.trim()) : '') + (TEST ? ($('channel').value.trim() ? '&' : '?') + 'testi' : ''); };
 $('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
@@ -126,7 +126,7 @@ const JOK = r => window.JomaChat?.ok?.(r), JNO = r => window.JomaChat?.no?.(r);
 function onChat(user, name, text, uid) {
   if (uid) UIDS.set(user, uid);
   const raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim(), t = raw.toLowerCase();
-  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,60}))?$/i);
   if (dm) { const v = (dm[1] || '').trim(); if (!v) return JNO('!juoma ilman juoman nimeä'); if (/^(?:pois|reset|auto)$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v, name); return JOK('!juoma ' + v); }
   if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user, name); }
   if (S.phase === 'lobby') {
@@ -206,7 +206,8 @@ const pname = id => id ? S.players.get(id)?.name || id : '';
 
 function drawTree(cur, soon) {
   const rows = S.rounds[0].length, fs = rows > 8 ? 12 : rows > 4 ? 14 : 17;
-  $('tree').innerHTML = S.rounds.map((r, ri) => `<div class="round"><h4>${roundName(ri)}</h4><div class="ms">${r.map(m => {
+  const per = Math.max(1, Math.floor(($('tree').clientHeight - 30) / 48)); // isossa kaaviossa kierros jaetaan alasarakkeisiin, ettei mikään leikkaudu
+  $('tree').innerHTML = S.rounds.map((r, ri) => { const c = Math.ceil(r.length / per); return `<div class="round"${c > 1 ? ` style="flex:${c};max-width:${250 * c}px"` : ''}><h4>${roundName(ri)}</h4><div class="ms${c > 1 ? ' multi' : ''}"${c > 1 ? ` style="--cols:${c};--rr:${Math.ceil(r.length / c)}"` : ''}>${r.map(m => {
     const cell = id => {
       if (id === null) return `<div class="bye">vapaa</div>`;
       if (id === undefined) return `<div class="tbd">–</div>`;
@@ -214,7 +215,7 @@ function drawTree(cur, soon) {
       return `<div class="${cls}">${esc(p.name)}${p.warn ? ` <span style="color:var(--gold)">${'!'.repeat(p.warn)}</span>` : ''}</div>`;
     };
     return `<div class="m${m === cur ? ' now' : m === soon ? ' soon' : ''}" style="--fs:${fs}px">${cell(m.a)}${cell(m.b)}</div>`;
-  }).join('')}</div></div>`).join('');
+  }).join('')}</div></div>`; }).join('');
 }
 function toBracket() {
   clearTimers(); settle();
@@ -270,7 +271,7 @@ function closeBets() {
 function startMatch() {
   S.phase = 'play'; show('play'); nextBtn('');
   S.board = new Int8Array(N * N); S.turn = 0; S.moves = 0; S.line = null; S.last = -1;
-  buildBoard(); drawPlayers(); $('feed').textContent = '';
+  buildBoard(); drawPlayers(); $('feed').textContent = ''; fitBanner();
   beginTurn();
 }
 function buildBoard() {
@@ -289,10 +290,18 @@ function drawPlayers() {
     c.querySelector('.ring').style.visibility = S.phase === 'play' && S.turn === i ? '' : 'hidden';
   });
 }
+const bannerHtml = i => `Vuorossa <span class="${i ? 'o' : 'x'}">${esc(pname([S.cur.a, S.cur.b][i]))} ${i ? '◯' : '✕'}</span>: kirjoita ruutu, esim. <code>j10</code>`;
+function fitBanner() { // pitkä nimi voi rivittää bannerin: varataan molempien vuorojen korkein ja pienennetään lautaa sen verran
+  const bn = $('banner');
+  for (let k = 0; k < 2; k++) { // 2. kierros: laudan leveys muuttui --bh:n mukana
+    bn.style.minHeight = ''; let h = 0;
+    for (const i of [0, 1]) { bn.innerHTML = bannerHtml(i); h = Math.max(h, bn.offsetHeight); }
+    bn.style.minHeight = h + 'px'; $('play').style.setProperty('--bh', h + 'px');
+  }
+}
 function beginTurn() {
   if (S.phase !== 'play') return;
-  const i = S.turn, id = [S.cur.a, S.cur.b][i], mk = i ? 'o' : 'x';
-  $('banner').innerHTML = `Vuorossa <span class="${mk}">${esc(pname(id))} ${i ? '◯' : '✕'}</span>: kirjoita ruutu, esim. <code>j10</code>`;
+  $('banner').innerHTML = bannerHtml(S.turn);
   S.turnEnd = performance.now() + turnSec() * 1000; S.turnId = (S.turnId || 0) + 1; drawPlayers(); turnTick(S.turnId);
 }
 function turnTick(tid) {
@@ -349,7 +358,7 @@ function toResult(w, l, how) {
   const seen = new Set(); S.drinkers = drinkers.filter(d => !seen.has(d.id) && seen.add(d.id)).map(d => ({ ...d, done: false }));
   S.drinkers.forEach(d => { S.drinks[d.name] = (S.drinks[d.name] || 0) + 1; rows.push({ name: d.name, p: 0, d: 1, a: 0 }); });
   record(rows);
-  $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.map(esc).join(', ') : ''}. ` : '') + outList();
+  $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.slice(0, 12).map(esc).join(', ') + (right.length > 12 ? ` +${right.length - 12} muuta` : '') : ''}. ` : '') + outList();
   S.drinkStart = 0; drawDrinkers(true); // juominen alkaa vasta pöytäesittelyn ja lähtölaskennan jälkeen
 }
 function outList() { const o = S.order.filter(u => S.players.get(u).out).map(u => esc(pname(u))); return o.length ? `<span class="out">Pudonneet varoituksilla: ${o.join(', ')}</span>` : ''; }
@@ -438,7 +447,7 @@ addEventListener('keydown', e => {
 if (TEST) window.RN = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, toResult };
 /* Valikkonappi (Ilari 2026-12-18): kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
-  JomaNav.busy = () => ['play', 'bet', 'bracket', 'result'].includes(S.phase);
+  JomaNav.busy = () => ['play', 'won', 'bet', 'bracket', 'result'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit

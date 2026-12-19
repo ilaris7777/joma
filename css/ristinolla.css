@@ -67,6 +67,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .round{display:flex;flex-direction:column;min-width:0;flex:1;max-width:250px}
 .round h4{margin:0 0 6px;text-align:center;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
 .round .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px;min-height:0}
+.round .ms.multi{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rr),auto);align-content:space-around;column-gap:8px}
 .m{border-radius:10px;border:1px solid var(--line);background:rgba(12,17,32,.85);overflow:hidden;font-size:var(--fs,15px)}
 .m div{padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
 .m div+div{border-top:1px solid var(--line)}
@@ -103,6 +104,9 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .pcard.o.turn{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 50px rgba(255,114,190,.35)}
 .pcard .mark{font-size:64px;font-weight:900;line-height:1}
 .pcard.x .mark{color:var(--cy)}.pcard.o .mark{color:var(--pink)}
+.pcard.o .mark{font-size:42px;line-height:64px} /* ◯ samankokoiseksi kuin ✕, ei peitä nimeä */
+#play .pcard .nm,#bet .side .nm{overflow-wrap:anywhere} /* pitkä nimi rivittyy eikä leikkaudu (teema.css: overflow:hidden) */
+.pside{flex-shrink:0}#banner,#feed{overflow-wrap:anywhere;width:0;min-width:100%;flex-shrink:0} /* pitkä nimi rivittyy laudan levyiseksi eikä kavenna pelaajakortteja (laudan koko: --bh, peli.js fitBanner) */
 .pcard .nm{font-size:clamp(20px,2vw,30px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word;margin:6px 0}
 .pcard .wr{font-size:13px;color:var(--mute);font-weight:700}
 .pcard .wr b{color:var(--gold)}
@@ -115,11 +119,12 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .center{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 #banner{font-size:clamp(18px,2vw,28px);font-weight:900;text-align:center;min-height:1.3em}
 #banner .x{color:var(--cy)}#banner .o{color:var(--pink)}#banner code{color:var(--gold)}
-#boardWrap{--c:calc(min((100vh - 190px) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+#boardWrap{--c:calc(min((100vh - 154px - var(--bh, 36px)) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 #boardWrap .lb{display:grid;place-items:center;font-size:calc(var(--c) * .42);font-weight:800;color:var(--mute)}
 #boardWrap .c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c) * .78);line-height:1}
 #boardWrap .c.X{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
 #boardWrap .c.O{color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
+#boardWrap .c.O{font-size:calc(var(--c) * .5)} /* ◯ on fonteissa n. 1,4 em korkea: muuten ympyrä vuotaa ruudun yli */
 #boardWrap .c.last{background:rgba(255,201,74,.18);animation:land .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes land{from{transform:scale(1.8);opacity:0}}
 #boardWrap .c.win{background:rgba(77,255,160,.28);animation:winb .6s ease-in-out infinite alternate}

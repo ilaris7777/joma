@@ -23,11 +23,11 @@
   const css = `
 #jdChip{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:2147483001;display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
   background:rgba(40,8,14,.88);border:1px solid #ff4d6d;color:#ffe9ee;font:800 14px/1.1 var(--font);box-shadow:0 6px 24px rgba(255,40,80,.35);backdrop-filter:blur(8px);cursor:default;user-select:none}
-#jdChip.on{display:inline-flex}#jdChip b{color:#fff;font-size:16px}#jdChip .bar{width:90px;height:7px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
+#jdChip.on{display:inline-flex}#jdChip.cmp .lng,#jdChip.cmp2 .lng2{display:none}#jdChip b{color:#fff;font-size:16px}#jdChip .bar{width:90px;height:7px;border-radius:9px;background:rgba(255,255,255,.15);overflow:hidden}
 #jdChip .bar i{display:block;height:100%;background:linear-gradient(90deg,#ff9a3c,#ff2d55);transition:width .4s}
 #jdChip.wait{cursor:pointer;background:#ff2d55;color:#fff;animation:jdPulse 1.2s infinite}
 @keyframes jdPulse{50%{box-shadow:0 0 0 6px rgba(255,45,85,.25),0 6px 24px rgba(255,40,80,.5)}}
-#jdOv{position:fixed;inset:0;z-index:2147483100;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(80,6,20,.985),rgba(4,4,10,.995));backdrop-filter:blur(10px);color:#fff;font-family:var(--font);text-align:center;padding:4vh 4vw;box-sizing:border-box}
+#jdOv{position:fixed;inset:var(--jbh,0px) 0 0;z-index:2147483100;display:none;place-items:center;background:radial-gradient(ellipse at 50% 40%,rgba(80,6,20,.985),rgba(4,4,10,.995));backdrop-filter:blur(10px);color:#fff;font-family:var(--font);text-align:center;padding:4vh 4vw;box-sizing:border-box}
 #jdOv.on{display:grid}#jdOv *{box-sizing:border-box}
 #jdOv .k{font:900 clamp(14px,1.6vw,20px)/1 var(--fd);letter-spacing:.28em;color:#ff7a90;text-transform:uppercase}
 #jdOv h2{margin:.25em 0 .2em;font:900 clamp(36px,6.4vw,92px)/1 var(--fd);letter-spacing:.005em;text-shadow:0 0 30px rgba(255,45,85,.6)}
@@ -66,10 +66,14 @@
     chip.addEventListener('click', () => { if (S.phase === 'later') showReady(); });
     ov.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
     addEventListener('keydown', e => {
-      if (!ov.classList.contains('on')) return;
-      if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); act(S.phase === 'ready' ? 'start' : S.phase === 'res' ? 'close' : ''); }
-      else if (e.key === 'Escape' && S.phase === 'ready') { e.preventDefault(); act('later'); }
-      else if (e.key === 'Escape' && S.phase === 'res') { e.preventDefault(); act('close'); }
+      if (!ov.classList.contains('on') || e.target.closest?.('input,textarea,select,#jomaLog')) return;
+      // kaksintaistelu on ruudun päällä: pelin pikanäppäimet (välilyönti, Enter, 1–4, A–D) eivät saa mennä taustalla olevaan peliin
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); if (e.repeat) return;
+        const b = document.activeElement?.closest?.('#jdOv button[data-a]');
+        act(b ? b.dataset.a : S.phase === 'ready' ? 'start' : S.phase === 'res' ? 'close' : ''); }
+      else if (e.key === 'Escape' && S.phase === 'ready') { e.preventDefault(); e.stopPropagation(); act('later'); }
+      else if (e.key === 'Escape' && S.phase === 'res') { e.preventDefault(); e.stopPropagation(); act('close'); }
+      else if (e.key !== 'Tab' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^F\d+$/.test(e.key)) e.stopPropagation();
     }, true);
   }
   const now = () => Date.now();
@@ -82,12 +86,26 @@
   const need = () => Math.floor(players() / 2) + 1; // yli 50 %
   function drawChip() {
     if (!chip) mount();
-    if (S.phase === 'later') { chip.className = 'on wait'; chip.innerHTML = `⚔️ Kaksintaistelu odottaa: <b>${esc(S.d.name)}</b> vs juontaja · klikkaa ja aloita`; return; }
+    if (S.phase === 'later') { chip.className = 'on wait'; chip.innerHTML = `⚔️ <span class="lng">Kaksintaistelu odottaa: </span><b>${esc(S.d.name)}</b><span class="lng2"> vs juontaja</span> · <span class="lng">klikkaa ja </span>aloita`; return place(); }
     const n = S.comp.size;
-    if (S.phase || !n) { chip.className = ''; return; }
+    if (S.phase || !n) { chip.className = ''; return place(); }
     const p = players(), k = Math.floor(p / 2) + 1;
     chip.className = 'on';
-    chip.innerHTML = `⚔️ <span>!valitus</span> <b>${n} / ${k}</b> <span class="bar"><i style="width:${Math.min(100, n / k * 100)}%"></i></span> <span style="opacity:.8;font-weight:700">yli puolet ${p} pelaajasta → kaksintaistelu juontajaa vastaan</span>`;
+    chip.innerHTML = `⚔️ <span>!valitus</span> <b>${n} / ${k}</b> <span class="bar"><i style="width:${Math.min(100, n / k * 100)}%"></i></span> <span class="lng" style="opacity:.8;font-weight:700">yli puolet ${p} pelaajasta → kaksintaistelu juontajaa vastaan</span>`;
+    place();
+  }
+  // siru yläpalkin (#jbar) tyhjään keskikohtaan, ettei se peitä pelin otsikoita; kapealla ruudulla lyhyt muoto, muuten palkin alle
+  function place() {
+    if (!chip) return;
+    chip.classList.remove('cmp', 'cmp2'); chip.style.left = chip.style.top = '';
+    const sp = document.querySelector('#jbar .jb-sp'), bar = document.getElementById('jbar');
+    if (!sp || !bar || !chip.classList.contains('on')) return;
+    for (const k of [0, 1, 2]) {
+      chip.classList.toggle('cmp', k > 0); chip.classList.toggle('cmp2', k > 1);
+      const r = sp.getBoundingClientRect(), b = bar.getBoundingClientRect(), w = chip.offsetWidth, h = chip.offsetHeight;
+      if (r.width >= w + 16 && h <= b.height) { chip.style.left = (r.left + r.width / 2) + 'px'; chip.style.top = (b.top + (b.height - h) / 2) + 'px'; return; }
+    }
+    chip.classList.remove('cmp', 'cmp2');
   }
   function reset(ch) { clearInterval(S.tick); clearTimeout(S.timer); Object.assign(S, { ch, seen: new Map(), comp: new Map(), cool: 0, phase: '', d: null }); if (ov) ov.classList.remove('on'); drawChip(); }
 
@@ -180,6 +198,7 @@
     if (S.comp.size >= need()) trigger(); else drawChip();
     return true;
   }
-  setInterval(() => { if (!S.phase && S.comp.size) drawChip(); }, 5000);
+  setInterval(() => { if (!S.phase && S.comp.size) drawChip(); else place(); }, 5000);
+  addEventListener('resize', () => place());
   window.JomaDuel = { chat, state: () => S, players, need };
 })();

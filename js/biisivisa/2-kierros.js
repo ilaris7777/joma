@@ -3,12 +3,12 @@
 function genreVote() {
   S.phase = 'gvote'; S.gvotes = new Map(); S.gopts = shuffle([...GENRES, MIX]).slice(0, 3);
   let left = 20 + streamDelay(); drawGVote(left); bots('gvote');
-  const iv = setInterval(() => { left--; const el = $('gtime'); if (el) el.textContent = Math.max(0, left); if (left <= 0) { clearInterval(iv);
+  const iv = setInterval(() => { if (S.phase !== 'gvote') return clearInterval(iv); left--; const el = $('gtime'); if (el) el.textContent = Math.max(0, left); if (left <= 0) { clearInterval(iv);
     const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++); const max = Math.max(...c); const win = shuffle([0, 1, 2].filter(i => c[i] === max))[0];
     S.phase = 'gdone';
     [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
     $('gsub').textContent = 'Chat valitsi: ' + S.gopts[win]; sfx('ok');
-    wait(5, () => begin(S.gopts[win]), 'Aloita peli'); } }, 1000);
+    wait(5, () => begin(S.gopts[win]), 'Aloita peli'); } }, 1000); S.timers.push(iv); // lopetus (Genret) pysäyttää
 }
 function drawGVote(left) {
   const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++);
@@ -27,6 +27,7 @@ function begin(genre) {
     while (lists.some(l => l.length)) for (const l of shuffle(lists)) if (l.length) S.queue.push(l.shift());
     S.queue = [...new Map(S.queue.map(s => [s.id, s])).values()];
   } else S.queue = order(SONGS.filter(s => genre === 'Suomi' ? s.fi : s.g === genre));
+  S.queue = [...new Map(S.queue.map(s => [s.id, s])).values()]; // sama video kahdessa genressä vain kerran
   if (S.prevId) S.queue = [...S.queue.filter(s => s.id !== S.prevId), ...S.queue.filter(s => s.id === S.prevId)]; // esikuunneltu biisi ei tule heti kysymykseksi
   S.total = Math.min(S.total, S.queue.length);
   S.qi++; loadSong();
@@ -56,7 +57,7 @@ function countdown() {
   S.phase = 'countdown'; let n = 3;
   const show = () => { showOv('count', `<div class="num" key="${n}">${n}</div><div class="sub">Kuuntele tarkkaan</div>`); sfx('tick'); };
   show();
-  clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { n--; if (n > 0) return show(); clearInterval(iv); hideOv();
+  clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { if (S.phase !== 'countdown') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); hideOv();
     S.phase = 'listen'; S.lastCt = 0; S.listened = 0;
     try { player.setVolume(0); player.unMute?.(); player.seekTo(0, true); player.playVideo(); } catch {}
     fade(0, 100, 1.5); $('skipBtn').classList.remove('invis'); }, 1000);
@@ -73,7 +74,7 @@ function showOpt(i) { // NOPEUS: yksi vaihtoehto lisää näkyviin; ensimmäises
     if (wp && i === S.opts.length - 1) { // keila kulkee pisimmän tekstin levyisen alueen yli, sama pystysuora viiva kaikissa
       const ws = [...document.querySelectorAll('#opts span.wipe')], tw = Math.max(...ws.map(w => { const t = w.querySelector('.wt'); t.style.display = 'inline-block'; const x = t.getBoundingClientRect().width; t.style.display = ''; return x; }));
       ws.forEach(w => { w.style.width = Math.min(w.parentElement.clientWidth, Math.ceil(tw) + 24) + 'px'; });
-      revealSweep(REVEAL_S); later(() => document.querySelectorAll('#opts .opt.revealing').forEach(e => e.classList.remove('revealing')), (REVEAL_S + 1.4) * 1000); } }
+      revealSweep(REVEAL_S); later(() => document.querySelectorAll('#opts .opt.revealing').forEach(e => { e.style.animation = 'none'; e.classList.remove('revealing'); }), (REVEAL_S + 1.4) * 1000); } } // none: muuten #opts .opt -sääntö käynnistäisi slide-animaation uudelleen ja vaihtoehdot välähtäisivät pois
   drawVoters();
 }
 // paljastuksen ääni: hiljainen nouseva suodatettu kohina + kirkas "kling" lopussa (soi biisin päällä, ei peitä sitä)
@@ -93,8 +94,9 @@ function stop(ended) {
   if (S.phase !== 'listen') return;
   if (!ended && S.listened < MIN_LISTEN) return;
   S.phase = 'fade'; $('stopBtn').classList.add('hidden'); $('skipBtn').classList.add('invis'); $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
+  $('heard').innerHTML = fmt(S.listened) + '<br>kuunneltu'; // ei jää vanhaa "STOP itsestään" -laskuria
   setP('Stop', 'Musiikki hiljenee taustalle…', ''); $('vinyl').classList.remove('spin');
-  const after = () => vote(); // vaihtoehdot ja aika alkavat heti häivytyksen jälkeen
+  const after = () => { if (S.phase === 'fade') vote(); }; // vaihtoehdot ja aika alkavat heti häivytyksen jälkeen
   if (ended) return after();
   fade(player.getVolume?.() ?? 100, BG_VOL, FADE_S, after); // ei pysäytystä: jää soimaan hiljaa
 }
@@ -105,11 +107,11 @@ function vote() {
   drawVoters();
   let left = VOTE_S; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / VOTE_S; $('vtimer').classList.toggle('low', left <= 5); };
   $('vtimer').className = ''; vt();
-  const iv = setInterval(() => { left--; vt(); if (left <= 5 && left > 0) sfx('tick');
+  const iv = setInterval(() => { if (S.phase !== 'vote') return clearInterval(iv); left--; vt(); if (left <= 5 && left > 0) sfx('tick');
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', 'Viimeiset vastaukset…', 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
     later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, streamDelay() * 1000);
-  }, 1000);
+  }, 1000); S.timers.push(iv);
 }
 function hostLock(i) {
   if (!canVote() || S.host !== null || i >= S.shown) return;
@@ -145,8 +147,8 @@ function drawWave(s) { // aaltomuoto: sama biisi näyttää aina samalta
 }
 $('quitBtn').onclick = () => {
   const b = $('quitBtn'), tx = b.querySelector('span');
-  if (!b.classList.contains('sure')) { b.classList.add('sure'); tx.textContent = 'Paina uudelleen: lopeta peli'; return setTimeout(() => { b.classList.remove('sure'); tx.textContent = 'Genret'; }, 3000); }
-  b.classList.remove('sure'); tx.textContent = 'Genret';
+  if (!b.classList.contains('sure')) { b.classList.add('sure'); tx.textContent = 'Paina uudelleen: lopeta peli'; clearTimeout(b._t); return b._t = setTimeout(() => { b.classList.remove('sure'); tx.textContent = 'Genret'; }, 3000); }
+  clearTimeout(b._t); b.classList.remove('sure'); tx.textContent = 'Genret';
   fade(player?.getVolume?.() ?? 50, 0, 1, () => { try { player.pauseVideo(); } catch {} }); S.queue = []; newGame();
 };
 function showTally() {
@@ -163,7 +165,7 @@ function showTally() {
     later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
     if (!c.length) { later(() => colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', '<span class="chip none">ei ääniä</span>'), t); t += 400; }
     let n = 0;
-    c.forEach(p => { const k = p.host ? n : ++n; later(() => { colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}${p.t != null ? ` <small class="ct">${fmtT(p.t)}</small>` : ''}</span>`); colEl(i).querySelector('.n').textContent = k; sfx('tick'); }, t); t += step; });
+    c.forEach(p => { const k = p.host ? n : ++n; later(() => { addChip(i, `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}${p.t != null ? ` <small class="ct">${fmtT(p.t)}</small>` : ''}</span>`); colEl(i).querySelector('.n').textContent = k; sfx('tick'); }, t); t += step; });
     t += 500;
   });
   later(() => { document.querySelectorAll('.tcol').forEach(el => el.classList.remove('on')); $('tsub').textContent = `Äänet laskettu! ${S.votes.size} vastasi chatissa.`; setP('Laskenta', 'Äänet laskettu!', ''); later(revealTally, 1800); }, t + 200);

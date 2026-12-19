@@ -274,7 +274,7 @@ function genKeys(o) {
     const Tg = bfs(G, open, goal), goalSides = seeds.map(sd => sideOf(G, sd, goal));
     // lähtö: alueen reunasolu, josta on pitkä matka maaliin
     const st = seeds.map((sd, z) => { const c = G.edge.filter(x => zone[x] === z).sort((a, b) => Tg.hops[b] - Tg.hops[a]); return c.length ? c[ri(Math.min(3, c.length))] : -1; });
-    if (st.some(x => x < 0 || Tg.hops[x] < 9)) continue;
+    if (st.some(x => x < 0 || Tg.hops[x] < 9) || !spread(G, st, 2)) continue; // vierekkäiset lähdöt: A–D-merkit menisivät päällekkäin
     const order = clockwise(G, st), zs = order.map(x => zone[x]), c = ri(4);
     const kinds = o.tier === 0 ? shuffle(['col', 'behind', pick(['col', 'behind'])]) : shuffle(['col', 'behind', 'lock2', 'second']).slice(0, 3);
     const okKind = o.tier === 0 ? 'ok1' : o.tier === 1 ? pick(['ok1', 'ok2']) : 'ok2';
@@ -344,6 +344,7 @@ function genPortals(o) {
       const g = spot(zz[len - 1]); goals.push(g); if (!ci) heroGoal = g;
     });
     if (pair > 8) continue;
+    if (!spread(G, goals, 2)) continue; // vierekkäiset maalit: A–D-merkit menisivät päällekkäin
     goals.sort((a, b) => G.cx[a] - G.cx[b] || G.cy[a] - G.cy[b]);
     // simulointi: kuljetaan alueen ainoaan toiseen kohteeseen
     const cells = [start], jumps = []; let pos = start, from = -1, guard = 0, end = -1;

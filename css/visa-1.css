@@ -142,7 +142,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #timer{font-weight:900;font-size:52px;line-height:1;color:var(--cy);text-shadow:0 0 24px rgba(var(--acc),.5)}
 #vcount{font-weight:700;color:var(--mute)}
-#voters{display:flex;flex-wrap:wrap;gap:6px}
+#voters{display:flex;flex-wrap:wrap;gap:6px;max-height:clamp(60px,14vh,150px);overflow:hidden}
 #voters span{background:rgba(255,255,255,.06);border:1px solid var(--line);padding:3px 10px;border-radius:20px;font-size:13px;font-weight:600;animation:pop .3s both}
 #host{position:fixed;right:0;bottom:0;width:50%;z-index:25;padding:16px clamp(20px,3vw,48px) 24px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(rgba(5,8,15,0),rgba(5,8,15,.9) 40%)}
 #hinfo{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 16px;font-size:14px;min-height:22px}
@@ -162,7 +162,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #mainSlot:has(#stopBtn:not(.hidden)) #idleBtn,#mainSlot:has(#nextBtn:not(.hidden)) #idleBtn{visibility:hidden}
 
 /* ---------- välikuvat ---------- */
-#ov{position:fixed;inset:0;z-index:20;padding:32px 32px 150px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;text-align:center;overflow:auto;background:rgba(5,8,15,.94);animation:ovin .5s ease both}
+#ov{position:fixed;inset:0;z-index:20;padding:calc(var(--jbh,0px) + 24px) 32px 150px;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:22px;text-align:center;overflow:auto;background:rgba(5,8,15,.94);animation:ovin .5s ease both}
 #ov.out{animation:ovout .45s ease both}
 #ov h2{font-size:clamp(46px,7.5vw,116px)}
 #ov .sub{font-size:21px;font-weight:700;color:var(--mute)}
@@ -284,3 +284,6 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #test.min{width:auto}#test.min>:not(.tt){display:none}
 #test .tt{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}
 #startBtn.odottaa{opacity:.6;filter:saturate(.35)}
+
+/* Bugijahti 2026-12-19: loppuruutu mahtuu 1280x720:een juontajapalkin yläpuolelle */
+@media (max-height:820px){#ov.end{gap:12px}#ov.end .trophy{display:none}#ov.end .lb li{padding:6px 4px;font-size:17px}#ov.end .lb li:nth-child(n+5){display:none}#ov.end .lb h3{font-size:20px;margin-bottom:4px}#ov.end h2{font-size:clamp(40px,6vw,64px)!important}#ov.end .titles .ttl{padding-top:10px;padding-bottom:10px}#ov.end{padding-bottom:110px}body:has(#ov.end) #hinfo{display:none}}

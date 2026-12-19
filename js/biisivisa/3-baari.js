@@ -99,8 +99,13 @@ const Bar = (() => {
     pub.classList.add('ranked'); let box = $('rankBox'); if (!box) { box = node('div'); box.id = 'rankBox'; pub.append(box); }
     box.replaceChildren(node('h3', '', list.length ? 'Nopeusjärjestys' : 'Kukaan ei kuitannut !juotu'));
     const o = node('ol'); list.slice(0, 12).forEach((r, i) => { const li = node('li'); li.append(node('b', '', String(i + 1)), node('span', '', r.name), node('em', '', r.t != null ? r.t.toFixed(1).replace('.', ',') + ' s' : '✓')); o.append(li); }); box.append(o);
-    if (list.length > 12) box.append(node('div', 'late', `+ ${list.length - 12} muuta`));
+    const more = node('div', 'late', list.length > 3 ? '+ 99 muuta' : ''); box.append(more);
     if (late.length) box.append(node('div', 'late', 'Kuittaamatta: ' + late.slice(0, 8).join(', ') + (late.length > 8 ? '…' : '')));
+    // TV-ruutu on oikeassa yläkulmassa: lista alkaa sen alta ja lyhennetään mahtumaan (muuten TV peittää kärjen ja loppupää leikkautuu)
+    const tv = $('barTv').getBoundingClientRect(), pr = pub.getBoundingClientRect();
+    if (innerWidth > 900 && tv.height) { const top = tv.bottom - pr.top + 12; Object.assign(box.style, { top: top + 'px', transform: 'none', maxHeight: Math.max(140, pr.height - top - 16) + 'px' }); }
+    while (box.scrollHeight > box.clientHeight + 1 && o.children.length > 3) o.lastElementChild.remove();
+    if (list.length > o.children.length) more.textContent = `+ ${list.length - o.children.length} muuta`; else more.remove();
   }
   function step(d) { if (grp || tables.length < 2 || el.classList.contains('out')) return false; draw(idx + d, 'switch'); if (auto) startAuto(); return true; }
   function focus(u) { if (grp) return; const i = tables.findIndex(tb => tb.some(p => p.u === u)); if (i >= 0 && i !== idx) { draw(i, 'switch'); if (auto) startAuto(); } }
@@ -203,7 +208,7 @@ function next2() {
 const SC = { game: 'Tämä peli', night: 'Tämä ilta', all: 'Kaikki ajat' };
 $('ov').onclick = e => { if (e.target.id !== 'againBtn' && leaveLoop()) return; const b = e.target.closest('[data-sc]'); if (!b) return; if (S.phase === 'end') return drawEnd(b.dataset.sc); showBoard(b.dataset.sc, S.phase === 'board'); };
 function end() {
-  cancelWait(); clearLater(); Nirmo.finishGame(); tvOff(); Bar.hide(); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} });
+  cancelWait(); clearLater(); Nirmo.finishGame(); tvOff(); Bar.hide(); $('lock').textContent = ''; $('lock').classList.remove('on'); fade(player?.getVolume?.() ?? 30, 0, 2, () => { try { player.pauseVideo(); } catch {} }); // lock tyhjäksi: viimeisen kierroksen "Juontaja oikein" ei jää loppuruutuihin
   S.ment = mentions();
   if (S.ment.list.length || S.ment.honor.length) { showMentions(S.ment, true); wait(25, () => drawEnd('game'), 'Lopputulokset'); }
   else drawEnd('game');
@@ -211,8 +216,8 @@ function end() {
 function drawEnd(sc, fromLoop) {
   S.phase = 'end';
   const g = Object.entries(S.game);
-  const by = (f) => g.length ? g.slice().sort(f)[0][0] : '–';
-  const thirsty = by((a, b) => b[1].d - a[1].d), wise = by((a, b) => b[1].p - a[1].p), sober = by((a, b) => a[1].d - b[1].d || b[1].a - a[1].a);
+  const by = (f, k) => { const c = k ? g.filter(([, v]) => v[k] > 0) : g; return c.length ? c.slice().sort(f)[0][0] : '–'; }; // janoisin vain jos joku joi, tietäjä vain jos joku sai pisteitä
+  const thirsty = by((a, b) => b[1].d - a[1].d, 'd'), wise = by((a, b) => b[1].p - a[1].p, 'p'), sober = by((a, b) => a[1].d - b[1].d || b[1].a - a[1].a);
   const wp = S.game[wise]?.p || 0, td = S.game[thirsty]?.d || 0; // pistenumerot: tietäjän pisteet kultaisina, janoisimman juomat punaisina
   showOv('end', `<img class="trophy" src="kuvat/pokaali.webp" alt=""><h2 style="font-size:clamp(44px,6.5vw,96px)">Peli päättyi</h2>
    <div class="titles"><div class="ttl" style="animation-delay:.6s"><small>Illan janoisin</small><div>${esc(thirsty)}</div>${td ? `<div class="ttp">${JomaNum.html(td, { vari: 'punainen', koko: '.8em', efekti: 'litsa', viive: .9 })}<small> juomaa</small></div>` : ''}</div><div class="ttl" style="animation-delay:1.6s"><small>Tietäjä</small><div>${esc(wise)}</div>${wp ? `<div class="ttp">${JomaNum.html(wp, { vari: 'kulta', koko: '.9em', efekti: 'litsa hehku', viive: 1.9 })}<small> pistettä</small></div>` : ''}</div><div class="ttl" style="animation-delay:2.6s"><small>Selvin</small><div>${esc(sober)}</div></div></div>
@@ -220,4 +225,4 @@ function drawEnd(sc, fromLoop) {
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();
 }
-function newGame() { stopLoop(); cancelWait(); clearLater(); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }
+function newGame() { stopLoop(); cancelWait(); clearLater(); clearInterval(S.cdIv); tvOff(); Bar.hide(true); hideOv(); $('game').classList.add('hidden'); $('setup').classList.remove('hidden'); S.phase = 'setup'; S.genre = ''; drawGenres(); }

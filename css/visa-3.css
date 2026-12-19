@@ -115,7 +115,7 @@ body.testing #bar.preview .pub{bottom:86px}
 .pick.tip .pk-ic{color:var(--cy,#3ef0ff)}.pick.tip b{color:#fff}
 
 /* ---------- Nirmo AI -juontaja ---------- */
-#nirmo{position:fixed;top:16px;z-index:46;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 7px;max-width:min(470px,46vw);
+#nirmo{position:fixed;top:calc(var(--jbh,0px) + 10px);z-index:46;display:flex;align-items:center;gap:12px;padding:7px 8px 7px 7px;max-width:min(470px,46vw);
   background:linear-gradient(110deg,rgba(9,15,32,.97),rgba(8,19,38,.93));border:1px solid rgba(255,220,151,.45);border-radius:64px 20px 20px 64px;
   box-shadow:0 14px 28px rgba(0,0,0,.45);pointer-events:none;color:#fff8e9;transition:opacity .35s,transform .35s,box-shadow .3s}
 #nirmo[hidden]{display:none}
@@ -139,7 +139,7 @@ body.testing #bar.preview .pub{bottom:86px}
 #nirmo.muted .nm-led{background:#ff8a8a}
 @keyframes nmIn{from{opacity:0;transform:translateY(-4px)}}
 @media(max-width:1100px){#nirmo{max-width:min(380px,48vw)}#nirmo .nm-face{width:66px;height:66px}#nirmo .nm-say{font-size:14px;max-width:250px}#nirmo .nm-voice b{font-size:15px}}
-@media(max-width:700px){#nirmo{top:10px;gap:8px;padding:5px}#nirmo .nm-face{width:52px;height:52px}#nirmo .nm-say{font-size:13px;max-width:190px;display:none!important}
+@media(max-width:700px){#nirmo{top:calc(var(--jbh,0px) + 8px);gap:8px;padding:5px}#nirmo .nm-face{width:52px;height:52px}#nirmo .nm-say{font-size:13px;max-width:190px;display:none!important}
   #nirmo.talk .nm-say{display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}#nirmo .nm-voice b{font-size:13px}#nirmo .nm-mute{width:30px;height:30px}}
 @media(max-width:1100px){#nirmo[data-side=mid]:not(.talk) .nm-voice{display:none}}
 /* baaripöytä kapeammilla näytöillä: hahmolle oma kaista vasemmalla, otsikko sen ja videon väliin */
@@ -217,3 +217,5 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 .jtop{flex-wrap:nowrap}#poster .ptop{flex-wrap:nowrap}
 @media (max-width:1300px) and (min-width:901px){.jvol b{display:none}.jvol input[type=range]{width:76px}.jgames a{padding:6px 11px;font-size:13px}}
 #nirmoCard[hidden],.pnirmo[hidden],.nm-help[hidden]{display:none!important} /* Nirmo vain kanavalla #nirmo */
+/* Asetusikkunan Valmis-nappi pysyy näkyvissä, vaikka ikkuna vierittyisi matalassa ruudussa (Biisivisa ja Wiki-visa) */
+#settings #setDone{position:sticky;bottom:calc(-1 * clamp(20px,3.4vh,40px) + 8px);z-index:3;box-shadow:0 10px 0 8px rgb(var(--surf)),0 -8px 22px rgba(0,0,0,.45)}

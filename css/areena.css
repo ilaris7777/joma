@@ -50,6 +50,8 @@ html:is([data-peli=ristinolla],[data-peli=megaruksi],[data-peli=labyrintti],[dat
 #connect .card .ask-ch{margin:0;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.03em;font-size:clamp(22px,2.4vh,30px);line-height:1.05;color:#fff}
 #connect .lead{max-width:640px;text-align:center;color:#dfe6f3}
 #connect .card .btn#go{width:100%;justify-content:center}
+/* YouTube-avainkenttä näkyvissä: logo pienemmäksi, ettei Yhdistä-nappi jää 1080 px:n ruudun alareunan alle (Hinta oikein) */
+#connect:has(.jomaTilit label[data-p=key]:not([hidden])) .logo{max-height:12vh!important}
 /* valintakortit (Ristinolla: Turnaus / Megaruksi) */
 #connect .mode{border-radius:14px 4px 14px 4px!important}
 #connect .mode span{text-transform:none;font-family:var(--font)!important;letter-spacing:0;font-weight:500}

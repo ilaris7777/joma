@@ -51,7 +51,7 @@ function showTally() {
     later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
     if (!c.length) { later(() => colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', '<span class="chip none">ei ääniä</span>'), t); t += 400; }
     let n = 0;
-    c.forEach(p => { const k = p.host ? n : ++n; later(() => { colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}</span>`); colEl(i).querySelector('.n').textContent = k; sfx('tick'); }, t); t += step; });
+    c.forEach(p => { const k = p.host ? n : ++n; later(() => { addChip(i, `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}</span>`); colEl(i).querySelector('.n').textContent = k; sfx('tick'); }, t); t += step; });
     t += 500;
   });
   later(() => { document.querySelectorAll('.tcol').forEach(el => el.classList.remove('on')); $('tsub').textContent = `Äänet laskettu! ${S.votes.size} vastasi chatissa.`; setP('Laskenta', null, 'Äänet laskettu!'); wait(4, revealTally, 'Paljasta oikea vastaus'); }, t + 200);
@@ -146,7 +146,7 @@ function revealYear() {
 }
 function revealStage(R) {
   const els = [...$('opts').children];
-  els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
+  els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); if (S.q.optImgs) el.querySelector('span').textContent = S.opts[i]; // kuvavaihtoehtojen nimet vasta nyt const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
     if (S.host === i) el.querySelector('span').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
   setP('Oikea vastaus', S.q.ans, 'Oikea vastaus oli ' + 'ABCD'[S.correct] + '.');
   showFact();

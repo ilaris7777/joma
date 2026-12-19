@@ -98,12 +98,12 @@
       () => { const p = wqRnd(people(p => p[6] && p[8].length, 40)); return p && [p[0], [p[0].split(' ').pop()], [`Henkilö, ${p[2] ? 'eli ' + ys(p[1]) + '–' + ys(p[2]) : 'syntynyt ' + ys(p[1])}.`, `Kansalaisuus: ${p[6]}.`, `Ammatti: ${p[8].slice(0, 2).join(', ')}${p[7] ? ' (' + p[7] + ')' : ''}.`, cap(p[5] || '')], p[11], img(p[4])]; },
       () => { const c = wqRnd(maat()); return [c[0], [], [`Valtio maanosassa ${c[2]}.`, `Asukkaita noin ${fmtN(c[3] / 1e6)} miljoonaa.`, `Valuutta: ${c[6] || 'tuntematon'}.`, `Pääkaupunki: ${c[1]}.`], c[9], img(c[5])]; },
       () => { const f = wqRnd(films()); return [f[0], [], [`Elokuva vuodelta ${f[1]}.`, `Tuotantomaa: ${f[3] || 'tuntematon'}.`, `Ohjaaja: ${(f[2] || []).join(', ')}.`], f[5], '']; },
-      () => { const b = wqRnd(wqTop(W.bandit, 60)); return [b[0], [], [`Yhtye, perustettu ${b[1]}.`, `Kotimaa: ${b[2] || 'tuntematon'}.`, W.albumit.find(a => a[1] === b[0]) ? `Kuuluisa albumi: ${W.albumit.find(a => a[1] === b[0])[0]}.` : ''], b[5], img(b[4])]; },
+      () => { const b = wqRnd(wqTop(W.bandit, 60)); return [b[0], [], [b[1] ? `Yhtye, perustettu ${b[1]}.` : 'Yhtye.', `Kotimaa: ${b[2] || 'tuntematon'}.`, W.albumit.find(a => a[1] === b[0]) ? `Kuuluisa albumi: ${W.albumit.find(a => a[1] === b[0])[0]}.` : ''], b[5], img(b[4])]; },
       () => { const k = wqRnd(wqTop(W.kaupungit, 80)); return [k[0], [], [`Kaupunki, jossa asuu noin ${fmtN(Math.round(k[2] / 1e5) / 10)} miljoonaa ihmistä.`, `Maa: ${k[1]}.`], k[5], img(k[4])]; },
     ])();
     if (!pick) return null;
     const [ans, alts, clues, q, im] = pick;
-    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Wikipedia-artikkelin johdanto paljastuu lause kerrallaan. Ei vaihtoehtoja a–d: kirjoita artikkelin nimi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter(a => a && a.length >= 3), clues: clues.filter(Boolean), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
+    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Wikipedia-artikkelin johdanto paljastuu lause kerrallaan. Ei vaihtoehtoja a–d: kirjoita artikkelin nimi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter((a, i) => a && (!i || a.length >= 3)), clues: clues.filter(c => c && !(nz(ans).length >= 3 && nz(c).includes(nz(ans)))), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
   }, 'free');
   // Wiki-kilpajuoksu: peli hoitaa kulun (linkit haetaan Wikipediasta)
   const HUBS = ['Suomi', 'Yhdysvallat', 'Toinen maailmansota', 'Eurooppa', 'Jalkapallo', 'Olympialaiset', 'Kuu', 'Rooman valtakunta', 'Elokuva', 'Rock', 'Kristinusko', 'Japani', 'Napoleon I', 'Internet', 'Aurinko', 'Saksa', 'Ranska', 'Venäjä', 'Kiina', 'Englannin kieli'];
@@ -116,6 +116,12 @@
 
   const byTopic = t => T.filter(x => x.w > 0 && (t === 'Sekalainen' || x.topics.includes(t)));
   const lastTypes = [];
+  const lw = s => ' ' + String(s).toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+  const leaks = q => { const t = nz(q.text), a = nz(q.ans), tw = lw(q.text); if (q.optImgs) return false;
+    return (a.length >= 4 && t.includes(a)) || q.opts.some((o, i) => i !== q.correct && nz(o).length >= 4 && tw.includes(lw(o))) || q.opts.some((o, i) => i !== q.correct && twin(o, q.ans)); };
+  const lev = (a, b) => { let p = [...Array(b.length + 1).keys()]; for (let i = 1; i <= a.length; i++) { const c = [i]; for (let j = 1; j <= b.length; j++) c[j] = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); p = c; } return p[b.length]; };
+  const twin = (x, y) => { [x, y] = [String(x).toLowerCase(), String(y).toLowerCase()].sort((a, b) => a.length - b.length); const rest = y.slice(x.length); // Stellantis / Stellantis North America, Neuvostoliitto / Neuvostoliiton avaruusohjelma: molemmat kävisivät
+    return (y.startsWith(x) && /^[\s\-–]/.test(rest) && !/^[\s\-–]*[\divxlc]+$/.test(rest)) || (!x.includes(' ') && x.length >= 5 && y.includes(' ') && x[0] === y[0] && y.split(' ')[0] !== x && lev(x, y.split(' ')[0]) <= 2); };
   function make(topic, special) {
     for (let k = 0; k < 80; k++) {
       let ty;
@@ -129,6 +135,8 @@
       const tp = topic === 'Sekalainen' && !special ? wqRnd(ty.topics) : topic;
       let q = null; try { q = ty.make(tp); } catch (e) { q = null; }
       if (!q || (!['year', 'order', 'free', 'race'].includes(ty.kind) && (!q.opts || q.opts.length !== 4 || q.correct < 0))) continue;
+      if (ty.kind === 'abc' && leaks(q)) continue; // vastaus tai harhautus näkyy jo kysymyksessä (esim. Queen II -> Queen)
+      if (q.nums && q.opts) q.ans = q.opts[q.correct]; // vuosivaihtoehdot: vastaus samassa muodossa kuin vaihtoehto (650 eaa.)
       const key = q.text + '|' + q.ans;
       if (used.has(key) || used.has('a|' + nz(q.ans) + '|' + ty.id)) continue;
       used.add(key); used.add('a|' + nz(q.ans) + '|' + ty.id);

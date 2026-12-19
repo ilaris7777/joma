@@ -131,7 +131,9 @@
 #clues.intro .clue span{font-size:clamp(14px,1.2vw,18px);line-height:1.4}
 @media (max-width:900px){.oitems{grid-template-columns:1fr}.tcols.two{grid-template-columns:1fr}.opt.oimg img{height:60px}}
 @media (min-width:901px) and (max-height:820px){
-  #genres{grid-template-columns:repeat(5,minmax(0,1fr))}
+  #genres{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #gtitle{font-size:min(calc(var(--size) * .17cqw),9vh)}
+  #poster .chathelp{gap:2px}
   .tcard{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;padding:6px 10px}
   .tcard>svg{width:24px;height:24px;flex:none}
   .tcard span{font-size:13px;line-height:1.1}
@@ -164,3 +166,10 @@
 #vtimer.low b{color:#ff8fa3;animation:vtpulse 1s infinite}
 @keyframes vtpulse{50%{transform:scale(1.15)}}
 .pmid:has(#vtimer:not(.hidden)) #prompt,.pmid:has(#vtimer:not(.hidden)) #answer{padding-right:clamp(84px,9vw,116px)}
+/* asetusikkuna: Valmis-nappi näkyy aina, myös 1280×720:ssa (lista vierii sen alla) */
+#settings #setDone{position:sticky;bottom:0;z-index:3}
+@media (max-height:820px){
+  #settings .pform>img{width:56px}#settings .pform{gap:12px}
+  #settings .pcol{gap:8px;padding-top:12px;padding-bottom:12px}
+  #settings .pcol select,#settings .pcol input[type=text]{min-height:38px;padding-top:6px;padding-bottom:6px}
+}

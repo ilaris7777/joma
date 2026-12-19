@@ -148,10 +148,10 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 .seat.done .plate small{color:var(--ok);font-weight:800}
 #seats.many .seat{--w:clamp(66px,6.4vw,104px)}
 #allok{position:absolute;inset:0;display:grid;place-items:center;text-align:center}
-#feed{position:absolute;left:22px;top:20px;display:flex;flex-direction:column;gap:6px;max-width:44vw}
+#feed{position:absolute;left:22px;top:clamp(150px,21vh,240px);display:flex;flex-direction:column;gap:6px;max-width:min(44vw,460px)} /* otsikon alle: 1280×720:ssa vasen yläkulma peitti otsikon */
 #feed div{padding:7px 14px;border-radius:12px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-weight:700;font-size:15px;animation:up .4s both}
 #feed .rec{border-color:var(--gold);color:var(--gold)}
-#sabo{position:absolute;left:50%;transform:translateX(-50%);bottom:18px;padding:7px 16px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:14px;color:#d7e1f2;white-space:nowrap}
+#sabo{position:absolute;left:22px;bottom:18px;padding:7px 16px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-size:14px;color:#d7e1f2;white-space:nowrap}
 #sabo code{color:var(--gold);font-weight:800}
 /* loppu */
 #end{gap:14px}
@@ -173,6 +173,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 #toast div{padding:8px 18px;border-radius:999px;background:rgba(5,8,15,.92);border:1px solid var(--cy);font-weight:800;font-size:15px;animation:up .35s both;white-space:nowrap}
 @media (max-width:1100px){.lobbyGrid{grid-template-columns:1fr}.endGrid{grid-template-columns:repeat(2,1fr)}.boards{grid-template-columns:1fr}}
+@media (max-height:820px){#play.closed .fmt{display:none}} /* 1280×720: vastausajan jälkeen ryhmät A–D ja tulos mahtuvat sivupalkkiin */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
 #hostPick{margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(255,201,74,.14);border:1px solid rgba(255,201,74,.45);color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
