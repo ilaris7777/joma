@@ -295,7 +295,7 @@ function drinkCmd(id, name, rest) {
   const P = { n: name, d, id: m.id, file: m.file, t: now };
   S.picks.set(id, P); c.picks[id] = P; dbSave(x); S.said?.delete(String(id).toLowerCase());
   if (Bar.visible() && !Bar.isPreview()) Bar.setDrink(id, d);
-  pickChip(m.file, name, d + (m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin 💧' : ''));
+  pickChip(m.file, name, d + (m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin 💧 · nimi kirjattiin lisättäväksi' : ''));
 }
 function setHostDrink(v) { // asetuksista: juontajan oma juoma (tyhjä = peli valitsee)
   v = String(v || '').replace(/\s+/g, ' ').trim().slice(0, 40); S.picks ??= new Map();
