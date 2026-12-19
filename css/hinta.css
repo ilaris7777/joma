@@ -196,9 +196,9 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #prodWrap{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
 #prod{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;padding:12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
 #pimg{position:relative;min-height:0;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden}
-#pimg img{max-width:94%;max-height:94%;object-fit:contain;animation:zoom .6s cubic-bezier(.2,1.2,.4,1) both}
+#pimg img{position:absolute;left:3%;top:3%;width:94%;height:94%;object-fit:contain;animation:zoom .6s cubic-bezier(.2,1.2,.4,1) both}
 #pimg.dark{background:#0a0f1c}
-#pimg.dark img{max-width:100%;max-height:100%}
+#pimg.dark img{left:0;top:0;width:100%;height:100%}
 #pimg .src{position:absolute;left:10px;top:10px;padding:5px 11px;border-radius:999px;background:rgba(5,8,15,.86);color:#fff;font-weight:800;font-size:13px;letter-spacing:.04em}
 #pinfo{min-width:0;min-height:0;display:flex;flex-direction:column;gap:10px;overflow:hidden}
 #pname{margin:0;font-weight:900;letter-spacing:-.02em;line-height:1.08;font-size:clamp(22px,2.3vw,40px);overflow-wrap:anywhere}
@@ -263,7 +263,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .cat .e .ico{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .cat.on .e .ico{animation:bob 1.6s ease-in-out infinite alternate}
 #catVote .c .e .ico{width:clamp(80px,8vw,128px);height:clamp(80px,8vw,128px);object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
-#pimg .src{display:flex;align-items:center;gap:6px}
+#pimg .src{display:flex;align-items:center;gap:6px;z-index:2}
 #pimg .src .ico{width:22px;height:22px;object-fit:contain}
 #pimg .ph{width:min(60%,280px);max-height:70%;object-fit:contain}
 #bigPrice .tag{position:absolute;left:-58px;top:-58px;width:110px;height:110px;transform:rotate(-14deg);filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
