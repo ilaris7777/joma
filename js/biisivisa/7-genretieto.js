@@ -7,21 +7,22 @@ const GenreInfo = (() => {
   let yp = null, ready = null, cur = null, off = false;
   const box = document.createElement('div'); box.id = 'gprev'; box.className = 'hidden';
   box.innerHTML = `<div class="gp-vid"><div id="gpYt"></div></div><div class="gp-meta"><small>Genren esimakua</small><b class="gp-t"></b></div>
-    <button type="button" class="gp-x" title="Lopeta esikuuntelu" aria-label="Lopeta esikuuntelu">✕</button>`;
+    <button type="button" class="gp-x" title="Lopeta esikuuntelu" aria-label="Lopeta esikuuntelu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></button>`;
   $('setup').append(box);
   box.querySelector('.gp-x').addEventListener('click', () => { off = true; stop(); });
-  const sig = g => { const s = SIG[g], L = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g).filter(o => !BAD.has(o.id));
-    return (s && L.find(o => nz(mainA(o.a)) === nz(s[0]) && nz(o.t) === nz(s[1]))) || L[0] || null; };
+  // Tunnusmerkintä voi sisältää oman videon (esim. 303: Bladen Blood Rave -kohtaus, Ilari 2026-12-19); jos se ei toimi, käytetään listan biisiä.
+  const sig = g => { const s = SIG[g], v = s && s[2]; if (v && typeof v === 'object' && !BAD.has(v.id)) return v; const L = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g).filter(o => !BAD.has(o.id));
+    const o = s && L.find(o => nz(mainA(o.a)) === nz(s[0]) && nz(o.t) === nz(s[1])); if (o && typeof v === 'number') return { ...o, alku: v }; return o || L[0] || null; }; // 3. kenttä numerona = aloituskohta sekunteina
   async function playSig(g) {
-    const s = sig(g); if (!s) return stop();
+    const s = sig(g); if (!s) return stop(); const st = s.alku ?? PREV_START;
     cur = s; S.prevId = s.id;
     box.querySelector('.gp-t').textContent = disp(s); box.classList.remove('hidden');
     await ytApi;
     if (cur !== s) return;
-    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: PREV_START },
-      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(PREV_VOL); e.target.playVideo(); r(); }, onError: () => { markBad(s.id); stop(); } } }); }); return; }
+    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: st },
+      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(PREV_VOL); e.target.playVideo(); r(); }, onError: () => { markBad(cur ? cur.id : s.id); const g2 = S.genre; stop(); if (sig(g2)) playSig(g2); } } }); }); return; }
     await ready; if (cur !== s) return;
-    try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: PREV_START }); } catch {}
+    try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: st }); } catch {}
   }
   function stop() { cur = null; box.classList.add('hidden'); try { yp?.stopVideo?.(); } catch {} }
   // tietoruutu
@@ -34,19 +35,45 @@ const GenreInfo = (() => {
     return `<div class="gi-head"><div><small>${esc2(d.kicker || g)}</small><h2>${esc2(d.otsikko)}</h2></div><button type="button" class="icon gi-x" aria-label="Sulje" title="Sulje (Esc)">✕</button></div>
       <div class="gi-body">${(d.ingressi || []).map(p => `<p class="gi-lead">${esc2(p)}</p>`).join('')}
       ${d.ryhmat.map(r => `<section class="gi-sec"><h3>${esc2(r.h)}</h3>${(r.p || []).map(p => `<p>${esc2(p)}</p>`).join('')}${r.lista ? list(r.lista) : ''}${r.taulu ? tab(r.taulu) : ''}
-        ${r.sanat ? `<div class="gi-words">${r.sanat.map(([a, b]) => `<span><b>${esc2(a)}</b>${esc2(b)}</span>`).join('')}</div>` : ''}${r.huom ? `<p class="gi-note">${esc2(r.huom)}</p>` : ''}</section>`).join('')}</div>
+        ${r.sanat ? `<div class="gi-words">${r.sanat.map(([a, b, x]) => x
+          ? `<button type="button" class="gi-ex" data-ex="${esc2(JSON.stringify(x))}" title="Kuuntele esimerkki: ${esc2(x.a + ' – ' + x.t)}"><b>${esc2(a)}</b>${esc2(b)}<small><i class="gi-pl" aria-hidden="true"></i>${esc2(x.a + ' – ' + x.t)}</small></button>`
+          : `<span><b>${esc2(a)}</b>${esc2(b)}</span>`).join('')}</div>` : ''}${r.huom ? `<p class="gi-note">${esc2(r.huom)}</p>` : ''}</section>`).join('')}</div>
       <div class="gi-foot"><button type="button" class="cta gi-ok">Selvä</button></div>`;
   }
+  // Soundisanojen esimerkit: lyhyt pätkä (CLIP s) esikuunteluruudun soittimella (Ilari 2026-12-19)
+  const CLIP = 12; let clipT = 0, clipBtn = null, clipUsed = false;
+  async function playClip(btn) {
+    const x = JSON.parse(btn.dataset.ex); clearTimeout(clipT);
+    if (clipBtn === btn) return endClip(true);
+    clipBtn?.classList.remove('on'); clipBtn = btn; btn.classList.add('on'); clipUsed = true;
+    cur = x; box.querySelector('.gp-t').textContent = x.a + ' – ' + x.t; box.classList.remove('hidden');
+    await ytApi; if (clipBtn !== btn) return;
+    const go = () => { try { yp.setVolume(40); yp.loadVideoById({ videoId: x.id, startSeconds: x.alku, endSeconds: x.alku + CLIP }); } catch {} };
+    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: x.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: x.alku, end: x.alku + CLIP },
+      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(40); e.target.playVideo(); r(); } } }); }); }
+    else { await ready; if (clipBtn === btn) go(); }
+    clipT = setTimeout(() => endClip(false), (CLIP + 2.5) * 1000);
+  }
+  function endClip(stopNow) { clearTimeout(clipT); clipBtn?.classList.remove('on'); clipBtn = null; if (stopNow) { try { yp?.stopVideo?.(); } catch {} } }
+  dlg.addEventListener('close', () => { if (!clipUsed) return; clipUsed = false; endClip(true); if (!off && S.genre !== MIX && S.genre !== CHATVOTE) playSig(S.genre); else stop(); }); // takaisin genren esikuunteluun
   function openInfo(g) { const h = render(g); if (!h) return; dlg.innerHTML = h; dlg.querySelectorAll('.gi-x,.gi-ok').forEach(b => b.addEventListener('click', () => dlg.close()));
+    dlg.querySelectorAll('.gi-ex').forEach(b => b.addEventListener('click', () => playClip(b)));
     try { dlg.showModal(); } catch { dlg.setAttribute('open', ''); } dlg.querySelector('.gi-body').scrollTop = 0; }
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   // "Mikä on 303?" -nappi genren otsikon alle
-  const ib = document.createElement('button'); ib.type = 'button'; ib.id = 'ginfoBtn'; ib.className = 'hidden'; $('gtitle').after(ib);
-  ib.addEventListener('click', () => openInfo(S.genre));
+  // Lyhyt kuvaus genren otsikon alla + "Lisätietoa"-nappi avaa koko tietoruudun (Ilari 2026-12-19)
+  const ib = document.createElement('div'); ib.id = 'ginfoBtn'; ib.className = 'hidden';
+  ib.innerHTML = '<p class="gi-short"></p><button type="button" class="sec2 gi-more">ⓘ Lisätietoa</button>'; $('gtitle').after(ib);
+  ib.querySelector('.gi-more').addEventListener('click', () => openInfo(S.genre));
+  // 303: happoinen kuvaotsikko, numerot pulputtavat erikseen Acid Tracksin tahdissa (Ilarin kuvat 2026-12-19)
+  function acidTitle(g) { const t = $('gtitle'); t.classList.toggle('acid', g === '303'); if (g !== '303') return;
+    const n = (f, i) => `<img src="kuvat/genret/303/${f}.webp" alt="" style="--i:${i}" draggable="false">`;
+    t.innerHTML = n('kolmonen', 0) + n('nolla', 1) + n('kolmonen', 2); t.setAttribute('aria-label', '303'); }
   function onGenre(g, user) {
-    const d = INFO[g]; ib.classList.toggle('hidden', !d); if (d) ib.textContent = 'ⓘ ' + d.otsikko;
+    acidTitle(g);
+    const d = INFO[g]; ib.classList.toggle('hidden', !d);
+    if (d) { ib.querySelector('.gi-short').textContent = d.lyhyt || d.otsikko; ib.querySelector('.gi-more').textContent = 'ⓘ Lisätietoa: ' + d.otsikko; }
     if (!user) return;
-    if (d) openInfo(g);
     if (!off && g !== MIX && g !== CHATVOTE) playSig(g); else stop();
   }
   onGenre(S.genre, false);

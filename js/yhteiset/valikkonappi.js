@@ -7,7 +7,7 @@
   const channel = () => { try { const o = JSON.parse(localStorage.getItem(CK) || 'null'); return o && o.c && Date.now() - o.t < TTL ? String(o.c) : ''; } catch { return ''; } };
   const setChannel = c => { try { c = String(c || '').trim().toLowerCase(); if (c && /^[a-z0-9_-]{2,25}$/.test(c)) localStorage.setItem(CK, JSON.stringify({ c, t: Date.now() })); } catch {} };
   const TEST = /[?&]testi\b/.test(location.search);
-  const nav = { channel, setChannel, busy: null, test: TEST };
+  const nav = { channel, setChannel, busy: null, test: TEST, arm: a => arm(a) };
   window.JomaNav = nav;
 
   const css = `
@@ -34,11 +34,10 @@ body:has(#setup:not(.hidden)) #jomaMenu{display:none} /* genrevalikossa Valikko 
   function mount() {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     document.querySelectorAll('[data-joma-menu]').forEach(arm); // pelin oma yläpalkki (Ristinolla, Megaruksi)
-    if (!document.querySelector('[data-joma-menu]') && !/(^|\/)(index\.html)?$/i.test(location.pathname)) {
+    if (!document.getElementById('jbar') && !document.documentElement.classList.contains('jbar-on') && !document.querySelector('[data-joma-menu]') && !/(^|\/)(index\.html)?$/i.test(location.pathname)) {
       const a = document.createElement('a'); a.id = 'jomaMenu'; a.href = 'index.html'; a.title = 'Alkuvalikkoon: vaihda peliä (juomat pysyvät muistissa)';
       a.innerHTML = ICON + '<span>Valikko</span>'; document.body.append(a); arm(a);
     }
-    document.querySelectorAll('.jgames a[href="index.html"]').forEach(arm);
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
 })();

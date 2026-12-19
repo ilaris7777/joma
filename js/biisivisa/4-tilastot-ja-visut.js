@@ -205,7 +205,7 @@ function visFrame(now) {
   const playing = player?.getPlayerState?.() === 1;
   const vol = playing ? (player.getVolume?.() ?? 100) / 100 : 0;
   V.lvl += (vol - V.lvl) * .08;
-  const beatLen = 60000 / V.bpm, ph = ((now - V.t0) / beatLen) % 1, bar4 = Math.floor((now - V.t0) / beatLen) % 4;
+  const beatLen = 60000 / V.bpm, ph = (((now - V.t0) / beatLen) % 1 + 1) % 1, bar4 = ((Math.floor((now - V.t0) / beatLen) % 4) + 4) % 4;
   const kick = Math.exp(-ph * 7) * (bar4 === 0 ? 1.15 : 1), hat = Math.exp(-((ph + .5) % 1) * 14), snare = (bar4 % 2) ? Math.exp(-ph * 9) : 0;
   document.documentElement.style.setProperty('--beat', (kick * V.lvl).toFixed(3));
   document.documentElement.style.setProperty('--pulse', (playing ? kick : 0).toFixed(3));

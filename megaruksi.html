@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Megaruksi – Ristinolla – Juomapelit</title>
 <link rel="stylesheet" href="css/megaruksi.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/valikkonappi.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
 <script src="js/yhteiset/pistenumerot.js"></script>
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
@@ -53,16 +55,16 @@
     <div class="card team t0"><h2>✕ Ristit <code>!pelaa1</code></h2><div id="slots0"></div><div class="queue" id="q0"></div></div>
     <div class="card team t1"><h2><span style="font-size:.75em">◯</span> Nollat <code>!pelaa2</code></h2><div id="slots1"></div><div class="queue" id="q1"></div></div>
     <div class="card help">
-      <h3>Näin pelataan</h3>
+      <h3 class="ch-h">Chatin komennot</h3>
       <table>
-        <tr><td>!pelaa1 / !pelaa2</td><td>Liity Risteihin tai Nolliin (2 pelaa, muut jonoon). <code>!pois</code> peruu.</td></tr>
-        <tr><td>c4</td><td>Oma siirto omalla vuorolla. Jaettuun ruutuun <code>c4a</code>–<code>c4d</code>.</td></tr>
-        <tr><td>pommi d5</td><td>Esine omalla vuorolla (näkyy repussa)</td></tr>
-        <tr><td>kyky h7</td><td>Hahmon kyky, kun se on ladattu</td></tr>
-        <tr><td>numero</td><td>Veikkaus ja äänestykset: numerot näkyvät ruudulla ja vaihtuvat</td></tr>
-        <tr><td>!tsemppaa 1/2</td><td>Katsoja täyttää tiimin tsemppimittaria</td></tr>
-        <tr><td>!juotu</td><td>Kun lasi on tyhjä</td></tr>
-        <tr><td>!valitus</td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">!pelaa1 / !pelaa2</code></td><td>Liity Risteihin tai Nolliin (2 pelaa, muut jonoon). <code>!pois</code> peruu.</td></tr>
+        <tr><td><code class="cmd">c4</code></td><td>Oma siirto omalla vuorolla. Jaettuun ruutuun <code>c4a</code>–<code>c4d</code>.</td></tr>
+        <tr><td><code class="cmd">pommi d5</code></td><td>Esine omalla vuorolla (näkyy repussa)</td></tr>
+        <tr><td><code class="cmd">kyky h7</code></td><td>Hahmon kyky, kun se on ladattu</td></tr>
+        <tr><td><code class="cmd">numero</code></td><td>Veikkaus ja äänestykset: numerot näkyvät ruudulla ja vaihtuvat</td></tr>
+        <tr><td><code class="cmd">!tsemppaa 1/2</code></td><td>Katsoja täyttää tiimin tsemppimittaria</td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
       </table>
       <p><b>Viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Jokainen ruutu tekee jotain heti, kun sen valtaa. Vallatut ruudut kasvattavat tiimin hahmoa: tasoilla tulee kykyjä, jotka muuttavat lautaa. Häviäjät ja väärin veikanneet juovat. Väliin jäänyt vuoro = varoitus, kolmannesta juodaan ja jonosta tulee vaihtopelaaja.</p>
     </div>

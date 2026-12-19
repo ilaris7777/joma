@@ -110,7 +110,7 @@
 @media(max-width:900px){
   #cbox{grid-template-columns:1fr;padding:24px}#cbox .art{display:none}
   #setup{grid-template-columns:1fr}#poster{min-height:44vh}#genres{grid-template-columns:repeat(3,minmax(0,1fr))}
-  #game{grid-template-columns:1fr;height:auto;min-height:100vh}#media{min-height:62vh}#discIn{max-height:44vh}
+  #game{grid-template-columns:1fr;height:auto;min-height:calc(100vh - var(--jbh,0px))}#media{min-height:62vh}#discIn{max-height:44vh}
   #side{padding-bottom:190px;overflow:visible}#host{width:100%}
   .boards,.titles{grid-template-columns:1fr}
   #feed{position:static;width:100%}
@@ -163,7 +163,7 @@ body.testing #ov.table .pub{bottom:160px}
 body.testing #side{padding-bottom:230px}
 /* 700–900 px: pelinäkymä pysyy kaksipalstaisena, ei vierittämistä */
 @media(min-width:700px) and (max-width:900px){
-  #game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;min-height:0}
+  #game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:calc(100vh - var(--jbh,0px));min-height:0}
   #media{min-height:0}#discIn{max-height:min(46vh,44vw)}
   #side{padding-bottom:190px;overflow:auto}#host{width:50%}
   body.testing #side{padding-bottom:240px}

@@ -3,6 +3,7 @@ globalThis.GENRETIETO = {
   '303': {
     otsikko: 'Mikä on 303?',
     kicker: 'Roland TB-303 · acid-soundi',
+    lyhyt: 'Rolandin pieni bassokone, jonka vinkuva, pulputtava ja kiemurteleva ääni on acid-musiikin tunnus.',
     ingressi: [
       '303-soundi on analoginen, monofoninen, erittäin elävä ja jatkuvasti muotoaan muuttava syntetisaattoriääni. Sen tunnusomaisia piirteitä ovat kumimainen joustavuus, nestemäinen soljuvuus, resonanssin muodostama metallinen vinkuna, rytminen pulputus ja särön tuottama aggressiivinen murina.',
       'Ääni voi liikkua pehmeästä, syvästä ja hypnoottisesta bassosta erittäin kirkkaaseen, läpitunkevaan, kirkuvaan ja lähes hallitsemattomaan acid-soundiin.'
@@ -48,15 +49,15 @@ globalThis.GENRETIETO = {
         ['Drive', 'Harmoninen aggressiivisuus, karheus ja särö.'],
         ['LFO', 'Automaattinen, syklinen filtterin tai muun parametrin liike modernissa toteutuksessa.']] } },
       { h: '6. Millainen 303-soundi voi olla?', sanat: [
-        ['Liquid', 'Nestemäinen, valuva, soljuva.'], ['Squelchy', 'Märkä, litisevä, puristuva.'], ['Rubbery', 'Kumimainen, joustava, pomppiva.'],
-        ['Bubbly', 'Kupliva ja pulputtava.'], ['Growling', 'Muriseva ja uhkaava.'], ['Screaming', 'Kirkuva ja läpitunkeva.'],
-        ['Hypnotic', 'Toistuva, transsimainen ja vangitseva.'], ['Metallic', 'Metallinen, kylmä ja resonoiva.'], ['Psychedelic', 'Aaltoileva, avaruudellinen ja arvaamaton.'],
-        ['Mechanical', 'Konemainen, tarkka ja rytminen.'], ['Organic', 'Hengittävä ja jatkuvasti elävä.'], ['Dirty', 'Likainen, säröytynyt ja rosoinen.'],
-        ['Alien', 'Epäinhimillinen, puhuva ja ulkoavaruudellinen.']] }
+        ['Liquid', 'Nestemäinen, valuva, soljuva.', { id: 'S6ruUooMK9w', a: 'Hardfloor', t: 'Acperience 1', alku: 95 }], ['Squelchy', 'Märkä, litisevä, puristuva.', { id: '_-MsJ-T1YhA', a: 'Armando', t: 'Land of Confusion', alku: 60 }], ['Rubbery', 'Kumimainen, joustava, pomppiva.', { id: 'o6eIBE7Bo3U', a: 'Fatboy Slim', t: 'Everybody Needs A 303', alku: 60 }],
+        ['Bubbly', 'Kupliva ja pulputtava.', { id: 'EBsIHIIdQFA', a: 'Aphex Twin', t: 'Analogue Bubblebath', alku: 30 }], ['Growling', 'Muriseva ja uhkaava.', { id: '-q1_Qyo_lDM', a: 'Chris Liberator', t: 'Wall Of Acid', alku: 70 }], ['Screaming', 'Kirkuva ja läpitunkeva.', { id: 'd3hAnAnJwyU', a: 'Josh Wink', t: 'Higher State of Consciousness', alku: 150 }],
+        ['Hypnotic', 'Toistuva, transsimainen ja vangitseva.', { id: 'SfqVKScM490', a: 'Emmanuel Top', t: 'Acid Phase', alku: 120 }], ['Metallic', 'Metallinen, kylmä ja resonoiva.', { id: 'fki4TySQqc0', a: 'Laurent Garnier', t: 'Crispy Bacon', alku: 90 }], ['Psychedelic', 'Aaltoileva, avaruudellinen ja arvaamaton.', { id: 'DBAQRY1MTUY', a: 'Kai Tracid', t: 'Trance & Acid', alku: 90 }],
+        ['Mechanical', 'Konemainen, tarkka ja rytminen.', { id: 'AS8Q_5knkrg', a: 'Charlotte de Witte', t: 'Doppler', alku: 90 }], ['Organic', 'Hengittävä ja jatkuvasti elävä.', { id: 'j7vxHOCeiQ4', a: 'A Guy Called Gerald', t: 'Voodoo Ray', alku: 40 }], ['Dirty', 'Likainen, säröytynyt ja rosoinen.', { id: 'oaGV6wMq8Vc', a: 'Boston 168', t: 'Terror Acid', alku: 70 }],
+        ['Alien', 'Epäinhimillinen, puhuva ja ulkoavaruudellinen.', { id: 'zPzgeK8tBp0', a: 'Aphex Twin', t: 'Cornish Acid', alku: 40 }]] }
     ]
   }
 };
 // Esikuuntelun tunnusbiisit: [esittäjä, nimi]. Puuttuva = genren suosituin biisi.
 globalThis.GENRE_TUNNUS = {
-  '303': ['Phuture', 'Acid Tracks'], 'Trance': ['Tiësto', 'Adagio For Strings'], 'Hardstyle': ['Headhunterz', 'Dragonborn'], 'Hardcore': ['Angerfist', 'Riotstarter']
+  '303': ['Phuture', 'Acid Tracks', 25], 'Trance': ['Tiësto', 'Adagio For Strings'], 'Hardstyle': ['Headhunterz', 'Dragonborn'], 'Hardcore': ['Angerfist', 'Riotstarter']
 };

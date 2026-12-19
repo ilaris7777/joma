@@ -18,8 +18,10 @@
 <script src="js/yhteiset/juomat-chat.js"></script>
 <script src="js/yhteiset/baaripoyta.js"></script>
 <link rel="stylesheet" href="css/zoomikuva.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <script src="js/yhteiset/teema.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
 </head>
 <body>
 <div id="top">
@@ -70,12 +72,12 @@
       <div class="types" id="catChips"></div>
     </div>
     <div class="card help">
-      <h2>Chat-komennot</h2>
+      <h2 class="ch-h">Chatin komennot</h2>
       <table>
-        <tr><td>(nimi)</td><td>Arvaus: kirjoita vain kohteen nimi, esim. <code>vapaudenpatsas</code>. Juontaja arvaa chatissa samalla tavalla.</td></tr>
-        <tr><td>!juoma …</td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
-        <tr><td>!juotu</td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
-        <tr><td>!valitus</td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">(nimi)</code></td><td>Arvaus: kirjoita vain kohteen nimi, esim. <code>vapaudenpatsas</code>. Juontaja arvaa chatissa samalla tavalla.</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
       </table>
       <h2>Paikalla chatissa</h2>
       <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>

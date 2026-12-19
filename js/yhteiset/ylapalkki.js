@@ -1,4 +1,6 @@
-/* Yläpalkki: pelinvalinta ja koko pelin äänenvoimakkuus (Ilari 2026-12-18). Arvo yhteinen kaikille Joman peleille. */
+/* Yläpalkki: pelinvalinta ja koko pelin äänenvoimakkuus (Ilari 2026-12-18). Arvo yhteinen kaikille Joman peleille.
+   2026-12-19 (Ilari): sama yläpalkki #jbar jokaisessa pelissä ja ruudussa, Valikko-nappi aina vasemmassa yläkulmassa.
+   Palkki on kiinteä (52 px). Peli voi tuoda palkkiin omia tietojaan: elementit #roundTag ja #status siirretään sinne. */
 window.JomaVol = (() => {
   const KEY = 'joma_aanenvoimakkuus';
   let v = Math.min(100, Math.max(0, +(localStorage.getItem(KEY) ?? 80))), muted = localStorage.getItem(KEY + '_mute') === '1';
@@ -15,17 +17,39 @@ window.JomaVol = (() => {
   const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
-  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla']]; // Valikko = alkuvalikko (index.html)
+  const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla'],
+    ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein']]; // Valikko = alkuvalikko (index.html)
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
+  const on = here === 'megaruksi.html' ? 'ristinolla.html' : here; // Megaruksi on Ristinollan pelimuoto
   if (here !== 'index.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
   const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
+  const GRID = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
+  const FS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
+  const H = document.documentElement; H.classList.add('jbar-on'); // heti, ettei sivu hypähdä
+  const volHtml = () => `<div class="jvol" title="Koko pelin äänenvoimakkuus"><button type="button" aria-label="Mykistä tai palauta äänet">${ICO}</button><input type="range" min="0" max="100" step="1" aria-label="Äänenvoimakkuus"><b></b></div>`;
+  function wireVol(root) { root.querySelectorAll('.jvol:not([data-done])').forEach(el => { el.dataset.done = 1;
+    el.querySelector('input').addEventListener('input', e => set(+e.target.value, false));
+    el.querySelector('button').addEventListener('click', () => set(v || 60, !muted)); }); }
+  function bar() {
+    if (document.getElementById('jbar')) return;
+    const b = document.createElement('header'); b.id = 'jbar';
+    b.innerHTML = `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n], i) => `<a href="${h}" class="${h === on ? 'on' : ''}${i ? '' : ' jb-menu'}"${h === on ? ' aria-current="page"' : ''} title="${i ? 'Vaihda peliin ' + n : 'Alkuvalikkoon: vaihda peliä (juomat pysyvät muistissa)'}">${i ? '' : GRID}<span>${n}</span></a>`).join('')}</nav>
+      <div class="jb-info"></div><span class="jb-sp"></span><div class="jb-oma"></div>${volHtml()}<button type="button" class="jb-fs" title="Koko näyttö" aria-label="Koko näyttö">${FS}</button>`;
+    document.body.prepend(b);
+    const top = document.getElementById('top'); // vanha pelikohtainen yläpalkki: tiedot siirtyvät, palkki piiloon
+    if (top) { ['roundTag'].forEach(id => { const e = document.getElementById(id); if (e) b.querySelector('.jb-info').append(e); });
+      const st = document.getElementById('status'); if (st) b.querySelector('.jb-oma').append(st);
+      top.hidden = true; top.classList.add('jb-vanha'); }
+    else H.classList.add('jbar-pad');
+    const ov = document.getElementById('vol'); // pelin oma äänisäädin korvautuu yhteisellä
+    if (ov && !ov.closest('.jvol')) { ov.value = 100; ov.hidden = true; }
+    b.querySelector('.jb-fs').addEventListener('click', () => { try { document.fullscreenElement ? document.exitFullscreen() : H.requestFullscreen(); } catch {} });
+    const arm = window.JomaNav?.arm; if (arm) b.querySelectorAll('.jgames a:not(.on)').forEach(arm);
+  }
   function mount() {
-    document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1;
-      const games = el.dataset.games === '0' ? '' : `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n]) => `<a href="${h}" class="${h === here ? 'on' : ''}"${h === here ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>`;
-      el.innerHTML = games + `<div class="jvol" title="Koko pelin äänenvoimakkuus"><button type="button" aria-label="Mykistä tai palauta äänet">${ICO}</button><input type="range" min="0" max="100" step="1" aria-label="Äänenvoimakkuus"><b></b></div>`;
-      el.querySelector('input').addEventListener('input', e => set(+e.target.value, false));
-      el.querySelector('button').addEventListener('click', () => set(v || 60, !muted));
-    }); apply(); }
+    bar();
+    document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1; el.hidden = true; }); // vanhat paikat: korvattu #jbar:lla
+    wireVol(document); apply(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
   return { wrapYT, mount, get: () => f(), set };
 })();

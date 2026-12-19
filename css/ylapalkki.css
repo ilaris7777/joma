@@ -1,0 +1,62 @@
+/* Yhteinen yläpalkki #jbar kaikissa peleissä ja ruuduissa (Ilari 2026-12-19): Valikko aina vasemmassa yläkulmassa.
+   Palkin korkeus --jbh. Sivut, joilla ei ollut omaa kiinteää #top-palkkia (Biisivisa, Wiki-visa, alkuvalikko), saavat yläreunaan tilaa (html.jbar-pad). */
+html.jbar-on{--jbh:52px}
+@media (max-height:820px){html.jbar-pad{--jbh:44px}html.jbar-pad #jbar .jgames a{height:30px}html.jbar-pad #jbar .jvol,html.jbar-pad #jbar .jb-fs{height:34px}html.jbar-pad #jbar .jb-fs{width:34px}}
+html.jbar-pad body{padding-top:var(--jbh);box-sizing:border-box}
+html.jbar-on #top.jb-vanha,html.jbar-on #jomaMenu{display:none!important}
+#jbar{position:fixed;top:0;left:0;right:0;z-index:60;height:var(--jbh,52px);box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:0 14px 0 10px;
+  background:linear-gradient(180deg,rgba(6,9,18,.94),rgba(6,9,18,.82));border-bottom:1px solid rgba(255,255,255,.1);box-shadow:0 8px 24px rgba(0,0,0,.35);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);font-family:var(--font);color:#eef4ff}
+#jbar::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:1px;background:linear-gradient(90deg,var(--t-acc,var(--cy,#50eedc)),transparent 45%);opacity:.7;pointer-events:none}
+#jbar .jgames{display:flex;flex:none;align-items:center;gap:2px;padding:3px;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);backdrop-filter:none}
+#jbar .jgames a{display:inline-flex;align-items:center;gap:7px;height:34px;box-sizing:border-box;padding:0 13px;border-radius:7px 2px;corner-shape:bevel;
+  font:700 14px/1 var(--fd);text-transform:uppercase;letter-spacing:.04em;color:#c9d3e3;text-decoration:none;white-space:nowrap;transition:background .15s,color .15s}
+#jbar .jgames a:hover,#jbar .jgames a:focus-visible{color:#fff;background:rgba(255,255,255,.09);outline:none}
+#jbar .jgames a.on{background:var(--t-acc,var(--cy,#50eedc));color:#05101a;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}
+#jbar .jgames a.jb-menu{color:#fff;background:rgba(255,255,255,.07);margin-right:4px;position:relative}
+#jbar .jgames a.jb-menu::after{content:"";position:absolute;right:-4px;top:7px;bottom:7px;width:1px;background:rgba(255,255,255,.16)}
+#jbar .jgames a.jb-menu.on{background:var(--t-acc,var(--cy,#50eedc));color:#05101a}
+#jbar .jgames a.sure{background:#ffcf4a!important;color:#111!important}
+#jbar .ic{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#jbar .jb-info{display:flex;align-items:center;gap:10px;min-width:0;overflow:hidden}
+#jbar .jb-info:empty{display:none}
+#jbar #roundTag{font:700 14px/1 var(--fd);text-transform:uppercase;letter-spacing:.1em;color:var(--t-acc,var(--cy,#50eedc));white-space:nowrap}
+#jbar .jb-sp{flex:1;min-width:0}
+#jbar .jb-oma{display:flex;align-items:center;gap:10px;min-width:0}
+#jbar .jb-oma:empty{display:none}
+#jbar #status{font-size:13px;font-weight:600;color:#aeb8c8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:22vw}
+#jbar .jvol{display:flex;flex:none;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 12px 0 3px;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);backdrop-filter:none}
+#jbar .jvol button{width:30px;height:30px;border-radius:6px 2px;corner-shape:bevel;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.08);border:0;color:#fff;cursor:pointer}
+#jbar .jvol .x{display:none}#jbar .jvol.muted .x{display:inline}#jbar .jvol.muted .w1,#jbar .jvol.muted .w2{display:none}#jbar .jvol.muted button{color:#ff8fa3}
+#jbar .jvol input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:6px!important;min-height:0!important;padding:0!important;margin:0;border:0!important;box-shadow:none!important;outline:0;flex:none;border-radius:6px;
+  background:linear-gradient(90deg,var(--t-acc,var(--cy,#50eedc)) var(--p,80%),rgba(255,255,255,.2) var(--p,80%));cursor:pointer}
+#jbar .jvol input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 0 0 3px rgba(0,0,0,.35)}
+#jbar .jvol input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+#jbar .jvol b{font:700 13px/1 var(--fd);color:#cfd8e6;min-width:40px;white-space:nowrap}
+#jbar .jb-fs{flex:none;width:38px;height:38px;display:grid;place-items:center;padding:0;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);color:#fff;cursor:pointer}
+#jbar .jb-fs:hover,#jbar .jvol button:hover{background:rgba(255,255,255,.14)}
+/* kapeammat näytöt: palkki pysyy yhdellä rivillä, Valikko pysyy aina paikallaan */
+@media (max-width:1500px){#jbar .jgames a{padding:0 10px;font-size:13px}#jbar .jvol input[type=range]{width:84px}}
+@media (max-width:1240px){#jbar .jvol b{display:none}#jbar #status{max-width:14vw}}
+@media (max-width:1080px){#jbar .jgames a:not(.on):not(.jb-menu){display:none}#jbar #status{display:none}}
+@media (max-width:560px){#jbar .jgames a.on:not(.jb-menu){display:none}#jbar .jvol input[type=range]{width:64px}#jbar{gap:8px;padding:0 8px}}
+@media print{#jbar{display:none}html.jbar-pad body{padding-top:0}}
+/* Biisivisa ja Wiki-visa: koko ruudun näkymät alkavat palkin alta */
+html.jbar-pad #ov,html.jbar-pad #bar{top:var(--jbh)}
+html.jbar-pad #toast{top:calc(var(--jbh) + 16px)}
+html.jbar-pad #picks{top:calc(var(--jbh) + 14px)}
+html.jbar-pad #gprev{top:calc(var(--jbh) + 92px)}
+html.jbar-on #jdChip{top:calc(var(--jbh) + 7px)}
+html.jbar-pad #fsBtn{display:none}
+/* matalat näytöt (esim. 1280×720): vastausvaihtoehdot mahtuvat juontajan palkin yläpuolelle */
+@media (max-height:820px) and (min-width:901px){
+  html.jbar-pad #side{padding-top:16px;gap:10px}
+  html.jbar-pad #side .pmid{gap:8px;margin-top:8px}
+  html.jbar-pad #prompt{font-size:clamp(24px,2.6vw,34px)}
+  html.jbar-pad #plabel{margin:0}
+  html.jbar-pad #afmt{margin:0 0 4px;padding-top:8px;padding-bottom:8px}
+  html.jbar-pad #opts{gap:7px}
+  html.jbar-pad #opts .opt{padding-top:6px;padding-bottom:6px;min-height:0}
+  html.jbar-pad #opts .opt .l{width:34px;height:34px}
+  html.jbar-pad #side{padding-bottom:150px}
+}
