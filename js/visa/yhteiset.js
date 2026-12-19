@@ -205,7 +205,7 @@ function roulette(names, win, done) {
 function boardHtml(sc) {
   const data = Object.entries(scope(sc));
   const top = (key) => data.filter(([, v]) => v[key] > 0).sort((a, b) => b[1][key] - a[1][key]).slice(0, 5);
-  const li = (arr, key, unit) => arr.length ? arr.map(([n, v], i) => `<li style="animation-delay:${.3 + i * .15}s"><span>${esc(n)}</span><b>${v[key]}${unit}</b></li>`).join('') : '<li><span class="mute">Ei vielä merkintöjä</span></li>';
+  const li = (arr, key, unit) => arr.length ? arr.map(([n, v], i) => `<li style="animation-delay:${.3 + i * .15}s"><span>${esc(n)}</span><b>${JomaNum.html(v[key], { vari: key === 'd' ? 'punainen' : i ? 'neon' : 'kulta', koko: '1.35em', efekti: i ? 'pomppu' : 'pomppu hehku', viive: .3 + i * .15 })}${unit.replace(/^ /, '\u00a0')}</b></li>`).join('') : '<li><span class="mute">Ei vielä merkintöjä</span></li>';
   return `<div class="boards"><div class="lb"><h3>Parhaat pisteet</h3><ol>${li(top('p'), 'p', '')}</ol></div><div class="lb"><h3>Kovimmat juojat</h3><ol>${li(top('d'), 'd', ' juomaa')}</ol></div></div>`;
 }
 function scopeBtns(sc) { return `<div class="row" style="justify-content:center">${Object.entries(SC).map(([k, v]) => `<button data-sc="${k}" class="${k === sc ? 'sel' : ''}">${v}</button>`).join('')}</div>`; }
@@ -254,9 +254,9 @@ function loopSlides() {
   const sl = [];
   const hs = (title, sub, rows, val, sub2) => { const li = hsList(rows, val, sub2); if (li) sl.push(() => showOv('loop', `<h2 style="font-size:clamp(40px,6vw,90px)">${title}</h2><div class="sub">${sub}</div><div class="lb hs"><ol>${li}</ol></div>${dots()}`)); };
   hs('Nopeimmat juojat', 'Nopein kippis chatissa · kaikki ajat · kaikki pelit', all.filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f), v => fmtS(v.f), v => `${v.k || 0} kippistä`);
-  hs(`${GAME_GEN} tietäjät`, `Eniten oikeita vastauksia · kaikki ajat · vain ${GAME_NAME}`, gm.filter(([, v]) => v.c > 0).sort((a, b) => b[1].c - a[1].c || b[1].p - a[1].p), v => `${v.c} oikein`, v => `${v.p} p · ${Math.round(100 * v.c / Math.max(1, v.a))} %`);
-  hs('Kovimmat juojat', 'Eniten juomia · kaikki ajat · kaikki pelit', all.filter(([, v]) => v.d > 0).sort((a, b) => b[1].d - a[1].d), v => `${v.d} juomaa`);
-  hs('Kippis-kuninkaalliset', 'Eniten kuitattuja juomia chatissa · kaikki ajat', all.filter(([, v]) => v.k > 0).sort((a, b) => b[1].k - a[1].k), v => `${v.k} kippistä`);
+  hs(`${GAME_GEN} tietäjät`, `Eniten oikeita vastauksia · kaikki ajat · vain ${GAME_NAME}`, gm.filter(([, v]) => v.c > 0).sort((a, b) => b[1].c - a[1].c || b[1].p - a[1].p), v => JomaNum.html(v.c, { vari: 'kulta', koko: '1.3em', efekti: 'sisaan' }) + ' oikein', v => `${v.p} p · ${Math.round(100 * v.c / Math.max(1, v.a))} %`);
+  hs('Kovimmat juojat', 'Eniten juomia · kaikki ajat · kaikki pelit', all.filter(([, v]) => v.d > 0).sort((a, b) => b[1].d - a[1].d), v => JomaNum.html(v.d, { vari: 'punainen', koko: '1.3em', efekti: 'sisaan' }) + ' juomaa');
+  hs('Kippis-kuninkaalliset', 'Eniten kuitattuja juomia chatissa · kaikki ajat', all.filter(([, v]) => v.k > 0).sort((a, b) => b[1].k - a[1].k), v => JomaNum.html(v.k, { koko: '1.3em', efekti: 'sisaan' }) + ' kippistä');
   if (S.ment && (S.ment.list.length || S.ment.honor.length)) sl.push(() => showOv('mentions', mentionsHtml(S.ment, false) + dots()));
   sl.push(() => drawEnd('game', true));
   return sl;

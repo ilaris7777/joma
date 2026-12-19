@@ -80,9 +80,9 @@ function toEnd() {
   const game = P.filter(p => p.pts).sort((a, b) => b.pts - a.pts).slice(0, 8);
   const all = Object.entries(c.games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 8);
   const drinks = Object.entries(c.all || {}).filter(([, v]) => v.d).sort((a, b) => b[1].d - a[1].d).slice(0, 4), fast = Object.entries(c.all || {}).filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f).slice(0, 4);
-  $('boards').innerHTML = `<div class="card board"><h3>Tämän pelin suunnistajat</h3>${list(game, p => `<li>${esc(p.name)} <b>${p.pts}</b></li>`, 'Ei pisteitä.')}</div>` +
-    `<div class="card board"><h3>Labyrintin kaikkien aikojen tietäjät</h3>${list(all, ([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
-    `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${v.d}</b></li>`, 'Ei vielä juomia.')}</div>`;
+  $('boards').innerHTML = `<div class="card board"><h3>Tämän pelin suunnistajat</h3>${list(game, (p, i) => `<li>${esc(p.name)} <b>${JomaNum.html(p.pts, { vari: i ? 'neon' : 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku', viive: .2 + i * .1 })}</b></li>`, 'Ei pisteitä.')}</div>` +
+    `<div class="card board"><h3>Labyrintin kaikkien aikojen tietäjät</h3>${list(all, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v.p, { vari: i ? 'neon' : 'kulta', koko: '1.3em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
+    `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.3em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('.board')]; const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
 }

@@ -213,8 +213,9 @@ function drawEnd(sc, fromLoop) {
   const g = Object.entries(S.game);
   const by = (f) => g.length ? g.slice().sort(f)[0][0] : '–';
   const thirsty = by((a, b) => b[1].d - a[1].d), wise = by((a, b) => b[1].p - a[1].p), sober = by((a, b) => a[1].d - b[1].d || b[1].a - a[1].a);
+  const wp = S.game[wise]?.p || 0, td = S.game[thirsty]?.d || 0; // pistenumerot: tietäjän pisteet kultaisina, janoisimman juomat punaisina
   showOv('end', `<img class="trophy" src="kuvat/pokaali.webp" alt=""><h2 style="font-size:clamp(44px,6.5vw,96px)">Peli päättyi</h2>
-   <div class="titles"><div class="ttl" style="animation-delay:.6s"><small>Illan janoisin</small><div>${esc(thirsty)}</div></div><div class="ttl" style="animation-delay:1.6s"><small>Tietäjä</small><div>${esc(wise)}</div></div><div class="ttl" style="animation-delay:2.6s"><small>Selvin</small><div>${esc(sober)}</div></div></div>
+   <div class="titles"><div class="ttl" style="animation-delay:.6s"><small>Illan janoisin</small><div>${esc(thirsty)}</div>${td ? `<div class="ttp">${JomaNum.html(td, { vari: 'punainen', koko: '.8em', efekti: 'litsa', viive: .9 })}<small> juomaa</small></div>` : ''}</div><div class="ttl" style="animation-delay:1.6s"><small>Tietäjä</small><div>${esc(wise)}</div>${wp ? `<div class="ttp">${JomaNum.html(wp, { vari: 'kulta', koko: '.9em', efekti: 'litsa hehku', viive: 1.9 })}<small> pistettä</small></div>` : ''}</div><div class="ttl" style="animation-delay:2.6s"><small>Selvin</small><div>${esc(sober)}</div></div></div>
    ${scopeBtns(sc)}${boardHtml(sc)}<div class="row"><button class="pri" id="againBtn">Uusi peli</button></div>`);
   $('againBtn').onclick = newGame;
   wait(0, newGame, 'Uusi peli', true);

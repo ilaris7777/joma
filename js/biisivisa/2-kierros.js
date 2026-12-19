@@ -177,7 +177,8 @@ function revealTally() {
     colEl(S.correct).classList.add('right'); sfx('ok'); Nirmo.result();
     S.opts.forEach((_, i) => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     $('tsub').innerHTML = `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>`;
-    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ Nopeimmat oikein: ${S.fast.map((f, k) => `<b>${esc(f.name)}</b> ${fmtT(f.t)} <span>+${f.p} p</span>`).join(' · ')}</div>`);
+    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ Nopeimmat oikein: ${S.fast.map((f, k) => `<b>${esc(f.name)}</b> ${fmtT(f.t)} <span>${JomaNum.html('+' + f.p, { koko: '1.5em', efekti: 'pomppu', viive: .2 + k * .25 })} p</span>`).join(' · ')}</div>`);
+    if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, { el: $('tsub') }, { vari: 'kulta' }); // nopeimman pisteet lentävät ruudulle
     revealStage(R); later(() => tvTo($('tvSlot')), 300);
     const D = S.drinkers, nd = D.wrong.length + (D.host ? 1 : 0);
     if (!nd) $('tsub').insertAdjacentHTML('beforeend', '<div style="color:var(--ok);font-weight:800;margin-top:6px">Kaikki osasivat! Kukaan ei juo tällä kierroksella.</div>');

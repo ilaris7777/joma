@@ -202,4 +202,5 @@ function start() {
   setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
   if (S.voteTopic) genreVote(() => { S.qi++; loadQuestion(); }); else begin(S.genre);
 }
-function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); el.innerHTML = `${ic('star')}<b>${S.bank || 0}</b><span>chatin pankki</span>${S.saboNext ? `<em>${esc(Object.keys(S.saboNext).map(k => '!' + k).join(' '))} tulossa</em>` : ''}`; }
+function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); const bk = S.bank || 0, muutos = el.dataset.b !== undefined && +el.dataset.b !== bk; el.dataset.b = bk;
+  el.innerHTML = `${ic('star')}<b>${JomaNum.html(bk, { vari: 'kulta', koko: '1.3em', efekti: muutos ? 'veny' : '' })}</b><span>chatin pankki</span>${S.saboNext ? `<em>${esc(Object.keys(S.saboNext).map(k => '!' + k).join(' '))} tulossa</em>` : ''}`; }
