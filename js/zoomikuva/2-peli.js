@@ -13,7 +13,7 @@ const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.f
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fi = (v, d = 1) => v.toFixed(d).replace('.', ',');
 const CATS = { elaimet: ['Eläimet', '🦁'], ruoka: ['Ruoka ja juoma', '🍕'], esineet: ['Esineet', '🔧'], kulkuneuvot: ['Kulkuneuvot', '🚂'], nahtavyydet: ['Nähtävyydet', '🗼'], suomi: ['Suomi', '🇫🇮'], kasvit: ['Kasvit ja sienet', '🌻'], liput: ['Liput', '🏳️'], logot: ['Logot', '™️'], julkkikset: ['Julkkikset', '⭐'] };
-const ITEMS = (globalThis.ZK_KOHTEET || []).map(([cat, alts, file, w, h], i) => ({ i, cat, alts, name: alts[0], file, w, h, vec: /\.svg$/i.test(file), light: /\.(svg|png)$/i.test(file) || cat === 'logot' || cat === 'liput' }));
+const ITEMS = (globalThis.ZK_KOHTEET || []).map(([cat, alts, file, w, h, dir], i) => ({ i, cat, alts, name: alts[0], file, w, h, dir, vec: /\.svg$/i.test(file), light: /\.(svg|png)$/i.test(file) || cat === 'logot' || cat === 'liput' }));
 ZMatch.setAll(ITEMS);
 const COOL = 2000, CUT = 10, CD = 5; // väärän arvauksen tauko, aikaa jäljellä ensimmäisen oikean jälkeen, laskuri seuraavaan kuvaan
 let TIME = 40, COUNT = 10;
@@ -217,7 +217,10 @@ function startGame() {
 }
 
 /* ---------- kuvat: Commonsin Special:FilePath, esilataus ja tarkennuskohta ---------- */
-const url = it => 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(it.file) + (it.vec ? '?width=1920' : it.w > 1920 ? '?width=1920' : '');
+// Suora upload.wikimedia.org-osoite (CORS sallittu, joten tarkennuskohta voidaan laskea); varalla Special:FilePath (uudelleenohjaus ilman CORSia)
+const direct = it => { const n = encodeURIComponent(it.file.replace(/ /g, '_')), b = 'https://upload.wikimedia.org/wikipedia/commons/';
+  return it.vec || it.w > 1920 ? `${b}thumb/${it.dir}/${n}/1920px-${n}${it.vec ? '.png' : ''}` : b + it.dir + '/' + n; };
+const url = (it, alt) => !alt && it.dir ? direct(it) : 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(it.file) + (it.vec || it.w > 1920 ? '?width=1920' : '');
 const IMG = new Map(); // file → { img, ok, fail, focus:[x,y] }
 function preload(it) {
   if (!it || IMG.has(it.file)) return IMG.get(it?.file);
@@ -226,7 +229,7 @@ function preload(it) {
   const load = cors => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.decoding = 'async';
     im.onload = () => { rec.img = im; rec.ok = true; rec.focus = focus(im, it) || [.5 + (rnd() - .5) * .3, .5 + (rnd() - .5) * .3]; done(); };
     im.onerror = () => { if (cors) return load(false); rec.fail = true; done(); };
-    im.src = url(it); };
+    im.src = url(it, !cors); };
   load(true); return rec;
 }
 function focus(im, it) { // yksityiskohtaisin kohta läheltä keskustaa, ettei zoomaus ala tyhjästä taivaasta tai taustasta

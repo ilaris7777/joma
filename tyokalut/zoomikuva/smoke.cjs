@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, '..', '..'), KUVA = fs.readFileSync(path.join(
 (async () => {
   const srv = http.createServer((q, r) => { const p = path.join(ROOT, decodeURIComponent(q.url.split('?')[0])); if (!fs.existsSync(p) || fs.statSync(p).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'Content-Type': { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.webp': 'image/webp' }[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(r); }).listen(0);
   const port = srv.address().port, b = await chromium.launch(), pg = await b.newPage({ viewport: { width: 1600, height: 900 } }), errs = [];
-  await pg.route(u => !u.href.startsWith('http://localhost'), r => r.request().url().includes('commons.wikimedia.org') ? r.fulfill({ body: KUVA, contentType: 'image/webp', headers: { 'Access-Control-Allow-Origin': '*' } }) : r.abort());
+  await pg.route(u => !u.href.startsWith('http://localhost'), r => r.request().url().includes('wikimedia.org') ? r.fulfill({ body: KUVA, contentType: 'image/webp', headers: { 'Access-Control-Allow-Origin': '*' } }) : r.abort());
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(`http://localhost:${port}/zoomikuva.html?testi&nopea=4&kanava=ilaris&aika=20&kohde=Eiffel-torni,kissa,Suomi`);
   await pg.evaluate(() => { document.getElementById('setDelay').value = '0'; ZK.connect(); ['ilaris', 'Matti', 'Liisa', 'Pekka'].forEach(u => ZK.chat(u, 'moi')); });
