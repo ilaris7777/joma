@@ -35,7 +35,7 @@ const LOOP_IDLE = 40, LOOP_EACH = 14; // taustakierto pelin jälkeen
 const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaSami','DJ_Rauha','hevi_heikki','Liisa87','Ronja','kossu_kalle','Jaana','pirkko_pop','Masa','Ville_V','tanssiTiina','Esa','Mökki_Make','neon_nina','Kari'];
 const disp = s => s.a.split(' ft. ')[0] + ' – ' + s.t;
 
-const S = { channel: '', genre: GENRES[0], total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
+const S = { channel: '', genre: '', total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
   votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
 S.picks = new Map(); S.said = new Set(); S.qUsed = new Set(); S.answers = [];
 
@@ -52,12 +52,13 @@ function posterTo(src) { preload(src).then(() => { const P = $('setup'), a = P.q
 function drawGenres() {
   const all = ALLG(), i = all.indexOf(S.genre);
   $('genres').innerHTML = all.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === S.genre}" class="gcard ${g === S.genre ? 'sel' : ''} ${g === CHATVOTE ? 'wide' : ''}" style="background-image:url('${img(g, 1)}');background-position:0% ${th(g).y}%"><span>${esc(g)}</span><i>${ic('check')}</i></button>`).join('');
-  $('gidx').textContent = `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}`;
-  $('gtitle').textContent = S.genre; document.title = 'Biisivisa – ' + S.genre;
-  posterTo(img(S.genre)); setScene(S.genre);
-  if (window.GenreInfoValmis) GenreInfo.onGenre(S.genre, true); // (typeof ei käy: julkaisun nipussa const on silloin vielä alustamatta) // esikuuntelu + tietoruutu (7-genretieto.js)
+  // Ilari 2026-12-19: genreä ei valita valmiiksi, juontaja valitsee itse. Siihen asti neutraali tausta.
+  const g0 = S.genre || MIX; $('startBtn').classList.toggle('odottaa', !S.genre); if (S.genre) $('startMsg').textContent = '';
+  $('gidx').textContent = S.genre ? `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}` : `${all.length} genreä`;
+  $('gtitle').textContent = S.genre || 'Valitse genre'; document.title = 'Biisivisa' + (S.genre ? ' – ' + S.genre : '');
+  posterTo(img(g0)); setScene(g0);
+  if (window.GenreInfoValmis) { if (S.genre) GenreInfo.onGenre(S.genre, true); else { GenreInfo.stop(); GenreInfo.onGenre('', false); } } // (typeof ei käy: julkaisun nipussa const on silloin vielä alustamatta) // esikuuntelu + tietoruutu (7-genretieto.js)
 }
-S.genre = ALLG().includes('EDM') ? 'EDM' : GENRES[0];
 drawGenres();
 // Valikon kortit käyttävät pieniä kuvia; isoa taustaa ei esiladata kaikille genreille (Pagesin latausraja), posterTo lataa valitun.
 $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.genre = b.dataset.g; drawGenres(); };
@@ -200,6 +201,7 @@ $('nextBtn').onclick = go;
 $('voteS').addEventListener('change', () => { VOTE_S = +$("voteS").value || 15; }); VOTE_S = +$("voteS").value || 15;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
+  if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';

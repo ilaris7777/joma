@@ -43,7 +43,7 @@ function recordKip(name, f) {
   return f == null ? '' : (best < Infinity && f < best) ? 'record' : (pb < Infinity && f < pb) ? 'pb' : '';
 }
 function scope(sc) { if (sc === 'game') return S.game; const c = db()[chKey()]; if (!c) return {}; return sc === 'night' ? (c.nights[night()] || {}) : c.all; }
-const stepGenre = d => { const all = ALLG(); S.genre = all[(all.indexOf(S.genre) + d + all.length) % all.length]; drawGenres(); };
+const stepGenre = d => { const all = ALLG(), j = all.indexOf(S.genre); S.genre = all[j < 0 ? (d > 0 ? 0 : all.length - 1) : (j + d + all.length) % all.length]; drawGenres(); };
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
 function toSetup() { scrollTo(0, 0); document.body.classList.toggle('testing', isTest()); S.picks = loadPicks(); $('connect').classList.add('hidden'); $('setup').classList.remove('hidden'); $('test').classList.toggle('hidden', !isTest()); $('chName').textContent = S.channel ? JomaChat.label() + ' #' + S.channel : 'Testitila'; drawGenres(); }
 function connect() {
