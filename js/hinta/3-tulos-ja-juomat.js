@@ -112,6 +112,7 @@ function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
     case 'lobby': startGame(); break;
+    case 'catvote': S.phase = 'catgrace'; $('ring').classList.add('off'); endCatVote(); break;
     case 'result': afterItem(); break;
     case 'bar': if (S.round >= ROUNDS - 1) toEnd(); else nextRound(); break;
     case 'end': toLobby(); break;
@@ -130,15 +131,19 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan nimellä kuten chatista
-  if ((S.phase === 'play' || S.phase === 'catvote') && !e.repeat && S.channel) {
+  if (S.phase === 'catvote' && !e.repeat && S.channel) { // kategoriaääni näppäimillä 1–7
+    const np = /^Numpad([1-9])$/.exec(e.code || ''), k = np ? np[1] : e.key, n = /^[1-9]$/.test(k) ? +k - 1 : -1;
+    if (n < 0 || n >= S.cvOpts.length) return; e.preventDefault(); S.cv.set(S.channel, n); drawCatVote(); return;
+  }
+  if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
     if (n < 0) return; e.preventDefault();
-    if (S.phase === 'catvote') { S.cv.set(S.channel, n); drawCatVote(); return; }
+
     answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n);
   }
 });
 function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
-if (TEST) window.HV = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, advance, connect, makeOptions, fmtP, DATA };
+if (TEST) window.HV = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, advance, connect, makeOptions, fmtP, DATA, allocate, parseCat };
 if (window.JomaNav) {
   JomaNav.busy = () => !['connect', 'lobby', 'end'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
