@@ -60,11 +60,18 @@ tori = []
 for x in load('tori'):
     sp = []
     if x.get('cat'): sp.append(['Osasto', x['cat']])
-    if x.get('loc'): sp.append(['Sijainti', x['loc']])
+    if x.get('loc'):  # vain kunta ja maakunta, ei kaupunginosaa
+        lp = [v.strip() for v in x['loc'].split(',')]
+        sp.append(['Sijainti', ', '.join(dict.fromkeys([lp[0], lp[-1]]))])
     for l, v in x.get('extras') or []: sp.append([l, v])
     sp.append(['Myyjä', x.get('yr') or 'yksityinen'])
     if x.get('ts'): sp.append(['Ilmoitettu', datetime.datetime.fromtimestamp(x['ts'] / 1000).strftime('%-d.%-m.%Y')])
     d = scrub_desc(x.get('desc'), x.get('n', ''))
+    if d:  # yhteystiedot pois striimistä: puhelinnumerot, sähköpostit, osoitteet
+        d = re.sub(r'\S+@\S+', '', d)
+        d = re.sub(r'(\+?358|\b0)[\d \-]{6,14}\d', '', d)
+        d = re.sub(r'\b(puh|p|tel|soita|tekstaa|whatsapp|wa)\b\.?:?\s*', '', d, flags=re.I) if re.search(r'\d{3}', d) is None else d
+        d = re.sub(r'\s{2,}', ' ', d).strip(' ,.-')
     if d: sp.append(['', '”' + d + '”'])
     p = float(x['p'])
     if p > 200000: continue
