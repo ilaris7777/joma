@@ -149,6 +149,7 @@ function record(rows) {
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
   }
+  window.JomaKausi?.lisaa(c, GAME_ID, rows); // kauden liigapisteet (js/yhteiset/kausi.js)
   dbSave(d);
 }
 function recordKip(name, f) {
@@ -159,7 +160,7 @@ function recordKip(name, f) {
   const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
   return rec;
 }
-function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; dbSave(d); S.wins[name] = (S.wins[name] || 0) + 1; }
+function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; window.JomaKausi?.lisaa(c, GAME_ID, [{ name, lp: 10 }]); dbSave(d); S.wins[name] = (S.wins[name] || 0) + 1; }
 
 /* ---------- näkymät ---------- */
 const SECTIONS = ['connect', 'lobby', 'bet', 'play', 'result', 'end'];

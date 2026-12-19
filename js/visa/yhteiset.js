@@ -33,6 +33,7 @@ function record(rows) { // rows: [{name,p,d,a,c}] – juomat yhteiset kaikille p
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
   }
+  window.JomaKausi?.lisaa(c, GAME_ID, rows); // kauden liigapisteet (js/yhteiset/kausi.js)
   dbSave(d);
 }
 /* illan kooste (js/yhteiset/kooste.js): kierroksen huippuhetket talteen ja loppuruudun tiedot kortille */

@@ -18,10 +18,10 @@ window.JomaVol = (() => {
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
   const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla'],
-    ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein']]; // Valikko = alkuvalikko (index.html)
+    ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein'], ['liiga.html', 'Liiga']]; // Liiga = kauden liigataulukko (liiga.html) // Valikko = alkuvalikko (index.html)
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const on = here === 'megaruksi.html' ? 'ristinolla.html' : here; // Megaruksi on Ristinollan pelimuoto
-  if (here !== 'index.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
+  if (here !== 'index.html' && here !== 'liiga.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
   const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
   const GRID = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
   const FS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
@@ -33,7 +33,7 @@ window.JomaVol = (() => {
   function bar() {
     if (document.getElementById('jbar')) return;
     const b = document.createElement('header'); b.id = 'jbar';
-    b.innerHTML = `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n], i) => `<a href="${h}" class="${h === on ? 'on' : ''}${i ? '' : ' jb-menu'}"${h === on ? ' aria-current="page"' : ''} title="${i ? 'Vaihda peliin ' + n : 'Alkuvalikkoon: vaihda peliä (juomat pysyvät muistissa)'}">${i ? '' : GRID}<span>${n}</span></a>`).join('')}</nav>
+    b.innerHTML = `<nav class="jgames" aria-label="Pelit">${GAMES.map(([h, n], i) => `<a href="${h}" class="${h === on ? 'on' : ''}${i ? '' : ' jb-menu'}"${h === on ? ' aria-current="page"' : ''} title="${h === 'liiga.html' ? 'Kauden liigataulukko' : i ? 'Vaihda peliin ' + n : 'Alkuvalikkoon: vaihda peliä (juomat pysyvät muistissa)'}">${i ? '' : GRID}<span>${n}</span></a>`).join('')}</nav>
       <div class="jb-info"></div><span class="jb-sp"></span><div class="jb-oma"></div>${volHtml()}<button type="button" class="jb-fs" title="Koko näyttö" aria-label="Koko näyttö">${FS}</button>`;
     document.body.prepend(b);
     const top = document.getElementById('top'); // vanha pelikohtainen yläpalkki: tiedot siirtyvät, palkki piiloon

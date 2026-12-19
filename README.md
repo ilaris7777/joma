@@ -196,6 +196,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
 - `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
+- `kausi.js` – kausi ja liigataulukko (`JomaKausi`): kuukauden liigapisteet kaikista peleistä, `!sija` ja `!liiga` chatissa. Koko taulukko `liiga.html`
 - `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)

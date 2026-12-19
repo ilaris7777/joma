@@ -16,6 +16,13 @@ const Halli = (() => {
     const [g, n, col] = have[gi % have.length];
     return card('Tietäjät', col, '<div class="fade">' + list(top(c.games[g].all, v => v.p || 0), v => v.p) + '</div>', '', n);
   }
+  // kauden liigataulukon kärki (js/yhteiset/kausi.js); koko taulukko liiga.html
+  function liiga() {
+    const K = window.JomaKausi; if (!K) return '';
+    const tab = K.taulukko(ch).slice(0, 4), champ = K.hallitseva(ch), d = K.jaljella();
+    return `<a class="hcard hlink" href="liiga.html" style="--hc:var(--gold)"><h3>Kausi<small>${esc(K.nimi(K.nyt()))} · ${d <= 1 ? 'viimeinen ilta' : d + ' pv'}</small></h3>`
+      + (tab.length ? list(tab.map(r => [r.name + (r.name === champ ? ' 👑' : ''), r]), r => r.lp + ' LP') : '<p class="empty">Liigapisteet kertyvät kaikista peleistä.</p>') + '</a>';
+  }
   let views = 0, vi = 0;
   function draw(channel) {
     if (channel != null) ch = channel;
@@ -27,6 +34,7 @@ const Halli = (() => {
       card('Eniten juoneet', '#ff72be', list(top(c.all, v => v.d || 0), v => v.d), 'Kaikkien aikojen juojat näkyvät tässä.', 'kaikki ajat'),
       card('Nopein kippis', '#42f3ff', list(top(c.all, v => v.f || Infinity, 3, true), v => String(v.f).replace('.', ',') + ' s'), 'Nopeimmat kuittaukset näkyvät tässä.'),
       knowers(c),
+      liiga(),
       card('Baarin tilaukset', '#ffc94a', picks.length ? '<ol>' + picks.map(p => `<li><img src="baari/${encodeURI(p.file)}.webp" alt=""><span>${esc(p.n)}</span><b>${esc(p.d)}</b></li>`).join('') + '</ol>' : '', 'Chat tilaa juoman: <b>!juoma lonkero</b>')
     ];
     views = v.length; vi %= views;

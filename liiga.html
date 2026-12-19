@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Liiga – Juomapelit</title>
+<link rel="icon" type="image/png" href="kuvat/index/tunnus-128.png">
+<link rel="stylesheet" href="css/liiga.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
+<link rel="stylesheet" href="css/teema.css">
+<script src="js/yhteiset/teema.js"></script>
+<script src="js/yhteiset/valikkonappi.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
+<script src="js/yhteiset/chat.js"></script>
+<script src="js/yhteiset/kausi.js"></script>
+</head>
+<body>
+<main class="liiga">
+  <header class="lhead">
+    <div class="kick" id="kick">Kausi</div>
+    <div class="ltitle">
+      <button type="button" class="kk" id="prev" aria-label="Edellinen kausi">‹</button>
+      <h1 id="title">Kausi</h1>
+      <button type="button" class="kk" id="next" aria-label="Seuraava kausi">›</button>
+    </div>
+    <div class="sub" id="sub"></div>
+    <div class="chs" id="chs"></div>
+  </header>
+  <section class="lgrid">
+    <div class="ltab hud"><i class="cn tl"></i><i class="cn br"></i><div id="tab"></div></div>
+    <aside class="lside">
+      <div class="hud" id="champs"><i class="cn tl"></i><i class="cn br"></i><h3>Mestarit</h3><div id="champList"></div></div>
+      <div class="hud" id="night"><i class="cn tl"></i><i class="cn br"></i><h3>Illan nousijat</h3><div id="nightList"></div></div>
+      <p class="cmds">Chatissa <code>!sija</code> <code>!liiga</code></p>
+    </aside>
+  </section>
+</main>
+<script src="js/liiga/liiga.js"></script>
+</body>
+</html>
