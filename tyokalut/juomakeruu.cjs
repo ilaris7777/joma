@@ -17,6 +17,7 @@ const JS = path.join(kohde, 'juomapyynnot.json'), MD = path.join(kohde, 'juomapy
   if (testi) {
     const r = await fetch(URL, { method: 'POST', body: JSON.stringify({ v: 1, p: 'testi', j: [testi] }) });
     console.log('Testiviesti lähetetty:', r.status);
+    await new Promise(ok => setTimeout(ok, 6000)); // ntfy.sh kirjoittaa välimuistiin viiveellä
   }
   const res = await fetch(URL + '/json?poll=1&since=all');
   if (!res.ok) throw new Error('ntfy ' + res.status);
