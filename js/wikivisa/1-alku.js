@@ -33,7 +33,7 @@ const preImg = {};
 const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
-const WIMG = {}; const wimg = f => WIMG[f] ??= new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = `kuvat/wiki/${f}.webp`; }); // valinnaiset aihekuvat (kuvat/wiki/*.webp)
+const WIMG = {}; const wimg = (f, pieni) => WIMG[(pieni ? 'p/' : '') + f] ??= new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = `kuvat/wiki/${pieni ? 'pienet/' : ''}${f}.webp`; }); // valinnaiset aihekuvat (kuvat/wiki/*.webp); valikko käyttää pieniä
 function setScene(g) { applyTheme(g); const f = th(g).f; document.documentElement.style.setProperty('--scene', 'none'); wimg(f).then(ok => ok && th(S.playGenre || S.genre).f === f && document.documentElement.style.setProperty('--scene', `url("kuvat/wiki/${f}.webp")`)); }
 const GAME_ID = 'wikivisa', GAME_NAME = 'Wiki-visa', GAME_GEN = 'Wiki-visan'; // tietäjät-lista on pelikohtainen
 // baarin asetukset (tallentuvat selaimeen)
@@ -61,7 +61,7 @@ function posterTo() {}
 function drawGenres() {
   const all = ALLG(), i = all.indexOf(S.genre);
   $('genres').innerHTML = all.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === S.genre}" class="gcard tcard ${g === S.genre ? 'sel' : ''} ${g === CHATVOTE ? 'wide' : ''}" style="--ta:${th(g).a};--tl:${th(g).l};--tk:${th(g).k}">${ic(th(g).i)}<span>${esc(g)}</span></button>`).join('');
-  all.forEach(g => wimg(th(g).f).then(ok => { const b = ok && document.querySelector(`.tcard[data-g="${CSS.escape(g)}"]`); if (b) { b.style.setProperty('--tbg', `url("kuvat/wiki/pienet/${th(g).f}.webp")`); b.classList.add('hasimg'); } }));
+  all.forEach(g => wimg(th(g).f, 1).then(ok => { const b = ok && document.querySelector(`.tcard[data-g="${CSS.escape(g)}"]`); if (b) { b.style.setProperty('--tbg', `url("kuvat/wiki/pienet/${th(g).f}.webp")`); b.classList.add('hasimg'); } }));
   $('gidx').textContent = `Aihe ${String(i + 1).padStart(2, '0')} / ${all.length}`;
   $('gtitle').textContent = S.genre; $('gdesc').textContent = th(S.genre).d; document.title = 'Wiki-visa – ' + S.genre;
   $('poster').dataset.topic = th(S.genre).f; $('poster').style.setProperty('--pi', `url("data:image/svg+xml,${encodeURIComponent(iconSvg(th(S.genre).i))}")`); setScene(S.genre);
@@ -199,7 +199,6 @@ function start() {
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
-  setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
   if (S.voteTopic) genreVote(() => { S.qi++; loadQuestion(); }); else begin(S.genre);
 }
 function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); const bk = S.bank || 0, muutos = el.dataset.b !== undefined && +el.dataset.b !== bk; el.dataset.b = bk;

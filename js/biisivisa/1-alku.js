@@ -56,8 +56,7 @@ function drawGenres() {
 }
 S.genre = ALLG().includes('EDM') ? 'EDM' : GENRES[0];
 drawGenres();
-ALLG().forEach(g => prefetch(img(g, 1)));
-setTimeout(() => ALLG().forEach((g, k) => setTimeout(() => preload(img(g)), k * 160)), 900); // taustat valmiiksi, ei välähdyksiä
+// Valikon kortit käyttävät pieniä kuvia; isoa taustaa ei esiladata kaikille genreille (Pagesin latausraja), posterTo lataa valitun.
 $('genres').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.genre = b.dataset.g; drawGenres(); };
 $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
@@ -201,6 +200,5 @@ function start() {
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
-  setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
 }

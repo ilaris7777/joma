@@ -44,7 +44,11 @@ const KEYC = ['#ff5a6e', '#4aa8ff', '#ffd24a', '#e879ff'];
 const PORTAL = [['#ff5a6e', '●'], ['#4aa8ff', '▲'], ['#ffd24a', '■'], ['#e879ff', '◆'], ['#5dff9a', '★'], ['#ff9a3c', '✚'], ['#ffffff', '♥'], ['#42f3ff', '♣']];
 const RACER = ['🐌', '🚶', '🏃', '🚗'], RACEIMG = ['hahmo-etana', 'hahmo-kavelija', 'hahmo-juoksija', 'hahmo-auto'], RACEX = ['×1', '×1,5', '×2', '×3'];
 const IMG = {};
-KUVAT.forEach(n => { const im = new Image(); im.onload = () => { IMG[n] = im; }; im.src = 'kuvat/labyrintti/' + n + '.webp'; });
+// Kuvat ladataan vasta tarvittaessa (Pagesin latausraja): yleiset pelin alussa, teeman kuvat kierrosta ennen.
+const IMG_L = new Set();
+function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); const im = new Image(); im.onload = () => { IMG[n] = im; if (n === 'tausta-' + S.R?.themeId && typeof paintStatic === 'function') paintStatic(); }; im.src = 'kuvat/labyrintti/' + n + '.webp'; }
+const lataaTeema = id => id && ['tausta', 'ansa', 'kerattava', 'maali'].forEach(k => lataaKuva(k + '-' + id));
+const lataaYleiset = () => ['seikkailija', 'lamppu', 'lamppu-pois', 'kyltti-juoma', ...RACEIMG, ...KUVAT.filter(n => n.startsWith('tyyppi-'))].forEach(lataaKuva);
 if (KUVAT.includes('aloitus')) $('connect').style.backgroundImage = 'linear-gradient(rgba(5,8,15,.55),rgba(5,8,15,.8)),url("kuvat/labyrintti/aloitus.webp")'; else $('connect').style.background = 'none';
 
 const S = {
@@ -246,6 +250,7 @@ function makePlan() {
 function startGame() {
   clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.lowStreak = 0; S.sab = new Set(); S.sabUsed = false; S.fogNext = false; S.fastest = { name: '', f: Infinity };
   if (QS.get('tyyppi')) S.plan.forEach(p => p.kind = QS.get('tyyppi')); if (QS.get('teema')) S.plan.forEach(p => p.theme = QS.get('teema')); if (QS.get('taso')) S.plan.forEach(p => p.tier = +QS.get('taso'));
+  lataaYleiset(); lataaTeema(S.plan[0]?.theme);
   nextRound();
 }
 
@@ -261,6 +266,7 @@ function nextRound() {
   clearTimers(); S.round++;
   if (S.round >= ROUNDS) return toEnd();
   const pl = S.plan[S.round], R = buildRound(pl), th = THEMES[R.themeId], ty = TYPES[R.kind];
+  lataaTeema(R.themeId); lataaTeema(S.plan[S.round + 1]?.theme); // seuraavan kierroksen kuvat valmiiksi
   S.R = R; S.ans = new Map(); S.phase = 'intro';
   document.documentElement.style.setProperty('--th', th.th);
   $('roundTag').textContent = `Kierros ${S.round + 1}/${ROUNDS}`;

@@ -12,3 +12,8 @@ Pelit ovat moduuleissa (`js/`, `css/`, `data/`, ks. README "Tiedostorakenne"), j
 Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-N.js` muodossa `(globalThis.BIISIT ||= []).push(...[...])` ja Wiki-visan pankit tiedostoihin `data/wiki/wiki-N.js` muodossa `WIKI.avain = [...]` (alle 200 kt tiedostoa kohden).
 
 `arkisto/` – vanhat koonti- ja paikkausskriptit (apply_*.py, build.py, template*.html …) ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja. Niitä ei enää ajeta.
+
+## GitHub Pages -julkaisu (niputus)
+
+`.github/workflows/pages.yml` julkaisee pelit Pagesiin jokaisella mainin pushilla: `tyokalut/julkaisu.py _site` kopioi repon ja yhdistää kunkin sivun peräkkäiset paikalliset `<script src>`/`<link rel=stylesheet>` -rivit yhdeksi `nippu/<tiiviste>.js/.css`-tiedostoksi (Pagesin latausraja, "Rate limit exceeded"). Repoon ei tule koottuja tiedostoja: lisää moduulit HTML:ään kuten ennenkin. Koneella (Kaynnista.bat, file://) käytetään lähdetiedostoja suoraan. Kokeilu: `python3 tyokalut/julkaisu.py /tmp/site` ja testit sitä vasten.
+Kuvia ei esiladata kaikkia kerralla: valikoissa pienet versiot, isot taustat ja juomakuvat vasta tarvittaessa.
