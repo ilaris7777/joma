@@ -1,0 +1,276 @@
+/* The room, extendable oak rail, transparent props and nameplates are separate layers. */
+.pub,.pub *{box-sizing:border-box}
+.pub{--gold:#ffcd83;--paper:#fff1d2;--unit:clamp(15px,1.3vw,30px);
+  position:relative;isolation:isolate;overflow:hidden;container-type:size;
+  min-height:420px;flex:1;background:#130b06;color:var(--paper);font:500 var(--unit)/1.3 "Segoe UI",system-ui,sans-serif}
+.pub:before,.pub:after{content:"";position:absolute;inset:0;z-index:-2}
+.pub:before{background:radial-gradient(ellipse at 50% 11%,#0d0605d6,transparent 58%),
+  linear-gradient(180deg,#0d060544,transparent 48%,transparent 77%,#100902d9),url("../baari/01-Savubaari.webp") center center/cover no-repeat}
+.pub:after{inset:74% 0 0;background:linear-gradient(180deg,#28150c00,#1b0904ae 76%,#0f0805 100%),
+  url("../baari/02-Tammipöytä.webp") center 35%/max(650px,50%) 250% repeat-x;
+  mask-image:linear-gradient(transparent,#000 46%);z-index:-1}
+.pub-title{text-align:center;position:absolute;inset:7% 3% auto;text-shadow:0 2px 6px #0e0504c9,0 6px 26px #090300}
+.pub-line{display:flex;justify-content:center;align-items:center;gap:1em;font-size:.81em;letter-spacing:.31em;
+  text-indent:.31em;font-weight:800;text-transform:uppercase;color:var(--gold)}
+.pub-line:before,.pub-line:after{content:"";width:3.8em;height:1px;background:var(--gold)}
+.pub-title h2{color:var(--paper);font:italic 700 clamp(33px,min(5.4cqw,10cqh),120px)/1.09 Georgia,serif;letter-spacing:-.055em;margin:.22em 0}
+.pub-title p{margin:0;font-weight:650;letter-spacing:.018em;word-spacing:.2em;color:#ffe4bc}
+.pub-row{position:absolute;inset:auto 0 10%;display:flex;justify-content:center;align-items:flex-end}
+.pub ol{display:grid;grid-template-columns:repeat(var(--seats),minmax(0,1fr));gap:1cqw;width:min(81%,calc(var(--seats) * 28cqw));padding:0;margin:0;list-style:none}
+.pub-seat{position:relative;min-width:0;display:grid;grid-template-rows:1fr auto;align-content:end}
+.pub-pad{position:relative;height:min(27cqh,calc(85cqw / var(--seats)));margin-bottom:2.9cqh}
+.pub-pad:before,.pub-pad:after{content:"";position:absolute;left:50%;bottom:-1.85cqh;transform:translateX(-50%);border-radius:100%}
+.pub-pad:before{height:4.7cqh;width:min(85%,24cqh);border:1px solid #ffd68482;
+  background:linear-gradient(#1a0d06a8,#51280c42),url("../baari/02-Tammipöytä.webp") 50% 50%/220% auto;
+  box-shadow:0 .3cqh #2a1209,0 .55cqh 0 #9c5e22,0 .9cqh .7cqh .18cqh #090403cd,inset 0 0 0 2px #170804}
+.pub-pad:after{height:4.6cqh;width:min(88%,25cqh);background:radial-gradient(ellipse,#000e 4%,#0e050481 46%,transparent 72%)}
+.pub-glass{z-index:1;position:absolute;left:50%;bottom:0;height:calc(100% * var(--scale));width:auto;max-width:none;
+  transform:translate(-50%,calc(100% * var(--foot)));filter:drop-shadow(.3em .16em .18em #170702b8)}
+.pub-plate{display:flex;flex-direction:column;justify-content:center;align-items:center;align-self:stretch;min-height:clamp(82px,13cqh,180px);
+  padding:.62em .42em .68em;text-align:center;isolation:isolate;gap:.26em;position:relative;
+  border-radius:8px;background:linear-gradient(115deg,#100b07e8,#2a170be5 48%,#100805ef);
+  box-shadow:0 6px 12px #080301b8,inset 0 0 0 1px #eebe73aa,inset 0 0 0 4px #271207,inset 0 0 0 5px #bf8d493f}
+.pub-name{font-size:clamp(15px,1.45cqw,32px);max-width:100%;font-weight:750;line-height:1.04;letter-spacing:-.025em;overflow-wrap:anywhere}
+.pub-drink{color:var(--gold);line-height:1.15;font-size:clamp(12px,.95cqw,21px)}
+.pub-token{width:1.9em;height:1.9em;display:grid;place-items:center;overflow:hidden;font-weight:900;font-size:.8em;color:#251203;
+  background:linear-gradient(130deg,#ffe4a6,#d69a55);box-shadow:0 1px 5px black,inset 0 0 0 2px #2b110771;border-radius:50%}
+.pub-token img{width:100%;height:100%;object-fit:cover}
+.pub-ash,.pub-shots{display:none;position:absolute;bottom:15cqh;max-height:24cqh;filter:drop-shadow(0 .3em .3em #110501b9)}
+.pub-ash{left:-2%;width:18%}.pub-shots{right:1%;width:18%}
+.pub-pager{position:absolute;bottom:1.6%;display:flex;inset-inline:0;align-items:center;justify-content:center;gap:1em}
+.pub-pager[hidden]{display:none}
+.pub-pager b{font-size:.92em;min-width:8em;text-align:center;font-variant-numeric:tabular-nums}
+.pub-pager button{color:var(--paper);cursor:pointer;background:#10080388;border:1px solid #d5a25c9c;
+  display:grid;place-content:center;border-radius:50%;padding:0 0 4px;width:clamp(42px,6cqh,62px);aspect-ratio:1;font:400 32px/.8 Georgia,serif}
+.pub-pager button:hover{background:#63391d}
+.pub-pager button:disabled{opacity:.42;cursor:default}
+@media(prefers-reduced-motion:no-preference){
+ .pub-seat{animation:seat-in .44s cubic-bezier(.15,.88,.25,1.1) var(--delay) both}
+ @keyframes seat-in{from{opacity:0;transform:translateY(-28px)}to{opacity:1;transform:translateY(0)}}
+}
+@container(max-aspect-ratio: 3/2){
+ .pub-ash,.pub-shots{display:block;bottom:26cqh;z-index:-1}
+ .pub-ash{left:-4%}.pub-shots{right:-2%}
+ .pub ol{width:min(94%,calc(var(--seats) * 35cqw))}
+}
+@container(max-aspect-ratio: 1/1){
+ .pub:before{background-position:30% 50%}
+ .pub-title{top:12%}.pub-title h2{font-size:clamp(34px,8cqw,58px)}
+ .pub-ash,.pub-shots{bottom:27cqh;width:26%}
+ .pub-ash{left:-8%}.pub-shots{right:-8%}
+ .pub ol{width:min(93%,calc(var(--seats) * 57cqw));gap:3cqw}
+ .pub-pad{height:min(28cqh,calc(98cqw / var(--seats)))}
+ .pub-name{font-size:clamp(16px,4cqw,22px)}
+}
+@container(max-height:570px){
+ .pub-title{top:4%}.pub-row{bottom:13%}.pub-pad{height:min(22cqh,calc(84cqw / var(--seats)))}
+ .pub-plate{padding-block:.46em;gap:.2em}
+}
+.pub-page,.pub-overlay[open]{display:flex;flex-direction:column;background:#0f0805;height:100svh;min-height:540px}
+.pub-overlay{margin:0;padding:0;border:0;width:100%;max-width:100%;height:100svh;max-height:100svh}
+.pub-tools{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(8px,1.1vw,22px);padding:12px 3vw;
+ background:#130b07;border-top:1px solid #8e653b70;color:#fce8cb;font:600 clamp(14px,1.07vw,24px)/1.2 'Segoe UI',system-ui,sans-serif}
+.pub-tools :is(button,input,a){display:inline-flex;align-items:center;color:inherit;min-height:44px;background:#ffffff0d;cursor:pointer;border:1px solid #fcbb794a;border-radius:9px;padding:.7em 1.15em;font:inherit}
+.pub-tools :is(button,a):hover{border-color:#ffcd83}
+.pub-tools button:last-child,.pub-tools a{color:#291503;background:#ffcd83;font-weight:750}
+.pub-tools input{margin-left:.5em;width:5.7em;padding-inline:.65em}
+.pub-tools label{white-space:nowrap}
+.pub-tools button:focus-visible{outline:2px solid white;outline-offset:2px}
+
+/* ---------- juomapöytä (Biisivisa-Baari) ---------- */
+#ov.table{padding:0;display:block;background:#0f0805}
+#ov.table .pub{position:absolute;inset:0 0 112px 0;min-height:0}
+.pub-pad{animation:glassin .55s cubic-bezier(.15,.88,.25,1.1) var(--delay) both}
+@keyframes glassin{from{opacity:0;transform:translateY(-40px)}}
+.pub-glass{transition:transform .6s;-webkit-mask-image:linear-gradient(to top,#000 calc(6% + var(--lvl)*82%),rgba(0,0,0,.26) calc(6% + var(--lvl)*82%));mask-image:linear-gradient(to top,#000 calc(6% + var(--lvl)*82%),rgba(0,0,0,.26) calc(6% + var(--lvl)*82%))}
+.pub-seat.done .pub-glass{--lvl:0;transform:translate(-50%,calc(100% * var(--foot))) rotate(-12deg)}
+.pub-seat.done .pub-plate{background:linear-gradient(115deg,#0b2e1c,#14633c 50%,#0b2e1c);box-shadow:0 6px 12px #080301b8,inset 0 0 0 1px #2ee88f,inset 0 0 0 4px #0b2e1c}
+.pub-seat.done .pub-plate::after{content:"✓";position:absolute;top:-14px;right:-10px;width:32px;height:32px;border-radius:50%;background:#2ee88f;color:#03140b;display:grid;place-items:center;font:900 17px var(--font);animation:pop .4s both}
+.pub-seat.done .pub-drink{color:#bff7d8}
+.pub-seat.late{opacity:.5;filter:grayscale(.7)}
+.pub-seat.host .pub-plate{box-shadow:0 6px 12px #080301b8,inset 0 0 0 1px var(--accent),inset 0 0 0 4px #271207}
+.pub-seat.host .pub-token{background:linear-gradient(130deg,var(--light),var(--accent))}
+.pub-seat.bonus .pub-plate{box-shadow:0 0 0 3px #ffc94a,0 6px 18px #080301b8,inset 0 0 0 4px #271207}
+.pub-rows{display:flex;flex-direction:column;align-items:center;gap:1.4cqh;width:100%}
+.pub.two .pub-pad{height:min(14cqh,calc(78cqw / var(--seats)));margin-bottom:2cqh}
+.pub.two .pub-plate{min-height:clamp(54px,8cqh,110px);padding:.35em .3em}
+.pub.two .pub-row{bottom:3%}.pub.two .pub-title{top:3%}.pub.two .pub-title h2{font-size:clamp(28px,min(4cqw,8cqh),80px)}
+.pub-tv{position:absolute;top:3%;right:2%;width:min(21vw,290px);aspect-ratio:16/9;border-radius:12px}
+.pub-timer{position:absolute;left:50%;top:31%;transform:translateX(-50%);text-align:center;z-index:2;display:flex;flex-direction:column;align-items:center;gap:6px;min-width:260px}
+.pt-lbl{font:800 clamp(16px,1.6cqw,28px) var(--font);letter-spacing:.2em;text-transform:uppercase;color:#ff5a6e;text-shadow:0 2px 10px #000}
+.pt-num{font:900 clamp(56px,13cqh,150px)/1 var(--font);color:#fff;text-shadow:0 0 calc(20px + var(--pulse,0)*50px) rgba(255,59,92,.85),0 4px 16px #000;transform:scale(calc(1 + var(--pulse,0)*.2))}
+.pub-timer.wtime .pt-lbl{color:#ffc94a}.pub-timer.wtime .pt-num{text-shadow:0 0 calc(20px + var(--pulse,0)*50px) rgba(255,201,74,.9),0 4px 16px #000}
+.pub-timer #dtTrack{width:min(420px,40cqw)}
+.pub-timer.wtime #dtBar{background:linear-gradient(90deg,#ffc94a,#fff1c2)}
+#ov.table #bonusArea{position:absolute;left:50%;top:30%;transform:translateX(-50%);z-index:3;width:min(700px,90%)}
+#ov.table #feed{position:absolute;left:2%;top:30%;width:min(340px,24vw);z-index:3}
+.pub-title p b{color:#ffcd83}
+@media(max-width:900px){#ov.table #feed{display:none}.pub-tv{width:min(30vw,200px)}}
+
+@media(max-width:900px){
+  #cbox{grid-template-columns:1fr;padding:24px}#cbox .art{display:none}
+  #setup{grid-template-columns:1fr}#poster{min-height:44vh}#genres{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #game{grid-template-columns:1fr;height:auto;min-height:100vh}#media{min-height:62vh}#discIn{max-height:44vh}
+  #side{padding-bottom:190px;overflow:visible}#host{width:100%}
+  .boards,.titles{grid-template-columns:1fr}
+  #feed{position:static;width:100%}
+  .thead{grid-template-columns:1fr}.tvslot{width:min(60vw,320px)}
+  .tcols{gap:10px}.tcol{padding:12px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+
+/* viimeistely: ajastin otsikon paikalla, testipaneeli juontajan palkissa */
+.pub-title .pub-timer{position:static;transform:none;margin:.2em auto .35em;min-width:0}
+.pub.timing .pub-title h2{display:none}
+.pub.timing .pub-title p{font-size:clamp(16px,1.6cqw,26px);margin-top:.2em}
+.pub.two .pt-num{font-size:clamp(44px,9cqh,110px)}
+#host #test{position:static;width:auto;flex-direction:row;align-items:center;padding:6px 10px;gap:10px;border-radius:10px;font-size:13px;border-color:rgba(255,201,74,.45)}
+#host #test.hidden{display:none}
+#host #test #testMin,#host #test>.mute{display:none}
+#host #test label{white-space:nowrap}
+#host #test #bots{width:58px!important;padding:6px 8px}
+#host #test #testIn{flex:1;min-width:120px;padding:7px 10px}
+@media(max-width:900px){
+  #ov.table #feed{display:flex;left:1.5%;top:30%;width:30vw;font-size:12px}
+  #ov.table #feed .bub:nth-child(n+3){display:none}
+}
+
+/* chat-ohjeet alkuruudussa */
+.chathelp{margin-top:6px;background:rgba(5,8,15,.72);border:1px solid rgba(var(--acc),.28);border-radius:16px;padding:14px 16px;display:grid;gap:8px;max-width:560px;backdrop-filter:blur(6px)}
+.chathelp .ch-h{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--cy)}
+.chathelp .ch-r{display:grid;grid-template-columns:minmax(120px,auto) 1fr;gap:12px;align-items:center;font-size:15px;font-weight:600}
+.chathelp code{font:800 15px var(--font);color:#05080f;background:var(--cy);padding:3px 9px;border-radius:8px;white-space:nowrap;justify-self:start}
+.chathelp span{color:#dfe8f5}
+#ov .tip{margin-top:18px;font-size:16px;font-weight:600;color:#dfe8f5;opacity:.9}#ov .tip b{color:var(--cy)}
+/* !drink-ilmoitus */
+#picks{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:45;display:flex;flex-direction:column;gap:8px;width:min(420px,92vw);pointer-events:none}
+.pick{display:flex;gap:10px;align-items:center;background:rgba(24,14,6,.94);border:1px solid rgba(255,201,74,.6);border-radius:14px;padding:6px 14px 6px 6px;color:#ffe4bc;box-shadow:0 10px 30px rgba(0,0,0,.5);animation:pickIn .5s cubic-bezier(.2,.8,.2,1);font-size:15px;font-weight:600}
+.pick img{width:40px;height:40px;object-fit:contain}.pick b{color:#fff}
+.pick.out{opacity:0;transform:translateY(-10px);transition:.5s}
+@keyframes pickIn{from{opacity:0;transform:translateY(-16px) scale(.96)}}
+/* erikoismaininta / kysymys juomapöydän alla */
+#pubSay{position:absolute;left:2%;bottom:14px;width:min(46%,640px);max-height:104px;overflow:hidden;z-index:4;background:linear-gradient(115deg,rgba(39,18,7,.96),rgba(60,30,10,.94));border:1px solid rgba(255,205,131,.7);border-radius:14px;padding:9px 16px;color:#fff1d2;box-shadow:0 10px 30px rgba(0,0,0,.55);animation:pickIn .6s cubic-bezier(.2,.8,.2,1)}
+#pubSay small{display:block;font:800 11px var(--font);letter-spacing:.2em;text-transform:uppercase;color:#ffcd83;margin-bottom:2px}
+#pubSay .say{font:italic 700 clamp(16px,1.35vw,21px)/1.25 Georgia,serif}
+#pubSay .hint{display:block;font-size:13px;font-weight:600;color:#ffcd83;margin-top:3px}#pubSay .hint b{color:#fff}
+#pubSay .ans{font-size:15px;font-weight:600;margin-top:3px}#pubSay .ans b{color:#ffcd83}
+#pubSay .rep{font-size:14px;font-weight:700;color:var(--accent)}
+.pub-seat.said .pub-plate{box-shadow:0 0 0 2px #ffcd83,0 6px 18px #080301b8,inset 0 0 0 4px #271207}
+/* ajastin ja chat-syöte pöydässä */
+#ov.table #feed{top:4%;max-height:38%;overflow:hidden}
+body.testing #ov.table .pub{bottom:160px}
+body.testing #side{padding-bottom:230px}
+/* 700–900 px: pelinäkymä pysyy kaksipalstaisena, ei vierittämistä */
+@media(min-width:700px) and (max-width:900px){
+  #game{grid-template-columns:minmax(0,1fr) minmax(0,1fr);height:100vh;min-height:0}
+  #media{min-height:0}#discIn{max-height:min(46vh,44vw)}
+  #side{padding-bottom:190px;overflow:auto}#host{width:50%}
+  body.testing #side{padding-bottom:240px}
+}
+@media(max-width:900px){
+  #ov.table .pub-tv.tvslot{width:min(24vw,180px)}
+  #ov.table .pub-title{left:2%;right:calc(min(24vw,180px) + 4%)}
+  #pubSay{width:min(48%,420px)}#pubSay .say{font-size:15px}
+}
+@media(max-width:900px){.hrow kbd{display:none}#ov.table .pub{bottom:150px}body.testing #ov.table .pub{bottom:200px}#picks{width:min(340px,80vw)}}
+@media(max-width:699px){body.testing #ov.table .pub{bottom:190px}#pubSay{position:static;width:auto;margin:8px}}
+
+/* ================= Baari-70: genreteemat, kuvakkeet ja baaripöytä ================= */
+@property --accent{syntax:'<color>';inherits:true;initial-value:#42f3ff}
+@property --light{syntax:'<color>';inherits:true;initial-value:#aa83ff}
+:root{--accent:#42f3ff;--light:#aa83ff;--ink2:#081227;--acc:66,243,255;--lig:170,131,255;--mix:rgb(130,198,255);--surf:8,18,39;--size:128;--r:14px;transition:--accent .9s ease,--light .9s ease}
+body{font-family:var(--font)}
+.icons{display:none}
+.ic{display:inline-block;width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;vertical-align:-.22em}
+button .ic{pointer-events:none}
+
+/* yhdistämisruutu: chat-teema */
+#connect{background:radial-gradient(800px 500px at 20% 20%,rgba(var(--acc),.14),transparent 70%),radial-gradient(800px 600px at 85% 80%,rgba(var(--lig),.18),transparent 70%),linear-gradient(rgba(5,8,15,.72),rgba(5,8,15,.94)),url("../kuvat/genret/19-Chat-äänestää.webp") center/cover no-repeat,var(--bg)}
+
+/* genrevalikko: tausta koko leveydellä, oikea paneeli lasimainen */
+#setup{position:relative;isolation:isolate;grid-template-columns:minmax(0,52.55fr) minmax(0,47.45fr)}
+#setup .sbg{position:absolute;inset:0;z-index:-2;overflow:hidden;background:#05080f}
+#setup .sbg>div{position:absolute;inset:0;background:25% center/cover no-repeat;transition:opacity .8s ease}
+#poster{background:transparent}
+#poster::after{background:linear-gradient(180deg,rgba(0,0,9,.6),transparent 24%,transparent 46%,rgba(1,2,9,.42) 62%,rgba(3,3,10,.95))}
+#poster .pbot{container-type:inline-size}
+#form{background:radial-gradient(ellipse at 92% -12%,rgba(var(--acc),.16),transparent 56%),linear-gradient(155deg,rgba(var(--surf),.9),rgba(6,7,16,.86));backdrop-filter:blur(24px) saturate(.8);-webkit-backdrop-filter:blur(24px) saturate(.8);border-left:1px solid rgba(255,255,255,.14)}
+#gtitle{font-size:min(calc(var(--size) * .17cqw),15vh);line-height:1.03;letter-spacing:-.05em;margin:.07em 0 .14em -.03em;text-wrap:balance;overflow-wrap:normal}
+#gtitle,#ov.intro h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:0 5px 35px rgba(2,4,21,.45)}
+#ov.intro h2.fin{background:linear-gradient(180deg,#fff 30%,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+.gcard{border-radius:var(--r);background-size:cover;background-color:#151829}
+.gcard.sel::after{content:none}
+.gcard i{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#030910;display:none;place-items:center;box-shadow:0 1px 7px rgba(0,0,0,.6)}
+.gcard.sel i{display:grid}.gcard i .ic{width:68%;height:68%;stroke-width:2.6}
+.gcard.sel span{color:var(--accent)}
+.info,.cta,#mainSlot>button,.opt,.tcol,.lb,.ttl,.ment{border-radius:var(--r)}
+.info .ic{width:24px;height:24px;color:var(--accent)}
+.info .chev{margin-left:auto;color:var(--mute);width:18px;height:18px}
+.icon .ic{width:22px;height:22px}
+.cta,#stopBtn,#nextBtn{display:flex;align-items:center;justify-content:center;gap:.55em}
+.cta .ic,#nextBtn .ic,#stopBtn .ic{width:1.05em;height:1.05em}
+#nextBtn{background:linear-gradient(110deg,var(--accent) 25%,var(--mix));color:#060915;box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 6px 30px rgba(var(--acc),.25)}
+#nextBtn kbd{margin-left:4px}
+#quitBtn{display:inline-flex;align-items:center;gap:.5em}
+#plabel .ic{width:1.45em;height:1.45em}
+#chTag .ic{width:17px;height:17px;color:var(--accent)}
+.wv i{background:linear-gradient(var(--accent),var(--light))}
+
+/* otsikkotyylit genren mukaan (Teemat/tyylit.css) */
+[data-look=pop] :is(#gtitle,#ov.intro h2){color:#fff7fd;text-shadow:0 3px 0 var(--accent),0 0 42px rgba(var(--acc),.3)}
+[data-look=rock],[data-look=block],[data-look=steel],[data-look=heavy]{--r:6px}
+:is([data-look=rock],[data-look=block],[data-look=steel]) :is(#gtitle,#ov.intro h2){font-family:Impact,"Arial Narrow","Segoe UI",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:-.01em;font-style:normal}
+[data-look=block] :is(#gtitle,#ov.intro h2){text-shadow:4px 5px 0 var(--ink2),6px 7px 0 var(--accent)}
+:is([data-look=steel],[data-look=pulse]) :is(#gtitle,#ov.intro h2){background:linear-gradient(180deg,#fff 20%,#fff 48%,var(--light) 98%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;padding-right:.09em;filter:drop-shadow(0 5px 16px rgba(4,20,33,.6))}
+:is([data-look=steel],[data-look=rock],[data-look=block]) :is(.cta,#nextBtn){clip-path:polygon(15px 0,100% 0,100% calc(100% - 15px),calc(100% - 15px) 100%,0 100%,0 15px)}
+[data-look=heavy] :is(#gtitle,#ov.intro h2){font-family:Georgia,serif;font-weight:900;letter-spacing:-.05em;font-style:normal;text-transform:uppercase;text-shadow:1px 3px 0 #873918,0 0 24px rgba(212,75,24,.35)}
+:is([data-look=soul],[data-look=folk]) :is(#gtitle,#ov.intro h2){font-family:Georgia,"Times New Roman",serif;font-weight:600;letter-spacing:-.05em}
+[data-look=soul] :is(#gtitle,#ov.intro h2){color:#ffede0}
+:is([data-look=folk],[data-look=soul]) :is(.cta,#mainSlot>button){border-radius:100px}
+[data-look=folk] :is(#gtitle,#ov.intro h2){color:#fff3d4}
+[data-look=folk] .gcard.sel{outline:1px solid rgba(255,249,216,.7);outline-offset:-6px}
+[data-look=nordic] :is(#gtitle,#ov.intro h2){font-style:normal;font-weight:750;letter-spacing:-.04em}
+[data-look=retro] :is(#gtitle,#ov.intro h2){font-weight:900;letter-spacing:-.05em;text-shadow:2px 3px var(--ink2),4px 5px var(--accent),0 3px 24px rgba(var(--acc),.3)}
+[data-look=retro] :is(.cta,#nextBtn){background:linear-gradient(105deg,var(--accent),var(--light))}
+[data-look=bubble],[data-look=disco]{--r:20px}
+[data-look=bubble] :is(#gtitle,#ov.intro h2){font-style:normal;color:#fff4ff;text-shadow:0 3px var(--light),0 0 35px rgba(var(--acc),.3)}
+[data-look=disco] :is(#gtitle,#ov.intro h2){font-family:Georgia,serif;color:#fff5da;text-shadow:0 0 28px rgba(255,174,68,.6),0 2px var(--light);letter-spacing:-.06em}
+[data-look=disco] :is(.cta,#nextBtn){background:linear-gradient(115deg,var(--accent),#fff6b8,var(--accent))}
+[data-look=pulse] .gcard.sel{box-shadow:0 0 25px rgba(var(--acc),.35)}
+@media(min-width:901px){[data-look=folk] #setup .sbg>div{background-position:65% center}}
+
+/* asetukset ikkunana */
+dialog.popup{width:min(94vw,1000px);max-height:92vh;padding:clamp(20px,3.4vh,40px);border-radius:22px;border:1px solid rgba(255,255,255,.16);color:var(--ink);background:radial-gradient(ellipse at 50% 0,rgba(var(--acc),.16),transparent 50%),rgb(var(--surf));box-shadow:0 30px 100px rgba(0,0,0,.6);overflow:auto}
+dialog.popup::backdrop{background:rgba(2,4,11,.82);backdrop-filter:blur(8px)}
+.pform{display:flex;flex-direction:column;gap:16px;text-align:center;position:relative}
+.pform>img{width:clamp(64px,10vh,110px);align-self:center;filter:drop-shadow(0 10px 24px rgba(0,0,0,.5))}
+.pform h2{font-size:clamp(26px,3.4vh,36px)}
+.pcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left}
+.pcol{display:flex;flex-direction:column;gap:12px;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.pcol h3{display:flex;align-items:center;gap:.5em;font-size:13px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);font-weight:800}
+.pcol label{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+.pcol p{margin:0;font-size:13.5px}
+.pcol .row button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:.45em}
+.popup input[type=checkbox]{appearance:none;-webkit-appearance:none;display:flex;align-items:center;cursor:pointer;margin:0;width:46px;height:26px;min-height:0;padding:4px;background:rgba(255,255,255,.22);border:0;border-radius:20px;flex-shrink:0}
+.popup input[type=checkbox]::before{content:"";width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .15s}
+.popup input[type=checkbox]:checked{background:var(--accent)}
+.popup input[type=checkbox]:checked::before{transform:translateX(20px);background:#040b17}
+.popup select{min-width:6.5em}.popup select:disabled{opacity:.4}
+.popup .cross{position:absolute;right:0;top:0}
+.viewer{display:flex;gap:10px;align-items:flex-start;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.35);border-radius:12px;padding:10px 12px;font-size:14px!important}
+.viewer .ic{color:var(--accent);margin-top:2px}.viewer b{color:#fff}
+#setDone{min-height:54px}
+@media(max-width:760px){.pcols{grid-template-columns:1fr}}
+
+/* pelinäkymä: genren tausta molempien palstojen takana */
+#game{background:transparent} /* ei omaa pinoamiskontekstia: juontajan palkki ja TV pysyvät baarin päällä */
+#game::before{content:"";position:fixed;inset:-18px;z-index:-1;background:var(--scene) 25% center/cover no-repeat,#05080f;filter:blur(4px) brightness(.5) saturate(1.1)}
+#media{background:transparent}#media .bgA{display:none}
+#media .shade{background:radial-gradient(circle at 50% 44%,rgba(5,8,15,0),rgba(5,8,15,.55) 80%),linear-gradient(rgba(5,8,15,.25),transparent 30%,transparent 58%,rgba(5,8,15,.85))}
+#side{background:radial-gradient(ellipse at 92% -12%,rgba(var(--acc),.14),transparent 56%),linear-gradient(155deg,rgba(var(--surf),.88),rgba(6,7,16,.86));backdrop-filter:blur(22px) saturate(.85);-webkit-backdrop-filter:blur(22px) saturate(.85);border-left:1px solid rgba(255,255,255,.14)}
+@media(min-width:901px){#game{grid-template-columns:minmax(0,52.55fr) minmax(0,47.45fr)}#host{width:47.45%}}
+.opt.locked{opacity:.85}
+.opt .mask{display:block;height:8px;border-radius:6px;background:rgba(255,255,255,.12)}
+.opt.locked>.ic{color:var(--mute);width:20px;height:20px;opacity:.75}
+#ov .hp,#ov .trophy{filter:drop-shadow(0 18px 46px rgba(var(--acc),.32))}

@@ -1,7 +1,6 @@
-// Harhautusten rakennetesti: node harhautus_testi.cjs harhautus4.js 6000 (lukee biisit ../biisivisa.html:stä). 'attacker acc' = paras vaihtoehtojen rakenteesta päättelevä arvaaja; tavoite noin 0,25.
+// Harhautusten rakennetesti: node harhautus_testi.cjs harhautus4.js 6000 (lukee biisit ../data/biisit/*.js:stä). 'attacker acc' = paras vaihtoehtojen rakenteesta päättelevä arvaaja; tavoite noin 0,25.
 const fs=require('fs');
-const html=fs.readFileSync(require('path').join(__dirname,'..','biisivisa.html'),'utf8');
-const m=html.match(/const SONGS = \/\*SONGS\*\/(\[.*?\]);\n/s); globalThis.SONGS=JSON.parse(m[1]);
+require('./lataa.cjs').sivu('biisivisa.html', /data\/biisit\//); globalThis.SONGS=globalThis.BIISIT;
 globalThis.shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 globalThis.rnd = a => a[Math.floor(Math.random() * a.length)];
 globalThis.S={};

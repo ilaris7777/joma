@@ -1,0 +1,382 @@
+'use strict';
+/* Megaruksi: 1-tila-ja-aula.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
+'use strict';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const GAME_ID = 'megaruksi', N = 20, COLS = 'abcdefghijklmnopqrst';
+const EVENT_EVERY = 10, MAX_WARN = 3;
+const LEVELS = [0, 4, 9, 15, 22]; // XP tasoille 1–5
+const TEST = /[?&]testi\b/.test(location.search);
+const PREF_KEY = 'megaruksi_asetukset';
+const TEAM = ['Ristit', 'Nollat'], MARK = ['✕', '◯'];
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cname = k => COLS[k % N].toUpperCase() + (Math.floor(k / N) + 1);
+
+/* ---------- ruutujen erikoisuudet ---------- */
+// f: v = voima, t = taika, o = onni; s: s/m/b koko
+const FX = {
+  Ko: { n: 'Kolikko', f: 'o', s: 's', d: '+1 XP lisää' },
+  Ki: { n: 'Kilpi', f: 't', s: 's', d: 'tämä merkki ei poistu eikä muutu' },
+  Kr: { n: 'Kiire', f: 't', s: 's', d: 'vastustajan seuraavalla vain 8 s' },
+  Va: { n: 'Varaus', f: 't', s: 's', d: 'nuolen ruutu kielletty vastustajalta 4 vuoroa', dir: 1 },
+  Kv: { n: 'Kivikasvu', f: 'v', s: 's', d: 'nuolen tyhjä ruutu muuttuu kiveksi', dir: 1 },
+  To: { n: 'Tönäisy', f: 'v', s: 's', d: 'viereinen vastustajan merkki siirtyy ruudun poispäin' },
+  Is: { n: 'Isku', f: 'v', s: 'm', d: 'nuolen vastustajan merkki poistuu', dir: 1 },
+  Ha: { n: 'Haara', f: 't', s: 'm', d: 'nuolen tyhjään ruutuun tulee myös oma merkki', dir: 1 },
+  Ar: { n: 'Arkku', f: 'o', s: 'm', d: 'valitse 1 kahdesta esineestä' },
+  Po: { n: 'Portaali', f: 'o', s: 'm', d: 'merkki ilmestyy myös portaalin parille' },
+  Ba: { n: 'Baaritiski', f: 'o', s: 'm', d: 'valitse vastustajasta juoja' },
+  Ku: { n: 'Kirottu', f: 'o', s: 'm', d: 'juot itse huikan, +2 XP' },
+  Rä: { n: 'Räjähdys', f: 'v', s: 'b', d: 'vastustajan merkit 3×3-alueelta poistuvat' },
+  Kä: { n: 'Käännytys', f: 't', s: 'b', d: 'viereinen vastustajan merkki muuttuu omaksi' },
+  Li: { n: 'Lisävuoro', f: 'o', s: 'b', d: 'heti uusi siirto' },
+  Ja: { n: 'Jackpot', f: 'o', s: 'b', d: 'hahmo nousee tason' }
+};
+const SMALL = [['Ko', 50], ['Ki', 50], ['Kr', 45], ['Va', 45], ['Kv', 45], ['To', 33]];
+const pickW = w => { let s = w.reduce((a, b) => a + b[1], 0), r = Math.random() * s; for (const [k, v] of w) if ((r -= v) < 0) return k; return w[0][0]; };
+const DIRS = [[1, 0], [0, 1], [-1, 0], [0, -1]], ARROW = ['→', '↓', '←', '↑'];
+
+/* ---------- esineet ---------- */
+const ITEMS = {
+  pommi: { n: 'Pommi', u: 'pommi d5', d: 'tyhjentää 3×3-alueen merkeistä' },
+  tupla: { n: 'Tuplasiirto', u: 'tupla e5 f6', d: 'kaksi merkkiä yhdellä vuorolla' },
+  varasta: { n: 'Varastus', u: 'varasta g7', d: 'vastustajan merkki omaksi (ei 5 suoran osaa)' },
+  kilpi: { n: 'Kilpi', u: 'kilpi h8', d: 'omat merkit 3×3-alueella suojaan 8 vuoroksi' },
+  kivi: { n: 'Kivi', u: 'kivi j10', d: 'tyhjä ruutu kiveksi' },
+  tyonna: { n: 'Työntö', u: 'tyonna c4 c5', d: 'siirrä oma merkki viereiseen tyhjään' },
+  jaadyta: { n: 'Jäädytys', u: 'jaadyta', d: 'vastustajan seuraava menettää vuoronsa' },
+  peili: { n: 'Peili', u: 'peili', d: 'torjuu vastustajan seuraavan hyökkäyksen (ilmainen)', free: 1 },
+  aika: { n: 'Aikapullo', u: 'aika', d: '+10 s tähän vuoroon (ilmainen)', free: 1 }
+};
+const COMMON = ['pommi', 'kivi', 'tyonna', 'aika', 'kilpi'], RARE = ['tupla', 'varasta', 'jaadyta', 'peili', 'kilpi'];
+const FAM_REWARD = { v: ['pommi', 'tyonna'], t: ['peili', 'jaadyta'], o: null };
+
+/* ---------- luokat ---------- */
+const CLASSES = {
+  ritari: { n: 'Ritari', ic: '🛡️', d: 'puolustus', ab: [
+    { n: 'Kilpimuuri', p: 1, d: 'omat merkit 4 suoran osana eivät poistu eivätkä muutu' },
+    { n: 'Torju', cd: 6, free: 1, u: 'kyky h7', d: 'kivi mihin tahansa, saat silti siirtää' },
+    { n: 'Linnoitus', p: 1, d: 'isku, räjähdys, tönäisy ja käännytys eivät osu omiin' },
+    { n: 'Ajan kelaus', once: 1, u: 'kyky', d: 'vastustajan edellinen siirto perutaan' }] },
+  velho: { n: 'Velho', ic: '🧙', d: 'hyökkäys', ab: [
+    { n: 'Tulipallo', cd: 6, u: 'kyky h7', d: 'poistaa vastustajan merkin mistä tahansa' },
+    { n: 'Ketjusalama', p: 1, d: 'tulipallo poistaa myös viereisen vastustajan merkin' },
+    { n: 'Voimistus', p: 1, d: 'voimaruudut toimivat tuplana' },
+    { n: 'Meteorisade', once: 1, u: 'kyky a1 b2 c3', d: '3 räjähdystä valitsemiisi kohtiin' }] },
+  varas: { n: 'Varas', ic: '🦹', d: 'huijaus', ab: [
+    { n: 'Näppärä', p: 1, d: 'vastustajan arkusta saat hylätyn esineen' },
+    { n: 'Taskuvaras', cd: 6, u: 'kyky g7', d: 'vastustajan merkki omaksi (ei 5 suoran osaa)' },
+    { n: 'Varjo', p: 1, d: 'taskuvaras ei vie vuoroa' },
+    { n: 'Suurvarkaus', once: 1, u: 'kyky g7 h8', d: '2 vastustajan merkkiä omiksi' }] },
+  rakentaja: { n: 'Rakentaja', ic: '🧱', d: 'kontrolli', ab: [
+    { n: 'Muurari', cd: 4, free: 1, u: 'kyky j10', d: 'kivi mihin tahansa, ei vie vuoroa' },
+    { n: 'Portaalinvetäjä', cd: 8, u: 'kyky a1 t20', d: 'oma portaalipari kahteen tyhjään ruutuun' },
+    { n: 'Arkkitehti', p: 1, u: 'siirra c4 c5', d: 'siirrä oma merkki viereiseen joka vuoro siirron lisäksi' },
+    { n: 'Muuri', once: 1, u: 'kyky c4 h4', d: 'enintään 6 ruudun kivirivi suoraan linjaan' }] }
+};
+const CLASS_KEYS = ['ritari', 'velho', 'varas', 'rakentaja'];
+
+/* ---------- tila ---------- */
+const S = {
+  channel: '', phase: 'connect', teams: [[], []], queue: [[], []], names: new Map(), warn: new Map(),
+  matchNo: 0, bets: new Map(), betEnd: 0, betNums: [1, 2], flip: 0,
+  pieces: [], cellP: [], T: null, order: [], ti: 0, turnNo: 0, moves: 0, turnEnd: 0, turnId: 0, paused: 0,
+  choiceQ: [], choice: null, line: null, ended: false, matchDrinks: [], drinkers: [], drinkStart: 0,
+  drinks: {}, betStats: new Map(), game: {}, juomat: new Map(), timers: [], effects: {}, cheers: new Map(), hist: [], fog: 0, wins: {}
+};
+const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
+const later = (f, ms) => S.timers.push(setTimeout(f, ms));
+const pname = u => S.names.get(u) || u;
+
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) { if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
+const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
+
+/* ---------- ääni ---------- */
+const VKEY = 'joma_aanenvoimakkuus';
+$('vol').value = localStorage.getItem(VKEY) ?? 70;
+$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
+let ac = null;
+function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0) {
+  try {
+    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
+    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
+    o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
+  } catch {}
+}
+const sfx = {
+  join: () => { beep(520, .1); beep(780, .14, 'sine', .18, .08); },
+  move: x => beep(x ? 440 : 330, .09, 'triangle', .22),
+  tick: () => beep(1200, .04, 'square', .05),
+  fx: () => { beep(660, .08, 'triangle', .14); beep(990, .1, 'triangle', .12, .06); },
+  boom: () => { beep(90, .45, 'sawtooth', .22); beep(60, .5, 'square', .12, .05); },
+  lvl: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .18, 'triangle', .18, i * .07)),
+  warn: () => { beep(220, .25, 'sawtooth', .12); beep(180, .3, 'sawtooth', .12, .2); },
+  win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, .25, 'triangle', .2, i * .12)),
+  drink: () => beep(880, .08, 'sine', .15)
+};
+
+/* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
+const KEY = 'juomapelit_v1';
+const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
+const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+const chKey = () => S.channel || 'testi';
+function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+
+/* !juoma-valinnat yhteiset kaikkien Joman pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena Twitchin käyttäjä-id */
+const UIDS = new Map(); // login → Twitchin pysyvä käyttäjä-id
+S.juomat = {
+  _c: null, _t: 0,
+  all() { if (performance.now() - this._t > 700) { this._c = chanDb(db()).picks || {}; this._t = performance.now(); } return this._c; },
+  find(u) { const c = this.all(), now = Date.now(), ok = p => p && p.d && now - (p.t || 0) < 16 * 3600e3;
+    const k = UIDS.get(u); if (k && ok(c[k])) return c[k]; if (ok(c[u])) return c[u];
+    return Object.values(c).find(p => ok(p) && String(p.u || p.n || '').toLowerCase() === u) || null; },
+  get(u) { return this.find(u)?.d || ''; },
+  set(u, v, name) { const d = db(), c = chanDb(d); c.picks ??= {}; const k = UIDS.get(u) || u;
+    for (const [id, p] of Object.entries(c.picks)) if (id !== k && String(p?.u || '').toLowerCase() === u) delete c.picks[id];
+    c.picks[k] = { n: name || u, u, d: v.charAt(0).toUpperCase() + v.slice(1), t: Date.now() }; dbSave(d); this._t = 0; },
+  delete(u) { const d = db(), c = chanDb(d); if (!c.picks) return; const k = UIDS.get(u) || u; delete c.picks[k];
+    for (const [id, p] of Object.entries(c.picks)) if (String(p?.u || p?.n || '').toLowerCase() === u) delete c.picks[id]; dbSave(d); this._t = 0; }
+};
+function record(rows) {
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
+  for (const r of rows) {
+    for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
+    if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
+  }
+  dbSave(d);
+}
+function recordKip(name, f) {
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
+  const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
+  for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
+  dbSave(d);
+  return best < Infinity && f < best;
+}
+function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; dbSave(d); S.wins[name] = (S.wins[name] || 0) + 1; }
+
+/* ---------- näkymät ---------- */
+const SECTIONS = ['connect', 'lobby', 'bet', 'play', 'result', 'end'];
+function show(id) { SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('endNight').classList.toggle('hidden', !['lobby', 'result'].includes(id) || !S.matchNo); }
+let autoT = 0, armed = '';
+function nextBtn(label, auto) { // JOUHEVA: auto = ms, jonka jälkeen etenee itsestään (välilyönti heti)
+  const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); armed = ''; bar.style.transition = 'none'; bar.style.width = '0';
+  if (!label) return b.classList.add('hidden');
+  b.classList.remove('hidden'); b.firstChild.textContent = label + ' ';
+  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(advance, auto); }
+}
+function arm(key, label, ms) { if (armed === key) return; nextBtn(label, ms); armed = key; }
+function toast(html, ms = 3200) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
+function feed(html) { $('feed').innerHTML = html; }
+function setRing(el, left, total) {
+  if (!el) return; const c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, left) / total);
+  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5);
+}
+const ringHtml = n => `<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>${n}</span></div>`;
+
+/* ---------- chat ---------- */
+$('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+$('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; connect(); };
+$('go').onclick = () => connect();
+$('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+{ const k = new URLSearchParams(location.search).get('kanava'); if (k) $('channel').value = k; }
+let ws = null, wsRetry = 0;
+function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
+function connect() {
+  const ch = JomaChat.parse($('channel').value);
+  if (!ch) { $('channel').focus(); return; }
+  $('channel').value = ch; S.channel = ch; clearTimeout(wsRetry); savePrefs(); window.JomaNav?.setChannel(ch);
+  $('back').href = 'ristinolla.html?kanava=' + encodeURIComponent(ch);
+  if (ws) { ws.onclose = null; ws.close(); ws = null; }
+  if (S.phase === 'connect') toLobby();
+  if (TEST) { status('Testi #' + ch, true); return; }
+  status('Yhdistetään kanavaan #' + ch + '…');
+  ws = JomaChat.open(ch, { chat: onChat, status, phase: () => S.phase });
+}
+const inMatch = u => S.teams[0].includes(u) || S.teams[1].includes(u);
+const teamOf = u => S.teams[0].includes(u) ? 0 : S.teams[1].includes(u) ? 1 : -1;
+const firstNum = t => { const m = t.match(/^!?(\d)(?!\d)/); return m ? +m[1] : null; };
+
+// JomaChat-loki: jokainen viesti kirjataan (Ctrl+Shift+L tai ?debug), ja tässä kerrotaan mihin se meni tai miksi sitä ei laskettu
+const JOK = r => window.JomaChat?.ok?.(r), JNO = r => window.JomaChat?.no?.(r);
+function onChat(user, name, text, uid) {
+  if (uid) UIDS.set(user, uid);
+  const raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim().replace(/[\u{E0000}-\u{E007F}\u200b-\u200d]/gu, '').trim(), t = raw.toLowerCase();
+  S.names.set(user, name);
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.{1,30}))?$/i);
+  if (dm) { const v = (dm[1] || '').trim(); if (!v) return JNO('!juoma ilman juoman nimeä'); if (/^(?:pois|reset|auto)$/i.test(v)) S.juomat.delete(user); else S.juomat.set(user, v, name); return JOK('!juoma ' + v); }
+  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user, name); }
+  const jm = t.match(/^!(?:pelaa|join)\s*([12])?\b/);
+  if (jm) { JOK('!pelaa'); return join(user, name, jm[1] ? +jm[1] - 1 : -1); }
+  if (/^!pois\b/.test(t)) { JOK('!pois'); return leave(user); }
+  const cm = t.match(/^!tsemppaa\s*([12])/);
+  if (cm) { JOK('!tsemppaa ' + cm[1]); return cheer(user, +cm[1] - 1); }
+  if (S.choice) { const n = firstNum(t); if (n != null && choiceVote(user, n)) return JOK('valintaääni ' + n); }
+  if (S.phase === 'bet') {
+    const n = firstNum(t); if (n == null) return JNO('veikkauksessa vain numero'); if (inMatch(user)) return JNO('pelaaja ei veikkaa omaa matsiaan');
+    const i = S.betNums.indexOf(n); if (i < 0) return JNO('numero ' + n + ' ei ole veikkausnumero (' + S.betNums.join('/') + ')');
+    S.bets.set(user, { name, pick: i }); drawBets(); return JOK('veikkaus ' + n);
+  }
+  if (S.phase === 'play' && !S.choice && !S.ended) {
+    if (user !== curPlayer()) return JNO(inMatch(user) ? 'ei ole sinun vuorosi' : 'ei pelaa tätä matsia');
+    JOK('pelikomento'); command(t);
+  }
+}
+
+/* ---------- aula ja jono ---------- */
+function toLobby() { S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn(S.matchNo ? 'Seuraava matsi' : 'Aloita matsi'); }
+function join(user, name, want) {
+  if (inMatch(user) || S.queue[0].includes(user) || S.queue[1].includes(user)) return;
+  S.names.set(user, name);
+  let t = want;
+  if (t < 0) t = (S.teams[0].length + S.queue[0].length) <= (S.teams[1].length + S.queue[1].length) ? 0 : 1;
+  if (S.phase === 'lobby' && S.teams[t].length < 2) S.teams[t].push(user); else S.queue[t].push(user);
+  sfx.join();
+  if (S.phase === 'lobby') drawLobby(true); else toast(`${esc(name)} jonossa: ${TEAM[t]}`);
+}
+function leave(user) {
+  if (S.phase !== 'lobby' && inMatch(user)) return;
+  for (const a of [...S.teams, ...S.queue]) { const i = a.indexOf(user); if (i >= 0) a.splice(i, 1); }
+  fillFromQueue(); if (S.phase === 'lobby') drawLobby();
+}
+function fillFromQueue() {
+  for (const t of [0, 1]) {
+    while (S.teams[t].length < 2 && S.queue[t].length) S.teams[t].push(S.queue[t].shift());
+    const o = t ^ 1; // tyhjä tiimi täytetään toisen tiimin jonosta
+    while (S.teams[t].length < 1 && S.queue[o].length) S.teams[t].push(S.queue[o].shift());
+  }
+}
+function drawLobby(anim) {
+  fillFromQueue();
+  for (const t of [0, 1]) {
+    $('slots' + t).innerHTML = [0, 1].map(i => { const u = S.teams[t][i]; return u ? `<div class="slot f" style="${anim ? '' : 'animation:none'}">${esc(pname(u))}</div>` : `<div class="slot">Vapaa paikka</div>`; }).join('');
+    $('q' + t).innerHTML = S.queue[t].length ? `Jonossa: <b>${S.queue[t].map(u => esc(pname(u))).join(', ')}</b>` : 'Jono tyhjä';
+  }
+  $('next').disabled = !(S.teams[0].length && S.teams[1].length);
+}
+
+/* ---------- veikkaus ---------- */
+function toBet() {
+  S.phase = 'bet'; S.matchNo++; S.bets = new Map(); show('bet'); nextBtn(null);
+  S.betNums = S.matchNo % 2 ? [1, 2] : [3, 4];
+  $('betRound').textContent = 'Matsi ' + S.matchNo;
+  $('betAsk').innerHTML = `Kumpi voittaa? Kirjoita chattiin <code>${S.betNums[0]}</code> tai <code>${S.betNums[1]}</code>`;
+  $('betN0').textContent = S.betNums[0]; $('betN1').textContent = S.betNums[1];
+  $('betA').innerHTML = '✕ Ristit<br><small style="font-size:.6em">' + S.teams[0].map(u => esc(pname(u))).join(' & ') + '</small>';
+  $('betB').innerHTML = '◯ Nollat<br><small style="font-size:.6em">' + S.teams[1].map(u => esc(pname(u))).join(' & ') + '</small>';
+  drawBets(); S.betEnd = performance.now() + betSec() * 1000; betTick(S.matchNo);
+}
+function drawBets() {
+  const v = [[], []]; S.bets.forEach(b => v[b.pick].push(b.name));
+  $('vA').innerHTML = v[0].map(n => `<span>${esc(n)}</span>`).join(''); $('vB').innerHTML = v[1].map(n => `<span>${esc(n)}</span>`).join('');
+}
+function betTick(m) {
+  if (S.phase !== 'bet' || m !== S.matchNo) return;
+  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), left, betSec());
+  if (left <= 0) return startMatch();
+  requestAnimationFrame(() => betTick(m));
+}
+
+/* ---------- laudan generointi (säännöt suunnitelmasta) ---------- */
+function genBoard() {
+  const P = [], cp = Array(N * N).fill(-1);
+  const mir = ([x, y]) => [N - 1 - x, N - 1 - y];
+  const edge = (x, y) => Math.min(x, y, N - 1 - x, N - 1 - y);
+  const free = cells => cells.every(([x, y]) => x >= 0 && y >= 0 && x < N && y < N && cp[y * N + x] < 0);
+  function place(cells, kind) {
+    const m = cells.map(mir), all = cells.concat(m);
+    if (new Set(all.map(c => c + '')).size < all.length || !free(all)) return false;
+    if (kind !== 'one') for (const [x, y] of all) for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < N && Y < N && cp[Y * N + X] >= 0 && P[cp[Y * N + X]].kind !== 'one') return false;
+    }
+    const ids = [];
+    for (const set of [cells, m]) { const id = P.length; P.push({ id, kind, cells: set.map(([x, y]) => y * N + x), owner: 0, q: [0, 0, 0, 0] }); set.forEach(([x, y]) => cp[y * N + x] = id); ids.push(id); }
+    P[ids[0]].mate = ids[1]; P[ids[1]].mate = ids[0];
+    return true;
+  }
+  const shapes = { sq: [[0, 0], [1, 0], [0, 1], [1, 1]], h: [[0, 0], [1, 0]], v: [[0, 0], [0, 1]], L: [[0, 0], [0, 1], [1, 1]], J: [[1, 0], [0, 1], [1, 1]] };
+  const centers = [], far = (x, y, d) => centers.every(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) >= d);
+  function tryZ(n, sh) { let k = 0, t = 0; while (k < n && t < 20000) { t++; const x = rnd(N), y = rnd(N); const cells = shapes[sh].map(([a, b]) => [x + a, y + b]); if (!cells.every(([a, b]) => edge(a, b) >= 2)) continue; if (!(far(x, y, 4) && far(N - 1 - x, N - 1 - y, 4))) continue; if (place(cells, 'big')) { k++; centers.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  tryZ(2, 'h'); tryZ(2, 'v'); tryZ(1, 'L'); tryZ(1, 'J');
+  { let k = 0, t = 0; const sp = []; while (k < 6 && t < 20000) { t++; const x = 6 + rnd(8), y = 6 + rnd(8); if (sp.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < 2)) continue; if (place([[x, y]], 'split')) { k++; sp.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  { let k = 0, t = 0; const rk = []; while (k < 6 && t < 20000) { t++; const x = rnd(N), y = rnd(N); if (x >= 6 && x <= 13 && y >= 6 && y <= 13) continue; if (rk.some(([a, b]) => Math.max(Math.abs(a - x), Math.abs(b - y)) < 3)) continue; if (place([[x, y]], 'rock')) { k++; rk.push([x, y], [N - 1 - x, N - 1 - y]); } } }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (cp[y * N + x] < 0) { const [mx, my] = mir([x, y]); if (cp[my * N + mx] >= 0) continue; place([[x, y]], 'one'); }
+  // vaikutukset
+  const pairs = []; P.forEach(p => { if (p.id < p.mate) pairs.push([p, P[p.mate]]); });
+  const ctr = p => { const xs = p.cells.map(k => k % N), ys = p.cells.map(k => Math.floor(k / N)); return [(Math.min(...xs) + Math.max(...xs)) / 2, (Math.min(...ys) + Math.max(...ys)) / 2]; };
+  const setE = (pr, e) => { const d = rnd(4); pr[0].e = e; pr[0].d = d; pr[1].e = e; pr[1].d = (d + 2) % 4; };
+  const placed = [];
+  const ok = (pr, c, big) => { const [x, y] = ctr(pr[0]); return placed.every(q => { const dd = Math.min(...q.pr.map(p => { const [a, b] = ctr(p); return Math.max(Math.abs(a - x), Math.abs(b - y)); })); return dd >= (q.big && big ? 5 : (q.big || big) ? 2 : (q.c === c ? 3 : 1)); }); };
+  const bigList = shuffle(['Rä', 'Rä', 'Rä', 'Kä', 'Kä', 'Li', 'Li', 'Ja']);
+  const medList = shuffle([].concat(Array(10).fill('Is'), Array(10).fill('Ha'), Array(8).fill('Ar'), Array(3).fill('Po'), Array(3).fill('Ba'), Array(3).fill('Ku')));
+  for (const pr of shuffle(pairs.filter(p => p[0].kind === 'big'))) { const c = bigList.length && Math.random() < .6 ? bigList.pop() : medList.pop(); setE(pr, c); placed.push({ pr, c, big: FX[c].s === 'b' }); }
+  const singles = shuffle(pairs.filter(p => p[0].kind === 'one'));
+  const ed = p => edge(p.cells[0] % N, Math.floor(p.cells[0] / N));
+  for (const c of bigList) { const pr = singles.find(p => !p[0].e && ed(p[0]) >= 3 && ok(p, c, true)); if (pr) { setE(pr, c); placed.push({ pr, c, big: true }); } }
+  for (const c of medList) { const pr = singles.find(p => !p[0].e && ed(p[0]) >= 1 && ok(p, c, false)); if (pr) { setE(pr, c); placed.push({ pr, c, big: false }); } }
+  for (const pr of singles) if (!pr[0].e) setE(pr, pickW(SMALL));
+  for (const pr of pairs) if (pr[0].kind === 'split') { const e = [0, 1, 2, 3].map(() => pickW(SMALL)); pr[0].e = e; pr[1].e = [e[3], e[2], e[1], e[0]]; const d = rnd(4); pr[0].d = d; pr[1].d = (d + 2) % 4; }
+  // portaalit: Po-ruudut parittain peilikuvansa kanssa
+  P.forEach(p => { if (p.e === 'Po') p.portal = p.mate; });
+  S.pieces = P; S.cellP = cp;
+}
+
+/* ---------- matsi ---------- */
+function newTeam(t) { return { t, xp: 0, lvl: 1, fam: { v: 0, t: 0, o: 0 }, famGot: { v: 0, t: 0, o: 0 }, cls: null, bag: [], cd: {}, used: {}, cheer: 0, skip: 0, short: 0, mirror: 0, archUsed: -1, lvlUpShown: 1 }; }
+function startMatch() {
+  S.phase = 'play'; show('play'); nextBtn(null);
+  genBoard(); S.T = [newTeam(0), newTeam(1)];
+  const a = S.teams[0], b = S.teams[1];
+  S.order = [a[0], b[0], a[1] || a[0], b[1] || b[0]];
+  S.ti = 0; S.turnNo = 0; S.moves = 0; S.line = null; S.ended = false; S.matchDrinks = []; S.choiceQ = []; S.choice = null;
+  S.effects = {}; S.cheers = new Map(); S.hist = []; S.fog = 0; S.reserved = new Map(); S.lastMove = null;
+  buildBoard(); drawAll(); feed('Kirjoita koordinaatti, esim. <b>j10</b>. Ruudun erikoisuus tapahtuu heti.');
+  beginTurn();
+}
+const curPlayer = () => S.order[S.ti % 4];
+const curTeam = () => (S.ti % 4) % 2; // 0,1,0,1
+const winLen = () => 5;
+
+function beginTurn() {
+  if (S.ended) return;
+  const T = S.T[curTeam()];
+  if (T.skip) { T.skip = 0; feed(`<b>${esc(pname(curPlayer()))}</b> on jäässä, vuoro menee ohi.`); return endTurn(true); }
+  let sec = turnSec();
+  if (S.effects.fast > S.turnNo) sec = Math.min(sec, Math.max(8, Math.round(turnSec() / 2)));
+  if (T.short) { sec = Math.min(sec, 8); T.short = 0; }
+  S.turnSec = sec; S.turnEnd = performance.now() + sec * 1000; S.turnId++;
+  T.archUsed = -1;
+  drawAll(); turnTick(S.turnId);
+}
+let lastSec = -1;
+function turnTick(id) {
+  if (S.phase !== 'play' || id !== S.turnId || S.ended) return;
+  if (S.choice) return requestAnimationFrame(() => turnTick(id));
+  const left = (S.turnEnd - performance.now()) / 1000;
+  setRing(document.querySelector('.plr.now .ring'), left, S.turnSec);
+  const s = Math.ceil(left); if (s !== lastSec && s <= 5 && s > 0) sfx.tick(); lastSec = s;
+  if (left <= 0) return timeout();
+  requestAnimationFrame(() => turnTick(id));
+}
+function timeout() {
+  const u = curPlayer(); const w = (S.warn.get(u) || 0) + 1; S.warn.set(u, w); sfx.warn();
+  feed(`<b>${esc(pname(u))}</b> ei ehtinyt siirtää. Varoitus ${w}/${MAX_WARN}.`);
+  if (w >= MAX_WARN) {
+    S.warn.set(u, 0); addDrink(u, 'kolmas varoitus');
+    const t = teamOf(u), q = S.queue[t].length ? S.queue[t] : S.queue[t ^ 1];
+    if (q.length) { const sub = q.shift(); S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee vaihtoon ${esc(pname(u))}n tilalle`); }
+  }
+  endTurn(true);
+}
+function endTurn(noMoveCount) {
+  if (S.ended) return;
+  S.turnNo++; S.ti++;
+  for (const T of S.T) for (const k in T.cd) if (T.cd[k] > 0) T.cd[k]--;
+  if (S.turnNo % EVENT_EVERY === 0) queueEvent();
+  runChoices(() => beginTurn());
+}

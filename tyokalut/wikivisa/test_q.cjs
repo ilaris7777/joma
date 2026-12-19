@@ -1,5 +1,4 @@
-globalThis.WIKI = JSON.parse(require('fs').readFileSync('/tmp/wv/wiki.json','utf8'));
-eval(require('fs').readFileSync('/tmp/wvs/wiki_q.js','utf8') + ';globalThis.WQ=WQ;');
+const lataa = require('../lataa.cjs'); lataa.sivu('wikivisa.html', /data\/wiki\/|wikivisa\/kysymykset/); globalThis.WQ = lataa.arvo('WQ');
 const out = [], fails = {};
 for (const d of [1,2,3]) { WQ.setDiff(d);
   for (const t of WQ.TOPICS) { WQ.reset(); for (let i = 0; i < 30; i++) { const q = WQ.make(t); if (!q) { fails[t+d]=(fails[t+d]||0)+1; continue; } out.push([d,t,q]); } }

@@ -1,5 +1,5 @@
 // Riippumaton tarkistus: ratkaistaan jokainen kierros uudelleen omalla ratkaisijalla.
-require('./lab_gen.js'); const L = globalThis.LabGen;
+require('../../js/labyrintti/generaattorit.js'); const L = globalThis.LabGen;
 const geos = ['square', 'hex', 'circle']; let bad = 0; const stat = {};
 function solve(R) {
   const G = R.G;

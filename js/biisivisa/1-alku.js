@@ -1,0 +1,194 @@
+/* Biisivisa: 1-alku.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
+const SONGS = globalThis.BIISIT;
+const STREAMERS = ['ilaris', 'omaquu', 'nirmo'];
+const ORDER = ['Pop', 'Rock', 'Hip hop', 'R&B', 'EDM', 'Metal', 'Heavy', '2000-luvun hitit', 'Hardstyle', 'Hardcore', 'Dubstep', "90's dance", 'Suomalainen iskelmä', 'Suomirock 80–90', 'Synthwave', "80's disco", 'Suomi'];
+const GENRES = [...new Set(SONGS.map(s => s.g).concat(SONGS.some(s => s.fi) ? ['Suomi'] : []))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
+const MIX = 'Sekoitus', CHATVOTE = 'Chat äänestää';
+// 19 genren teemat (Baari-70 / Teemat/genret.js): tausta, korostusväri, toinen valo, paneelin sävy, otsikkotyyli, polttopiste, otsikon koko
+const THEMES = {"Pop": {"f": "01-Pop", "a": "#ff96cf", "l": "#ffb59e", "k": "#220e20", "s": "pop", "x": 26, "y": 31, "z": 116}, "Rock": {"f": "02-Rock", "a": "#ffad56", "l": "#ff735a", "k": "#1c1211", "s": "rock", "x": 27, "y": 38, "z": 116}, "Hip hop": {"f": "03-Hip-hop", "a": "#ffba63", "l": "#79c4ff", "k": "#101928", "s": "block", "x": 24, "y": 47, "z": 94}, "R&B": {"f": "04-RnB", "a": "#ffae8b", "l": "#e991de", "k": "#210e1b", "s": "soul", "x": 27, "y": 25, "z": 120}, "EDM": {"f": "05-EDM", "a": "#42f3ff", "l": "#aa83ff", "k": "#081227", "s": "pulse", "x": 27, "y": 45, "z": 128}, "Metal": {"f": "06-Metal", "a": "#c7e9ff", "l": "#7cabc7", "k": "#0c171e", "s": "steel", "x": 29, "y": 35, "z": 115}, "Heavy": {"f": "07-Heavy", "a": "#ffb452", "l": "#ff6045", "k": "#1f100e", "s": "heavy", "x": 28, "y": 34, "z": 110}, "2000-luvun hitit": {"f": "08-2000-luvun-hitit", "a": "#b5d5ff", "l": "#f6a4ed", "k": "#181329", "s": "bubble", "x": 25, "y": 47, "z": 62}, "Hardstyle": {"f": "09-Hardstyle", "a": "#ffb13e", "l": "#ff8041", "k": "#20120b", "s": "block", "x": 26, "y": 40, "z": 89}, "Hardcore": {"f": "10-Hardcore", "a": "#ff6967", "l": "#ffad92", "k": "#200c11", "s": "steel", "x": 30, "y": 58, "z": 87}, "Dubstep": {"f": "11-Dubstep", "a": "#beff48", "l": "#c48bff", "k": "#121022", "s": "pulse", "x": 25, "y": 50, "z": 91}, "90's dance": {"f": "12-90s-dance", "a": "#67ffdc", "l": "#ff83e0", "k": "#1a1031", "s": "retro", "x": 26, "y": 32, "z": 76}, "Suomalainen iskelmä": {"f": "13-Suomalainen-iskelmä", "a": "#ffda8b", "l": "#ffa573", "k": "#1c190f", "s": "folk", "x": 26, "y": 50, "z": 62}, "Suomirock 80–90": {"f": "14-Suomirock-80-90", "a": "#ffbf90", "l": "#a1c8cc", "k": "#1d1816", "s": "rock", "x": 27, "y": 45, "z": 62}, "Synthwave": {"f": "15-Synthwave", "a": "#ff72be", "l": "#6beaff", "k": "#1b0c2b", "s": "retro", "x": 28, "y": 51, "z": 79}, "80's disco": {"f": "16-80s-disco", "a": "#ffcf7e", "l": "#ff81bd", "k": "#210f1b", "s": "disco", "x": 24, "y": 40, "z": 85}, "Suomi": {"f": "17-Suomi", "a": "#8cd6ff", "l": "#e0efff", "k": "#071831", "s": "nordic", "x": 24, "y": 47, "z": 107}, "Sekoitus": {"f": "18-Sekoitus", "a": "#50eedc", "l": "#ffae56", "k": "#071d21", "s": "pop", "x": 27, "y": 50, "z": 88}, "Chat äänestää": {"f": "19-Chat-äänestää", "a": "#c0a3ff", "l": "#57f4f4", "k": "#1a102a", "s": "bubble", "x": 24, "y": 40, "z": 62}};
+const th = g => THEMES[g] || THEMES['EDM'];
+const img = (g, small) => `kuvat/genret/${small ? 'pienet/' : ''}${th(g).f}.webp`;
+const preImg = {};
+const fetched = new Set();
+const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
+let curTheme = '';
+function setScene(g) { const src = img(g); applyTheme(g); preload(src).then(() => document.documentElement.style.setProperty('--scene', `url("${src}")`)); }
+const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
+let VOTE_S = 30; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
+const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; // tietäjät-lista on pelikohtainen
+// baarin asetukset (tallentuvat selaimeen)
+const PREF_KEY = 'biisivisa_asetukset';
+const PREFS = Object.assign({ bar: true, own: true, tAuto: true, tSecs: 8, tMax: 6, rot: true, soft: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
+const drinkChoices = JuomaChat.create(); // !juoma / !drink -valinnat, avaimena Twitchin pysyvä käyttäjä-id
+const SOFT_IDS = [67, 68, 69, 70, 71, 72, 74, 73, 11]; // alkoholittomat kuvat
+const MIN_KIP = 1.5; // nopeampi kippis ei kelpaa ennätykseksi
+const LOOP_IDLE = 40, LOOP_EACH = 14; // taustakierto pelin jälkeen
+const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaSami','DJ_Rauha','hevi_heikki','Liisa87','Ronja','kossu_kalle','Jaana','pirkko_pop','Masa','Ville_V','tanssiTiina','Esa','Mökki_Make','neon_nina','Kari'];
+const disp = s => s.a.split(' ft. ')[0] + ' – ' + s.t;
+
+const S = { channel: '', genre: GENRES[0], total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
+  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
+S.picks = new Map(); S.said = new Set(); S.qUsed = new Set(); S.answers = [];
+
+/* ---------- tilastot ---------- */
+const KEY = 'juomapelit_v1';
+
+/* ---------- setup UI ---------- */
+if (location.protocol === 'file:') $('fileWarn').classList.remove('hidden');
+$('streamers').innerHTML = STREAMERS.map(s => `<button class="stream" data-s="${esc(s)}">${esc(s)}</button>`).join('');
+$('streamers').onclick = e => { const b = e.target.closest('button'); if (!b) return; $('channel').value = b.dataset.s; $('testMode').checked = false; connect(); };
+const ALLG = () => [...GENRES, MIX, CHATVOTE];
+let posterTop = 'A';
+function posterTo(src) { preload(src).then(() => { const P = $('setup'), a = P.querySelector('.bgA'), b = P.querySelector('.bgB'); const [on, off] = posterTop === 'A' ? [b, a] : [a, b]; on.style.backgroundImage = `url("${src}")`; on.style.opacity = 1; off.style.opacity = 0; posterTop = posterTop === 'A' ? 'B' : 'A'; }); }
+function drawGenres() {
+  const all = ALLG(), i = all.indexOf(S.genre);
+  $('genres').innerHTML = all.map(g => `<button data-g="${esc(g)}" aria-pressed="${g === S.genre}" class="gcard ${g === S.genre ? 'sel' : ''} ${g === CHATVOTE ? 'wide' : ''}" style="background-image:url('${img(g, 1)}');background-position:0% ${th(g).y}%"><span>${esc(g)}</span><i>${ic('check')}</i></button>`).join('');
+  $('gidx').textContent = `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}`;
+  $('gtitle').textContent = S.genre; document.title = 'Biisivisa – ' + S.genre;
+  posterTo(img(S.genre)); setScene(S.genre);
+}
+S.genre = ALLG().includes('EDM') ? 'EDM' : GENRES[0];
+drawGenres();
+ALLG().forEach(g => prefetch(img(g, 1)));
+setTimeout(() => ALLG().forEach((g, k) => setTimeout(() => preload(img(g)), k * 160)), 900); // taustat valmiiksi, ei välähdyksiä
+$('genres').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.genre = b.dataset.g; drawGenres(); };
+$('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1);
+$('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
+function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${$('voteS').value} s vastausaika · viive ${$('delay').value} s${PREFS.bar ? '' : ' · ei baaria'}`; }
+['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
+const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
+for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
+  el.addEventListener('change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : +el.value; savePrefs(); setSum(); syncPrefs(); }); }
+function syncPrefs() { $('pTSecs').disabled = !PREFS.tAuto || !PREFS.bar; $('pTMax').disabled = !PREFS.bar; }
+syncPrefs(); setSum();
+$('setBtn').onclick = () => { $('pHost').value = S.picks?.get('__host')?.d || ''; try { $('settings').showModal(); } catch { $('settings').setAttribute('open', ''); } };
+$('pHost').addEventListener('change', () => setHostDrink($('pHost').value));
+$('setDone').onclick = $('setX').onclick = () => $('settings').close();
+$('resetPicks').onclick = () => { drinkChoices.clear(); S.picks = new Map(); const d = db(); const c = chanDb(d); c.picks = {}; dbSave(d); $('resetPicks').textContent = 'Juomavalinnat nollattu ✓'; setTimeout(() => { $('resetPicks').textContent = 'Nollaa juomavalinnat'; }, 2500); };
+$('barPrevBtn').onclick = () => { $('settings').close(); barPreview(); };
+$('host').prepend($('test'));
+$('testMin').onclick = () => { $('test').classList.toggle('min'); $('testMin').textContent = $('test').classList.contains('min') ? 'avaa' : 'pienennä'; };
+$('connectBtn').onclick = () => { $('testMode').checked = false; connect(); };
+$('channel').onkeydown = e => { if (e.key === 'Enter') connect(); };
+if (/[?&]testi\b/.test(location.search)) { $('testOr').classList.remove('hidden'); $('testBtn').classList.remove('hidden'); }
+$('testBtn').onclick = () => { $('testMode').checked = true; if (ws) { ws.onclose = null; ws.close(); ws = null; } S.channel = ''; S.joined = null; status('Testitila'); toSetup(); };
+$('changeChat').onclick = () => { $('setup').classList.add('hidden'); $('connect').classList.remove('hidden'); $('testMode').checked = false; $('test').classList.add('hidden'); };
+$('resetBtn').onclick = () => { const b = $('resetBtn'); if (b.dataset.sure) { const d = db(); delete d[chKey()]; dbSave(d); b.textContent = 'Tilastot nollattu'; delete b.dataset.sure; } else { b.dataset.sure = 1; b.textContent = 'Paina uudelleen: nollaa kanavan ' + chKey() + ' tilastot'; } };
+$('startBtn').onclick = start;
+
+/* ---------- Chat (Twitch / Kick, js/yhteiset/chat.js) ---------- */
+let ws, wsRetry;
+function onChat(user, name, text, uid) {
+  const hostU = S.channel && user === S.channel, raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim();
+  const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i); // !juoma ei koskaan ole ääni
+  if (dm) { S.tipSeen?.add(uid || user); JOK('!juoma'); return drinkCmd(hostU ? '__host' : (uid || user), hostU ? hostName() : name, dm[1] || ''); }
+  if (!hostU && !user.startsWith('__')) noteNew(uid || user, name);
+  const am = raw.match(/^!(?:vastaa|answer|v)\s+(.+)/i);
+  if (am) { JOK('!vastaa (Nirmon kysymys)'); return askAnswer(user, name, am[1]); }
+  const nmm = raw.match(/^!nimi\s+(pois|päälle|paalle|on|off)\s*$/i); // Nirmon nimikuittausten esto omalle nimelle
+  if (nmm) { JOK('!nimi'); return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1])); }
+  if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) {
+    if (S.phase === 'reveal') return JNO('vastausaika on jo päättynyt (paljastus)');
+    JOK('juomapöydän viesti (!juotu / kommentti)'); drinkChat(user, name, raw); return;
+  }
+  if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
+  const t = raw.toLowerCase();
+  if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('genreäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt genreä'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('genreääni ' + m[1]); }
+  if (S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'fade', 'countdown'].includes(S.phase) ? ': vaihtoehdot eivät ole vielä näkyvissä' : ''));
+  const m = t.match(/^!?([abcd1234])(?![\w])/); if (!m) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
+  const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i >= (S.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole');
+  S.votes.set(user, { name, i, t: (performance.now() - S.voteStart) / 1000, id: uid || user });
+  drawVoters(); JOK('vastaus ' + 'ABCD'[i]);
+}
+$('testIn').onkeydown = e => { if (e.key !== 'Enter') return; const v = $('testIn').value.trim(); const sp = v.indexOf(' '); if (sp > 0) onChat('t_' + v.slice(0, sp).toLowerCase(), v.slice(0, sp), v.slice(sp + 1)); $('testIn').value = ''; };
+function bots(kind) {
+  if (!isTest()) return;
+  if (kind === 'pick') { const ds = ['lonkero', 'kossu', 'kossuvissy', 'rommi kolalla', 'viski fantalla', 'gin sprite', 'tequila sunrise', 'west coast ipa', 'neipa', 'päärynäsidukka', 'punaviini', 'glögi', 'kilju', 'kahvi', 'pepsi max', 'vesi', 'Karhu', 'jallu', 'Guinness', 'b52', 'mojito', 'lakkalikööri', 'valkovenäläinen']; shuffle(BOTS).slice(0, window.__picks ?? 7).forEach((b, i) => setTimeout(() => onChat('b_' + b, b, (i % 4 ? '!juoma ' : '!drink ') + ds[Math.floor(Math.random() * ds.length)]), 2500 + i * 2200)); return; }
+  if (kind === 'drink') { const lines = ['!juotu', '!juotu', 'kippis!', 'skål', '!juotu 🍺', 'ei oo reilua', 'mikä biisi se oli?', 'hyvä biisi', 'KIPPIS', 'tyhjä on']; S.drinkers.wrong.forEach(w => { if (Math.random() < (window.__drinkP ?? .8)) later(() => onChat(w.u, w.name, lines[Math.floor(Math.random() * lines.length)]), 1500 + Math.random() * 15000); }); later(() => onChat('b_katsoja', 'Katsoja_Kalle', 'hahah'), 4000); return; }
+  const NB = window.__botNames || BOTS, n = Math.min(+$('bots').value || 0, NB.length);
+  shuffle(NB).slice(0, n).forEach(b => later(() => {
+    if (kind === 'gvote') onChat('b_' + b, b, '!' + (1 + Math.floor(Math.random() * 3)));
+    else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle(S.opts.map((_, x) => x).filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); }
+  }, 800 + Math.random() * (kind === 'gvote' ? 9000 : 16000)));
+}
+
+/* ---------- YouTube ---------- */
+let player, ytApi = new Promise(r => { window.onYouTubeIframeAPIReady = r; });
+const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.append(tag);
+async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaskenta loppuu
+  await ytApi;
+  if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
+  player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
+    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
+      onStateChange: e => { if (e.data === 0 && S.phase === 'listen') stop(true); },
+      onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
+}
+const BAD_KEY = 'biisivisa_rikki', BAD = new Set((() => { try { return JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); } catch { return []; } })());
+function markBad(id) { BAD.add(id); try { localStorage.setItem(BAD_KEY, JSON.stringify([...BAD].slice(-400))); } catch {}
+}
+let fadeIv;
+function fade(from, to, secs, done) {
+  clearInterval(fadeIv); const steps = Math.max(1, Math.round(secs * 20)); let k = 0;
+  fadeIv = setInterval(() => { k++; player?.setVolume?.(Math.round(from + (to - from) * k / steps)); if (k >= steps) { clearInterval(fadeIv); done && done(); } }, 50);
+}
+setInterval(() => {
+  if (S.phase !== 'listen' || !player?.getCurrentTime) return;
+  const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
+  if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
+  S.lastCt = ct;
+  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < 120 || dur > 360) { toast('Kappaleen pituus ei ole 2–6 min, vaihdetaan'); return loadSong(); } }
+  const rg = Math.min(1, S.listened / MIN_LISTEN); $('ring').style.setProperty('--ring', rg.toFixed(3)); $('ring').classList.toggle('ready', rg >= 1);
+  $('heard').innerHTML = fmt(S.listened) + '<br>' + (rg >= 1 ? 'STOP valmis' : 'kuunneltu');
+  $('pos').textContent = dur ? fmt(ct) + ' / ' + fmt(dur) : '';
+  $('wave').style.setProperty('--prog', dur ? (100 * ct / dur).toFixed(2) + '%' : '0%');
+  $('vinyl').classList.toggle('spin', st === 1);
+  $('skipBtn').disabled = !dur || dur - ct <= MIN_LISTEN;
+  const canStop = S.listened >= MIN_LISTEN;
+  $('stopBtn').classList.toggle('hidden', !canStop);
+  $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
+  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP itsestään ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
+  if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
+}, 250);
+function skip() {
+  if (S.phase !== 'listen' || $('skipBtn').disabled) return;
+  const ct = player.getCurrentTime(), dur = player.getDuration();
+  const nt = Math.min(ct + 15, dur - MIN_LISTEN);
+  if (nt > ct) { player.seekTo(nt, true); S.lastCt = nt; }
+}
+$('skipBtn').onclick = skip;
+
+/* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
+// wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
+const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
+setInterval(() => { if (!A.fn || A.paused) return; A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
+function drawAuto() {
+  const on = !!A.fn;
+  $('autoBox').classList.toggle('hidden', !on);
+  $('nextBtn').classList.toggle('hidden', !on);
+  if (!on) { $('pauseBtn').classList.add('invis'); return; }
+  const auto = !A.hold;
+  $('nextLbl').textContent = A.label;
+  $('autoLbl').textContent = !auto ? 'Odottaa juontajaa' : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
+  $('autoTrack').classList.toggle('hidden', !auto);
+  $('pauseBtn').classList.toggle('invis', !auto);
+  $('autoBar').style.width = (100 * (1 - A.left / A.total)) + '%';
+  $('pauseBtn').textContent = A.paused ? 'Jatka ajastinta' : 'Tauko ⏸';
+}
+$('pauseBtn').onclick = togglePause;
+$('nextBtn').onclick = go;
+// vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
+(() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
+  ld('voteS', 'joma_aika_biisivisa'); ld('delay', 'joma_viive');
+  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_biisivisa', $('voteS').value); } catch {} });
+  $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
+  if (typeof setSum === 'function') setSum(); })();
+$('voteS').addEventListener('change', () => { VOTE_S = +$('voteS').value || 30; }); VOTE_S = +$('voteS').value || 30;
+function start() {
+  if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
+  S.total = +$('count').value; S.game = {}; S.kip = new Map(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
+  scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
+  ['01-Savubaari', '02-Tammipöytä', '13-Savu', '14-Shottirivi'].forEach(f => prefetch('baari/' + f + '.webp'));
+  setTimeout(() => BiisiSeats.drinks.forEach((d, k) => setTimeout(() => prefetch('baari/' + d[0] + '.webp'), k * 80)), 4000);
+  if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
+}
