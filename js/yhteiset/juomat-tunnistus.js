@@ -105,7 +105,6 @@
       }
       for(const [id,re] of families)if(re.test(key))return pack(id,'family');
       for(const symbol of emoji(name))if(index.has(symbol))return pack(index.get(symbol),'word');
-      try{scope.JomaJuomaKeruu&&scope.JomaJuomaKeruu.kirjaa(name);}catch(e){} // tuntematon juoma talteen (juomakeruu.js)
       return pack(67,'fallback');
     }
     const catalog=Array.from(asset.values()).sort((a,b)=>a.id-b.id);

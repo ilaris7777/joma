@@ -232,10 +232,3 @@ Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedost
 ## Megaruksi
 
 `megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
-
-## Pyydetyt juomat, joita peli ei tunne
-
-Kun chatissa pyydetään `!juoma`-komennolla juomaa, jota peli ei tunnista (saa vesilasin), peli lähettää **pelkän juoman nimen** nimettömänä jonoon (ntfy.sh). Nimimerkkejä, kanavaa, käyttäjä-id:tä tai kellonaikaa ei lähetetä, ja tekstit, joissa on @-mainintoja, osoitteita tai pitkiä numerosarjoja, jätetään kokonaan pois. Selaimessa ei ole avaimia.
-
-GitHub Action *Kerää juomapyynnöt* kokoaa jonon tunnin välein haaraan `juomapyynnot`:
-[juomapyynnot.md](https://github.com/ilaris7777/joma/blob/juomapyynnot/juomapyynnot.md) (luettava lista, eniten pyydetyt ensin) ja `juomapyynnot.json`. Kun juoma lisätään peliin, se siirtyy listassa automaattisesti kohtaan "Jo tunnistetut".
