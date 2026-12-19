@@ -62,7 +62,12 @@ def ikea():
             if nv and nv > 1: specs.append(['Vaihtoehtoja', f'{nv} eri versiota'])
             if p.get('ratingCount'): specs.append(['Arviot', f"{str(p.get('ratingValue')).replace('.',',')} / 5 ({p['ratingCount']} arviota)"])
             if p.get('tagText'): specs.append(['Merkintä', clean(p['tagText'])])
-            out.append({'n': clean(p.get('name')) + ' ' + clean(p.get('typeName')), 'p': pr, 'i': p['mainImageUrl'].replace('_s5.jpg', '_s4.jpg'), 's': specs, 'q': q, 'u': p.get('pipUrl')})
+            pu = clean((p.get('salesPrice') or {}).get('priceUnit') or '')  # esim. "6 kpl": hinta koskee koko pakkausta
+            nm = clean(p.get('name')) + ' ' + clean(p.get('typeName'))
+            m = re.match(r'^(\d+)\s*kpl$', pu)
+            if m and int(m.group(1)) > 1:
+                nm += ', ' + pu; specs.insert(1, ['Pakkaus', pu + ' samassa pakkauksessa'])
+            out.append({'n': nm, 'p': pr, 'i': p['mainImageUrl'].replace('_s5.jpg', '_s4.jpg'), 's': specs, 'q': q, 'u': p.get('pipUrl')})
         print(q, len(out), file=sys.stderr)
     save('ikea', out)
 
