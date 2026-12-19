@@ -409,3 +409,19 @@ function sfx(kind) {
     else { o.type = 'triangle'; o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + .12); g.gain.setValueAtTime(.2, t); g.gain.linearRampToValueAtTime(0, t + .5); o.start(t); o.stop(t + .5); }
   } catch {}
 }
+
+/* ---------- juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä ---------- */
+if (window.JomaHiiri) {
+  JomaHiiri.on('#ov .gopts .opt', el => String(JomaHiiri.idx(el) + 1)); // aihe-/genreäänestys ja kilpajuoksu: 1–3
+  const ORD = { q: null, seq: [] }; // järjestyskysymys (Wiki-visa): klikkaa neljä kohtaa järjestyksessä, uusi klikkaus poistaa
+  JomaHiiri.on('#opts .opt', el => {
+    if (el.classList.contains('locked')) return null;
+    const i = JomaHiiri.idx(el); if (i < 0 || i > 3) return null;
+    if (S.q?.kind !== 'order') return 'abcd'[i];
+    if (ORD.q !== S.q) { ORD.q = S.q; ORD.seq = []; }
+    if (S.host != null && S.host !== false) return true;
+    const k = ORD.seq.indexOf(i); if (k >= 0) ORD.seq.splice(k, 1); else ORD.seq.push(i);
+    if (ORD.seq.length < (S.q.items?.length || 4)) { $('lock').textContent = `Juontajan järjestys: ${ORD.seq.length}/${S.q.items?.length || 4} klikattu`; return true; }
+    const t = ORD.seq.map(x => 'abcd'[x]).join(''); ORD.seq = []; return t;
+  });
+}

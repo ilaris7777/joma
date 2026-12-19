@@ -125,3 +125,33 @@ if (window.JomaNav) {
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit
+
+/* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä.
+   Ruutu = siirto (jaetussa ruudussa klikattu neljännes a–d). Esine tai kyky: klikkaa sitä repusta/kyvyistä ja sitten
+   kohderuudut; komento lähtee, kun ruutuja on tarpeeksi. Sama esine/kyky uudelleen tai Esc peruu. */
+if (window.JomaHiiri) {
+  const ARM = { w: '', need: 0, cells: [], el: null };
+  const disarm = () => { ARM.el?.classList.remove('jhArm'); ARM.w = ''; ARM.cells = []; ARM.el = null; };
+  const st = document.createElement('style'); st.textContent = '.jhArm{outline:3px solid var(--gold,#ffc94a);outline-offset:2px;border-radius:8px}'; document.head.append(st);
+  addEventListener('keydown', e => { if (e.key === 'Escape' && ARM.w) disarm(); });
+  JomaHiiri.on('#lobby .card.team', el => '!pelaa ' + (el.classList.contains('t1') ? 2 : 1));
+  JomaHiiri.on('#choice .opt', el => { const c = S.choice, i = JomaHiiri.idx(el); return c && c.nums[i] != null ? String(c.nums[i]) : null; });
+  JomaHiiri.on('#bet .card.side', el => S.phase === 'bet' ? String(S.betNums[el.classList.contains('t1') ? 1 : 0]) : null);
+  JomaHiiri.on('.bag span:not(.empty), .abil > div.rdy', el => {
+    const u = el.querySelector('code')?.textContent.trim(); if (!u || S.phase !== 'play') return null;
+    const [w, ...rest] = u.split(/\s+/);
+    if (ARM.w === w) { disarm(); toast('Peruttu'); return true; }
+    disarm(); const need = rest.filter(x => /^[a-t]\d{1,2}$/.test(x)).length;
+    if (!need) return w;
+    Object.assign(ARM, { w, need, cells: [], el }); el.classList.add('jhArm');
+    toast(`Klikkaa ${need === 1 ? 'kohderuutu' : need + ' kohderuutua'}: <b>${esc(u)}</b> (Esc peruu)`); return true;
+  });
+  JomaHiiri.on('#board .c', (el, e) => {
+    if (S.phase !== 'play') return null;
+    const k = +el.id.slice(1); if (!(k >= 0)) return null;
+    let cell = COLS[k % N] + (Math.floor(k / N) + 1);
+    if (ARM.w) { ARM.cells.push(cell); if (ARM.cells.length < ARM.need) return true; const t = ARM.w + ' ' + ARM.cells.join(' '); disarm(); return t; }
+    const q = e.target.closest('.q'); if (q && el.classList.contains('split')) cell += 'abcd'[JomaHiiri.idx(q)];
+    return cell;
+  });
+}

@@ -276,7 +276,7 @@
     function msg(p, ch, user, name, text, uid, meta, g) {
       const host = String(user) === String(ch), t = clean(text, meta);
       let ph = ''; try { ph = String(g.phase?.() ?? '') } catch {}
-      const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : p === 'youtube' ? 'Y' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
+      const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : p === 'youtube' ? 'Y' : p === 'hiiri' ? 'H' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
       if (t !== String(text)) e.raw = String(text).slice(0, 200);
       try {
         if (window.JomaDuel?.chat(ch, user, name, t, uid)) { if (!e.r.length) e.r.push('✓ !valitus-kaksintaistelu käsitteli viestin'); }
@@ -328,9 +328,10 @@
   })();
 
 
-  let lastCh = '', redraw = null;
+  let lastCh = '', redraw = null, live = null; // live = { ch, g, nm }: avoin pelin chat (juontajan hiirivastauksia varten)
   function open(ch, g) {
     ch = String(ch || '').toLowerCase(); lastCh = ch; redraw?.();
+    const me = live = { ch, g, nm: '' };
     const acc = accounts(ch), want = active(ch), st = {}, stops = [];
     const tag = p => acc[p] === ch ? '' : ' (' + acc[p] + ')';
     if (!want.length) { g.status?.('Kaikki chat-tilit ovat tyhjiä: kirjoita vähintään yksi tili (Twitch, Kick tai YouTube)'); return { platform: '', onclose: null, close() {} }; }
@@ -341,7 +342,7 @@
       g.status?.(want.map(p => LABEL[p] + tag(p) + ': ' + (st[p] === true ? 'yhdistetty' : st[p] || 'yhdistetään…')).join(' · ') + ' (#' + ch + ')', want.some(p => st[p] === true));
     };
     const hooks = p => ({
-      chat: (user, name, text, uid, meta) => Log.msg(p, ch, user, name, text, uid, meta || {}, g),
+      chat: (user, name, text, uid, meta) => { if (user === ch && name) me.nm = name; Log.msg(p, ch, user, name, text, uid, meta || {}, g); },
       ok: () => { st[p] = true; show(); Log.sys(LABEL[p] + ': yhdistetty ' + acc[p] + ' (#' + ch + ')'); if (first) { first = false; g.joined?.(); } },
       lost: why => { st[p] = why; show(); Log.sys(LABEL[p] + ': ' + why); },
       log: t => Log.sys(t)
@@ -349,7 +350,15 @@
     g.status?.('Yhdistetään ' + where() + ' #' + ch + '…');
     const fn = { twitch, kick, youtube };
     for (const p of want) stops.push(fn[p](p === 'youtube' ? acc[p] : slug(acc[p]), ch, hooks(p)));
-    return { platform: want.join('+'), onclose: null, close() { stops.forEach(f => f()); } };
+    return { platform: want.join('+'), onclose: null, close() { if (live === me) live = null; stops.forEach(f => f()); } };
+  }
+  /* Juontajan hiirivastaus (Ilari 2026-12-19): klikkaus pelissä = sama kuin juontaja kirjoittaisi tekstin chattiin.
+     Juontaja on aina se kanava, jonka chattia luetaan; nimenä juontajan oma chatnimi (oletus Twitch-tili). */
+  function host(text) {
+    if (!live) return false;
+    const nm = live.nm || accounts(live.ch).twitch || live.ch;
+    Log.msg('hiiri', live.ch, live.ch, nm, String(text), '', { mouse: 1 }, live.g);
+    return true;
   }
 
   /* Chat-tilit kanavakentän alle kaikissa peleissä: Twitch, Kick, YouTube (tyhjä = ei seurata) */
@@ -396,7 +405,7 @@
     const row = inp.closest('.row') || inp;
     row.parentNode.insertBefore(box, row.nextSibling);
   }
-  window.JomaChat = { open, parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),
+  window.JomaChat = { open, host, hostName: () => live ? live.nm || accounts(live.ch).twitch || live.ch : '', channel: () => live?.ch || '', parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),
     clean: Log.clean, mark: Log.mark, ok: r => Log.mark('✓ ' + r), no: r => Log.mark('✗ ' + r), log: () => Log.all(), debug: on => Log.panel(on) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPanel); else mountPanel();
 })();

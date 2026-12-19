@@ -124,3 +124,15 @@ if (window.JomaNav) {
 }
 if (TEST && QS.get('kanava')) { $('channel').value = QS.get('kanava'); }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit
+
+/* juontajan hiirivastaus (Ilari 2026-12-19): klikkaa reitin kirjainta (kartalla tai vastausohjeessa) = sama kirjain chattiin */
+if (window.JomaHiiri) {
+  JomaHiiri.on('#keys > div', el => 'abcd'[JomaHiiri.idx(el)] || null);
+  JomaHiiri.on('#cv', (el, e) => {
+    if (!V.R || !V.badge) return null;
+    const r = el.getBoundingClientRect(), x = (e.clientX - r.left) * el.width / r.width, y = (e.clientY - r.top) * el.height / r.height;
+    if (V.R.mode !== 'maze' && V.R.mode !== 'wires' && V.mr) { const i = V.mr.opt.findIndex(o => x >= o.x && x <= o.x + o.s && y >= o.y && y <= o.y + o.s); if (i >= 0) return 'abcd'[i]; }
+    let best = -1, bd = Infinity; V.badge.forEach((b, i) => { const d = Math.hypot(b.x - x, b.y - y); if (d < bd) { bd = d; best = i; } });
+    return best >= 0 && bd <= V.br * 1.8 ? 'abcd'[best] : null;
+  });
+}
