@@ -42,7 +42,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #cform h1{font-size:clamp(40px,5.5vw,68px);font-style:italic}
 #cform h2{font-size:clamp(22px,2.4vw,30px);font-weight:800}
 #streamers{display:flex;gap:12px;flex-wrap:wrap}
-#streamers .stream{flex:1;font-size:22px;font-weight:800;padding:18px 24px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.45)}
+#streamers .stream{flex:1 1 auto;min-width:0;font-size:22px;font-weight:800;padding:18px 20px;background:rgba(var(--acc),.08);border:1px solid rgba(var(--acc),.45)}
 #streamers .stream:hover{background:var(--grad);color:#04121a}
 #status{font-weight:600;color:var(--mute)}
 #status.on{color:var(--ok)}

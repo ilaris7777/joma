@@ -6,7 +6,13 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 `index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla tai Labyrintti (näppäimet 1–4). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
-**Twitch ja Kick:** jokaisen pelin alkuruudussa valitaan chat: Twitch, Kick tai Molemmat (sama kanavanimi molemmissa, pikanapit ilaris, omaquu ja nirmo toimivat kaikilla). Valinta muistetaan (`joma_alusta`). Myös kick.com-osoitteen voi liittää kenttään. Kickissä kanavan omistaja tunnistetaan juontajaksi kuten Twitchissä. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`).
+**Twitch, Kick ja YouTube:** jokaisen pelin alkuruudussa kirjoitetaan kanavan nimi (pikanapit ilaris, omaquu, nirmo, OfficialPappaPelaa). Sen alla on **Chat-tilit**-laatikko, jossa on kolme ruutua: Twitch, Kick ja YouTube. Peli seuraa kaikkia täytettyjä ruutuja yhtä aikaa; tyhjä ruutu = sieltä ei seurata. Oletuksena Twitch ja Kick = kanavan nimi ja YouTube tyhjä (OfficialPappaPelaalla valmiina `@OfficialPappaPelaa`). Muutokset muistetaan kanavakohtaisesti (`joma_tilit`), "Oletukset" palauttaa ne. Kanavan omistaja tunnistetaan juontajaksi kaikilla kolmella. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`, pikanappien lista `STREAMERS`).
+
+**YouTube-chat** luetaan YouTuben virallisella rajapinnalla (YouTube Data API v3, `liveChat/messages/stream`). YouTube-ruutuun käy `@kanava`, kanavan UC-tunnus tai livelähetyksen osoite. Peli etsii kanavan käynnissä olevan lähetyksen itse (ja odottaa, jos lähetys ei ole vielä alkanut). Tarvitaan kerran ilmainen API-avain:
+1. Avaa https://console.cloud.google.com/, luo projekti ja ota käyttöön **YouTube Data API v3** (APIs & Services → Library).
+2. APIs & Services → Credentials → Create credentials → **API key**. Rajaa avain mieluiten: Application restrictions → Websites → `https://ilaris7777.github.io/*` ja `http://localhost:*/*`, API restrictions → YouTube Data API v3.
+3. Liitä avain pelin Chat-tilit-laatikon API-avain-ruutuun (näkyy, kun YouTube-ruutu on täytetty). Avain tallentuu selaimeen (`joma_yt_avain`).
+Kiintiö: oletuksena 10 000 yksikköä / vrk, chatin luku vie noin 1 800 / tunti, eli noin 5 tuntia striimiä päivässä.
 
 Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanava`): Biisivisa ja Wiki-visa yhdistävät siihen itsestään, Ristinollassa, Megaruksissa ja Labyrintissa se on valmiina kentässä. Pelaajien juomat, kippis-tilastot ja `!juoma`-valinnat ovat kaikille peleille yhteisiä kanavakohtaisesti (`juomapelit_v1`), joten ne jatkuvat pelistä toiseen. Yhteinen koodi on kansiossa `js/yhteiset/` (ks. Tiedostorakenne).
 
@@ -155,7 +161,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 
 **Yhteiset kaikille peleille** (`js/yhteiset/`)
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
-- `chat.js` – Twitch- ja Kick-chat, chat-loki ja viestien siivous (`JomaChat`)
+- `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
