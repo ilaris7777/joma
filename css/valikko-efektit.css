@@ -27,7 +27,7 @@
 .bg-smoke.m2{--t:50s;--o:.35;bottom:-10%;transform:scaleX(-1);animation-direction:reverse;filter:hue-rotate(40deg)}
 @keyframes smoke{from{transform:translate3d(0,0,0)}to{transform:translate3d(-33.333%,0,0)}}
 /* valokeila valitun kortin takana kannessa */
-.spot{position:absolute;left:0;top:-30%;bottom:-6%;width:calc(var(--cw,300px) * 1.9);background:url("../kuvat/index/14-valokeila.webp") top center/100% 100% no-repeat;mix-blend-mode:screen;opacity:.55;
+.spot{position:absolute;left:0;top:-30%;bottom:-6%;width:calc(var(--cw,300px) * 1.9);background:url("../kuvat/index/14-valokeila.webp") top center/100% 100% no-repeat;opacity:.55;
   transform:translateX(calc(var(--sx,50%) - 50%));transition:transform .7s var(--ease);pointer-events:none;z-index:0;filter:saturate(1.6)}
 
 /* ---------- avautuminen: valot syttyvät, logo, kortit porrastettuna ---------- */
