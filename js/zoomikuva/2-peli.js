@@ -491,5 +491,5 @@ if (window.JomaNav) {
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (TEST && QS.get('kanava')) { $('channel').value = QS.get('kanava'); }
-if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect };
+if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect, show, drawSeats, Picks }; // vain ?debug: testit
 })();

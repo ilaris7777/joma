@@ -1,0 +1,119 @@
+/* JomaPoyta: yhteinen baaripöytä (poyta/poyta.js). Kaikki tyylit rajattu .jp-room-näkymään. */
+.jp-room,.jp-room *{box-sizing:border-box}
+.jp-room{position:relative;isolation:isolate;width:100%;height:100%;min-height:300px;container-type:size;overflow:hidden;
+ font-family:var(--font,"Barlow","Segoe UI",Arial,sans-serif);color:#fff1d2;
+ background:#070707 var(--jp-sali) center top/cover no-repeat}
+.jp-room::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 50% 11%,#0606099c 2%,transparent 42%),linear-gradient(180deg,#0e111412,transparent 52%,#09070566 80%,#050403c4)}
+/* tausta elää hiljaa: savu ajelehtii, laserit hengittävät himmeinä savun läpi, lamppujen lämmin hehku */
+.jp-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+.jp-fx i{position:absolute;display:block}
+.jp-smoke{width:70%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#d8e6ff14,#c9d6ff08 55%,transparent);filter:blur(6px);will-change:transform}
+.jp-s1{left:-12%;top:4%;animation:jp-drift 46s ease-in-out infinite alternate}
+.jp-s2{right:-18%;top:18%;animation:jp-drift 61s ease-in-out -20s infinite alternate-reverse}
+.jp-s3{left:20%;top:46%;width:80%;opacity:.7;animation:jp-drift 75s ease-in-out -35s infinite alternate}
+@keyframes jp-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(9%,-6%) scale(1.18)}}
+.jp-beam{top:-6%;height:62%;width:34%;opacity:.0;mix-blend-mode:screen;filter:blur(10px);animation:jp-beam 9s ease-in-out infinite}
+.jp-b1{left:14%;background:conic-gradient(from 105deg at 4% 0,transparent 0deg,#36e6ff26 6deg,transparent 15deg);transform-origin:0 0}
+.jp-b2{right:18%;background:conic-gradient(from 200deg at 96% 0,transparent 0deg,#a54dff24 7deg,transparent 15deg);animation-delay:-4.5s}
+@keyframes jp-beam{0%,100%{opacity:.12}50%{opacity:.42}}
+.jp-warm{inset:auto 0 0;height:60%;background:radial-gradient(ellipse 60% 60% at 50% 100%,#ff9a3a1c,transparent 70%);animation:jp-flick 7s ease-in-out infinite}
+@keyframes jp-flick{0%,100%{opacity:.8}45%{opacity:1}52%{opacity:.72}60%{opacity:.95}}
+/* otsikko */
+.jp-hero{position:absolute;inset:0 8% auto;text-align:center;padding-top:3.4cqh;z-index:2;text-shadow:0 2px 6px #050305,0 6px 22px #000}
+.jp-meta{display:flex;align-items:center;justify-content:center;gap:14px;color:#ffcf80;font-size:clamp(11px,min(1.3cqw,2.1cqh),20px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:pre}
+.jp-meta::before,.jp-meta::after{content:"";width:min(5em,7cqw);height:1px;background:linear-gradient(90deg,transparent,#ebbe79)}
+.jp-meta::after{transform:rotate(180deg)}
+.jp-title{font:700 clamp(28px,min(6cqw,8cqh),100px)/1.05 var(--fd,"Barlow Condensed",sans-serif);text-transform:uppercase;color:#fff0d6;letter-spacing:.01em;margin:.9cqh 0 0}
+.jp-sub{margin:.5cqh 0 0;font-weight:650;color:#ffe4bc;font-size:clamp(14px,min(1.35cqw,2.4cqh),26px)}
+.jp-sub code{color:#ffc94a;font-weight:900;font-family:inherit}
+.jp-sub b{color:#ffcd83}
+.jp-donecount{display:inline-block;margin-left:.5em;padding:.05em .6em;border-radius:999px;background:#0b2e1ccc;border:1px solid #2ee88f;color:#bff7d8;font-weight:800}
+/* pöydät */
+.jp-tables{position:absolute;inset:var(--jp-top,19%) 0 var(--jp-bottom,6%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.jp-room.jp-bare .jp-tables{inset:var(--jp-top,24%) 0 var(--jp-bottom,7%)}
+.jp-row{position:relative;flex:none;isolation:isolate}
+.jp-rail{position:absolute;bottom:0;left:0;right:0;height:var(--deck);display:flex;filter:drop-shadow(0 10px 12px #000d)}
+.jp-rail>div{height:100%;flex:none;background-size:100% 100%;background-repeat:no-repeat}
+.jp-left{background-image:var(--jp-vasen)}
+.jp-mid{background-image:var(--jp-keski)}
+.jp-mid.jp-flip{transform:scaleX(-1)}
+.jp-right{background-image:var(--jp-oikea)}
+/* lämmin valo pöydän pinnassa lasien kohdalla */
+.jp-rail::after{content:"";position:absolute;inset:6% 8% 52%;background:radial-gradient(ellipse 50% 60% at 50% 70%,#ffb35c1f,transparent 75%);pointer-events:none}
+.jp-seats{position:absolute;inset:0 var(--margin);display:flex;justify-content:center}
+.jp-seat{position:relative;flex:1 1 0;min-width:0;background:none;color:inherit;text-align:center;font:inherit;border:0;padding:0;outline-offset:-3px;margin:0;container-type:inline-size}
+button.jp-seat{cursor:pointer}
+.jp-coaster,.jp-glass,.jp-plate,.jp-glow,.jp-hahmo{position:absolute;left:50%;transform:translateX(-50%)}
+.jp-coaster{bottom:calc(var(--deck)*.55);height:calc(var(--deck)*.213);background:var(--jp-alunen) center/100% 100% no-repeat;filter:drop-shadow(0 2px 3px #020100d9)}
+.jp-glow{bottom:calc(var(--deck)*.5);width:min(96%,calc(var(--deck)*1.5));height:calc(var(--deck)*.36);border-radius:50%;background:radial-gradient(closest-side,#ffbb6a2e,transparent);pointer-events:none}
+.jp-glass{z-index:2;width:auto;max-width:none;pointer-events:none;
+ filter:drop-shadow(3px 5px 3px #110805d0) drop-shadow(0 0 1px #000);transition:filter .5s ease,transform .5s ease;
+ -webkit-box-reflect:below -3px linear-gradient(transparent 84%,#ffffff1f)}
+.jp-hahmo{z-index:1;pointer-events:none}
+.jp-hahmo .oq-seat{position:absolute;inset:0;bottom:0;width:100%;height:100%;transform:none;left:0}
+.jp-hahmo .pub-glass{display:none}
+.jp-x{position:absolute;z-index:4;top:-.75em;left:-.2em;padding:.12em .5em;border-radius:999px;background:#ff3b5c;color:#fff;font-weight:900;font-size:clamp(11px,calc(var(--deck)*.13),20px);box-shadow:0 4px 12px #0008}
+.jp-x[hidden],.jp-rank[hidden]{display:none}
+.jp-plate{z-index:3;width:min(94%,calc(var(--deck)*1.95));bottom:calc(var(--deck)*.012);height:calc(var(--deck)*.34);min-height:36px;
+ padding:1px 6%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+ border:1px solid #aa7a40;box-shadow:inset 0 0 0 2px #1a0d08,inset 0 0 0 3px #5d3920,0 4px 8px #000a;
+ border-radius:6px;background:linear-gradient(110deg,#100c0a,#382316 49%,#120c09);transition:background .5s,border-color .5s,box-shadow .5s}
+.jp-plate::before,.jp-plate::after{content:"";width:3px;height:3px;position:absolute;top:48%;background:#c9a363;border-radius:50%}
+.jp-plate::before{left:6px}.jp-plate::after{right:6px}
+.jp-name,.jp-drink{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.jp-name{font-weight:700;letter-spacing:.01em;font-size:clamp(12px,min(11cqw,calc(var(--deck)*.15)),30px);line-height:1.12;color:#fff4de}
+.jp-drink{color:#f2bf75;font-size:clamp(10px,min(9cqw,calc(var(--deck)*.115)),21px);line-height:1.13}
+.jp-token{position:absolute;left:-.2em;top:50%;transform:translate(-50%,-50%);width:1.7em;height:1.7em;display:grid;place-items:center;border-radius:50%;
+ font-weight:900;font-size:clamp(10px,calc(var(--deck)*.12),18px);color:#251203;background:var(--tok,linear-gradient(130deg,#ffe4a6,#d69a55));box-shadow:0 1px 5px #000,inset 0 0 0 2px #2b110771}
+.jp-rank{position:absolute;left:50%;transform:translateX(-50%);z-index:4;bottom:calc(100% + 3px);white-space:nowrap;padding:.08em .6em;border-radius:999px;font-style:normal;font-weight:800;
+ font-size:clamp(10px,calc(var(--deck)*.105),17px);background:#120a06e6;border:1px solid #c9965a;color:#ffe2b0;box-shadow:0 3px 8px #000b}
+.jp-rank.jp-why{font-weight:650;color:#e6c79b;border-color:#7d5a35}
+.jp-rank.jp-r1{background:linear-gradient(120deg,#ffe58a,#d9a521);color:#2a1800;border-color:#fff1b8}
+.jp-rank.jp-r2{background:linear-gradient(120deg,#f2f4f8,#a9b3c2);color:#16191f;border-color:#fff}
+.jp-rank.jp-r3{background:linear-gradient(120deg,#f2b27c,#b06a33);color:#250f00;border-color:#ffd2ad}
+.jp-room button.jp-seat:hover .jp-plate,.jp-room button.jp-seat:focus-visible .jp-plate{border-color:#ffe19a;box-shadow:0 0 11px #ffae4859}
+/* juontaja, bonus, maininta, myöhässä */
+.jp-room .jp-host .jp-plate{border-color:#ffc94a;box-shadow:inset 0 0 0 2px #1a0d08,inset 0 0 0 3px #8a6420,0 0 16px #ffc94a55,0 4px 8px #000a}
+.jp-room .jp-host .jp-token{background:linear-gradient(130deg,#fff1c2,#ffc94a)}
+.jp-room .jp-bonus .jp-plate{box-shadow:0 0 0 3px #ffc94a,0 0 22px #ffc94a80,0 4px 8px #000a}
+.jp-room .jp-said .jp-plate{box-shadow:0 0 0 2px #ffcd83,0 4px 12px #000a}
+.jp-room .jp-late{opacity:.55;filter:grayscale(.7)}
+/* kuittaus: vihreä kyltti, lasi tyhjenee ja kallistuu, merkki ponnahtaa */
+.jp-room .jp-finished .jp-plate{border-color:#6bf2ca;background:linear-gradient(110deg,#0d1816,#14533f,#081c1b);box-shadow:inset 0 0 0 2px #06100c,0 0 14px #2ee88f55,0 4px 8px #000a}
+.jp-finished .jp-glass{filter:brightness(.6) saturate(.6) drop-shadow(3px 5px 3px #110805d0);transform:translateX(-50%) rotate(-9deg);transform-origin:50% 100%}
+.jp-finished .jp-drink{color:#9ff5d2}
+.jp-check{position:absolute;z-index:4;top:-.7em;right:-.55em;font-size:clamp(11px,calc(var(--deck)*.14),22px);width:1.6em;height:1.6em;line-height:1.6em;border-radius:50%;background:#8ff0c6;color:#0d1b14;font-weight:900;box-shadow:0 2px 9px #111c;opacity:0;scale:.2;transition:opacity .25s,scale .35s cubic-bezier(.2,1.6,.4,1)}
+.jp-finished .jp-check{opacity:1;scale:1}
+.jp-pop .jp-plate{animation:jp-okpulse .9s ease-out}
+.jp-pop::after{content:"";position:absolute;left:50%;bottom:calc(var(--deck)*.45);width:calc(var(--deck)*1.2);aspect-ratio:1;translate:-50% 0;border-radius:50%;border:3px solid #6bf2ca;pointer-events:none;animation:jp-ring .8s ease-out forwards}
+@keyframes jp-okpulse{0%{box-shadow:0 0 0 0 #6bf2caaa}100%{box-shadow:0 0 0 16px #6bf2ca00}}
+@keyframes jp-ring{from{opacity:.9;scale:.3}to{opacity:0;scale:1.25}}
+.jp-swap .jp-glass{animation:jp-swap .7s ease}
+@keyframes jp-swap{0%{opacity:0;transform:translateX(-50%) translateY(-16%)}100%{opacity:1}}
+/* kynttilä ja shottirivi päädyissä; kynttilän liekki värisee */
+.jp-lamp,.jp-shots{position:absolute;bottom:calc(var(--deck)*.59);width:calc(var(--margin)*.85);filter:drop-shadow(2px 4px 4px #0e0805bd)}
+.jp-lamp{left:calc(var(--margin)*.23);animation:jp-candle 3.2s ease-in-out infinite}.jp-shots{right:calc(var(--margin)*.22)}
+@keyframes jp-candle{0%,100%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 10px #ff9b3a55) brightness(1)}40%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 16px #ffaa4a88) brightness(1.08)}70%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 8px #ff8a2a44) brightness(.96)}}
+/* saapuminen: pöytä liukuu, alunen, lasi laskeutuu, kyltti nousee */
+.jp-anim .jp-row{animation:jp-rowin .7s cubic-bezier(.2,.8,.2,1) calc(var(--r,0)*120ms) both}
+.jp-anim .jp-coaster{animation:jp-fade .5s ease calc(250ms + var(--i,0)*90ms) both}
+.jp-anim .jp-glass{animation:jp-drop .75s cubic-bezier(.2,.9,.3,1.15) calc(350ms + var(--i,0)*90ms) both}
+.jp-anim .jp-plate{animation:jp-plate .6s ease calc(500ms + var(--i,0)*90ms) both}
+.jp-anim .jp-rank,.jp-anim .jp-x{animation:jp-fade .4s ease calc(800ms + var(--i,0)*90ms) both}
+@keyframes jp-rowin{from{opacity:0;transform:translateY(26px)}}
+@keyframes jp-fade{from{opacity:0}}
+@keyframes jp-drop{from{opacity:0;transform:translateX(-50%) translateY(-38%)}60%{opacity:1}}
+@keyframes jp-plate{from{opacity:0;transform:translateX(-50%) translateY(10px)}}
+/* lähtölaskenta 3–2–1–KIPPIS! pöydän keskellä */
+.jp-count{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);z-index:6;pointer-events:none;opacity:0;font:900 clamp(70px,22cqh,230px)/1 var(--fd,sans-serif);color:#ffc94a;text-shadow:0 0 60px #ffc94ab3,0 10px 40px #000}
+.jp-count.jp-on{animation:jp-cnt .85s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes jp-cnt{0%{transform:translate(-50%,-50%) scale(2.1);opacity:0}25%{opacity:1}75%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
+/* sivunvaihto */
+.jp-nav:not([hidden]){position:absolute;inset:auto 0 var(--jp-bottom,6%);display:flex;justify-content:center;align-items:center;gap:16px;z-index:5;pointer-events:auto}
+.jp-step{background:#1d1410;color:#ffda8d;border:1px solid #936c3c;border-radius:50%;height:clamp(28px,4.2cqh,42px);aspect-ratio:1;font:bold 24px/1 var(--fd,sans-serif);cursor:pointer;padding:0}
+.jp-step:disabled{opacity:.42;cursor:default}
+.jp-pages{font-weight:700;letter-spacing:.08em;font-variant-numeric:tabular-nums;text-shadow:0 2px 6px #000}
+@container (height < 630px){.jp-tables{bottom:max(var(--jp-bottom,6%),9%)}.jp-hero{padding-top:2cqh}.jp-meta{letter-spacing:.09em}}
+@container (width < 620px){.jp-room::before{background:#0b0a0978}.jp-meta{font-size:10px;letter-spacing:.07em;gap:7px}.jp-hero{inset-inline:0}.jp-title{font-size:min(10cqw,7.5cqh)}.jp-tables{top:max(var(--jp-top,16%),16%)}}
+@media(prefers-reduced-motion:reduce){.jp-room *{animation:none!important;transition:none!important}}

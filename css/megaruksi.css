@@ -192,7 +192,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .endGrid .empty{color:var(--mute);font-size:14px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .pubHost{flex:1;min-height:340px;width:min(1500px,100%);display:flex}
-.pubHost .jb{flex:1}
+.pubHost .jp-room{flex:1;height:auto;border-radius:18px}
 @media(max-height:860px){.pubHost{margin-bottom:118px}} /* tila Lopeta ilta -napille (ei peitä juojakortteja) */
 #drinkPop img{height:1.9em;vertical-align:-.55em;margin-right:.3em;filter:drop-shadow(0 4px 8px #000)}
 /* matala näyttö (1280×720): tiimikortti mahtuu kokonaan, kun tasolla 5 kaikki kyvyt ja täysi reppu (bugikorjaus 2026-12-19) */

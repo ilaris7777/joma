@@ -466,7 +466,7 @@ if (window.JomaNav) {
   JomaNav.busy = () => ['play', 'won', 'bet', 'bracket', 'result'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
-if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit
+if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect, show, drawDrinkers }; // vain ?debug: chat-lokin ja baaripöydän testit
 /* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä */
 if (window.JomaHiiri) {
   JomaHiiri.on('#lobby .card.join', () => S.phase === 'lobby' ? '!pelaa' : null);
