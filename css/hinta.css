@@ -258,7 +258,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 /* Ilarin kuvat (kuvat/hinta) */
 body{background:#05080f url("../kuvat/hinta/aloitus.webp") center/cover no-repeat fixed}
 body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 90% 70% at 50% 35%,rgba(5,8,15,.35),rgba(5,8,15,.82))}
-#connect .logo{width:min(380px,30vw);max-height:22vh;object-fit:cover;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 50px rgba(170,131,255,.3);margin:0 0 6px;animation:zoom .7s cubic-bezier(.2,1.2,.4,1) both}
+#connect .logo{width:min(380px,30vw);max-height:17vh;object-fit:cover;border-radius:22px;border:1px solid rgba(255,255,255,.14);box-shadow:0 24px 70px rgba(0,0,0,.6),0 0 50px rgba(170,131,255,.3);margin:0 0 6px;animation:zoom .7s cubic-bezier(.2,1.2,.4,1) both}
 .hico{height:1.05em;vertical-align:-.16em;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .cat .e .ico{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .cat.on .e .ico{animation:bob 1.6s ease-in-out infinite alternate}

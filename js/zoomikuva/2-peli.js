@@ -117,7 +117,6 @@ function applySet() {
   TIME = +$('setTime').value || 40; COUNT = +$('setCount').value || 10;
   document.querySelectorAll('.tSec').forEach(e => e.textContent = TIME); document.querySelectorAll('.nCount').forEach(e => e.textContent = COUNT);
   const c = $('setCat').value; document.querySelectorAll('.catName').forEach(e => e.textContent = c ? CATS[c][0] : 'Sekoitus');
-  $('catChips').innerHTML = Object.entries(CATS).map(([k, [n, e]]) => `<span class="${!c || c === k ? 'on' : ''}">${e} ${n}</span>`).join('');
 }
 ldSel('setTime', 'joma_aika_zoomikuva'); ldSel('setDelay', 'joma_viive'); ldSel('setCount', 'zoomikuva_kuvia'); ldSel('setCat', 'zoomikuva_aihe'); applySet();
 $('setTime').onchange = () => { applySet(); sv('joma_aika_zoomikuva', $('setTime').value); };

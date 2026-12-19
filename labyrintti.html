@@ -20,6 +20,7 @@
 <link rel="stylesheet" href="css/labyrintti.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
 </head>
@@ -36,13 +37,14 @@
 <section id="connect" class="stage">
   <div class="kick" style="margin-top:3vh">Pelimuoto 4</div>
   <h1 class="big">Labyrintti</h1>
-  <p class="lead">Joka kierroksella syntyy uusi kartta ja neljä reittiä. Vain yksi on oikea, ja aikaa on vähän. Väärin vastanneet juovat.</p>
+  <p class="lead">Uusi sokkelo joka kierros. Valitse reitti ennen kuin aika loppuu.</p>
   <div class="card">
+    <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set"><label>Vastausaika <select id="setTime"><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label><label title="Kuinka kauan vastauksia otetaan vielä vastaan ajan loputtua, koska chat näkee striimin viiveellä">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label></div>
     <div class="set"><label><input type="checkbox" id="setMiss" checked> Myös ne juovat, jotka eivät ehdi vastata</label></div>
-    <button class="btn" id="go" style="justify-content:center">Yhdistä chattiin <kbd>Enter</kbd></button>
+    <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
@@ -51,28 +53,18 @@
   <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)"><img src="kuvat/labyrintti/labyrintti-ikoni.webp" alt="" style="height:1.1em;vertical-align:-.22em;margin-right:.18em">Labyrintti</h1>
   <div class="lobbyGrid">
     <div class="card how">
-      <h2>Näin pelataan</h2>
-      <ol class="steps">
-        <li><span>Ruudulle syntyy <b>uusi kartta</b> ja kysymys, esimerkiksi mikä reitti pääsee maaliin tai mikä on nopein.</span></li>
-        <li><span>Aikaa on <b><span class="tSec">25</span> sekuntia</b>. Vastaa chattiin kirjaimella <b>a, b, c</b> tai <b>d</b>. Kaikkea ei ehdi tarkistaa, joten joskus on pakko arvata.</span></li>
-        <li><span>Peli näyttää jokaisen reitin vuorotellen ja paljastaa <b>oikean vastauksen</b>.</span></li>
-        <li><span><b>Väärin vastanneet juovat</b>, ja niin juovat myös mukana olleet, jotka eivät ehtineet vastata. Viimeinen kierros on tuplafinaali.</span></li>
-      </ol>
-      <h2>Kierrostyypit</h2>
-      <div class="types" id="typeChips"></div>
-      <p class="hint">Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia ja 10–15 lähes mahdottomia. Teema ja kartan muoto arvotaan.</p>
+      <h2>Paikalla chatissa</h2>
+      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimesi ilmestyy tähän.</span></div>
     </div>
     <div class="card help">
       <h2 class="ch-h">Chatin komennot</h2>
       <table>
-        <tr><td><code class="cmd">a b c d</code></td><td>Vastaus (juontaja voi myös painaa näppäimiä 1–4). Käy myös numero: parittomilla kierroksilla 1–4 ja parillisilla 5–8, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Vastausta saa vaihtaa, viimeisin jää voimaan.</td></tr>
-        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma juomapöytään, esim. <code>!juoma lonkero</code>. Sama juoma pysyy kaikissa peleissä.</td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä. Nopein pääsee ennätyslistalle.</td></tr>
-        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
-        <tr><td><code class="cmd">!sumu</code></td><td>Sabotaasi kerran pelissä: kun kolme katsojaa kirjoittaa tämän, seuraava kartta peittyy sumuun.</td></tr>
+        <tr><td><code class="cmd">a b c d</code></td><td>Reitti. Viimeisin vastaus jää voimaan</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
+        <tr><td><code class="cmd">!sumu</code></td><td>Sabotaasi: kolme kirjoittaa, seuraava kartta sumuun</td></tr>
       </table>
-      <h2>Paikalla chatissa</h2>
-      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimi ilmestyy tähän ja tiedät, että yhteys toimii.</span></div>
       <div id="lobbyTop" class="board" style="padding:0"></div>
     </div>
   </div>

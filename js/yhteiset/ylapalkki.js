@@ -25,7 +25,7 @@ window.JomaVol = (() => {
   const ICO = '<svg viewBox="0 0 24 24" class="ic"><path d="M4 9v6h4l5 4V5L8 9Z"/><path class="w1" d="M16 9.5a3.5 3.5 0 0 1 0 5"/><path class="w2" d="M18.5 7a7 7 0 0 1 0 10"/><path class="x" d="M16 9l5 6m0-6-5 6"/></svg>';
   const GRID = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.2"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.2"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.2"/></svg>';
   const FS = '<svg viewBox="0 0 24 24" class="ic" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>';
-  const H = document.documentElement; H.classList.add('jbar-on'); // heti, ettei sivu hypähdä
+  const H = document.documentElement; H.classList.add('jbar-on'); H.dataset.peli = here.replace(/\.html$/, ''); // heti, ettei sivu hypähdä
   const volHtml = () => `<div class="jvol" title="Koko pelin äänenvoimakkuus"><button type="button" aria-label="Mykistä tai palauta äänet">${ICO}</button><input type="range" min="0" max="100" step="1" aria-label="Äänenvoimakkuus"><b></b></div>`;
   function wireVol(root) { root.querySelectorAll('.jvol:not([data-done])').forEach(el => { el.dataset.done = 1;
     el.querySelector('input').addEventListener('input', e => set(+e.target.value, false));

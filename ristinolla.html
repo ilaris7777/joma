@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/ristinolla.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/valikkonappi.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
@@ -35,11 +36,11 @@
   <div class="kick">Pelimuoto 3</div>
   <h1 class="big">Ristinolla</h1>
   <div class="modes" id="modes">
-    <button class="mode sel" data-m="turnaus"><b>Turnaus</b><span>Chat liittyy komennolla !pelaa1, cup-kaavio, 20×20 ja viisi suoraan. Muut veikkaavat voittajaa.</span></button>
-    <button class="mode" data-m="megaruksi"><b>Megaruksi</b><span>2 vs 2 -tiimit (!pelaa1 / !pelaa2), jokaisessa ruudussa erikoisuus, kehittyvä hahmo ja kyvyt. Viisi suoraan.</span></button>
+    <button class="mode sel" data-m="turnaus"><b>Turnaus</b><span>Cup-kaavio, 1 vs 1. Chat veikkaa voittajan.</span></button>
+    <button class="mode" data-m="megaruksi"><b>Megaruksi</b><span>2 vs 2. Erikoisruudut, hahmot ja kyvyt.</span></button>
   </div>
   <div class="card">
-    <div><b>Kanava</b>, jonka chattiin yhdistetään (tilit alla)</div>
+    <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set">
@@ -47,7 +48,7 @@
       <label>Veikkausaika <select id="setBet"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
     </div>
-    <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
+    <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
@@ -63,14 +64,11 @@
     <div class="card help">
       <h3 class="ch-h">Chatin komennot</h3>
       <table>
-        <tr><td><code class="cmd">!pelaa1</code></td><td>Liity turnaukseen (<code>!pois</code> peruu ennen alkua)</td></tr>
-        <tr><td><code class="cmd">numero</code></td><td>Veikkaa ottelun voittajaa, kun veikkaus on auki. Numerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin.</td></tr>
-        <tr><td><code class="cmd">j10</code></td><td>Oma siirto, kun on sinun vuorosi: sarake a–t ja rivi 1–20</td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä</td></tr>
-        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
-        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma näkyy nimen vieressä</td></tr>
+        <tr><td><code class="cmd">!pelaa1</code></td><td>Liity turnaukseen. <code>!pois</code> peruu</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
-      <p><b>Lauta 20×20, viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Häviäjä juo, ja väärin veikanneet juovat. Turnauksen pelaajien on veikattava muiden otteluita. Väliin jäänyt veikkaus tai siirto antaa varoituksen: kaksi menee, kolmas pudottaa turnauksesta.</p>
     </div>
   </div>
 </section>

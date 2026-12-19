@@ -163,7 +163,6 @@ $('setTime').onchange = () => { applyTime(); try { localStorage.setItem('joma_ai
 $('setDelay').onchange = () => { try { localStorage.setItem('joma_viive', $('setDelay').value); } catch {} };
 if (TEST && QS.get('aika')) TIME = +QS.get('aika');
 const streamDelay = () => +$('setDelay').value || 0;
-$('typeChips').innerHTML = Object.entries(TYPES).map(([k, t]) => `<span>${KUVAT.includes('tyyppi-' + k) ? `<img src="kuvat/labyrintti/tyyppi-${k}.webp" alt="">` : ''}${t.n}</span>`).join('');
 let ws = null, wsRetry = 0;
 function status(t, on) { $('status').textContent = t; $('status').classList.toggle('on', !!on); }
 function connect() {

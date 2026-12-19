@@ -7,6 +7,7 @@
 <link rel="stylesheet" href="css/megaruksi.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/valikkonappi.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
@@ -36,7 +37,7 @@
   <div class="kick">Ristinolla · tila 2</div>
   <h1 class="big">Megaruksi</h1>
   <div class="card">
-    <div><b>Kanava</b>, jonka chattiin yhdistetään (tilit alla)</div>
+    <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
     <div class="set">
@@ -44,7 +45,7 @@
       <label>Veikkausaika <select id="setBet"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
     </div>
-    <div><button class="btn" id="go">Yhdistä <kbd>Enter</kbd></button></div>
+    <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
@@ -57,16 +58,12 @@
     <div class="card help">
       <h3 class="ch-h">Chatin komennot</h3>
       <table>
-        <tr><td><code class="cmd">!pelaa1 / !pelaa2</code></td><td>Liity Risteihin tai Nolliin (2 pelaa, muut jonoon). <code>!pois</code> peruu.</td></tr>
-        <tr><td><code class="cmd">c4</code></td><td>Oma siirto omalla vuorolla. Jaettuun ruutuun <code>c4a</code>–<code>c4d</code>.</td></tr>
-        <tr><td><code class="cmd">pommi d5</code></td><td>Esine omalla vuorolla (näkyy repussa)</td></tr>
-        <tr><td><code class="cmd">kyky h7</code></td><td>Hahmon kyky, kun se on ladattu</td></tr>
-        <tr><td><code class="cmd">numero</code></td><td>Veikkaus ja äänestykset: numerot näkyvät ruudulla ja vaihtuvat</td></tr>
-        <tr><td><code class="cmd">!tsemppaa 1/2</code></td><td>Katsoja täyttää tiimin tsemppimittaria</td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Kun lasi on tyhjä</td></tr>
-        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Jos yli puolet pelaajista valittaa, juontaja haastetaan kaksintaisteluun: häviäjä juo</td></tr>
+        <tr><td><code class="cmd">!pelaa1 / !pelaa2</code></td><td>Liity Risteihin tai Nolliin. <code>!pois</code> peruu</td></tr>
+        <tr><td><code class="cmd">!tsemppaa 1/2</code></td><td>Tsemppaa tiimiä</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
-      <p><b>Viisi suoraan voittaa</b> vaakaan, pystyyn tai vinottain. Jokainen ruutu tekee jotain heti, kun sen valtaa. Vallatut ruudut kasvattavat tiimin hahmoa: tasoilla tulee kykyjä, jotka muuttavat lautaa. Häviäjät ja väärin veikanneet juovat. Väliin jäänyt vuoro = varoitus, kolmannesta juodaan ja jonosta tulee vaihtopelaaja.</p>
     </div>
   </div>
 </section>
