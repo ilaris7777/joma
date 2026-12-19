@@ -18,7 +18,7 @@ header p{margin:0 auto;max-width:640px;color:#d7e1f2;font-size:clamp(15px,1.5vw,
 .game.maze{--a:var(--pu);--b:var(--pink);animation-delay:.36s}
 .game.maze .art img{animation:spin 40s linear infinite}
 .game.zoom{--a:var(--cy);--b:var(--pink);animation-delay:.48s}
-.game.zoom .art svg{width:82%;height:82%;filter:drop-shadow(0 12px 28px rgba(0,0,0,.6));animation:zpulse 3.2s ease-in-out infinite alternate}
+.game.zoom .art img{width:86%;height:86%;object-fit:cover;animation:zpulse 3.2s ease-in-out infinite alternate}
 @keyframes zpulse{from{transform:scale(.88)}to{transform:scale(1.08)}}
 .game.ttt .art svg{width:100%;height:100%;filter:drop-shadow(0 12px 28px rgba(0,0,0,.6));animation:bob 4s ease-in-out infinite alternate}
 .game:before{content:"";position:absolute;inset:-40% -20% auto auto;width:70%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--a) 34%,transparent),transparent 65%);opacity:.55;transition:opacity .3s}
