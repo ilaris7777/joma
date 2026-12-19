@@ -32,7 +32,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           t=$(gh api "repos/${{ github.repository }}/pages" --jq .build_type 2>/dev/null || echo tuntematon)
-          echo "lahde=$t" >> "$GITHUB_OUTPUT"
+          echo "Pagesin lähde: $t"; echo "lahde=$t" >> "$GITHUB_OUTPUT"
           if [ "$t" != "workflow" ]; then echo "::notice::Pages julkaistaan vielä suoraan main-haarasta (niputtamatta). Vaihda Settings -> Pages -> Source: GitHub Actions."; fi
   deploy:
     needs: build
