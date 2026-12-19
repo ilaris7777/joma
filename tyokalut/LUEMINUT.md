@@ -12,3 +12,5 @@ Pelit ovat moduuleissa (`js/`, `css/`, `data/`, ks. README "Tiedostorakenne"), j
 Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-N.js` muodossa `(globalThis.BIISIT ||= []).push(...[...])` ja Wiki-visan pankit tiedostoihin `data/wiki/wiki-N.js` muodossa `WIKI.avain = [...]` (alle 200 kt tiedostoa kohden).
 
 `arkisto/` – vanhat koonti- ja paikkausskriptit (apply_*.py, build.py, template*.html …) ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja. Niitä ei enää ajeta.
+
+`trance303/rakenna.py` – Trance- ja 303-genret sekä Hardstyle/Hardcore vuosittain 2000–2026 (top 50 / vuosi, 303 suosituimmasta alkaen): kokoaa keruun tulokset (Deezer-soittolistat → artistien diskografioista julkaisuvuosi → agenttien genretarkistus → YouTube-haku) tiedostoihin `data/biisit/biisit-5..N.js` ja `data/esittajat-2.js`. Uusien tiedostojen script-rivit lisätään `biisivisa.html`:ään. 303:n tietoruudun teksti ja genrejen esikuuntelun tunnusbiisit: `data/genretieto.js`.

@@ -9,7 +9,7 @@ const nz = x => String(x).toLowerCase().normalize('NFKD').replace(/[\u0300-\u036
 const DW = { an: .3, pl: .5, ri: .6, tr: .6, ly: 1, sa: .8, da: .7, yr: .9, ra: .9, mx: .7, ty: .9, gd: .6, bp: .6, wd: .7, xg: .4, dy: .9, sw2: .6 }; // muut 1.25 (ovelat)
 const VAR = new Set(['an', 'pl', 'ri', 'tr']); // oikean nimen muunnelmat: vain yksi per kysymys
 const TSAME = new Set(['sw', 'hm', 'ft']);     // tavat, joissa nimi on sama kuin oikean
-const GFAM = g => ({ 'EDM': 1, 'Hardstyle': 1, 'Hardcore': 1, 'Dubstep': 1, "90's dance": 1 | 8, "80's disco": 8, 'Synthwave': 8, 'Pop': 4 | 8, '2000-luvun hitit': 4, 'Hip hop': 4, 'R&B': 4, 'Rock': 2, 'Metal': 2, 'Heavy': 2, 'Suomirock 80–90': 2 | 16, 'Suomalainen iskelmä': 16, 'Suomi': 2 | 4 | 16 })[g] || 0;
+const GFAM = g => ({ 'EDM': 1, 'Hardstyle': 1, 'Hardcore': 1, 'Trance': 1, '303': 1, 'Dubstep': 1, "90's dance": 1 | 8, "80's disco": 8, 'Synthwave': 8, 'Pop': 4 | 8, '2000-luvun hitit': 4, 'Hip hop': 4, 'R&B': 4, 'Rock': 2, 'Metal': 2, 'Heavy': 2, 'Suomirock 80–90': 2 | 16, 'Suomalainen iskelmä': 16, 'Suomi': 2 | 4 | 16 })[g] || 0;
 // muodot: [nimi, paino]. Paino on valittu niin, että oikean paikka on tasan arvottu (in:out = paikkojen suhde).
 // 'diff' = neljä eri artistia (Ilari 2026-12-18: välillä kaikki neljä eri bändiltä), noin 40 % kysymyksistä
 const SHAPES = [['diff', .45], ['same', .11], ['31in', .09], ['31out', .03], ['211in', .14], ['211out', .14], ['22', .12]];
