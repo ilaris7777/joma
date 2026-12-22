@@ -337,7 +337,6 @@ globalThis.ZK_KOHTEET = [
 ["nahtavyydet",["Hagia Sofia"],"Hagia Sophia Mars 2013.jpg",5514,3681,"2/22"],
 ["nahtavyydet",["Riemukaari","arc de triomphe"],"Arc de Triomphe - Août 2026.jpg",4802,3203,"1/1a"],
 ["nahtavyydet",["Atomium"],"Laeken Atomium 06.jpg",3350,3235,"0/08"],
-["nahtavyydet",["Manneken Pis"],"Bruxelles Manneken Pis.jpg",2791,4216,"6/64"],
 ["nahtavyydet",["Mount Rushmore"],"Mount Rushmore detail view (100MP).jpg",12128,8246,"8/87"],
 ["nahtavyydet",["Valkoinen talo"],"WhiteHouseSouthFacade.JPG",1614,1196,"a/af"],
 ["nahtavyydet",["Westminster Abbey","westminsterin luostarikirkko"],"Westminster-Abbey.JPG",3000,4000,"4/47"],
