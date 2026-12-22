@@ -27,6 +27,7 @@ html.jbar-on #top.jb-vanha,html.jbar-on #jomaMenu{display:none!important}
 #jbar #status{font-size:13px;font-weight:600;line-height:1.2;color:#aeb8c8;white-space:normal;overflow:hidden;max-height:calc(var(--jbh,52px) - 4px);text-align:right} /* pitkä tila rivittyy, ei leikkaudu */
 #jbar .jvol{display:flex;flex:none;align-items:center;gap:8px;height:38px;box-sizing:border-box;padding:0 12px 0 3px;border-radius:9px 3px;corner-shape:bevel;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.12);backdrop-filter:none}
 #jbar .jvol button{width:30px;height:30px;border-radius:6px 2px;corner-shape:bevel;display:grid;place-items:center;padding:0;background:rgba(255,255,255,.08);border:0;color:#fff;cursor:pointer}
+html.jb-aaneton #jbar .jvol{display:none}
 #jbar .jvol .x{display:none}#jbar .jvol.muted .x{display:inline}#jbar .jvol.muted .w1,#jbar .jvol.muted .w2{display:none}#jbar .jvol.muted button{color:#ff8fa3}
 #jbar .jvol input[type=range]{-webkit-appearance:none;appearance:none;width:110px;height:6px!important;min-height:0!important;padding:0!important;margin:0;border:0!important;box-shadow:none!important;outline:0;flex:none;border-radius:6px;
   background:linear-gradient(90deg,var(--t-acc,var(--cy,#50eedc)) var(--p,80%),rgba(255,255,255,.2) var(--p,80%));cursor:pointer}

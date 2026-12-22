@@ -51,7 +51,7 @@ function showTally() {
     later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
     if (!c.length) { later(() => colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', '<span class="chip none">ei ääniä</span>'), t); t += 400; }
     let n = 0;
-    c.forEach(p => { const k = p.host ? n : ++n; later(() => { addChip(i, `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}</span>`); colEl(i).querySelector('.n').textContent = k; sfx('tick'); }, t); t += step; });
+    c.forEach(p => { const k = p.host ? n : ++n; later(() => { addChip(i, `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}</span>`); colEl(i).querySelector('.n').textContent = k; }, t); t += step; });
     t += 500;
   });
   later(() => { document.querySelectorAll('.tcol').forEach(el => el.classList.remove('on')); $('tsub').textContent = `Äänet laskettu! ${S.votes.size} vastasi chatissa.`; setP('Laskenta', null, 'Äänet laskettu!'); wait(4, revealTally, 'Paljasta oikea vastaus'); }, t + 200);
@@ -72,7 +72,7 @@ function showTallyYear() {
     <div class="ychips" id="ychips"></div>`);
   const sorted = gs.slice().sort((a, b) => a.y - b.y);
   const step = sorted.length ? Math.max(150, Math.min(420, 7000 / sorted.length)) : 0; let t = 700;
-  sorted.forEach((g, k) => later(() => { $('ypins').insertAdjacentHTML('beforeend', `<i class="${g.host ? 'host' : ''}" data-u="${esc(g.u)}" style="left:${pos(g.y)};--row:${k % 4}"><em>${esc(g.name)} ${yfmt(g.y)}</em></i>`); sfx('tick'); }, t += step));
+  sorted.forEach((g, k) => later(() => { $('ypins').insertAdjacentHTML('beforeend', `<i class="${g.host ? 'host' : ''}" data-u="${esc(g.u)}" style="left:${pos(g.y)};--row:${k % 4}"><em>${esc(g.name)} ${yfmt(g.y)}</em></i>`); }, t += step));
   const cg = gs.filter(g => !g.host).map(g => g.y).sort((a, b) => a - b);
   const avg = !cg.length ? null : q.num ? cg[Math.floor(cg.length / 2)] : Math.round(cg.reduce((s, y) => s + y, 0) / cg.length); // luvuissa mediaani (yksi villi arvaus ei vie keskiarvoa)
   S.yAvg = avg;
@@ -112,11 +112,10 @@ function resultsYear() {
 function revealTally() {
   S.phase = 'reveal'; const R = results();
   $('tsub').textContent = 'Ja oikea vastaus on…'; setP('Paljastus', null, 'Ja oikea vastaus on…');
-  let k = 0; const drum = setInterval(() => { sfx('tick'); if (++k >= 12) clearInterval(drum); }, 160); S.timers.push(drum);
   const wrongIdx = shuffle(S.opts.map((_, i) => i).filter(i => i !== S.correct));
-  wrongIdx.forEach((i, j) => later(() => { colEl(i).classList.add('wrong'); sfx('tick'); }, 2200 + j * 1200));
+  wrongIdx.forEach((i, j) => later(() => { colEl(i).classList.add('wrong'); }, 2200 + j * 1200));
   later(() => {
-    colEl(S.correct).classList.add('right'); sfx('ok'); Nirmo.result();
+    colEl(S.correct).classList.add('right'); Nirmo.result();
     S.opts.forEach((_, i) => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     $('tsub').innerHTML = `<span id="tsong">${esc(S.q.ans)}</span>`;
     revealStage(R); later(() => tvTo($('tvSlot')), 300);
@@ -128,9 +127,8 @@ function revealTally() {
 function revealYear() {
   S.phase = 'reveal'; const q = S.q, R = resultsYear();
   $('tsub').textContent = q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…'; setP('Paljastus', null, q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…');
-  let k = 0; const drum = setInterval(() => { sfx('tick'); if (++k >= 14) clearInterval(drum); }, 150); S.timers.push(drum);
   later(() => {
-    $('ytrue').classList.remove('hidden'); sfx('ok'); Nirmo.result();
+    $('ytrue').classList.remove('hidden'); Nirmo.result();
     document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add(d <= q.tol ? 'ok' : 'bad'); if (u !== '__host' && d === R.best) el.classList.add('best'); });
     const tops = R.winners.length ? `Lähimpänä: <b>${esc(joinNames(R.winners.slice(0, 4)))}</b> (${R.best ? '±' + yfmt(R.best) : 'täsmälleen oikein!'})` : 'Kukaan ei arvannut.';
     $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${tops} · ${q.num ? 'yli 15 % pieleen juo' : `yli ±${q.tol} v pieleen juo`}${S.yAvg != null && S.host !== null ? ` · juontaja ${R.hostOk ? 'voitti' : 'hävisi'} chatin ${q.num ? 'mediaanin' : 'keskiarvon'}` : ''}</div>`;

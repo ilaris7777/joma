@@ -73,7 +73,7 @@ const Chat = (() => {
     ws = JomaChat.open(c, {
       chat: onChat,
       status: (text, ok) => { $('stStatus').textContent = text; $('stStatus').className = 'st-status' + (ok ? ' ok' : ''); if (ok) state('Live', 'on'); },
-      joined: () => { state('Live', 'on'); line(`Chat yhdistetty: <b>#${esc(c)}</b>. Areena on auki.`, 'sys'); Areena.Sfx.vote(); },
+      joined: () => { state('Live', 'on'); line(`Chat yhdistetty: <b>#${esc(c)}</b>. Areena on auki.`, 'sys'); },
       phase: () => 'lobby'
     });
     Halli.draw(c);
@@ -124,7 +124,7 @@ const Votes = (() => {
     if (votes.get(user) === i) return i;
     votes.set(user, i); draw();
     const p = document.createElement('div'); p.className = 'vpop'; p.textContent = name; cards[i].append(p); setTimeout(() => p.remove(), 1900);
-    Areena.Sfx.vote(); return i;
+    return i;
   }
   function count() { const n = cards.map(() => 0); votes.forEach(i => n[i]++); return n; }
   function leader() { if (!on || !votes.size) return null; const n = count(), m = Math.max(...n); return m ? n.indexOf(m) : null; }

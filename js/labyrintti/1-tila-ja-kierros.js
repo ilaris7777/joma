@@ -58,41 +58,6 @@ const S = {
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 
-/* ---------- ääni ---------- */
-const VKEY = 'joma_aanenvoimakkuus';
-$('vol').value = localStorage.getItem(VKEY) ?? 70;
-$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
-let ac = null;
-function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0, to = 0) {
-  try {
-    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
-    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
-    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
-  } catch {}
-}
-const sfx = {
-  intro: () => { beep(196, .5, 'sawtooth', .07, 0, 392); beep(392, .3, 'triangle', .12, .32); },
-  go: () => { beep(660, .1, 'square', .08); beep(990, .22, 'square', .08, .1); },
-  tick: n => beep(n <= 3 ? 1320 : 990, .05, 'square', .07),
-  pulse: () => beep(82, .12, 'sine', .22),
-  vote: () => beep(1500 + rnd() * 400, .04, 'sine', .05),
-  end: () => { beep(440, .16, 'square', .1); beep(330, .16, 'square', .1, .15); beep(220, .4, 'square', .1, .3); },
-  pop: () => beep(700 + rnd() * 300, .05, 'triangle', .08),
-  trace: () => beep(240, .9, 'triangle', .05, 0, 620),
-  bad: () => { beep(160, .22, 'sawtooth', .13, 0, 90); },
-  ok: () => { [659, 880, 1175].forEach((f, i) => beep(f, .16, 'triangle', .16, i * .07)); },
-  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .28, 'triangle', .18, i * .1)),
-  shift: () => { beep(700, .35, 'sawtooth', .09, 0, 180); beep(90, .25, 'square', .1, .1); },
-  warp: () => beep(300, .25, 'sine', .14, 0, 1400),
-  coin: () => beep(1568, .06, 'square', .05),
-  count: () => beep(440, .18, 'square', .1),
-  kippis: () => { beep(880, .5, 'triangle', .16); beep(1320, .6, 'triangle', .14, .05); },
-  drink: () => beep(980, .09, 'sine', .15),
-  sab: () => { beep(120, .6, 'sawtooth', .14, 0, 60); beep(900, .4, 'square', .06, .1, 200); }
-};
-
 /* ---------- tilastot (juomat yhteiset kaikille peleille, tietäjät pelikohtaiset) ---------- */
 const KEY = 'juomapelit_v1';
 const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -204,7 +169,6 @@ function answer(user, name, p) { // vastaus chatista tai juontajan näppäimist�
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - V.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, miss: 0, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, host: isHost(user) });
   S.players.get(user).name = name;
-  if (first) sfx.vote();
   drawVotes();
 }
 function drinkCmd(user, name, rest) {
@@ -218,7 +182,7 @@ function drinkCmd(user, name, rest) {
 function sabotage(user, name) {
   if (S.sabUsed || S.phase === 'connect' || S.phase === 'lobby' || S.phase === 'end' || S.round >= ROUNDS - 1) return;
   S.sab.add(user); const need = S.players.size < 6 ? 2 : 3;
-  if (S.sab.size >= need) { S.sabUsed = true; S.fogNext = true; sfx.sab(); toast(`🌫️ <b>Sabotaasi!</b> Seuraava kartta peittyy sumuun (${[...S.sab].map(u => esc(S.seen.get(u) || u)).join(', ')})`, 5000); }
+  if (S.sab.size >= need) { S.sabUsed = true; S.fogNext = true; toast(`🌫️ <b>Sabotaasi!</b> Seuraava kartta peittyy sumuun (${[...S.sab].map(u => esc(S.seen.get(u) || u)).join(', ')})`, 5000); }
   else toast(`🌫️ ${esc(name)} haluaa sumua: ${S.sab.size}/${need}`);
   drawSabo();
 }
@@ -287,11 +251,10 @@ function nextRound() {
   const it = $('intro');
   it.innerHTML = `<div class="n">Kierros ${S.round + 1} / ${ROUNDS}${R.final ? ' · Tuplafinaali: väärästä kaksi juomaa' : ''}</div>${IMG['tyyppi-' + R.kind] ? `<img class="tyi" src="kuvat/labyrintti/tyyppi-${R.kind}.webp" alt="">` : ''}<div class="ty" style="color:${th.th}">${ty.n}</div><div class="qq">${ty.q}</div><div class="tm">${th.n} · ${['Lämmittely', 'Kova', 'Lähes mahdoton'][pl.tier]}</div>${R.sabotaged ? '<div class="sab">🌫️ Chatin sabotaasi: kartta on sumussa</div>' : ''}${S.hint ? '<div class="sab" style="background:rgba(77,255,160,.14);border-color:var(--ok);color:#d6ffe9">💡 Vihje tulossa: yksi väärä reitti poistetaan kesken kierroksen</div>' : ''}<div class="bar"><i></i></div>`;
   it.classList.remove('out'); const bar = it.querySelector('.bar i'); requestAnimationFrame(() => { bar.style.transition = `width ${3400 / SP}ms linear`; bar.style.width = '100%'; });
-  sfx.intro();
   later(beginPlay, 3500);
 }
 function beginPlay() {
-  S.phase = 'play'; $('intro').classList.add('out'); V.hide = false; V.t0 = performance.now(); V.lastSec = TIME + 1; $('ring').classList.remove('off'); sfx.go();
+  S.phase = 'play'; $('intro').classList.add('out'); V.hide = false; V.t0 = performance.now(); $('ring').classList.remove('off');
   if (S.R.fog) flash('🌫️ Sumu: seuraa valokeiloja', 'cy', 2200);
 }
 function drawVotes() {
@@ -301,17 +264,15 @@ function drawVotes() {
 function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (S.phase !== 'play') return;
   const el = (now - V.t0) / 1000 * SP, left = TIME - el, R = S.R; setRing(left);
-  const sec = Math.ceil(left);
-  if (sec !== V.lastSec) { V.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(sec); else if (sec > 0) sfx.pulse(); }
-  if (R.gates) { const ph = Math.min(2, Math.floor(el / (TIME / 3))); if (ph !== V.gatePh) { V.gatePh = ph; sfx.shift(); flash(ph === 2 ? '⚠️ Viimeinen asento: tämä ratkaisee' : 'Seinät siirtyvät!', '', 2000); } }
-  if (S.hint && V.elim < 0 && left <= 7) { const w = [0, 1, 2, 3].filter(i => i !== R.correct); V.elim = pick(w); sfx.ok(); flash(`💡 Vihje: ${LET[V.elim]} ei ole oikea`, 'cy', 2600); }
+  if (R.gates) { const ph = Math.min(2, Math.floor(el / (TIME / 3))); if (ph !== V.gatePh) { V.gatePh = ph; flash(ph === 2 ? '⚠️ Viimeinen asento: tämä ratkaisee' : 'Seinät siirtyvät!', '', 2000); } }
+  if (S.hint && V.elim < 0 && left <= 7) { const w = [0, 1, 2, 3].filter(i => i !== R.correct); V.elim = pick(w); flash(`💡 Vihje: ${LET[V.elim]} ei ole oikea`, 'cy', 2600); }
   if (left <= 0) { // aika loppui: odotetaan vielä striimin viiveen verran myöhässä tulevia vastauksia
     const d = streamDelay(); if (!d) return closeVotes();
-    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); sfx.end(); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
   }
 }
 function closeVotes() {
-  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; $('play').classList.add('closed'); // matalalla ruudulla vastausohje pois, jotta ryhmät ja tulos mahtuvat (css) setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
+  S.phase = 'tally'; $('play').classList.add('closed'); // matalalla ruudulla vastausohje pois, jotta ryhmät ja tulos mahtuvat (css) setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end(); V.gatePh = 2;
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t), miss = [];
   if ($('setMiss').checked) for (const p of S.players.values()) if (!S.ans.has(p.user) && p.miss < 2) miss.push(p);
   for (const p of S.players.values()) p.miss = S.ans.has(p.user) ? 0 : p.miss + 1; // kaksi väliin jäänyttä kierrosta: katsotaan poistuneeksi
@@ -325,7 +286,7 @@ function closeVotes() {
     const el = g.querySelector(`[data-i="${key}"]`); if (!el) continue;
     later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; else if (key === 'x') el.querySelector('.names').innerHTML = '<i>ei ehtinyt:</i>'; }, t); t += 260;
     const step = clamp(900 / (names.length || 1), 45, 170);
-    names.forEach(nm => { later(() => { const s = document.createElement('span'); if (nm.h) s.className = 'host'; s.textContent = (nm.h ? '👑 ' : '') + nm.n; el.querySelector('.names').append(s); sfx.pop(); }, t); t += step; });
+    names.forEach(nm => { later(() => { const s = document.createElement('span'); if (nm.h) s.className = 'host'; s.textContent = (nm.h ? '👑 ' : '') + nm.n; el.querySelector('.names').append(s); }, t); t += step; });
     t += 120;
   }
   later(startReveal, t + 900);

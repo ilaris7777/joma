@@ -206,7 +206,7 @@ function revealFrame(c, now) {
   for (let k = 0; k < rv.items.length; k++) {
     const it = rv.items[k]; if (el < it.t0) break;
     const p = clamp((el - it.t0) / it.dur, 0, 1), done = p >= 1, col = OPT[it.i];
-    if (rv.cur < k) { rv.cur = k; sfx.trace(); }
+    if (rv.cur < k) rv.cur = k;
     const dim = V.done && !it.ok ? .22 : 1;
     if (R.mode === 'mirror') {
       const o = V.mr.opt[it.i]; c.globalAlpha = .85; pathLine(c, o, R.truth[it.i], 'rgba(77,255,160,.55)', o.s * .12, p); c.globalAlpha = 1;
@@ -231,17 +231,17 @@ function revealFrame(c, now) {
       // juokseva lukema
       if (R.kind === 'shortest') V.val[it.i] = fi(it.v * p).replace(',0', '') + (done ? '' : '…');
       else if (R.kind === 'race') V.val[it.i] = fi(it.v * p) + ' s';
-      else if (R.kind === 'coins') { let n = 0; const upto = Math.floor((it.r.cells.length) * p); for (let q = 0; q < upto; q++) if (it.r.count[q]) n++; if (n !== it.n) { it.n = n; if (!done) sfx.coin(); } V.val[it.i] = n + ' kpl'; }
-      if (it.hero && !done) { const seg = it.L.findIndex(l => l > d) - 1; if (it.skip.has(seg - 1) && it.warp !== seg) { it.warp = seg; sfx.warp(); } }
+      else if (R.kind === 'coins') { let n = 0; const upto = Math.floor((it.r.cells.length) * p); for (let q = 0; q < upto; q++) if (it.r.count[q]) n++; it.n = n; V.val[it.i] = n + ' kpl'; }
+      if (it.hero && !done) { const seg = it.L.findIndex(l => l > d) - 1; if (it.skip.has(seg - 1) && it.warp !== seg) { it.warp = seg; } }
       if (done && it.r.fail) { const f = it.r.fail; let x, y;
         if (f.cell != null) { x = X(G.cx[f.cell]); y = Y(G.cy[f.cell]); } else { const m = mid(G.sides[f.s].pts); x = X(m[0]); y = Y(m[1]); if (f.t === 'wall') { c.beginPath(); poly(c, G.sides[f.s].pts); c.strokeStyle = '#ff5a6e'; c.lineWidth = sc * .2; c.shadowColor = '#ff5a6e'; c.shadowBlur = sc * .5; c.stroke(); c.shadowBlur = 0; } }
         c.globalAlpha = dim; cross(c, x, y, sc * .9); c.globalAlpha = 1; }
       if (done && R.mode === 'wires' && !it.ok) { c.globalAlpha = dim; cross(c, it.hx, it.hy + sc * .35, sc * .7); c.globalAlpha = 1; }
     }
-    if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; it.ok ? sfx.ok() : sfx.bad(); } else if (it.hero) { V.mark[it.i] = 'ok'; sfx.ok(); } else sfx.pop(); }
+    if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; } else if (it.hero) { V.mark[it.i] = 'ok'; } }
   }
   if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lit), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
-  if (el >= rv.end && !V.done) { V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === R.correct ? 'ok' : 'bad'; sfx.win(); verdict(); }
+  if (el >= rv.end && !V.done) { V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === R.correct ? 'ok' : 'bad'; verdict(); }
 }
 function fogFrame(c, now) {
   if (V.fogA <= 0) return; if (S.phase !== 'play' && S.phase !== 'intro') V.fogA = Math.max(0, V.fogA - .03);

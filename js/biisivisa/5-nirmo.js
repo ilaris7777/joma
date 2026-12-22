@@ -354,7 +354,9 @@ async function landscape(output){
   }
   const spoken = s => { const t = s.replace(/!juoma\b/g, 'huutomerkki juoma'); return t.length <= 130 ? t : s; };
   async function audioFor(text) {
-    if (PREFS.nirmoMute || !actx) return null;
+    if (PREFS.nirmoMute) return null;
+    if (!actx) unlock();
+    if (!actx) return null;
     if (voice !== false) {
       try {
         const r = await fetch(TTS + '/puhu', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: spoken(text), signal: AbortSignal.timeout(9000) });
@@ -417,7 +419,7 @@ async function landscape(output){
   addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.target.matches('input,select,textarea') && !document.querySelector('dialog[open]') && active() && inGame()) mute(!PREFS.nirmoMute); });
 
   /* pelin tapahtumat */
-  function gameStart() { halt(); G.streak = 0; G.said = new Set(); G.round = 0; G.samples = new Set(); G.lastRes = -9; unlock(); check(true); if (active()) want({ cat: 'welcome', text: line('welcome'), prio: 2, ttl: 70000 }); }
+  function gameStart() { halt(); G.streak = 0; G.said = new Set(); G.round = 0; G.samples = new Set(); G.lastRes = -9; if (active()) { unlock(); check(true); want({ cat: 'welcome', text: line('welcome'), prio: 2, ttl: 70000 }); } }
   function tip() { if (active()) want({ cat: 'drinkTip', text: line('drinkTip'), prio: 1, ttl: 30000 }); }
   function newPlayers(names) {
     if (!active() || PREFS.nirmoNames === false) return;
@@ -504,7 +506,6 @@ async function landscape(output){
 window.__bv = { S, PREFS, Bar, drinkChoices, applyTheme, THEMES, onChat, barPreview, Nirmo }; // testejä varten
 
 /* ---------- äänet ---------- */
-let ac;
 /* Valikkonappi ja pelin vaihto: viimeksi käytetty kanava valmiiksi kenttään, mutta juontaja yhdistää ja valitsee itse (Ilari 2026-12-19: peli ei hyppää valintojen yli). */
 if (window.JomaNav) {
   JomaNav.busy = () => !['setup', 'end', 'loop', 'mentions'].includes(S.phase) && $('setup').classList.contains('hidden') && $('connect').classList.contains('hidden');

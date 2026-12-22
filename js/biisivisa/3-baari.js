@@ -23,7 +23,7 @@ function toTable() {
   S.dkAt = new Map(); S.dkFirst = false; S.sayFor = new Map();
   setLvl(1);
   Bar.show(people, { round: S.qi, final: fin, from, onPage: () => { showSay(); Nirmo.table(); }, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
-  later(hideOv, 650); later(() => tvTo($('barTv')), 1100); sfx('buzz');
+  later(hideOv, 650); later(() => tvTo($('barTv')), 1100);
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
   const ready = () => { later(planSays, 900); const nt = Bar.pages(), tour = nt > 1 ? Math.round((nt - 1) * (Math.max(3, PREFS.tSecs) + .9) + Math.max(3, PREFS.tSecs)) : 0;
     Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''}${nt > 1 ? ` · ${Bar.tables().length} pöytää, kierretään kaikki` : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(Math.max(10, tour + 2), drinkWarn, 'Juokaa!'); };

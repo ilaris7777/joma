@@ -32,7 +32,7 @@ function countdown() { // 5 s ajastin ennen seuraavaa tuotetta (välilyönti ohi
   if (S.phase !== 'result') return;
   const el = $('nextIn'), lbl = isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava tuote';
   el.classList.remove('hidden');
-  for (let k = 0; k <= NEXT_IN; k++) later(() => { if (S.phase !== 'result') return; el.innerHTML = `${lbl}<b>${NEXT_IN - k}</b>`; if (k < NEXT_IN) sfx.tick(NEXT_IN - k); else afterItem(); }, k * 1000);
+  for (let k = 0; k <= NEXT_IN; k++) later(() => { if (S.phase !== 'result') return; el.innerHTML = `${lbl}<b>${NEXT_IN - k}</b>`; if (k >= NEXT_IN) afterItem(); }, k * 1000);
 }
 function afterItem() {
   clearTimers(); $('nextIn').classList.add('hidden');
@@ -64,7 +64,7 @@ function toBar() {
   $('barSub').innerHTML = 'Jokainen ottaa keräämänsä huikat · juominen alkaa lähtölaskennan jälkeen';
   const tok = S.barTok = (S.barTok || 0) + 1;
   drawSeats(true, () => { if (S.phase !== 'bar' || S.barTok !== tok) return; $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun huikat on otettu'; count(); });
-  const count = () => ['3', '2', '1', 'KIPPIS!'].forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i < 3) sfx.count(); else { sfx.kippis(); S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 850));
+  const count = () => ['3', '2', '1', 'KIPPIS!'].forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i >= 3) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 850));
 }
 function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
@@ -80,7 +80,7 @@ function drank(user) {
     d.pend = true; JOK('kirjattu etuajassa: merkitään juoduksi, kun juominen alkaa');
     return feed(`⏳ <b>${esc(d.name)}</b>: kuittaus kirjattu, merkitään juoduksi kun KIPPIS! on annettu.`);
   }
-  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink(); JOK('juomakuittaus ✓ aika ' + d.f + ' s');
+  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; JOK('juomakuittaus ✓ aika ' + d.f + ' s');
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };
   feed(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}<b>${esc(d.name)}</b> joi ${fi(d.f)} sekunnissa`, rec);
   drawSeats(false);
@@ -90,7 +90,7 @@ function drank(user) {
 /* ---------- loppu: voittaja, tulostaulu, erityismaininnat ---------- */
 let spotT = 0;
 function toEnd() {
-  clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi peli'); $('roundTag').textContent = ''; sfx.win();
+  clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi peli'); $('roundTag').textContent = '';
   const P = [...S.players.values()].sort((a, b) => b.pts - a.pts || b.ok - a.ok), w = P[0];
   $('winner').innerHTML = w && w.pts ? `<div class="cup">${ico('pokaali')}${ico('jalusta', 'ped')}</div><div><small>Voittaja</small><b>${esc(w.name)}</b><span>${JomaNum.html(w.pts, { vari: 'kulta', koko: '1.5em', efekti: 'sisaan hehku' })} pistettä · ${w.ok}/${S.hist.length} oikein</span></div>` : `<div class="cup">${ico('hintalappu')}</div><div><small>Peli päättyi</small><b>Kukaan ei saanut pisteitä</b></div>`;
   const top = (f, min = 1, low) => P.filter(p => f(p) >= min && f(p) < Infinity).sort((a, b) => low ? f(a) - f(b) : f(b) - f(a))[0];

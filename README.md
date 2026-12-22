@@ -95,7 +95,7 @@ Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. 
   - **Wiki-kilpajuoksu**: chat äänestää `!1`/`!2`/`!3`, mitä linkkiä pitkin edetään kohdeartikkeliin. Jos maaliin ei päästä kuudessa askeleessa, juontaja juo.
 - **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (seuraavassa väärin vastanneet juovat tuplasti), `!piilota` (yksi vaihtoehto piiloon juontajalta) tai `!kiire` (juontajalla 6 s aikaa).
 - Paljastuksessa Wikipedia-kortti: kuva ja suomenkielisen artikkelin alku haetaan suoraan Wikipediasta (vaatii nettiyhteyden, samoin Arvaa artikkeli ja kilpajuoksu).
-- Pisteet, finaali tuplana, pistetaulu, erityismaininnat ja yhteiset juomatilastot Biisivisan kanssa. Taustalla soi oma syntetisoitu biitti.
+- Pisteet, finaali tuplana, pistetaulu, erityismaininnat ja yhteiset juomatilastot Biisivisan kanssa.
 
 Pelaa: https://ilaris7777.github.io/joma/wikivisa.html tai `Kaynnista.bat` → yläreunan Wiki-visa-nappi (http://localhost:8642/wikivisa.html).
 
@@ -185,7 +185,8 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 
 ## Molemmissa peleissä
 
-- Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja äänenvoimakkuussäädin, joka säätää kaikkia pelin ääniä yhdessä (biisit, efektit, biitti, Nirmon puhe). Sama säädin on myös pelinäkymän yläkulmassa.
+- Alkuvalikon yläreunassa pelinvalinta (Biisivisa / Wiki-visa) ja koko näyttö -nappi.
+- **Äänet:** peleissä ei ole ääniefektejä. Vain Biisivisan musiikki kuuluu, ja kanavalla nirmo Nirmon puhe (mykistys M). Äänenvoimakkuussäädin näkyy yläpalkissa vain, kun sivulla on ääntä.
 
 ## Tiedostorakenne (moduulit)
 
@@ -205,7 +206,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `poyta/` – yhteinen modulaarinen baaripöytä kaikissa peleissä (`JomaPoyta`): `poyta.js`, `poyta.css`, kuvat `osat/` (sali, tiskin päädyt ja keskiosa, lasinalunen). Esimerkki: `poyta/index.html`. Biisivisan ja Wiki-visan kehys: `js/visa/baari.js`
 - `ylapalkki.js` – Biisivisan ja Wiki-visan yläpalkki: pelinvalinta ja äänenvoimakkuus
 
-**Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto, äänitehosteet …) ja yhteinen ulkoasu. Pelin omat osat:
+**Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto …) ja yhteinen ulkoasu. Pelin omat osat:
 - `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit); tyylit `css/biisivisa.css`
 - `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
 
