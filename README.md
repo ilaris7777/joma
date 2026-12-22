@@ -200,6 +200,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
 - `kausi.js` – kausi ja liigataulukko (`JomaKausi`): kuukauden liigapisteet kaikista peleistä, `!sija` ja `!liiga` chatissa. Koko taulukko `liiga.html`
 - `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
+- `vaihtoehdot.js` + `css/vaihtoehdot.css` – vastausvaihtoehdot A–D (`JomaVaihto`), oletus kaikissa peleissä: allekkain oikeassa paneelissa heti kysymyksen alla, kaikki tulevat yhtä aikaa ja tekstit paljastuvat hitaasti (8 s) vasemmalta oikealle. Käytössä Biisivisassa, Wiki-visassa, Hinta oikeassa ja Humalazoomissa
 - `juomat.js`, `juomat-tagit.js`, `juomat-sanasto.js`, `juomat-tunnistus.js` – Baari-70-juomat ja `!juoma`-tekstin tunnistus (`JuomaData`, `JuomaTags`)
 - `juomat-paikat.js` – baaripöydän paikkajako (`BiisiSeats`), `juomat-chat.js` – `!juoma`-valinnat (`JuomaChat`)
 - `baaripoyta.js` – Ristinollan, Megaruksin, Labyrintin, Zoomikuvan ja Hinta oikein -pelin sovitin yhteiseen pöytään (`JomaBaari`)

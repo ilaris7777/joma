@@ -120,7 +120,7 @@
 .rpath i{font-style:normal;color:var(--cy)}.rpath.big span{font-size:18px;padding:8px 16px}
 #ov h2.okt{color:var(--ok)}#ov h2.badt{color:var(--red)}
 #qpic.zoom{overflow:hidden}#qpic.zoom img{will-change:transform}
-.opt.oimg{min-height:110px}.opt.oimg img{height:86px;max-width:150px;object-fit:contain;margin-left:auto;position:relative;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
+.opt.oimg img{display:block;height:clamp(44px,8vh,86px);max-width:100%;object-fit:contain;object-position:left;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
 .opt.sabhide{filter:blur(14px);opacity:.35;pointer-events:none}
 .chip.badc{border-color:var(--red);color:#ffb3bf}
 .yearbox b.txt{font-size:clamp(30px,3.6vw,56px);letter-spacing:.01em;text-align:center}

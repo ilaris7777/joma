@@ -10,6 +10,7 @@
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
+<script src="js/yhteiset/vaihtoehdot.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
 <script src="js/yhteiset/kooste.js"></script>
 <script src="js/yhteiset/juomat.js"></script>
@@ -21,6 +22,7 @@
 <link rel="stylesheet" href="poyta/poyta.css">
 <script src="poyta/poyta.js"></script>
 <script src="js/yhteiset/baaripoyta.js"></script>
+<link rel="stylesheet" href="css/vaihtoehdot.css">
 <link rel="stylesheet" href="css/nirmopelit.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
@@ -83,16 +85,14 @@
 </section>
 
 <section id="play" class="stage hidden">
-  <div class="phead">
-    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2></div>
-    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>25</span></div>
-  </div>
   <div class="pbody">
-    <div class="pmain">
-      <div id="ph"><canvas id="hz"></canvas><img id="selva" src="kuvat/nirmopelit/selva.webp" alt=""><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
-      <div id="opts"></div>
-    </div>
+    <div id="ph"><canvas id="hz"></canvas><img id="selva" src="kuvat/nirmopelit/selva.webp" alt=""><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
     <aside>
+      <div class="phead">
+        <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2><div id="rule"></div></div>
+        <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>25</span></div>
+      </div>
+      <div id="opts"></div>
       <div id="votes"><h3><span id="vTitle">Vastanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
       <div id="verdict" class="hidden"></div>
     </aside>

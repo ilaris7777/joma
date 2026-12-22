@@ -149,7 +149,8 @@ function saboCmd(user, name, raw) {
   S.bank -= cost; (S.saboNext ??= {})[k] = 1; S.saboVotes[k] = new Set(); toast('Sabotaasi! ' + desc); drawBank(); return true;
 }
 const mul = final => (final ? 2 : 1) * (S.sabo?.tuplaa && !final ? 2 : 1);
-const rushOver = () => S.sabo?.kiire && S.readAt && performance.now() - S.readAt > 6000;
+const rushMs = () => 6000 + (['abc', 'order'].includes(S.q?.kind) ? JomaVaihto.KESTO * 1000 : 0); // 6 s siitä, kun vaihtoehdot ovat kokonaan näkyvissä
+const rushOver = () => S.sabo?.kiire && S.readAt && performance.now() - S.readAt > rushMs();
 // Wiki-kilpajuoksu: linkit haetaan suomenkielisestä Wikipediasta, chat äänestää !1/!2/!3
 const WAPI = p => fetch('https://fi.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*', formatversion: 2 }, p))).then(r => r.json());
 async function wikiLinks(title) {

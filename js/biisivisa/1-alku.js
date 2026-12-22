@@ -16,10 +16,10 @@ let sceneWant = ''; // nopeasti vaihdettaessa hitaammin latautunut vanha kuva ei
 function setScene(g) { const src = img(g); sceneWant = src; applyTheme(g); preload(src).then(() => { if (sceneWant === src) document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`); }); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
 let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
-// NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa. Ensimmäinen vaihtoehto näkyy OPEN_AT s kuuntelun jälkeen,
-// sitten yksi joka OPEN_STEP s. Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
+// NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa: vaihtoehdot näkyvät OPEN_AT s kuuntelun jälkeen.
+// Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
 // Ilari 2026-12-19: kaikki neljä vaihtoehtoa tulevat yhtä aikaa ja teksti paljastuu hiljalleen vasemmalta oikealle (REVEAL_S).
-const OPEN_AT = 5, OPEN_STEP = 0, REVEAL_S = 8, SPEED_MAX = 200, SPEED_S = 45;
+const OPEN_AT = 5, REVEAL_S = JomaVaihto.KESTO, SPEED_MAX = 200, SPEED_S = 45;
 const DRINK_WARN_S = 5; // juomiseen valmistautuminen (Ilari 2026-12-19)
 let MODE = (() => { try { return localStorage.getItem('joma_bv_moodi') === 'esittaja' ? 'esittaja' : 'biisi'; } catch { return 'biisi'; } })();
 const isArt = () => MODE === 'esittaja' && !S.song?.n; // elokuvagenressä arvataan aina teosta (8-elokuvat.js)
@@ -164,7 +164,7 @@ setInterval(() => {
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
   if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
-  while (S.shown < S.opts.length && S.listened >= OPEN_AT + S.shown * OPEN_STEP) showOpt(S.shown);
+  if (!S.shown && S.listened >= OPEN_AT) showOpts();
   if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);
 function skip() {

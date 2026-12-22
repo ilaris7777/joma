@@ -10,6 +10,7 @@
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
+<script src="js/yhteiset/vaihtoehdot.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
 <script src="js/yhteiset/kooste.js"></script>
 <script src="js/yhteiset/juomat.js"></script>
@@ -21,6 +22,7 @@
 <link rel="stylesheet" href="poyta/poyta.css">
 <script src="poyta/poyta.js"></script>
 <script src="js/yhteiset/baaripoyta.js"></script>
+<link rel="stylesheet" href="css/vaihtoehdot.css">
 <link rel="stylesheet" href="css/hinta.css">
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
@@ -76,13 +78,8 @@
 </section>
 
 <section id="play" class="stage hidden">
-  <div class="phead">
-    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä on oikea hinta?</h2><div id="rule"></div></div>
-    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>20</span></div>
-  </div>
   <div class="pbody hv">
     <div id="prodWrap">
-      <div id="opts"></div>
       <div id="prod">
         <div id="pimg"><span class="src" id="psrc"></span></div>
         <div id="pinfo"><div id="hintNo"></div><h3 id="pname"></h3><ul id="specs"></ul></div>
@@ -92,7 +89,12 @@
       <div id="nextIn" class="hidden"></div>
     </div>
     <aside>
-      <div class="fmt"><h3>Vastaa chattiin</h3><div class="keys" id="keys"></div><p id="fmtNote"></p><div id="hostPick" class="hidden"></div></div>
+      <div class="phead">
+        <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä on oikea hinta?</h2><div id="rule"></div></div>
+        <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>20</span></div>
+      </div>
+      <div id="opts"></div>
+      <div id="hostPick" class="hidden"></div>
       <div id="votes"><h3><span id="vTitle">Vastanneet</span><b id="vCount">0</b></h3><div id="vlist"></div><div id="groups" class="hidden" style="display:flex;flex-direction:column;gap:6px"></div><div id="fast"></div></div>
       <div id="verdict" class="hidden"></div>
     </aside>
