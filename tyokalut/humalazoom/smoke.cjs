@@ -10,9 +10,9 @@ const ROOT = path.join(__dirname, '..', '..'), KUVA = fs.readFileSync(path.join(
   pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(`http://localhost:${port}/nirmopelit.html?testi&nopea=2&kanava=ilaris&aika=20&taso=${TASO}&kohde=Kettu,Halavattulaisen punainen,Suola`);
   await pg.screenshot({ path: '/tmp/hz_connect.png' });
-  await pg.evaluate(() => { document.getElementById('setDelay').value = '0'; HZ.connect(); ['ilaris', 'Matti', 'Liisa', 'Pekka', 'Sanna'].forEach(u => HZ.chat(u, 'moi')); });
+  await pg.evaluate(() => { document.getElementById('setDelay').value = '0'; HZ.connect(); }); await pg.screenshot({ path: '/tmp/hz_pick.png' }); await pg.evaluate(() => { HZ.advance(); ['ilaris', 'Matti', 'Liisa', 'Pekka', 'Sanna'].forEach(u => HZ.chat(u, 'moi')); });
   const ph = () => pg.evaluate(() => HZ.S.phase), wait = async (f, ms = 30000) => { const t = Date.now(); while (!(await f())) { if (Date.now() - t > ms) throw new Error('aikakatkaisu, vaihe ' + await ph()); await pg.waitForTimeout(100); } };
-  await pg.screenshot({ path: '/tmp/hz_lobby.png' });
+  await pg.screenshot({ path: '/tmp/hz_lobby.png' }); await pg.evaluate(() => HZ.S.phase === 'lobby' || HZ.advance());
   await pg.evaluate(() => HZ.advance());
   await wait(async () => await ph() === 'play');
   for (const ms of [300, 1500, 2500]) { await pg.waitForTimeout(ms); await pg.screenshot({ path: `/tmp/hz_play_${ms}.png` }); }

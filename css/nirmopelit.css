@@ -260,3 +260,13 @@ html[data-peli=nirmopelit] #opts{--acc:255,178,56} /* vaihtoehdot: css/vaihtoehd
 aside>.phead,aside>#opts,aside>#verdict{flex:none}
 aside #question{font-size:clamp(26px,2.7vw,54px)}
 @media (max-height:820px){aside .phead{min-height:0}aside .ring{width:66px;height:66px}aside .ring span{font-size:26px}}
+/* pelin valinta */
+#pick{gap:14px;justify-content:center}
+.pickLogo{height:clamp(110px,22vh,230px);filter:drop-shadow(0 14px 36px rgba(0,0,0,.6))}
+.pickH{margin:0;font-family:var(--fd);font-weight:800;text-transform:uppercase;letter-spacing:.2em;font-size:clamp(18px,1.8vw,26px);color:#ffd27a}
+.games{display:flex;gap:18px;flex-wrap:wrap;justify-content:center}
+.game{position:relative;display:grid;justify-items:center;gap:12px;width:min(440px,90vw);padding:22px 22px 18px;border:1px solid #ffb238;background:linear-gradient(180deg,rgba(255,178,56,.16),rgba(255,95,162,.06)),rgba(8,12,22,.9);color:var(--ink);box-shadow:0 0 0 1px #ffb238,0 0 44px -8px rgba(255,178,56,.7);transition:transform .25s}
+.game:hover{transform:translateY(-4px)}
+.game img{width:100%;height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
+.game span{font-size:clamp(15px,1.2vw,18px);color:#e8dcc8;text-align:center}
+.game kbd{position:absolute;top:10px;right:12px;opacity:.75}
