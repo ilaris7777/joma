@@ -97,7 +97,7 @@ const Picks = {
 };
 
 /* ---------- näkymät ---------- */
-const SECTIONS = ['connect', 'lobby', 'play', 'bar', 'end'];
+const SECTIONS = ['connect', 'pick', 'lobby', 'play', 'bar', 'end'];
 function show(id) { SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); }
 let autoT = 0;
 function nextBtn(label, auto) {
@@ -142,7 +142,7 @@ function connect() {
   if (!ch) { $('channel').focus(); return; }
   $('channel').value = ch; S.channel = ch; window.JomaNav?.setChannel(ch);
   if (ws) { ws.onclose = null; ws.close(); ws = null; }
-  if (S.phase === 'connect') toLobby();
+  if (S.phase === 'connect') toPick();
   if (TEST) { status('Testi #' + ch, true); return; }
   status('Yhdistetään kanavaan #' + ch + '…');
   ws = JomaChat.open(ch, { chat: onChat, status, phase: () => S.phase });
@@ -204,6 +204,9 @@ function drinkCmd(user, name, rest) {
   if (S.phase === 'lobby') drawHere(); if (S.phase === 'bar') drawSeats(false);
 }
 
+/* ---------- pelin valinta (Ilari 2026-12-22): Nirmopelien alla valitaan peli, toistaiseksi vain Humalazoom ---------- */
+function toPick() { window.JomaKooste?.piilota(); S.phase = 'pick'; show('pick'); $('roundTag').textContent = ''; nextBtn('Valitse'); }
+$('games').onclick = e => { if (e.target.closest('.game')) toLobby(); };
 /* ---------- aula ---------- */
 function toLobby() {
   window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
@@ -467,6 +470,7 @@ function toEnd() {
 function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
+    case 'pick': toLobby(); break;
     case 'lobby': startGame(); break;
     case 'load': if (S.loadErr) { S.fails = 0; for (const [f, r] of IMG) if (r.fail) IMG.delete(f); S.round--; nextRound(); } break;
     case 'play': case 'grace': clearTimers(); reveal(); break;
@@ -487,11 +491,13 @@ setInterval(() => {
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else if (S.phase !== 'load' || S.loadErr) advance(); }
+  if (S.phase === 'pick' && e.key === '1') toLobby();
+  if (S.phase === 'lobby' && e.key === 'Escape') toPick();
   if (S.phase === 'lobby' && /^[123]$/.test(e.key)) { LEVEL = +e.key; sv('humalazoom_taso', LEVEL); applySet(); demo(); }
 });
 if (TEST) window.HZ = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, fx, advance, toEnd, connect, ITEMS, makeOpts, urls };
 if (window.JomaNav) {
-  JomaNav.busy = () => !['connect', 'lobby', 'end'].includes(S.phase);
+  JomaNav.busy = () => !['connect', 'pick', 'lobby', 'end'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (TEST && QS.get('kanava')) { $('channel').value = QS.get('kanava'); }
