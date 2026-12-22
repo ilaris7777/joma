@@ -50,6 +50,7 @@
 .chip .ct{opacity:.7;font-weight:600;font-size:.8em;margin-left:4px}
 .fastest{margin-top:8px;font-weight:700;font-size:clamp(14px,1.5vw,19px)}
 .fastest span{color:var(--ok,#5dff9a);font-weight:900}
+.filmsong{margin-top:4px;font-weight:700;font-size:clamp(16px,1.9vw,26px);color:var(--ink,#fff);opacity:.92}
 
 /* Genren esikuuntelu ja tietoruutu (7-genretieto.js) */
 #gprev{position:fixed;top:92px;left:clamp(12px,3vw,48px);z-index:30;display:grid;grid-template-columns:128px minmax(0,1fr) 34px;align-items:center;gap:12px;box-sizing:border-box;width:min(460px,calc(100vw - 24px));padding:6px 8px 6px 6px;border-radius:14px;background:rgba(5,8,15,.82);border:1px solid rgba(var(--acc),.35);box-shadow:0 10px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px);max-width:min(560px,92vw);animation:rise .35s both}

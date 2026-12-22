@@ -35,12 +35,12 @@ function dix() {
   if (DIX) return DIX; DIX = new Map();
   const put = (a, t, s) => { if (!a || !t) return; const k = nz(a); if (!k) return; let e = DIX.get(k);
     if (!e) DIX.set(k, e = { a, fi: !!s.fi, gm: 0, ts: new Map() }); e.gm |= GFAM(s.g); const tk = nz(t); if (tk && !e.ts.has(tk)) e.ts.set(tk, t); };
-  for (const s of SONGS) { put(mainA(s.a), s.t, s); for (const [, a, t] of s.x || []) put(a, t, s); }
+  for (const s of SONGS) { if (s.n) continue; put(mainA(s.a), s.t, s); for (const [, a, t] of s.x || []) put(a, t, s); }
   return DIX;
 }
 const nearT = (t, T) => { const a = nz(t); return !a || a === T || (a.length >= 4 && T.length >= 4 && (a.includes(T) || T.includes(a))); };
 function dbDecoys(s) {
-  const A = nz(mainA(s.a)), out = [], other = SONGS.filter(o => o.id !== s.id && nz(mainA(o.a)) !== A && !!o.fi === !!s.fi);
+  const A = nz(mainA(s.a)), out = [], other = SONGS.filter(o => !o.n && o.id !== s.id && nz(mainA(o.a)) !== A && !!o.fi === !!s.fi);
   const take = (arr, code, f, n = 1) => { for (const o of shuffle(arr).slice(0, n)) out.push(f ? f(o) : [code, mainA(o.a), o.t]); };
   take(other.filter(o => o.g === s.g && (!s.y || !o.y || Math.abs(o.y - s.y) <= 8)), 'gd', 0, 2);
   const era = o => !s.y || !o.y || Math.abs(o.y - s.y) <= 12;
@@ -195,7 +195,7 @@ const PICK_T = new Map(); // roskapostisuoja: sama katsoja enintään kerran 1,5
 const TIP_TXT = 'kirjoita chattiin !juoma ja juoman nimi, esim. !juoma lonkero';
 
 /* ---------- visualisointi biisin tempon (BPM) mukaan ---------- */
-const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Trance': 138, '303': 128, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120 };
+const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Trance': 138, '303': 128, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120, 'Elokuvat ja Sarjat': 108 };
 // taajuusprofiili: [basso, keskiäänet, diskantti]
 const GPROF = { 'Hardstyle': [1.3, .6, .7], 'Hardcore': [1.3, .7, .8], 'Trance': [1.1, .8, 1], '303': [1.2, 1, .8], 'Dubstep': [1.4, .9, .5], 'EDM': [1.1, .7, .8], 'Hip hop': [1.2, .6, .5], 'R&B': [1, .7, .5], 'Metal': [.9, 1.1, .9], 'Heavy': [.8, 1.1, .9], 'Rock': [.8, 1, .8], 'Synthwave': [.9, .8, 1], "80's disco": [.9, .8, 1], "90's dance": [1, .8, .9] };
 const V = { bpm: 120, prof: [1, .8, .8], t0: performance.now(), lvl: 0, bars: new Float32Array(64) };

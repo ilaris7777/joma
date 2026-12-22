@@ -199,7 +199,7 @@ button .ic{pointer-events:none}
 #gtitle{font-size:min(calc(var(--size) * .17cqw),15vh);line-height:1.03;letter-spacing:.005em;margin:.07em 0 .14em 0;text-wrap:balance;overflow-wrap:normal}
 #gtitle,#ov.intro h2{background:none;-webkit-background-clip:border-box;background-clip:border-box;color:#fff;filter:none;text-shadow:0 5px 35px rgba(2,4,21,.45)}
 #ov.intro h2.fin{background:linear-gradient(180deg,#fff 30%,#ffd36b);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
-.gcard{border-radius:var(--r);background-size:cover;background-color:#151829}
+.gcard,.gcard.sel{border-radius:var(--r);background-size:cover;background-color:#151829}
 .gcard.sel::after{content:none}
 .gcard i{position:absolute;top:7px;right:7px;width:26px;height:26px;border-radius:50%;background:var(--accent);color:#030910;display:none;place-items:center;box-shadow:0 1px 7px rgba(0,0,0,.6)}
 .gcard.sel i{display:grid}.gcard i .ic{width:68%;height:68%;stroke-width:2.6}
