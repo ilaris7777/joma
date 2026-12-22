@@ -1,7 +1,7 @@
 /* Zoomikuva (Ilari 2026-12-19). Kuva loitontuu erittäin läheltä, chat kirjoittaa kohteen nimen suomeksi.
    Vain oikein arvanneet saavat pisteitä nopeuden mukaan (20 000 → 500: putoaa alussa jyrkästi, sekunnin sadasosan tarkkuudella). Kuvan jälkeen pisteet ja nopein näkyvät kuvassa,
    väärin arvanneet juovat, sitten 5 s laskuri seuraavaan kuvaan. Sarja (oletus 10 kuvaa) päättyy tulostauluun.
-   Kuvat: Wikidatan pääkuvat Wikimedia Commonsista (tyokalut/zoomikuva/kohteet.txt), haetaan pelin aikana Special:FilePath-osoitteella. */
+   Kuvat: Wikidatan pääkuvat Wikimedia Commonsista (tyokalut/zoomikuva/kohteet.txt), ladataan valmiiksi aulasta alkaen (js/yhteiset/lataaja.js). */
 (() => {
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,6 +14,7 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const fi = (v, d = 1) => v.toFixed(d).replace('.', ',');
 const CATS = { elaimet: ['Eläimet', '🦁'], ruoka: ['Ruoka ja juoma', '🍕'], esineet: ['Esineet', '🔧'], kulkuneuvot: ['Kulkuneuvot', '🚂'], nahtavyydet: ['Nähtävyydet', '🗼'], suomi: ['Suomi', '🇫🇮'], kasvit: ['Kasvit ja sienet', '🌻'], liput: ['Liput', '🏳️'], logot: ['Logot', '™️'], julkkikset: ['Julkkikset', '⭐'] };
 const ITEMS = (globalThis.ZK_KOHTEET || []).map(([cat, alts, file, w, h, dir], i) => ({ i, cat, alts, name: alts[0], file, w, h, dir, vec: /\.svg$/i.test(file), light: /\.(svg|png)$/i.test(file) || cat === 'logot' || cat === 'liput' }));
+const CATV = ['Juomat', '🍹'], VARA = (globalThis.JOMA_VARA || []).map(([alts, file]) => ({ i: ITEMS.length, cat: 'juomat', alts, name: alts[0], file, w: 560, h: 560, light: true, oma: true })).map((it, k) => (it.i += k, ITEMS.push(it), it)); // varakuvat: eivät kuulu arvontaan
 ZMatch.setAll(ITEMS);
 const COOL = 2000, CUT = 10, CD = 5; // väärän arvauksen tauko, aikaa jäljellä ensimmäisen oikean jälkeen, laskuri seuraavaan kuvaan
 let TIME = 40, COUNT = 10;
@@ -93,8 +94,8 @@ function applySet() {
 }
 ldSel('setTime', 'joma_aika_zoomikuva'); ldSel('setDelay', 'joma_viive'); ldSel('setCount', 'zoomikuva_kuvia'); ldSel('setCat', 'zoomikuva_aihe'); applySet();
 $('setTime').onchange = () => { applySet(); sv('joma_aika_zoomikuva', $('setTime').value); };
-$('setCount').onchange = () => { applySet(); sv('zoomikuva_kuvia', $('setCount').value); };
-$('setCat').onchange = () => { applySet(); sv('zoomikuva_aihe', $('setCat').value); };
+$('setCount').onchange = () => { applySet(); sv('zoomikuva_kuvia', $('setCount').value); if (S.phase === 'lobby') arvoSarja(); };
+$('setCat').onchange = () => { applySet(); sv('zoomikuva_aihe', $('setCat').value); if (S.phase === 'lobby') arvoSarja(); };
 $('setDelay').onchange = () => sv('joma_viive', $('setDelay').value);
 if (TEST && QS.get('aika')) TIME = +QS.get('aika');
 const streamDelay = () => +$('setDelay').value || 0;
@@ -169,7 +170,7 @@ function drinkCmd(user, name, rest) {
 
 /* ---------- aula ---------- */
 function toLobby() {
-  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); arvoSarja(); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen tarkkasilmät</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
@@ -180,7 +181,7 @@ function drawHere() {
 /* sarja: sama kuva ei toistu ennen kuin muut on nähty (muistissa zoomikuva_nahdyt), Sekoituksessa aiheet vuorottelevat */
 const SEEN_K = 'zoomikuva_nahdyt';
 const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN_K)) || []; } catch { return []; } };
-function makePlan() {
+function makePlan(COUNT) {
   const cat = $('setCat').value, seenArr = seenList(), seen = new Map(seenArr.map((f, i) => [f, i]));
   // näkemättömät ensin satunnaisessa järjestyksessä, sitten jo nähdyt vanhimmasta alkaen: sarjaan tulee aina valittu määrä kuvia
   const pool = c => { const all = ITEMS.filter(it => it.cat === c); return [...shuffle(all.filter(it => !seen.has(it.file))), ...all.filter(it => seen.has(it.file)).sort((x, y) => seen.get(x.file) - seen.get(y.file))]; };
@@ -192,26 +193,20 @@ function makePlan() {
   return out;
 }
 function startGame() {
-  clearTimers(); applySet(); S.round = -1; S.fails = 0; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
-  preload(S.plan[0]); nextRound();
+  clearTimers(); applySet(); S.round = -1; arvoSarja(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
+  S.arvottu = ''; JomaLataa.poyta(); nextRound();
+}
+/* sarja arvotaan ja sen kuvien lataus alkaa jo aulassa; 3 ylimääräistä kuvaa odottaa varalla */
+function arvoSarja() {
+  const k = $('setCat').value + '|' + COUNT; if (S.arvottu === k) return; S.arvottu = k;
+  const a = makePlan(COUNT + 3); S.plan = a.slice(0, COUNT); S.varalla = a.slice(COUNT); K.esilataa(S.plan, 0, S.varalla);
 }
 
-/* ---------- kuvat: Commonsin Special:FilePath, esilataus ja tarkennuskohta ---------- */
-// Suora upload.wikimedia.org-osoite (CORS sallittu, joten tarkennuskohta voidaan laskea); varalla Special:FilePath (uudelleenohjaus ilman CORSia)
-const direct = it => { const n = encodeURIComponent(it.file.replace(/ /g, '_')), b = 'https://upload.wikimedia.org/wikipedia/commons/';
-  return it.vec || it.w > 1920 ? `${b}thumb/${it.dir}/${n}/1920px-${n}${it.vec ? '.png' : ''}` : b + it.dir + '/' + n; };
-const url = (it, alt) => !alt && it.dir ? direct(it) : 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(it.file) + (it.vec || it.w > 1920 ? '?width=1920' : '');
-const IMG = new Map(); // file → { img, ok, fail, focus:[x,y] }
-function preload(it) {
-  if (!it || IMG.has(it.file)) return IMG.get(it?.file);
-  const rec = { ok: false, fail: false, focus: null, cbs: [] }; IMG.set(it.file, rec);
-  const done = () => { rec.cbs.forEach(f => f()); rec.cbs = []; };
-  const load = cors => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.decoding = 'async';
-    im.onload = () => { rec.img = im; rec.ok = true; rec.focus = focus(im, it) || [.5 + (rnd() - .5) * .3, .5 + (rnd() - .5) * .3]; done(); };
-    im.onerror = () => { if (cors) return load(false); rec.fail = true; done(); };
-    im.src = url(it, !cors); };
-  load(true); return rec;
-}
+/* ---------- kuvat: esilataus, varakuvat ja tarkennuskohta ---------- */
+const K = JomaLataa.kuvasarja({
+  avain: it => it.file, osoitteet: it => it.oma ? [encodeURI(it.file)] : JomaLataa.wiki(it.file, 1920, { w: it.w }), varakohteet: VARA,
+  valmistele: (rec, it) => { rec.focus = focus(rec.img, it) || [.5 + (rnd() - .5) * .3, .5 + (rnd() - .5) * .3]; }
+});
 function focus(im, it) { // yksityiskohtaisin kohta läheltä keskustaa, ettei zoomaus ala tyhjästä taivaasta tai taustasta
   try {
     const W = 72, H = Math.max(8, Math.round(W * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -252,41 +247,33 @@ addEventListener('resize', () => { if (S.phase && !['connect', 'lobby', 'end', '
 function nextRound() {
   clearTimers(); S.round++;
   if (S.round >= S.plan.length) return toEnd();
-  const it = S.plan[S.round]; S.item = it; S.guess = new Map(); S.right = []; S.tries = 0; S.cut = 0; S.phase = 'load';
-  preload(S.plan[S.round + 1]);
+  S.phase = 'load'; S.item = null; S.loadErr = false; const r = S.round, elossa = () => S.phase === 'load' && S.round === r;
+  $('loading').textContent = 'Ladataan kuvaa…'; K.esilataa(S.plan, r, S.varalla);
+  let heti = true; K.odota(S.plan, r, S.varalla, { elossa, valmis: () => { heti = false; if (elossa()) kuvaValmis(); },
+    ongelma: () => { S.loadErr = true; $('loading').textContent = 'Verkkoyhteys ei vastaa. Peli jatkuu heti, kun yhteys palaa.'; nextBtn('Yritä uudelleen'); } });
+  if (heti) { naytaKierros(null); $('loading').classList.remove('hidden'); }
+}
+function kuvaValmis() { const it = S.plan[S.round]; naytaKierros(it); $('loading').classList.add('hidden'); beginPlay(K.hae(it)); }
+function naytaKierros(it) {
+  S.item = it; S.guess = new Map(); S.right = []; S.tries = 0; S.cut = 0;
   $('roundTag').textContent = `Kuva ${S.round + 1}/${S.plan.length}`;
   $('kick').textContent = `Kuva ${S.round + 1} / ${S.plan.length}`;
-  $('catNow').textContent = CATS[it.cat][1] + ' ' + CATS[it.cat][0];
-  $('question').textContent = it.cat === 'liput' ? 'Minkä maan lippu?' : it.cat === 'julkkikset' ? 'Kuka kuvassa on?' : it.cat === 'logot' ? 'Kenen logo?' : 'Mikä kuvassa on?';
+  $('catNow').textContent = it ? (CATS[it.cat] || CATV)[1] + ' ' + (CATS[it.cat] || CATV)[0] : '';
+  $('question').textContent = !it ? 'Mikä kuvassa on?' : it.cat === 'liput' ? 'Minkä maan lippu?' : it.cat === 'julkkikset' ? 'Kuka kuvassa on?' : it.cat === 'logot' ? 'Kenen logo?' : 'Mikä kuvassa on?';
   $('hintBox').classList.add('hidden'); $('answer').classList.add('hidden'); $('cd').classList.add('hidden'); $('verdict').classList.add('hidden');
   $('vTitle').textContent = 'Oikein arvanneet'; drawRight(); drawTries();
   $('ring').classList.add('off'); $('ring').classList.remove('cut'); setRing(TIME, TIME);
-  $('zimg').classList.remove('on'); $('ph').classList.toggle('light', it.light); $('zoomTag').textContent = '';
+  $('zimg').classList.remove('on'); $('ph').classList.toggle('light', !!it?.light); $('zoomTag').textContent = '';
   show('play'); nextBtn(null);
-  const rec = preload(it);
-  $('loading').textContent = 'Ladataan kuvaa…'; S.loadErr = false;
-  const go = () => {
-    if (S.item !== it || S.phase !== 'load') return;
-    if (!rec.ok) { // kuva ei latautunut: vaihdetaan toiseen saman aiheen kuvaan
-      if (++S.fails >= 3) { // Commons ei vastaa: ei kahlata kaikkia kuvia läpi, vaan kerrotaan juontajalle ja annetaan yrittää uudelleen
-        S.loadErr = true; $('loading').textContent = 'Kuvat eivät lataudu: Wikimedia Commons ei vastaa. Tarkista verkkoyhteys.'; $('loading').classList.remove('hidden');
-        return nextBtn('Yritä uudelleen');
-      }
-      const alt = shuffle(ITEMS.filter(x => x.cat === it.cat && !S.plan.includes(x) && !IMG.get(x.file)?.fail))[0];
-      if (alt) { S.plan[S.round] = alt; S.round--; return nextRound(); } return advanceRound();
-    }
-    $('loading').classList.add('hidden'); beginPlay(rec);
-  };
-  if (rec.ok || rec.fail) go(); else { $('loading').classList.remove('hidden'); rec.cbs.push(go); later(() => { if (!rec.ok) { rec.fail = true; go(); } }, 12000); }
 }
 function beginPlay(rec) {
   const it = S.item, z = $('zimg');
-  Z.rec = rec; z.crossOrigin = rec.img.crossOrigin; z.src = rec.img.src; Z.s = 1;
+  Z.rec = rec; z.src = rec.src; Z.s = 1;
   const long = Math.max(it.w, it.h), src = it.vec ? 1920 : Math.min(long, 1920);
   Z.z0 = it.vec ? 11 : clamp(src / 170, 5, 11);
   layout(); applyZoom(Z.z0);
   requestAnimationFrame(() => z.classList.add('on'));
-  S.phase = 'play'; S.fails = 0; S.t0 = performance.now(); S.hint = 0; $('ring').classList.remove('off');
+  S.phase = 'play'; S.t0 = performance.now(); S.hint = 0; $('ring').classList.remove('off');
   const seen = seenList().filter(f => f !== it.file); seen.push(it.file); sv(SEEN_K, JSON.stringify(seen.slice(-Math.floor(ITEMS.length * .8))));
   cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame);
 }
@@ -338,10 +325,10 @@ function reveal() {
   for (const d of D) S.players.get(d.user).drinks += d.n;
   record(rows); S.drinkers = D; window.JomaKooste?.kierros(rows, it.name, [...S.players.values()].find(p => p.host)?.name);
   const f = R[0], a = $('answer');
-  a.innerHTML = `<div class="k">${esc(CATS[it.cat][0])} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
+  a.innerHTML = `<div class="k">${esc((CATS[it.cat] || CATV)[0])} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
     (f ? `<div class="f"><img src="kuvat/zoomikuva/nopein.webp" alt="" class="fico">Nopein: <b>${esc(f.name)}</b> ${fi(f.t, 2)} s · ${JomaNum.html('+' + f.pts, { vari: 'kulta', koko: '1.6em', efekti: 'pomppu hehku', viive: .3 })} pistettä</div><div class="n">Oikein ${R.length} / ${S.guess.size}${R.length > 1 ? ' · ' + R.slice(1, 6).map(r => `${esc(r.name)} ${JomaNum.html('+' + r.pts, { koko: '1.2em' })}`).join(' · ') + (R.length > 6 ? ' …' : '') : ''}</div>`
        : `<div class="f">${S.guess.size ? 'Kukaan ei arvannut oikein!' : 'Kukaan ei arvannut.'}</div>`) +
-    `<div class="cr">Kuva: Wikimedia Commons · ${esc(it.file.replace(/\.[a-z]+$/i, ''))}</div>`;
+    (it.oma ? '' : `<div class="cr">Kuva: Wikimedia Commons · ${esc(it.file.replace(/\.[a-z]+$/i, ''))}</div>`);
   a.classList.remove('hidden'); if (f) JomaNum.lenna('+' + f.pts, { el: a }, { vari: 'kulta' }); // nopeimman pisteet lentävät
   $('vTitle').textContent = 'Pisteet tästä kuvasta';
   const v = $('verdict'); v.classList.remove('hidden');
@@ -433,7 +420,7 @@ function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
     case 'lobby': startGame(); break;
-    case 'load': if (S.loadErr) { S.fails = 0; for (const [f, r] of IMG) if (r.fail) IMG.delete(f); S.round--; nextRound(); } break; // Yritä uudelleen
+    case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break; // Yritä uudelleen
     case 'play': case 'grace': clearTimers(); reveal(); break; // juontaja voi lopettaa kuvan etuajassa
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;

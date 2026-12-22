@@ -21,6 +21,7 @@ const ITEMS = (globalThis.HZ_KOHTEET || []).map(([cat, alts, src, focus, dec, q]
   const ext = /^https:/.test(src) ? '' : src.slice(3), vec = /\.svg$/i.test(ext);
   return { i, cat, alts, name: alts[0], src, file: ext, dir: ext ? src.slice(0, 2) : '', focus: focus || null, dec: dec || null, q: q || '', vec, light: vec || /\.png$/i.test(ext) || cat === 'liput' };
 });
+const VARA = (globalThis.JOMA_VARA || []).map(([alts, src]) => { const it = { i: ITEMS.length, cat: 'juomat', alts, name: alts[0][0].toUpperCase() + alts[0].slice(1), src, file: '', dir: '', focus: null, dec: null, q: '', vec: false, light: true, oma: true }; ITEMS.push(it); return it; }); // varakuvat: eivät kuulu arvontaan
 ZMatch.setAll(ITEMS);
 const NAMES = new Set(ITEMS.flatMap(it => it.alts.map(ZMatch.norm)));
 const REVEAL = .4, CD = 5; // vaihtoehdot tulevat näkyviin (osuus ajasta), laskuri seuraavaan kuvaan
@@ -125,7 +126,7 @@ function applySet() {
 ldSel('setTime', 'joma_aika_humalazoom'); ldSel('setDelay', 'joma_viive'); ldSel('setCount', 'humalazoom_kuvia');
 LEVEL = clamp(+(localStorage.getItem('humalazoom_taso') || (TEST && QS.get('taso')) || 2), 1, 3); if (TEST && QS.get('taso')) LEVEL = +QS.get('taso'); applySet();
 $('setTime').onchange = () => { applySet(); sv('joma_aika_humalazoom', $('setTime').value); };
-$('setCount').onchange = () => { applySet(); sv('humalazoom_kuvia', $('setCount').value); };
+$('setCount').onchange = () => { applySet(); sv('humalazoom_kuvia', $('setCount').value); if (S.phase === 'lobby') arvoSarja(); };
 $('setDelay').onchange = () => sv('joma_viive', $('setDelay').value);
 $('levels').onclick = e => { const b = e.target.closest('.lvl'); if (!b) return; LEVEL = +b.dataset.l; sv('humalazoom_taso', LEVEL); applySet(); demo(); };
 const streamDelay = () => +$('setDelay').value || 0;
@@ -205,11 +206,11 @@ function drinkCmd(user, name, rest) {
 }
 
 /* ---------- pelin valinta (Ilari 2026-12-22): Nirmopelien alla valitaan peli, toistaiseksi vain Humalazoom ---------- */
-function toPick() { window.JomaKooste?.piilota(); S.phase = 'pick'; show('pick'); $('roundTag').textContent = ''; nextBtn('Valitse'); }
+function toPick() { window.JomaKooste?.piilota(); S.phase = 'pick'; show('pick'); arvoSarja(); $('roundTag').textContent = ''; nextBtn('Valitse'); }
 $('games').onclick = e => { if (e.target.closest('.game')) toLobby(); };
 /* ---------- aula ---------- */
 function toLobby() {
-  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); arvoSarja(); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen selvänäkijät</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
@@ -221,7 +222,7 @@ function demo() { const b = document.querySelector(`#levels .lvl[data-l="${LEVEL
 /* sarja: aiheet painotetusti, sama aihe ei kahdesti peräkkäin, kuvat eivät toistu ennen kuin muut on nähty (humalazoom_nahdyt) */
 const SEEN_K = 'humalazoom_nahdyt';
 const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN_K)) || []; } catch { return []; } };
-function makePlan() {
+function makePlan(COUNT) {
   if (QS.get('kohde')) return QS.get('kohde').split(',').map(n => ITEMS.find(it => ZMatch.norm(it.name) === ZMatch.norm(n))).filter(Boolean);
   const seenArr = seenList(), seen = new Map(seenArr.map((f, i) => [f, i])), key = it => it.src;
   const pool = c => { const all = ITEMS.filter(it => it.cat === c); return [...shuffle(all.filter(it => !seen.has(key(it)))), ...all.filter(it => seen.has(key(it))).sort((x, y) => seen.get(key(x)) - seen.get(key(y)))]; };
@@ -235,8 +236,13 @@ function makePlan() {
   return out;
 }
 function startGame() {
-  clearTimers(); applySet(); S.round = -1; S.fails = 0; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
-  preload(S.plan[0]); nextRound();
+  clearTimers(); applySet(); S.round = -1; arvoSarja(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
+  S.arvottu = 0; JomaLataa.poyta(); nextRound();
+}
+/* sarja arvotaan ja sen kuvien lataus alkaa jo ennen aloitusta; 3 ylimääräistä kuvaa odottaa varalla */
+function arvoSarja() {
+  if (S.arvottu === COUNT) return; S.arvottu = COUNT;
+  const a = makePlan(COUNT + 3); S.plan = a.slice(0, COUNT); S.varalla = a.slice(COUNT); K.esilataa(S.plan, 0, S.varalla);
 }
 /* harhautukset: kohteen omat (esim. mikroskooppikuvien isot näköislaiset) tai saman aiheen lähikohteet listassa (lista on järjestetty samankaltaisten ryhmiin) */
 function makeOpts(it) {
@@ -251,26 +257,12 @@ function makeOpts(it) {
   return { opts: all, correct: all.indexOf(it.name) };
 }
 
-/* ---------- kuvat: Commons (pienoiskuva 1600 px → alkuperäinen → Special:FilePath) tai suora https-osoite ---------- */
-const CB = 'https://upload.wikimedia.org/wikipedia/commons/';
-function urls(it) {
-  if (!it.file) return [it.src];
-  const n = encodeURIComponent(it.file.replace(/ /g, '_')), d = it.dir[0] + '/' + it.dir + '/';
-  const thumb = `${CB}thumb/${d}${n}/1600px-${n}${it.vec || /\.(tiff?|webp)$/i.test(it.file) ? '.png' : ''}`;
-  return [thumb, ...(it.vec ? [] : [CB + d + n]), 'https://commons.wikimedia.org/wiki/Special:FilePath/' + encodeURIComponent(it.file) + '?width=1600'];
-}
-const IMG = new Map();
-function preload(it) {
-  if (!it || IMG.has(it.src)) return IMG.get(it?.src);
-  const rec = { ok: false, fail: false, focus: null, cbs: [] }; IMG.set(it.src, rec);
-  const done = () => { rec.cbs.forEach(f => f()); rec.cbs = []; };
-  const list = urls(it); let k = 0, cors = true;
-  const load = () => { const im = new Image(); if (cors) im.crossOrigin = 'anonymous'; im.decoding = 'async';
-    im.onload = () => { rec.img = im; rec.ok = true; rec.focus = it.focus || autoFocus(im, it) || [.5 + (rnd() - .5) * .3, .5 + (rnd() - .5) * .3]; done(); };
-    im.onerror = () => { if (cors && k === list.length - 1) { cors = false; return load(); } if (++k < list.length) return load(); rec.fail = true; done(); };
-    im.src = list[k]; };
-  load(); return rec;
-}
+/* ---------- kuvat: esilataus ja varakuvat (js/yhteiset/lataaja.js) ---------- */
+const urls = it => it.oma ? [encodeURI(it.src)] : it.file ? JomaLataa.wiki(it.file, 1920) : [it.src];
+const K = JomaLataa.kuvasarja({
+  avain: it => it.src, osoitteet: urls, varakohteet: VARA,
+  valmistele: (rec, it) => { rec.focus = it.focus || autoFocus(rec.img, it) || [.5 + (rnd() - .5) * .3, .5 + (rnd() - .5) * .3]; }
+});
 function autoFocus(im, it) { // yksityiskohtaisin kohta läheltä keskustaa (kuten Zoomikuvassa), jos kohteelle ei ole asetettu tarkennusta
   try {
     const W = 72, H = Math.max(8, Math.round(W * im.naturalHeight / im.naturalWidth)), c = document.createElement('canvas'); c.width = W; c.height = H;
@@ -292,36 +284,31 @@ let raf = 0;
 function nextRound() {
   clearTimers(); S.round++;
   if (S.round >= S.plan.length) return toEnd();
-  const it = S.plan[S.round]; S.item = it; S.ans = new Map(); S.kip = new Set(); S.shown = 0; S.phase = 'load';
-  Object.assign(S, makeOpts(it));
-  preload(S.plan[S.round + 1]);
+  S.phase = 'load'; S.item = null; S.loadErr = false; const r = S.round, elossa = () => S.phase === 'load' && S.round === r;
+  $('loading').textContent = 'Ladataan kuvaa…'; K.esilataa(S.plan, r, S.varalla);
+  let heti = true; K.odota(S.plan, r, S.varalla, { elossa, valmis: () => { heti = false; if (elossa()) kuvaValmis(); },
+    ongelma: () => { S.loadErr = true; $('loading').textContent = 'Verkkoyhteys ei vastaa. Peli jatkuu heti, kun yhteys palaa.'; nextBtn('Yritä uudelleen'); } });
+  if (heti) { naytaKierros(null); $('loading').classList.remove('hidden'); }
+}
+function kuvaValmis() { const it = S.plan[S.round]; naytaKierros(it); $('loading').classList.add('hidden'); beginPlay(K.hae(it)); }
+function naytaKierros(it) {
+  S.item = it; S.ans = new Map(); S.kip = new Set(); S.shown = 0;
+  if (it) Object.assign(S, makeOpts(it));
   const last = S.round === S.plan.length - 1;
   $('roundTag').textContent = `Kuva ${S.round + 1}/${S.plan.length}`;
   $('kick').textContent = `Kuva ${S.round + 1} / ${S.plan.length} · ${LVL[LEVEL]}${last ? ' · tuplapisteet' : ''}`;
   $('question').textContent = 'Mikä kuvassa on?';
   $('answer').classList.add('hidden'); $('cd').classList.add('hidden'); $('verdict').classList.add('hidden');
   JomaVaihto.lukitut($('opts')); $('rule').textContent = 'Kirjoita nimi chattiin.'; $('vTitle').textContent = 'Vastanneet'; drawAns();
-  $('ring').classList.add('off'); setRing(TIME, TIME); $('ph').classList.toggle('light', it.light); $('hz').classList.remove('on');
+  $('ring').classList.add('off'); setRing(TIME, TIME); $('ph').classList.toggle('light', !!it?.light); $('hz').classList.remove('on');
   show('play'); nextBtn(null);
-  const rec = preload(it);
-  $('loading').textContent = 'Ladataan kuvaa…'; S.loadErr = false;
-  const go = () => {
-    if (S.item !== it || S.phase !== 'load') return;
-    if (!rec.ok) {
-      if (++S.fails >= 3) { S.loadErr = true; $('loading').textContent = 'Kuvat eivät lataudu. Tarkista verkkoyhteys.'; $('loading').classList.remove('hidden'); return nextBtn('Yritä uudelleen'); }
-      const alt = shuffle(ITEMS.filter(x => x.cat === it.cat && !S.plan.includes(x) && !IMG.get(x.src)?.fail))[0];
-      if (alt) { S.plan[S.round] = alt; S.round--; return nextRound(); } return nextRound();
-    }
-    $('loading').classList.add('hidden'); beginPlay(rec);
-  };
-  if (rec.ok || rec.fail) go(); else { $('loading').classList.remove('hidden'); rec.cbs.push(go); later(() => { if (!rec.ok) { rec.fail = true; go(); } }, 12000); }
 }
 function beginPlay(rec) {
   const it = S.item, im = rec.img, long = Math.max(im.naturalWidth, im.naturalHeight), easy = S.round < 3;
   let z0 = it.vec ? 9 : clamp(Math.min(long, 1600) / 180, 4, 9); if (easy) z0 *= .75;
   fx.set(im, { focus: rec.focus, light: it.light, z0 }); S.easy = easy;
   requestAnimationFrame(() => $('hz').classList.add('on'));
-  S.phase = 'play'; S.fails = 0; S.t0 = performance.now(); S.lastP = 0; S.lastF = 1; S.lastSec = TIME + 1; $('ring').classList.remove('off'); sfx.go();
+  S.phase = 'play'; S.t0 = performance.now(); S.lastP = 0; S.lastF = 1; S.lastSec = TIME + 1; $('ring').classList.remove('off'); sfx.go();
   const seen = seenList().filter(f => f !== it.src); seen.push(it.src); sv(SEEN_K, JSON.stringify(seen.slice(-Math.floor(ITEMS.length * .8))));
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
@@ -379,8 +366,8 @@ function reveal() {
   }
   record(rows); S.drinkers = D; window.JomaKooste?.kierros(rows, it.name, [...S.players.values()].find(p => p.host)?.name);
   document.querySelectorAll('#opts .opt').forEach((o, i) => o.classList.add(i === S.correct ? 'right' : 'wrong'));
-  const f = R[0], a = $('answer'), credit = it.file ? 'Kuva: Wikimedia Commons · ' + esc(it.file.replace(/\.[a-z]+$/i, '')) : 'Kuva: S-kaupat';
-  a.innerHTML = `<div class="k">${esc(CATS[it.cat]?.[0] || '')} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
+  const f = R[0], a = $('answer'), credit = it.file ? 'Kuva: Wikimedia Commons · ' + esc(it.file.replace(/\.[a-z]+$/i, '')) : it.oma ? '' : 'Kuva: S-kaupat';
+  a.innerHTML = `<div class="k">${esc(CATS[it.cat]?.[0] || 'Juomat')} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
     (f ? `<div class="f">Nopein: <b>${esc(f.name)}</b> ${fi(f.t, 2)} s · ${JomaNum.html('+' + f.pts, { vari: 'kulta', koko: '1.6em', efekti: 'pomppu hehku', viive: .3 })} pistettä</div>`
        : `<div class="f">${A.length ? 'Kukaan ei vastannut oikein!' : 'Kukaan ei vastannut.'}</div>`) + `<div class="cr">${credit}</div>`;
   a.classList.remove('hidden'); if (f) JomaNum.lenna('+' + f.pts, { el: a }, { vari: 'kulta' });
@@ -472,7 +459,7 @@ function advance() {
   switch (S.phase) {
     case 'pick': toLobby(); break;
     case 'lobby': startGame(); break;
-    case 'load': if (S.loadErr) { S.fails = 0; for (const [f, r] of IMG) if (r.fail) IMG.delete(f); S.round--; nextRound(); } break;
+    case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break;
     case 'play': case 'grace': clearTimers(); reveal(); break;
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;

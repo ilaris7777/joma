@@ -30,7 +30,6 @@ const THEMES = {
 };
 const th = g => THEMES[g] || THEMES['Sekalainen'];
 const preImg = {};
-const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
 const WIMG = {}; const wimg = (f, pieni) => WIMG[(pieni ? 'p/' : '') + f] ??= new Promise(r => { const i = new Image(); i.onload = () => r(true); i.onerror = () => r(false); i.src = `kuvat/wiki/${pieni ? 'pienet/' : ''}${f}.webp`; }); // valinnaiset aihekuvat (kuvat/wiki/*.webp); valikko käyttää pieniä
@@ -182,12 +181,12 @@ $('nextBtn').onclick = go;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin aihe.'; return; }
-  S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
+  S.total = +$('count').value; S.seur = null; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen pelin juontajarivi ei jää aiheäänestykseen
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
-  ['poyta/osat/sali', 'poyta/osat/tiski-vasen', 'poyta/osat/tiski-keski', 'poyta/osat/tiski-oikea', 'poyta/osat/lasinalunen', 'baari/13-Savu', 'baari/14-Shottirivi'].forEach(f => prefetch(f + '.webp'));
+  JomaLataa.poyta();
   if (S.voteTopic) genreVote(() => { S.qi++; loadQuestion(); }); else begin(S.genre);
 }
 function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); const bk = S.bank || 0, muutos = el.dataset.b !== undefined && +el.dataset.b !== bk; el.dataset.b = bk;

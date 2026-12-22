@@ -70,7 +70,7 @@
     }
     return null;
   }
-  const img = f => f ? 'https://commons.wikimedia.org/wiki/Special:FilePath/' + f + '?width=900' : '';
+  const img = f => f ? 'commons:' + f : ''; // osoite ratkaistaan kuvaa ladattaessa (lataaWiki, 2-kierros.js)
   const T = []; // kysymystyypit
   const add = (id, topics, w, make, kind = 'abc') => T.push({ id, topics, w, make, kind });
 

@@ -152,18 +152,17 @@ const mul = final => (final ? 2 : 1) * (S.sabo?.tuplaa && !final ? 2 : 1);
 const rushMs = () => 6000 + (['abc', 'order'].includes(S.q?.kind) ? JomaVaihto.KESTO * 1000 : 0); // 6 s siitä, kun vaihtoehdot ovat kokonaan näkyvissä
 const rushOver = () => S.sabo?.kiire && S.readAt && performance.now() - S.readAt > rushMs();
 // Wiki-kilpajuoksu: linkit haetaan suomenkielisestä Wikipediasta, chat äänestää !1/!2/!3
-const WAPI = p => fetch('https://fi.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*', formatversion: 2 }, p))).then(r => r.json());
+const WAPI = p => fetch('https://fi.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*', formatversion: 2 }, p)), { signal: AbortSignal.timeout(7000) }).then(r => r.json());
 async function wikiLinks(title) {
   const r = await WAPI({ action: 'query', prop: 'links', titles: title, plnamespace: 0, pllimit: 'max', redirects: 1 });
   const pg = r?.query?.pages?.[0]; return { title: pg?.title || title, links: (pg?.links || []).map(l => l.title).filter(t => !/^\d|\d{3,}|luettelo|^Luokka/i.test(t)) };
 }
-async function raceStart(q) {
+async function raceStart(q) { // palauttaa kilpajuoksun tilan tai null, jos Wikipedia ei vastaa
   try {
     const [a, back] = await Promise.all([wikiLinks(q.start), WAPI({ action: 'query', list: 'backlinks', bltitle: q.target, blnamespace: 0, bllimit: 'max', blfilterredir: 'nonredirects' })]);
     if (!a.links.length) throw 0;
-    S.race = { at: a.title, links: a.links, near: new Set((back?.query?.backlinks || []).map(b => b.title)), path: [a.title], step: 0, max: 6, voters: new Set() };
-  } catch { return false; }
-  return true;
+    return { at: a.title, links: a.links, near: new Set((back?.query?.backlinks || []).map(b => b.title)), path: [a.title], step: 0, max: 6, voters: new Set() };
+  } catch { return null; }
 }
 function raceOpts() {
   const R = S.race, q = S.q; const L = R.links.filter(t => !R.path.includes(t));

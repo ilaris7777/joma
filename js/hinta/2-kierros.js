@@ -41,14 +41,15 @@ function pickItem(cat, skip) {
   if (pool.length < 5) pool = L.filter(x => !skip.has(x[0]));
   return pick(pool);
 }
-function mixCat() { const ks = catKeys(), last = S.hist.length ? S.hist[S.hist.length - 1].cat : ''; const c = ks.filter(k => k !== last); return pick(c.length ? c : ks); }
+function mixCat(last = S.hist.length ? S.hist[S.hist.length - 1].cat : '') { const ks = catKeys(); const c = ks.filter(k => k !== last); return pick(c.length ? c : ks); }
 
 /* ---------- kierroksen kulku ---------- */
 function startGame() {
   clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (!catKeys().length) return toast('Tuotedataa ei löytynyt (data/hinta).', 6000);
   if (!S.mode) return toast('Valitse ensin tuotteet.', 3000);
-  if (S.mode === 'chat') return startCatVote();
+  JomaLataa.poyta(); S.plan = null; if (S.mode === 'chat') { tyhjennaTuotteet(); return startCatVote(); }
+  if (S.arvottu !== S.mode) tyhjennaTuotteet(); S.arvottu = '';
   nextRound();
 }
 function nextRound() {
@@ -56,8 +57,7 @@ function nextRound() {
   if (S.round >= ROUNDS) return toEnd();
   $('roundTag').textContent = `Tuote ${S.round + 1}/${ROUNDS}`;
   show('play'); nextBtn(null); clearProduct();
-  if (S.mode === 'chat') { const k = S.plan?.[S.round]; return loadItem(k && k !== 'mix' && DATA[k]?.length ? k : mixCat()); }
-  loadItem(CATS[S.mode] && DATA[S.mode]?.length ? S.mode : mixCat());
+  otaTuote();
 }
 function clearProduct() {
   $('pimg').innerHTML = '<span class="src" id="psrc"></span>'; $('pname').textContent = ''; $('specs').innerHTML = ''; $('hintNo').textContent = ''; $('opts').innerHTML = '';
@@ -104,18 +104,43 @@ function drawCatVote(alloc) {
 }
 function endCatVote() {
   const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
-  drawCatVote(a);
+  drawCatVote(a); varaaTuotteet(); // kuvat latautuvat, kun chat katsoo tulosta
   $('catVote').querySelector('p').textContent = S.cv.size ? S.cvOpts.map((k, i) => a[i] ? `${cvInfo(k).n} ${a[i]}` : '').filter(Boolean).join(' · ') : 'Ei ääniä, kaikki tuotteet sekoituksesta';
   S.phase = 'loading'; later(() => { $('catVote').classList.add('hidden'); nextRound(); }, 4500);
 }
 const imgUrl = (cat, u) => u && u[0] === '~' ? (globalThis.HINTA_IMG?.[cat] || '') + u.slice(1) : u;
-function loadItem(cat, tries = 0) {
-  S.phase = 'loading'; const skip = new Set([...S.hist.map(h => h.name), ...(S.bad ??= new Set())]), it = pickItem(cat, skip); // S.bad: kuva ei latautunut
-  if (!it) return toast('Kategoriassa ei ole tuotteita', 4000);
-  const im = new Image(); let done = false;
-  const fail = () => { if (done) return; done = true; S.bad.add(it[0]); if (tries < 6) loadItem(tries > 3 ? mixCat() : cat, tries + 1); else beginItem(cat, it, null); };
-  im.onload = () => { if (done) return; if (im.naturalWidth < 40) return fail(); done = true; beginItem(cat, it, im); };
-  im.onerror = fail; later(fail, 6000); im.referrerPolicy = 'no-referrer'; im.src = imgUrl(cat, it[2]);
+/* Tuotteet valitaan ja kuvat ladataan valmiiksi EDELLA kierrosta etukäteen (js/yhteiset/lataaja.js). Jos kuva ei lataudu, tilalle
+   valitaan taustalla toinen tuote. Jos vuorossa oleva on yhä kesken, otetaan seuraava valmis, joten peli ei jää odottamaan. */
+const EDELLA = 4;
+function varaaTuotteet() {
+  S.paikat ??= [];
+  for (let r = Math.max(0, S.round); r < Math.min(ROUNDS, Math.max(0, S.round) + EDELLA); r++) if (!S.paikat[r]) {
+    const k = S.mode === 'chat' ? S.plan?.[r] : S.mode, ed = S.paikat[r - 1]?.cat;
+    S.paikat[r] = { cat: k && k !== 'mix' && DATA[k]?.length ? k : mixCat(ed), n: 0 }; haeTuote(S.paikat[r], r - Math.max(0, S.round));
+  }
+}
+function haeTuote(p, prio) {
+  const skip = new Set([...S.hist.map(h => h.name), ...S.paikat.filter(x => x?.it).map(x => x.it[0]), ...(S.bad ??= new Set())]); // S.bad: kuva ei latautunut
+  if (p.n > 3) p.cat = mixCat(p.cat);
+  p.it = pickItem(p.cat, skip); if (!p.it) return;
+  const rec = p.rec = JomaLataa.kuva([imgUrl(p.cat, p.it[2])], { prio, aika: 8000, yritykset: 1 });
+  rec.valmis.then(() => { if (p.rec !== rec || p.pois || rec.ok && rec.img.naturalWidth >= 40) return; rec.ok = false; S.bad.add(p.it[0]); if (++p.n < 7) haeTuote(p, prio); else p.loppu = true; });
+}
+function tyhjennaTuotteet() { for (const p of S.paikat || []) if (p) { p.pois = true; JomaLataa.peru(p.rec); } S.paikat = []; }
+function valitseTuotteet() { // kuvien lataus alkaa jo aulassa, kun juontaja valitsee tuotteet
+  if (S.phase !== 'lobby' || S.arvottu === S.mode) return;
+  tyhjennaTuotteet(); S.round = -1; S.hist = []; S.arvottu = S.mode; if (S.mode !== 'chat') varaaTuotteet();
+}
+function otaTuote() {
+  S.phase = 'loading'; varaaTuotteet(); const r = S.round, P = S.paikat, t0 = performance.now(), valmis = p => p?.rec?.ok && p.rec.img?.naturalWidth >= 40;
+  const koe = () => {
+    if (S.phase !== 'loading' || S.round !== r || S.paikat !== P) return;
+    if (!valmis(P[r])) { const k = P.findIndex((p, i) => i > r && valmis(p)); if (k > 0) [P[r], P[k]] = [P[k], P[r]]; }
+    if (valmis(P[r])) return beginItem(P[r].cat, P[r].it, P[r].rec.img);
+    if ((P[r].loppu || performance.now() - t0 > 6000) && P[r].it) { P[r].pois = true; return beginItem(P[r].cat, P[r].it, null); } // verkko poikki: tuote ilman kuvaa, peli jatkuu
+    setTimeout(koe, 100);
+  };
+  koe();
 }
 function beginItem(cat, it, im) {
   clearTimers(); const [name, price, , specs] = it, o = makeOptions(price), c = CATS[cat];
@@ -129,7 +154,7 @@ function beginItem(cat, it, im) {
   $('pname').textContent = name;
   JomaVaihto.nayta($('opts'), o.opts.map(v => fmtP(v, S.item.int)), { nopeus: SP }); // kaikki hinnat yhtä aikaa, luvut paljastuvat hitaasti
   drawSpecs(); flash(`Tuote ${S.round + 1}/${ROUNDS} · ${c.e} ${c.n}`, 'cy', 1600);
-  S.phase = 'play'; S.t0 = performance.now(); $('ring').classList.remove('off'); requestAnimationFrame(tick);
+  S.phase = 'play'; S.t0 = performance.now(); $('ring').classList.remove('off'); requestAnimationFrame(tick); varaaTuotteet();
 }
 // speksit paljastuvat tasaisesti: ensimmäinen heti, viimeinen noin 4/5 ajasta
 const specAt = k => { const n = S.item.specs.length; return k === 0 ? 1 : 1 + k * (TIME * .8 - 1) / Math.max(1, n - 1); };

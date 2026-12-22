@@ -46,7 +46,7 @@ const RACER = ['🐌', '🚶', '🏃', '🚗'], RACEIMG = ['hahmo-etana', 'hahmo
 const IMG = {};
 // Kuvat ladataan vasta tarvittaessa (Pagesin latausraja): yleiset pelin alussa, teeman kuvat kierrosta ennen.
 const IMG_L = new Set();
-function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); const im = new Image(); im.onload = () => { IMG[n] = im; if (n === 'tausta-' + S.R?.themeId && typeof paintStatic === 'function') paintStatic(); }; im.src = 'kuvat/labyrintti/' + n + '.webp'; }
+function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); JomaLataa.kuva(['kuvat/labyrintti/' + n + '.webp'], { prio: 1, yritykset: 2 }).valmis.then(r => { if (!r.ok) return IMG_L.delete(n); IMG[n] = r.img; if (n === 'tausta-' + S.R?.themeId && typeof paintStatic === 'function') paintStatic(); }); }
 const lataaTeema = id => id && ['tausta', 'ansa', 'kerattava', 'maali'].forEach(k => lataaKuva(k + '-' + id));
 const lataaYleiset = () => ['seikkailija', 'lamppu', 'lamppu-pois', 'kyltti-juoma', ...RACEIMG, ...KUVAT.filter(n => n.startsWith('tyyppi-'))].forEach(lataaKuva);
 if (KUVAT.includes('aloitus')) $('connect').style.backgroundImage = 'linear-gradient(rgba(5,8,15,.55),rgba(5,8,15,.8)),url("kuvat/labyrintti/aloitus.webp")'; else $('connect').style.background = 'none';
@@ -216,7 +216,7 @@ function startGame() {
   clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.game = {}; S.lowStreak = 0; S.sab = new Set(); S.sabUsed = false; S.fogNext = false; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (QS.get('tyyppi')) S.plan.forEach(p => p.kind = QS.get('tyyppi')); if (QS.get('teema')) S.plan.forEach(p => p.theme = QS.get('teema')); if (QS.get('taso')) S.plan.forEach(p => p.tier = +QS.get('taso'));
   lataaYleiset(); lataaTeema(S.plan[0]?.theme);
-  nextRound();
+  JomaLataa.poyta(); nextRound();
 }
 
 /* ---------- kierros ---------- */
