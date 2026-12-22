@@ -38,7 +38,7 @@ function setScene(g) { applyTheme(g); const f = th(g).f; document.documentElemen
 const GAME_ID = 'wikivisa', GAME_NAME = 'Wiki-visa', GAME_GEN = 'Wiki-visan'; // tietäjät-lista on pelikohtainen
 // baarin asetukset (tallentuvat selaimeen)
 const PREF_KEY = 'wikivisa_asetukset';
-const PREFS = Object.assign({ bar: true, own: true, tAuto: true, tSecs: 8, tMax: 6, rot: true, soft: false, diff: 2, special: true, beat: true, beatVol: 35, spFreq: 4, sabo: true }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
+const PREFS = Object.assign({ bar: true, own: true, tAuto: true, tSecs: 8, tMax: 6, rot: true, soft: false, diff: 2, special: true, spFreq: 4, sabo: true }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
 const drinkChoices = JuomaChat.create(); // !juoma / !drink -valinnat, avaimena Twitchin pysyvä käyttäjä-id
 const SOFT_IDS = [67, 68, 69, 70, 71, 72, 74, 73, 11, 75]; // alkoholittomat kuvat
 const MIN_KIP = 1.5; // nopeampi kippis ei kelpaa ennätykseksi
@@ -78,10 +78,10 @@ $('gPrev').onclick = () => stepGenre(-1); $('gNext').onclick = () => stepGenre(1
 $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch {} };
 function setSum() { $('setSum').textContent = `${$('count').value} kysymystä · ${['', 'helppo', 'normaali', 'vaikea'][+PREFS.diff || 2]} · ${$('voteS').value} s${PREFS.special ? ' · erikoiskierrokset' : ''}${PREFS.bar ? '' : ' · ei baaria'}`; }
 ['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
-const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft', pDiff: 'diff', pSpecial: 'special', pBeat: 'beat', pBeatVol: 'beatVol', pSpFreq: 'spFreq', pSabo: 'sabo' };
+const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft', pDiff: 'diff', pSpecial: 'special', pSpFreq: 'spFreq', pSabo: 'sabo' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
   el.addEventListener('change', () => { PREFS[k] = el.type === 'checkbox' ? el.checked : +el.value; savePrefs(); setSum(); syncPrefs(); }); }
-function syncPrefs() { $('pTSecs').disabled = !PREFS.tAuto || !PREFS.bar; $('pTMax').disabled = !PREFS.bar; $('pBeatVol').disabled = !PREFS.beat; $('pSpFreq').disabled = !PREFS.special; drawBank?.(); }
+function syncPrefs() { $('pTSecs').disabled = !PREFS.tAuto || !PREFS.bar; $('pTMax').disabled = !PREFS.bar; $('pSpFreq').disabled = !PREFS.special; drawBank?.(); }
 syncPrefs(); setSum();
 $('setBtn').onclick = () => { $('pHost').value = S.picks?.get('__host')?.d || ''; try { $('settings').showModal(); } catch { $('settings').setAttribute('open', ''); } };
 $('pHost').addEventListener('change', () => setHostDrink($('pHost').value));
@@ -144,31 +144,14 @@ function bots(kind) {
   }, 800 + Math.random() * (kind === 'gvote' || kind === 'rvote' ? 9000 : 16000)));
 }
 
-/* ---------- ei soitinta: Wiki-visassa ei ole YouTubea. Taustabiitti tehdään Web Audiolla (asetus) ---------- */
+/* ---------- ei soitinta: Wiki-visassa ei ole YouTubea. ---------- */
 let player = null;
 let fadeIv;
 function fade(from, to, secs, done) { clearInterval(fadeIv); done && setTimeout(done, secs * 1000); }
-const Beat = (() => { // hillitty syntetisoitu taustabiitti äänestykseen ja juomiseen, voimakkuus asetuksista
-  let ctx = null, gain = null, iv = null, bpm = 100, step = 0, next = 0, level = 0;
-  function tick() {
-    const t0 = ctx.currentTime;
-    while (next < t0 + .2) {
-      const s = step % 8, t = next;
-      if (s === 0 || s === 4 || (level > .7 && s === 6)) { const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(42, t + .16); g.gain.setValueAtTime(.9 * level, t); g.gain.exponentialRampToValueAtTime(.001, t + .22); o.connect(g); g.connect(gain); o.start(t); o.stop(t + .24); }
-      if (s % 2 === 1 && level > .3) { const b = ctx.createBufferSource(), g = ctx.createGain(), f = ctx.createBiquadFilter(); b.buffer = noise(); f.type = 'highpass'; f.frequency.value = 7000; g.gain.setValueAtTime(.18 * level, t); g.gain.exponentialRampToValueAtTime(.001, t + .05); b.connect(f); f.connect(g); g.connect(gain); b.start(t); b.stop(t + .06); }
-      next += 60 / bpm / 2; step++;
-    }
-  }
-  let nb = null; const noise = () => { if (nb) return nb; nb = ctx.createBuffer(1, ctx.sampleRate * .1, ctx.sampleRate); const d = nb.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return nb; };
-  function play(b, lv) {
-    bpm = b; level = lv; V.bpm = b; V.t0 = performance.now(); V.on = lv;
-    if (!PREFS.beat) return stop();
-    try { ctx ??= new AudioContext(); if (!gain) { gain = ctx.createGain(); gain.connect(ctx.destination); } gain.gain.value = (PREFS.beatVol ?? 35) / 100 * .5; ctx.resume?.(); } catch { return; }
-    if (!iv) { next = ctx.currentTime + .05; step = 0; iv = setInterval(tick, 50); }
-  }
-  function stop() { clearInterval(iv); iv = null; V.on = 0; }
-  return { play, stop };
-})();
+const Beat = { // taustan visuaalinen syke äänestykseen ja juomiseen, ei ääntä (Ilari 2026-12-22)
+  play(bpm, level) { V.bpm = bpm; V.t0 = performance.now(); V.on = level; },
+  stop() { V.on = 0; }
+};
 
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)

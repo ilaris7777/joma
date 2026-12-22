@@ -137,14 +137,14 @@ function drinkWarn() {
   $('pubTimer').classList.remove('hidden'); $('pubTimer').classList.add('wtime'); $('pub').classList.add('timing'); $('ptLbl').textContent = 'Juoma käteen';
   $('pubInfo').innerHTML = 'Juominen alkaa kohta · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>'; Bar.done(true);
   const W = typeof DRINK_WARN_S !== 'undefined' ? DRINK_WARN_S : 10;
-  let n = W; const show = () => { if (S.phase !== 'drinkwarn') return; $('dtNum').textContent = n; $('dtBar').style.width = n * 100 / W + '%'; sfx('tick'); };
+  let n = W; const show = () => { if (S.phase !== 'drinkwarn') return; $('dtNum').textContent = n; $('dtBar').style.width = n * 100 / W + '%'; };
   show();
   const iv = setInterval(() => { if (S.phase !== 'drinkwarn') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); $('pubTimer').classList.remove('wtime'); drinkTimer(S.drinkers.final ? 30 : 20, () => wait(10, () => next(), nextLbl())); }, 1000);
   S.timers.push(iv);
 }
 function drinkTimer(sec, done) {
   S.phase = 'drinking'; bots('drink');
-  const t0 = performance.now(); S.dk.forEach((_, u) => S.dkAt.set(u, t0)); sfx('buzz');
+  const t0 = performance.now(); S.dk.forEach((_, u) => S.dkAt.set(u, t0));
   $('ptLbl').textContent = 'Juokaa!'; $('pubInfo').innerHTML = 'Kirjoita chattiin <b>!juotu</b>, kun lasi on tyhjä';
   let shown = '';
   const iv = setInterval(() => {
@@ -152,8 +152,7 @@ function drinkTimer(sec, done) {
     if (S.phase !== 'drinking') return clearInterval(iv);
     if (String(left) !== shown) { shown = String(left); $('dtNum').textContent = left || '0'; }
     const lv = Math.max(0, 1 - el / (sec * 1000)); setLvl(lv); $('dtBar').style.width = lv * 100 + '%';
-    if (left <= 3 && left > 0 && Math.abs((el / 1000) % 1) < .1) sfx('tick');
-    if (el >= sec * 1000) { clearInterval(iv); S.phase = 'drinkdone'; sfx('buzz'); partOut(); $('ptLbl').textContent = 'Aika loppui!';
+    if (el >= sec * 1000) { clearInterval(iv); S.phase = 'drinkdone'; partOut(); $('ptLbl').textContent = 'Aika loppui!';
       S.dk.forEach((c, u) => { if (!c.done) { c.late = true; Bar.repaint(u); const r = S.kip.get(u); if (r) { r.late++; r.streak = 0; } } });
       const all = [...S.dk.values()].every(c => c.done);
       $('pubInfo').textContent = all ? 'Kaikki lasit tyhjiä. Hienoa työtä!' : 'Kuittaamattomat, me näimme kyllä…';
@@ -189,7 +188,7 @@ function drinkChat(user, name, text) {
       const wasLate = card.late;
       card.done = true; card.late = false;
       if (['drinking', 'drinkdone'].includes(S.phase)) { const at = S.dkAt?.get(isHost ? '__host' : user); card.rank = (S.dkN = (S.dkN || 0) + 1); card.t = at ? Math.round((performance.now() - at) / 100) / 10 : null; }
-      Bar.repaint(isHost ? '__host' : user); sfx('ok');
+      Bar.repaint(isHost ? '__host' : user);
       if (!isHost) { const [msg, cls] = kipConfirm(user, name, text, wasLate); return feed(name, text.slice(0, 80), msg, cls); }
     }
     feed(name, text.slice(0, 80), pick(R.cheer, name));
@@ -215,7 +214,7 @@ function kipConfirm(u, name, text, wasLate) {
   const res = recordKip(name, ok ? f : null);
   if (f != null && f < 0) return [`${name}, kippis ennen kuin nimesi edes näkyi? Ennustaja! Ei kelpaa ennätykseksi 👀`];
   if (f != null && f < MIN_KIP) return [`${fmtS(f)}? Epäilyttävän nopea, ${name}. Ei kelpaa ennätykseksi 👀`];
-  if (res === 'record') { sfx('buzz'); return [`UUSI ENNÄTYS! ${name} ${fmtS(f)}, kaikkien aikojen nopein juoja!`, 'rec']; }
+  if (res === 'record') return [`UUSI ENNÄTYS! ${name} ${fmtS(f)}, kaikkien aikojen nopein juoja!`, 'rec'];
   if (res === 'pb') return [`${name} paransi omaa ennätystään: ${fmtS(f)}!`, 'rec'];
   if (r.streak >= 3) return [`${name}: ${r.streak} kippistä putkeen! 🔥`];
   if (first && ok) return [`Ensimmäisenä tyhjä lasi: ${name} (${fmtS(f)})`];
@@ -225,8 +224,8 @@ function kipConfirm(u, name, text, wasLate) {
 function roulette(names, win, done) {
   $('bonusArea').innerHTML = `<div class="sub">Alle 20 % osasi, mutta juontaja tiesi! Bonusjuoma arvotaan…</div><div id="roulette">…</div>`;
   let k = 0, delay = 70; const spin = () => {
-    k++; $('roulette').textContent = names[k % names.length]; sfx('tick');
-    if (delay > 450) { $('roulette').textContent = '+1 bonusjuoma: ' + win; const w = S.drinkers.wrong.find(w => w.name === win); const st = w && S.dk.get(w.u); if (st) { st.bonus = true; Bar.focus(w.u); Bar.repaint(w.u); } sfx('buzz'); return done(); }
+    k++; $('roulette').textContent = names[k % names.length];
+    if (delay > 450) { $('roulette').textContent = '+1 bonusjuoma: ' + win; const w = S.drinkers.wrong.find(w => w.name === win); const st = w && S.dk.get(w.u); if (st) { st.bonus = true; Bar.focus(w.u); Bar.repaint(w.u); } return done(); }
     delay *= 1.1; later(spin, delay); };
   spin();
 }
@@ -270,7 +269,6 @@ function mentionsHtml(m, slow) {
 }
 function showMentions(m, slow) {
   S.phase = 'mentions'; showOv('mentions', mentionsHtml(m, slow));
-  if (slow) m.list.forEach((x, i) => later(() => sfx(x.warn ? 'buzz' : 'ok'), 800 + i * 1400));
 }
 function stopLoop() { clearTimeout(LP.t); LP.t = null; }
 function startLoop() { stopLoop(); LP.i = 0; LP.t = setTimeout(loopNext, LOOP_IDLE * 1000); }
@@ -394,7 +392,7 @@ function planSays() {
     }
   }
   for (const v of S.sayFor.values()) markSaid(v.p);
-  showSay(); if (S.sayFor.size || S.ask) sfx('tick');
+  showSay();
 }
 function showSay() { // näkyvän pöydän maininta + kierroksen kysymys samassa kortissa
   const box = $('pubSay'); if (!box || !Bar.visible() || Bar.isPreview()) return;
@@ -425,17 +423,8 @@ function askAnswer(u, name, v) {
   else if (Array.isArray(A2.o)) { const hit = A2.o.filter(o => lv.includes(o));
     r = hit.length === 1 ? rnd([`Selvä valinta, ${name}! 👏`, `Hyvä valinta, ${name}. Chat, oletteko samaa mieltä?`, `Kirjattu illan pöytäkirjaan, ${name}.`]) : hit.length > 1 ? `Molemmat? Diplomaatti, ${name}! 😄` : `Yllättävä vastaus, ${name}! Peli arvostaa.`; }
   else r = rnd([`Hyvä vastaus, ${name}! 👏`, `Kirjattu, ${name}. Peli muistaa tämän.`, `${name} vastasi. Chat, oletteko samaa mieltä?`, `Rehellinen vastaus, ${name}. Arvostetaan.`]);
-  A2.v = v; A2.r = r; Bar.focus(A2.u); showSay(); sfx('ok');
+  A2.v = v; A2.r = r; Bar.focus(A2.u); showSay();
   (S.answers ??= []).push({ name, q: A2.q, v });
-}
-function sfx(kind) {
-  try {
-    ac ??= new AudioContext(); const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime;
-    o.connect(g); g.connect(ac.destination);
-    if (kind === 'buzz') { o.type = 'sawtooth'; o.frequency.setValueAtTime(140, t); o.frequency.linearRampToValueAtTime(90, t + .6); g.gain.setValueAtTime(.25, t); g.gain.linearRampToValueAtTime(0, t + .7); o.start(t); o.stop(t + .7); }
-    else if (kind === 'tick') { o.type = 'square'; o.frequency.value = 900; g.gain.setValueAtTime(.06, t); g.gain.linearRampToValueAtTime(0, t + .05); o.start(t); o.stop(t + .06); }
-    else { o.type = 'triangle'; o.frequency.setValueAtTime(660, t); o.frequency.setValueAtTime(990, t + .12); g.gain.setValueAtTime(.2, t); g.gain.linearRampToValueAtTime(0, t + .5); o.start(t); o.stop(t + .5); }
-  } catch {}
 }
 
 /* ---------- juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä ---------- */

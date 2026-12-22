@@ -79,7 +79,7 @@ function doMove(k, q, opts = {}) {
   snapshot();
   setOwner(p, team + 1, team, q);
   S.moves++; S.lastMove = { team, pieces: [p.id] };
-  sfx.move(team === 0); flash(p, 'last'); markLast(p);
+  flash(p, 'last'); markLast(p);
   feed(`<b>${esc(pname(curPlayer()))}</b>: ${cname(k)}${p.kind === 'split' ? 'abcd'[q] : ''}`);
   capture(p, team, p.kind === 'split' ? p.e[q] : p.e);
   if (p.portal != null) { const m = S.pieces[p.portal]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); S.lastMove.pieces.push(m.id); flash(m, 'fx'); toast('🌀 Portaali: merkki myös ' + cname(m.cells[0])); capture(m, team, null); } }
@@ -107,13 +107,13 @@ function capture(p, team, code) {
     case 'Va': { const n = neighborDir(p, p.d); if (n && isEmpty(n)) { S.reserved.set(n.id, { team, until: S.turnNo + 5 }); say(cname(n.cells[0]) + ' kielletty vastustajalta'); } break; }
     case 'Kv': { let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && makeRock(n)) c++; else break; } if (c) say(c + ' kivi' + (c > 1 ? 'ä' : '')); break; }
     case 'To': { let c = 0; for (let i = 0; i < dbl; i++) { if (push(p, team)) c++; } if (c) say('vastustajan merkki tönäistiin'); break; }
-    case 'Is': { if (mirrorBlock(opp)) break; let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && removeMark(n, team, 'square')) c++; } if (c) { sfx.boom(); say(c + ' vastustajan merkki' + (c > 1 ? 'ä' : '') + ' poistui'); } break; }
+    case 'Is': { if (mirrorBlock(opp)) break; let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && removeMark(n, team, 'square')) c++; } if (c) { say(c + ' vastustajan merkki' + (c > 1 ? 'ä' : '') + ' poistui'); } break; }
     case 'Ha': { const n = neighborDir(p, p.d); if (n && n.kind === 'one' && isEmpty(n)) { setOwner(n, team + 1, team, -1); flash(n, 'fx'); say('lisämerkki ' + cname(n.cells[0])); gainXP(team, 1); } break; }
     case 'Ar': chest(team, false); break;
     case 'Po': break;
     case 'Ba': barDrink(team); break;
     case 'Ku': gainXP(team, 2); addDrink(curPlayer(), 'kirottu ruutu'); say('juo huikka, +2 XP'); break;
-    case 'Rä': { if (mirrorBlock(opp)) break; let c = 0; for (const q of area3(p.cells[0])) if (removeMark(q, team, 'square')) c++; sfx.boom(); say(c + ' vastustajan merkkiä räjähti'); break; }
+    case 'Rä': { if (mirrorBlock(opp)) break; let c = 0; for (const q of area3(p.cells[0])) if (removeMark(q, team, 'square')) c++; say(c + ' vastustajan merkkiä räjähti'); break; }
     case 'Kä': { if (mirrorBlock(opp)) break; const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square', 2 - team)), team); if (t2 && convertMark(t2, team, 'square', true)) say(cname(t2.cells[0]) + ' muuttui omaksi'); break; }
     case 'Li': S.extra = 1; say('lisävuoro!'); break;
     case 'Ja': { const need = LEVELS[Math.min(T.lvl, 4)] - T.xp; if (T.lvl < 5) gainXP(team, Math.max(1, need)); say('taso ylös!'); break; }
@@ -148,7 +148,7 @@ function gainXP(team, n) {
   while (T.lvl < 5 && T.xp >= LEVELS[T.lvl]) { T.lvl++; levelUp(team); }
 }
 function levelUp(team) {
-  const T = S.T[team]; sfx.lvl(); toast(`⭐ ${TEAM[team]} nousi tasolle <b>${T.lvl}</b>!`, 4000);
+  const T = S.T[team]; toast(`⭐ ${TEAM[team]} nousi tasolle <b>${T.lvl}</b>!`, 4000);
   const av = document.querySelector(`#tc${team} .avatar`); if (av) { av.classList.remove('lv'); void av.offsetWidth; av.classList.add('lv'); }
   if (T.lvl === 2 && !T.cls) { const who = curPlayer(); S.choiceQ.push(() => classVote(team, who)); }
   if (T.lvl === 3) chest(team, true, 'Taso 3: valitse esine'); // chest() jonottaa valinnan itse (kaksinkertainen jonotus jätti vuoron alkamatta)
@@ -238,7 +238,7 @@ function drawChoice() {
 
 /* ---------- tapahtumat (katsojat äänestävät) ---------- */
 const EVENTS = [
-  { l: 'Meteori', d: 'räjähdys satunnaiseen kohtaan (kaikki merkit)', f: () => { const k = rnd(N * N); for (const q of area3(k)) { if (q.kind !== 'rock' && !protectedP(q, 'event')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } } sfx.boom(); toast('☄️ Meteori iski kohtaan ' + cname(k)); } },
+  { l: 'Meteori', d: 'räjähdys satunnaiseen kohtaan (kaikki merkit)', f: () => { const k = rnd(N * N); for (const q of area3(k)) { if (q.kind !== 'rock' && !protectedP(q, 'event')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } } toast('☄️ Meteori iski kohtaan ' + cname(k)); } },
   { l: 'Arkkusade', d: '3 tyhjää ruutua muuttuu arkuiksi', f: () => { const e = shuffle(S.pieces.filter(p => p.kind === 'one' && isEmpty(p) && p.e !== 'Ar')).slice(0, 3); e.forEach(p => { p.e = 'Ar'; flash(p, 'fx'); }); buildBoard(); toast('🎁 Arkkusade!'); } },
   { l: 'Sumu', d: 'lauta pimenee 2 vuoroksi, vain viimeisimmän siirron ympäristö näkyy', f: () => { S.fog = S.turnNo + 2; toast('🌫️ Sumu laskeutuu'); } },
   { l: 'Kultakuume', d: 'pienet ruudut antavat 2 XP:tä 4 vuoron ajan', f: () => { S.effects.gold = S.turnNo + 4; toast('💰 Kultakuume!'); } },
@@ -268,7 +268,7 @@ function useItem(T, key, ar) {
   const tgt = ar[0] ? P(ar[0].k) : null;
   const ok = (() => {
     switch (key) {
-      case 'pommi': if (!tgt) return false; if (mirrorBlock(opp)) return true; for (const q of area3(ar[0].k)) if (q.kind !== 'rock' && !protectedP(q, 'item')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } sfx.boom(); return true;
+      case 'pommi': if (!tgt) return false; if (mirrorBlock(opp)) return true; for (const q of area3(ar[0].k)) if (q.kind !== 'rock' && !protectedP(q, 'item')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } return true;
       case 'tupla': { if (ar.length < 2) return false; const [a, b] = ar; const pa = P(a.k), pb = P(b.k); const resv = p => { const r = S.reserved.get(p.id); return r && r.team !== team && r.until > S.turnNo; }; if (!pa || !pb || pa === pb || !isEmpty(pa) || !isEmpty(pb) || resv(pa) || resv(pb)) return false; T.bag.splice(i, 1); doMove(a.k, a.q, { noEnd: 1 }); if (S.ended) return 'done'; doMove(b.k, b.q); return 'done'; }
       case 'varasta': if (!tgt) return false; if (mirrorBlock(opp)) return true; return convertMark(tgt, team, 'item');
       case 'kilpi': if (!tgt) return false; for (const q of area3(ar[0].k)) if ((q.kind === 'split' ? q.q.includes(team + 1) : q.owner === team + 1)) { q.shUntil = S.turnNo + 8; flash(q, 'fx'); } return true;
@@ -324,8 +324,8 @@ function useAbility(T, ar) {
     if (use === 1) ok = tg(0) ? makeRock(tg(0)) : false;
     if (use === 3) { const lm = S.lastMove; if (lm && lm.team === opp) { lm.pieces.forEach(id => { const p = S.pieces[id]; if (p.kind === 'split') p.q = p.q.map(v => v === opp + 1 ? 0 : v); else if (p.owner === opp + 1) p.owner = 0; flash(p, 'boom'); }); ok = true; S.lastMove = null; } }
   } else if (T.cls === 'velho') {
-    if (use === 0) { const p = tg(0); if (p) { if (mirrorBlock(opp)) ok = true; else if (removeMark(p, team, 'ability')) { ok = true; sfx.boom(); if (T.lvl >= 3) { const n = bestTarget(oppMarks(neighbors(p), team), team); if (n) removeMark(n, team, 'ability'); } } } }
-    if (use === 3) { if (mirrorBlock(opp)) ok = true; else { ar.slice(0, 3).forEach(c => area3(c.k).forEach(q => removeMark(q, team, 'ability'))); sfx.boom(); ok = true; } }
+    if (use === 0) { const p = tg(0); if (p) { if (mirrorBlock(opp)) ok = true; else if (removeMark(p, team, 'ability')) { ok = true; if (T.lvl >= 3) { const n = bestTarget(oppMarks(neighbors(p), team), team); if (n) removeMark(n, team, 'ability'); } } } }
+    if (use === 3) { if (mirrorBlock(opp)) ok = true; else { ar.slice(0, 3).forEach(c => area3(c.k).forEach(q => removeMark(q, team, 'ability'))); ok = true; } }
   } else if (T.cls === 'varas') {
     if (use === 1) { const p = tg(0); if (p) { if (mirrorBlock(opp)) ok = true; else ok = convertMark(p, team, 'ability'); } if (T.lvl >= 4) free = true; }
     if (use === 3) { if (mirrorBlock(opp)) ok = true; else { let c = 0; ar.slice(0, 2).forEach(x => { if (convertMark(P(x.k), team, 'ability', true)) c++; }); ok = c > 0; } }

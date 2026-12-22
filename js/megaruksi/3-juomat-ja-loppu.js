@@ -5,7 +5,7 @@ function addDrink(u, why) {
   S.matchDrinks.push({ id: u, name: pname(u), why });
   const pop = $('drinkPop'), dk = JomaBaari.drink(S.juomat.get(u) || ''), own = !!S.juomat.get(u); pop.innerHTML = `${own ? `<img src="baari/${encodeURI(dk.file)}.webp" alt="">` : '🍺 '}<b>${esc(pname(u))}</b> juo huikan${own ? ` (${esc(dk.name)})` : ''}! <small style="font-weight:700;color:var(--mute)">(${esc(why)})</small><br><span class="cd" style="font-size:.6em">Juominen alkaa: <b>3</b></span>`;
   clearInterval(addDrink.c); let k = 3; addDrink.c = setInterval(() => { const c = pop.querySelector('.cd'); if (!c) return clearInterval(addDrink.c); k--;
-    if (k > 0) { c.innerHTML = `Juominen alkaa: <b>${k}</b>`; sfx.tick(); } else { c.innerHTML = '<b style="color:var(--gold)">JUO NYT!</b> Kirjoita <code>!juotu</code>, kun lasi on tyhjä'; sfx.fx(); clearInterval(addDrink.c); } }, 850);
+    if (k > 0) { c.innerHTML = `Juominen alkaa: <b>${k}</b>`; } else { c.innerHTML = '<b style="color:var(--gold)">JUO NYT!</b> Kirjoita <code>!juotu</code>, kun lasi on tyhjä'; clearInterval(addDrink.c); } }, 850);
   pop.classList.remove('hidden'); pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = '';
   clearTimeout(addDrink.t); addDrink.t = setTimeout(() => pop.classList.add('hidden'), 6500);
   S.drinkers.push({ id: u, name: pname(u), why, done: false, t0: performance.now() + 2550 }); // juominen alkaa ilmoituksen lähtölaskennan jälkeen
@@ -15,7 +15,7 @@ const fastest = { name: '', f: Infinity };
 function drank(user, name) {
   const mine = S.drinkers.filter(x => x.id === user && !x.done); if (!mine.length) return JNO('ei juotavaa (ei juojissa tai jo kuitattu)');
   const d = mine.find(x => performance.now() - x.t0 >= 2000); if (!d) { const p = mine.find(x => !x.pend); if (!p) return JNO('kuittaus jo kirjattu, odottaa juomisen alkua'); p.pend = true; JOK('kirjattu etuajassa: merkitään juoduksi, kun juominen alkaa'); return toast(`⏳ ${esc(name || user)}: kuittaus kirjattu, merkitään juoduksi kun KIPPIS! on annettu`, 3000); } // kuittaus odottaa: ei hukata // kuittaus vasta juomisen alettua (t0 = lähtölaskennan loppu): alle 2 s on kirjoitettu ennen
-  d.done = true; const f = Math.round((performance.now() - (d.t0 || S.drinkStart)) / 100) / 10; d.f = f; sfx.drink(); JOK('juomakuittaus ✓ aika ' + d.f + ' s');
+  d.done = true; const f = Math.round((performance.now() - (d.t0 || S.drinkStart)) / 100) / 10; d.f = f; JOK('juomakuittaus ✓ aika ' + d.f + ' s');
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }
   toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${f.toFixed(1)} s:ssa`);
@@ -25,7 +25,7 @@ function drank(user, name) {
 /* ---------- matsin loppu ---------- */
 function finish(wt, how) {
   S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; S.afterChoices = null; $('choice').classList.add('hidden');
-  sfx.win(); drawAll();
+  drawAll();
   $('banner').innerHTML = `<span class="t${wt}">${MARK[wt]} ${TEAM[wt]}</span> voitti (${esc(how)})!`;
   later(() => toResult(wt, how), 3500);
 }
@@ -66,7 +66,7 @@ function drawDrinkers(anim) {
   if (!anim) return pub.update(people);
   const tok = S.resTok = (S.resTok || 0) + 1;
   pub.set(people, { round: S.matchNo, onShown: () => { if (S.phase !== 'result' || S.resTok !== tok || !people.length) return;
-    pub.countdown(() => { if (S.phase !== 'result' || S.resTok !== tok) return; S.drinkStart = performance.now(); (S.resultDrinkers || []).forEach(d => { if (!d.done) d.t0 = S.drinkStart; }); drawDrinkers(); }, i => i < 3 ? sfx.tick() : sfx.win()); } });
+    pub.countdown(() => { if (S.phase !== 'result' || S.resTok !== tok) return; S.drinkStart = performance.now(); (S.resultDrinkers || []).forEach(d => { if (!d.done) d.t0 = S.drinkStart; }); drawDrinkers(); }); } });
 }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s lähtölaskennan jälkeen (ei aikaa, ei ennätystä)
   const now = performance.now(), due = (S.drinkers || []).filter(d => d.pend && !d.done && now - d.t0 >= 2000); if (!due.length) return;

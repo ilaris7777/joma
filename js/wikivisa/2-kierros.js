@@ -10,7 +10,7 @@ function genreVote(after) {
     const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++); const max = Math.max(...c); const win = shuffle([0, 1, 2].filter(i => c[i] === max))[0];
     S.phase = 'gdone'; Beat.stop();
     [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
-    $('gsub').textContent = 'Chat valitsi: ' + S.gopts[win]; sfx('ok'); S.playGenre = S.gopts[win]; setScene(S.playGenre);
+    $('gsub').textContent = 'Chat valitsi: ' + S.gopts[win]; S.playGenre = S.gopts[win]; setScene(S.playGenre);
     wait(5, after, S.qi < 0 ? 'Aloita peli' : 'Seuraava kysymys'); } }, 1000);
 }
 function drawGVote(left) {
@@ -101,10 +101,9 @@ function readQ() {
   if (q.kind === 'year' || q.kind === 'free') { $('opts').innerHTML = `<div class="yearbox"><span>${q.kind === 'free' ? 'Kirjoita artikkelin nimi chattiin (ei a–d)' : q.num ? 'Luku chattiin' + (q.unit ? ' (' + esc(q.unit) + ')' : '') : 'Vuosiluku chattiin'}</span><b>????</b></div>`; }
   else if (q.kind === 'order') $('opts').innerHTML = q.items.map((o, i) => `<div class="opt" style="animation-delay:${.5 + i * .6}s"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="pct"></span></div>`).join('');
   else $('opts').innerHTML = q.opts.map((o, i) => `<div class="opt${q.optImgs ? ' oimg' : ''}" style="animation-delay:${.5 + i * .7}s${q.optImgs ? ';min-height:0' : ''}"><div class="fill"></div><div class="l">${'ABCD'[i]}</div>${q.optImgs ? `<img src="${esc(q.optImgs[i])}" alt="" style="height:clamp(44px,8vh,86px)">` : ''}<span>${q.optImgs ? '' : esc(o)}</span><span class="pct"></span></div>`).join('');
-  if (q.kind === 'abc' || q.kind === 'order') (q.items || q.opts).forEach((_, i) => later(() => sfx('tick'), 500 + i * 700));
   if (S.sabo?.piilota && q.kind === 'abc') { S.hidden = Math.floor(Math.random() * q.opts.length); $('opts').children[S.hidden]?.classList.add('sabhide'); }
   $('lock').textContent = q.kind === 'year' ? `Juontaja: kirjoita ${q.num ? 'luku' : 'vuosi'} chattiin kuten muut (voit vastata jo nyt)` : q.kind === 'order' ? 'Juontaja: kirjoita järjestys chattiin kuten muut (esim. bdac)' : q.kind === 'free' ? 'Juontaja: kirjoita artikkelin nimi chattiin kuten muut (ei a–d)' : `Juontaja: vastaa chattiin kuten muut (tai näppäimet 1–${q.opts.length})`;
-  if (S.sabo?.kiire && q.kind !== 'free') { $('lock').textContent += ' · KIIRE: 6 s aikaa!'; later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); sfx('buzz'); } }, 6000); }
+  if (S.sabo?.kiire && q.kind !== 'free') { $('lock').textContent += ' · KIIRE: 6 s aikaa!'; later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); } }, 6000); }
   wait(q.kind === 'year' ? 5 : q.kind === 'order' ? 8 : 7, vote, 'Avaa äänestys');
 }
 function vote() {
@@ -117,8 +116,8 @@ function vote() {
   drawVoters(); bots('vote'); Beat.play(q.special === 'kuka' ? 92 : 104, .55);
   let left = S.voteS; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / S.voteS; $('vtimer').classList.toggle('low', left <= 5); };
   $('vtimer').className = ''; vt();
-  if (q.clues && q.special !== 'nimittaja') q.clues.forEach((c, i) => { if (i) later(() => { const el = $('clues').children[i]; el.querySelector('span').textContent = c; el.classList.add('on', 'new'); sfx('ok'); }, i * (S.voteS - 4) / q.clues.length * 1000); });
-  clearInterval(S.vIv); const iv = S.vIv = setInterval(() => { left--; vt(); if (left <= 5 && left > 0) sfx('tick');
+  if (q.clues && q.special !== 'nimittaja') q.clues.forEach((c, i) => { if (i) later(() => { const el = $('clues').children[i]; el.querySelector('span').textContent = c; el.classList.add('on', 'new'); }, i * (S.voteS - 4) / q.clues.length * 1000); });
+  clearInterval(S.vIv); const iv = S.vIv = setInterval(() => { left--; vt();
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', null, 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
     later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, streamDelay() * 1000);
@@ -148,7 +147,7 @@ function hostChat(raw) {
   if (q.kind === 'order') { const o = ordP(lt); if (!o) return JNO('juontaja: järjestys pitää olla neljä eri kirjainta a–d tai numeroa 1–4'); S.hostY = o; lock(o, 'Juontajan järjestys lukittu (piilossa)'); return; }
   if (q.kind === 'free') {
     if (S.hostChatOk) return JNO('juontaja arvasi jo oikein');
-    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { S.hostOk = true; S.hostChatOk = true; lock(1, `Juontaja arvasi oikein chatissa (${now.toFixed(1)} s)`); sfx('ok'); return; }
+    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { S.hostOk = true; S.hostChatOk = true; lock(1, `Juontaja arvasi oikein chatissa (${now.toFixed(1)} s)`); return; }
     S.hostGuess = (S.hostGuess || 0) + 1; if (S.host === null) $('lock').textContent = `Juontajan arvaus ${S.hostGuess}: ”${t.slice(0, 30)}” ei osunut, arvaa uudelleen`;
     return JOK('JUONTAJAN arvaus kirjattu, ei osunut');
   }

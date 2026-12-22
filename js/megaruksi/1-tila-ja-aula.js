@@ -95,31 +95,6 @@ const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ 
 ['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
 const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
 
-/* ---------- ääni ---------- */
-const VKEY = 'joma_aanenvoimakkuus';
-$('vol').value = localStorage.getItem(VKEY) ?? 70;
-$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
-let ac = null;
-function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0) {
-  try {
-    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
-    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
-    o.type = type; o.frequency.value = f; gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
-  } catch {}
-}
-const sfx = {
-  join: () => { beep(520, .1); beep(780, .14, 'sine', .18, .08); },
-  move: x => beep(x ? 440 : 330, .09, 'triangle', .22),
-  tick: () => beep(1200, .04, 'square', .05),
-  fx: () => { beep(660, .08, 'triangle', .14); beep(990, .1, 'triangle', .12, .06); },
-  boom: () => { beep(90, .45, 'sawtooth', .22); beep(60, .5, 'square', .12, .05); },
-  lvl: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .18, 'triangle', .18, i * .07)),
-  warn: () => { beep(220, .25, 'sawtooth', .12); beep(180, .3, 'sawtooth', .12, .2); },
-  win: () => [523, 659, 784, 1046].forEach((f, i) => beep(f, .25, 'triangle', .2, i * .12)),
-  drink: () => beep(880, .08, 'sine', .15)
-};
-
 /* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
 const KEY = 'juomapelit_v1';
 const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -238,7 +213,6 @@ function join(user, name, want) {
   let t = want;
   if (t < 0) t = (S.teams[0].length + S.queue[0].length) <= (S.teams[1].length + S.queue[1].length) ? 0 : 1;
   if (S.phase === 'lobby' && S.teams[t].length < 2) S.teams[t].push(user); else S.queue[t].push(user);
-  sfx.join();
   if (S.phase === 'lobby') drawLobby(true); else toast(`${esc(name)} jonossa: ${TEAM[t]}`);
 }
 function leave(user) {
@@ -355,18 +329,16 @@ function beginTurn() {
   T.archUsed = -1;
   drawAll(); turnTick(S.turnId);
 }
-let lastSec = -1;
 function turnTick(id) {
   if (S.phase !== 'play' || id !== S.turnId || S.ended) return;
   if (S.choice) return requestAnimationFrame(() => turnTick(id));
   const left = (S.turnEnd - performance.now()) / 1000;
   setRing(document.querySelector('.plr.now .ring'), left, S.turnSec);
-  const s = Math.ceil(left); if (s !== lastSec && s <= 5 && s > 0) sfx.tick(); lastSec = s;
   if (left <= 0) return timeout();
   requestAnimationFrame(() => turnTick(id));
 }
 function timeout() {
-  const u = curPlayer(); const w = (S.warn.get(u) || 0) + 1; S.warn.set(u, w); sfx.warn();
+  const u = curPlayer(); const w = (S.warn.get(u) || 0) + 1; S.warn.set(u, w);
   feed(`<b>${esc(pname(u))}</b> ei ehtinyt siirtää. Varoitus ${w}/${MAX_WARN}.`);
   if (w >= MAX_WARN) {
     S.warn.set(u, 0); addDrink(u, 'kolmas varoitus');

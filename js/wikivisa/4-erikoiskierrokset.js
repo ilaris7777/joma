@@ -45,7 +45,7 @@ function wikiChat(user, name, t, uid) {
   if (q.kind === 'free') {
     const v = S.votes.get(user) || { name, n: 0, ok: false, t: now, id: uid || user, g: '' };
     if (v.ok) return JNO('arvasi jo oikein'), true; v.n++; v.g = t.slice(0, 40); JOK('arvaus ' + v.n);
-    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { v.ok = true; v.t = now; if (!S.firstOk) { S.firstOk = { name, t: now }; sfx('ok'); $('hint').textContent = `${name} tiesi ensimmäisenä!`; } }
+    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { v.ok = true; v.t = now; if (!S.firstOk) { S.firstOk = { name, t: now }; $('hint').textContent = `${name} tiesi ensimmäisenä!`; } }
     S.votes.set(user, v); drawVoters(); return true;
   }
   return false;
@@ -63,7 +63,7 @@ function hostWikiKey(k) {
     else $('lock').textContent = 'Juontajan järjestys: ' + (S.hostY.toUpperCase() || '_') + ' · näppäile 1–4';
     return true;
   }
-  if (q.kind === 'free') { if (k !== 'Enter') return false; S.host = 1; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000; $('lock').textContent = '✓ Juontaja sanoi vastauksensa ääneen (' + S.hostT.toFixed(1) + ' s)'; $('lock').classList.add('on'); sfx('ok'); return true; }
+  if (q.kind === 'free') { if (k !== 'Enter') return false; S.host = 1; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000; $('lock').textContent = '✓ Juontaja sanoi vastauksensa ääneen (' + S.hostT.toFixed(1) + ' s)'; $('lock').classList.add('on'); return true; }
   return false;
 }
 const orderScore = o => o ? [...o].filter((c, i) => c === S.q.order[i]).length : 0;
@@ -75,7 +75,7 @@ function showTallyOrder() {
     <div class="ychips" id="ychips"></div>`);
   const step = all.length ? Math.max(120, Math.min(380, 6000 / all.length)) : 0; let t = 700;
   if (S.host) all.unshift(['__host', { name: hostName(), o: S.host, host: 1 }]);
-  all.forEach(([u, v]) => later(() => { $('ychips').insertAdjacentHTML('beforeend', `<span class="chip ${v.host ? 'host' : ''}" data-u="${esc(u)}">${v.host ? '🎙 ' : ''}${esc(v.name)} <small>${v.o.toUpperCase()}</small></span>`); sfx('tick'); }, t += step));
+  all.forEach(([u, v]) => later(() => { $('ychips').insertAdjacentHTML('beforeend', `<span class="chip ${v.host ? 'host' : ''}" data-u="${esc(u)}">${v.host ? '🎙 ' : ''}${esc(v.name)} <small>${v.o.toUpperCase()}</small></span>`); }, t += step));
   later(() => { $('tsub').textContent = `${S.votes.size} vastausta.`; setP('Laskenta', null, 'Vastaukset laskettu!'); wait(4, revealOrder, 'Paljasta oikea järjestys'); }, t + 600);
 }
 function resultsOrder() {
@@ -90,9 +90,9 @@ function resultsOrder() {
 function revealOrder() {
   S.phase = 'reveal'; const q = S.q, R = resultsOrder();
   $('tsub').textContent = 'Oikea järjestys on…'; setP('Paljastus', null, 'Oikea järjestys on…');
-  [...q.order].forEach((c, k) => later(() => { const el = document.querySelector(`.oitem[data-c="${c}"]`); if (!el) return; el.style.order = k; el.classList.add('on'); el.querySelector('em').textContent = (k + 1) + '. · ' + (q.facts[k]?.[1] || ''); sfx('tick'); }, 900 + k * 900));
+  [...q.order].forEach((c, k) => later(() => { const el = document.querySelector(`.oitem[data-c="${c}"]`); if (!el) return; el.style.order = k; el.classList.add('on'); el.querySelector('em').textContent = (k + 1) + '. · ' + (q.facts[k]?.[1] || ''); }, 900 + k * 900));
   later(() => {
-    sfx('ok'); Nirmo.result();
+    Nirmo.result();
     document.querySelectorAll('#ychips .chip[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { o: S.host } : S.votes.get(u); const s = orderScore(v?.o); el.classList.add(s >= 2 ? 'okc' : 'badc'); el.insertAdjacentHTML('beforeend', ` <small>${s}/4</small>`); });
     $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${R.perfect.length ? 'Täysin oikein: <b>' + esc(joinNames(R.perfect.slice(0, 5))) + '</b>' : 'Kukaan ei saanut täysin oikein.'} · vähintään 2 oikeaa paikkaa pelastaa</div>`;
     $('opts').innerHTML = q.order.split('').map((c, k) => `<div class="opt right"><div class="l">${k + 1}</div><span>${esc(q.items['abcd'.indexOf(c)])}</span><span class="pct">${esc(q.facts[k]?.[1] || '')}</span></div>`).join('');
@@ -113,8 +113,8 @@ function showTallyFree() {
   showOv('tally', `<div class="thead"><div><div class="kick">Arvaa artikkeli</div><h2>Kuka tai mikä oli oikea vastaus?</h2><div class="sub" id="tsub">${ok.length} arvasi oikein, ${bad.length} arvasi väärin.</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols two"><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Oikein (nopein ensin)</span><span class="n">${ok.length}</span></div><div class="chips" id="okc"></div></div><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Väärin</span><span class="n">${bad.length}</span></div><div class="chips" id="badc"></div></div></div>`);
   let t = 600; const step = Math.max(120, Math.min(380, 6000 / Math.max(1, ok.length + bad.length)));
-  ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); sfx('tick'); }, t += step));
-  bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); sfx('tick'); }, t += step));
+  ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); }, t += step));
+  bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); }, t += step));
   later(() => { if (S.host !== null && !S.hostChatOk) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
     else wait(4, revealFree, 'Paljasta vastaus'); }, t + 500);
 }
@@ -125,7 +125,7 @@ function revealFree() {
   rows.push({ name: hostName(), p: hostWin ? 150 : S.hostOk ? 60 : 0, d: hostWin ? 0 : mult, a: 1, c: S.hostOk ? 1 : 0 });
   record(rows); bank(rows);
   S.drinkers = { wrong, host: !hostWin, hostNone: S.host === null, bonus: null, final };
-  sfx('ok'); Nirmo.result();
+  Nirmo.result();
   $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${first ? `Chatista nopein: <b>${esc(first.name)}</b> (${first.t.toFixed(1)} s)` : 'Kukaan chatissa ei arvannut.'} · ${hostWin ? 'juontaja ehti ensin!' : S.host === null ? 'juontaja ei vastannut' : !S.hostOk ? 'juontaja vastasi väärin' : 'chat ehti ennen juontajaa'}</div>`;
   $('opts').innerHTML = `<div class="yearbox right"><span>Oikea vastaus</span><b class="txt">${esc(q.ans)}</b></div>`;
   setP('Oikea vastaus', q.ans, ''); $('lock').textContent = hostWin ? 'Juontaja voitti chatin' : 'Juontaja juo'; $('lock').classList.toggle('on', hostWin);
@@ -146,7 +146,7 @@ function saboCmd(user, name, raw) {
   if ((S.saboNext || {})[k]) return true;
   if ((S.bank || 0) < cost) { toast(`Chatin pankissa ${S.bank || 0} pistettä, !${k} maksaa ${cost}`); return true; }
   if (set.size < need) { toast(`!${k}: ${set.size}/${need} katsojaa mukana`); return true; }
-  S.bank -= cost; (S.saboNext ??= {})[k] = 1; S.saboVotes[k] = new Set(); sfx('buzz'); toast('Sabotaasi! ' + desc); drawBank(); return true;
+  S.bank -= cost; (S.saboNext ??= {})[k] = 1; S.saboVotes[k] = new Set(); toast('Sabotaasi! ' + desc); drawBank(); return true;
 }
 const mul = final => (final ? 2 : 1) * (S.sabo?.tuplaa && !final ? 2 : 1);
 const rushOver = () => S.sabo?.kiire && S.readAt && performance.now() - S.readAt > 6000;
@@ -185,7 +185,7 @@ function raceStep() {
   clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left); if (left > 0) return; clearInterval(iv); Beat.stop();
     const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length); const max = Math.max(...c); const win = shuffle(R.opts.map((_, i) => i).filter(i => c[i] === max))[0];
     S.rv.forEach((_, u) => R.voters.add(u));
-    [...document.querySelectorAll('#ov .gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong')); sfx('ok');
+    [...document.querySelectorAll('#ov .gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
     const go = R.opts[win]; R.path.push(go); R.step++;
     if (go === q.target) return later(() => raceEnd(true), 1600);
     if (R.step >= R.max) return later(() => raceEnd(false), 1600);
@@ -200,7 +200,7 @@ function raceEnd(ok, why) {
   S.votes = new Map(); S.drinkers = { wrong: [], host: !ok, hostNone: false, bonus: null, final }; S.phase = 'reveal';
   showOv('race', `<div class="kick">Wiki-kilpajuoksu</div><h2 class="${ok ? 'okt' : 'badt'}">${ok ? 'Maalissa!' : 'Ei päästy maaliin'}</h2><div class="rpath big">${R.path.map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
     <div class="sub">${ok ? `Chat pääsi kohteeseen ${esc(q.target)} ${R.step} askeleella. Juontaja selvisi.` : `${why || R.max + ' askelta ei riittänyt.'} Juontaja juo.`}</div>`);
-  sfx(ok ? 'ok' : 'buzz'); Nirmo.result();
+  Nirmo.result();
   wait(8, ok ? () => next() : toTable, ok ? nextLbl() : 'Juontaja pöytään');
 }
 // juomapöytä: väärin vastanneet siirtyvät baaripöytään, kukin oman juomansa ääreen

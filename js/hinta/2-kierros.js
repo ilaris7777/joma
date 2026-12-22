@@ -94,7 +94,7 @@ function startCatVote() {
   $('keys').innerHTML = S.cvOpts.map((k, i) => `<div class="o${i % 4}">${i + 1}<small>${CV_SHORT[k] || esc(cvInfo(k).n)}</small></div>`).join('');
   $('fmtNote').textContent = 'Yksi ääni per katsoja, viimeisin jää voimaan. Kymmenen tuotetta jaetaan äänten suhteessa.';
   const el = $('catVote'); el.classList.remove('hidden'); drawCatVote();
-  S.t0 = performance.now(); $('ring').classList.remove('off'); sfx.intro();
+  S.t0 = performance.now(); $('ring').classList.remove('off');
   const loop = () => { if (S.phase !== 'catvote') return; const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) { S.phase = 'catgrace'; $('ring').classList.add('off'); const d = streamDelay(); el.querySelector('p').textContent = d ? 'Viimeiset äänet…' : ''; return later(endCatVote, d * 1000); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
@@ -106,7 +106,7 @@ function drawCatVote(alloc) {
 }
 function endCatVote() {
   const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
-  drawCatVote(a); sfx.cash();
+  drawCatVote(a);
   $('catVote').querySelector('p').textContent = S.cv.size ? S.cvOpts.map((k, i) => a[i] ? `${cvInfo(k).n} ${a[i]}` : '').filter(Boolean).join(' · ') : 'Ei ääniä, kaikki tuotteet sekoituksesta';
   S.phase = 'loading'; later(() => { $('catVote').classList.add('hidden'); nextRound(); }, 4500);
 }
@@ -132,8 +132,8 @@ function beginItem(cat, it, im) {
   const nb = numBase();
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
   $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Vastausta saa vaihtaa; viimeisin jää voimaan ja sen aika ratkaisee nopeusbonuksen. Juontaja voi vastata myös näppäimillä 1–4.';
-  drawSpecs(); flash(`Tuote ${S.round + 1}/${ROUNDS} · ${c.e} ${c.n}`, 'cy', 1600); sfx.go();
-  S.phase = 'play'; S.t0 = performance.now(); S.lastSec = TIME + 1; $('ring').classList.remove('off'); requestAnimationFrame(tick);
+  drawSpecs(); flash(`Tuote ${S.round + 1}/${ROUNDS} · ${c.e} ${c.n}`, 'cy', 1600);
+  S.phase = 'play'; S.t0 = performance.now(); $('ring').classList.remove('off'); requestAnimationFrame(tick);
 }
 // speksit paljastuvat tasaisesti: ensimmäinen heti, viimeinen noin 4/5 ajasta
 const specAt = k => { const n = S.item.specs.length; return k === 0 ? 1 : 1 + k * (TIME * .8 - 1) / Math.max(1, n - 1); };
@@ -150,17 +150,16 @@ function drawVotes() {
 function tick(now) {
   if (S.phase !== 'play') return;
   const el = (now - S.t0) / 1000 * SP, left = TIME - el, I = S.item; setRing(left);
-  while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); sfx.spec(); }
-  const sec = Math.ceil(left); if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(sec); }
+  while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); }
   if (left <= 0) { // aika loppui: odotetaan striimin viiveen verran myöhässä tulevia vastauksia
     I.shown = I.specs.length; drawSpecs();
     const d = streamDelay(); if (!d) return closeVotes();
-    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); sfx.end(); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); return;
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); return;
   }
   requestAnimationFrame(tick);
 }
 function closeVotes() {
-  const wasGrace = S.phase === 'grace'; S.phase = 'tally'; setRing(0); $('ring').classList.add('off'); if (!wasGrace) sfx.end();
+  S.phase = 'tally'; setRing(0); $('ring').classList.add('off');
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
   $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
@@ -170,7 +169,7 @@ function closeVotes() {
     const el = g.querySelector(`[data-i="${i}"]`), all = A.filter(a => a.pick === i), MAXN = 8, names = all.slice(0, all.length > MAXN ? MAXN - 1 : MAXN); // isoissa ryhmissä loput "+N"-merkintänä, ettei A–D leikkaannu
     later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; $('opts').querySelector(`[data-i="${i}"] .n`).textContent = all.length ? all.length + ' 👤' : ''; }, t); t += 220;
     const step = clamp(700 / (names.length || 1), 35, 140);
-    names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); sfx.pop(); }, t); t += step; });
+    names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); }, t); t += step; });
     if (all.length > names.length) { const more = all.length - names.length; later(() => { const s = document.createElement('i'); s.className = 'more'; s.dataset.n = more; s.textContent = `+${more} muuta`; el.querySelector('.names').append(s); }, t); t += step; }
     t += 100;
   }
@@ -192,6 +191,6 @@ function reveal() {
   S.phase = 'reveal'; const I = S.item, p = I.price;
   const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
   const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
-  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { if (rnd() < .5) sfx.roll(); requestAnimationFrame(roll); } else { sfx.cash(); verdict(); } };
+  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { requestAnimationFrame(roll); } else { verdict(); } };
   requestAnimationFrame(roll);
 }

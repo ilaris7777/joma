@@ -25,35 +25,6 @@ const S = {
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 
-/* ---------- ääni ---------- */
-const VKEY = 'joma_aanenvoimakkuus';
-$('vol').value = localStorage.getItem(VKEY) ?? 70;
-$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
-let ac = null;
-function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0, to = 0) {
-  try {
-    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
-    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
-    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
-  } catch {}
-}
-const sfx = {
-  go: () => { beep(330, .5, 'sawtooth', .06, 0, 660); beep(990, .18, 'square', .07, .3); },
-  tick: n => beep(n <= 3 ? 1320 : 990, .05, 'square', .07),
-  pulse: () => beep(82, .12, 'sine', .2),
-  miss: () => beep(240, .05, 'triangle', .04),
-  right: () => { [784, 1046, 1318].forEach((f, i) => beep(f, .14, 'triangle', .15, i * .06)); },
-  first: () => { [523, 659, 784, 1046, 1568].forEach((f, i) => beep(f, .2, 'triangle', .17, i * .07)); },
-  end: () => { beep(440, .16, 'square', .1); beep(330, .16, 'square', .1, .15); beep(220, .4, 'square', .1, .3); },
-  reveal: () => beep(220, .7, 'sine', .14, 0, 880),
-  count: () => beep(440, .18, 'square', .1),
-  kippis: () => { beep(880, .5, 'triangle', .16); beep(1320, .6, 'triangle', .14, .05); },
-  drink: () => beep(980, .09, 'sine', .15),
-  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .28, 'triangle', .18, i * .1))
-};
-
 /* ---------- tilastot: juomat yhteiset kaikille peleille, tietäjät pelikohtaiset (juomapelit_v1) ---------- */
 const KEY = 'juomapelit_v1';
 const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -176,15 +147,15 @@ function guess(user, name, raw) {
   if (now - g.last < COOL / SP) return JNO('jäähy: väärän arvauksen jälkeen 2 s tauko');
   g.n++; S.tries++;
   const r = ZMatch.check(raw, S.item, S.item.i);
-  if (!r.ok) { g.last = now; sfx.miss(); drawTries(); return JNO('väärin: "' + raw.slice(0, 40) + '" (' + r.why + ')'); }
+  if (!r.ok) { g.last = now; drawTries(); return JNO('väärin: "' + raw.slice(0, 40) + '" (' + r.why + ')'); }
   g.ok = true; const te = Math.max(0, t - streamDelay()), pts = points(te);
   const entry = { user, name, t: te, pts, host: isHost(user) };
   S.right.push(entry); JOK((entry.host ? 'JUONTAJA ' : '') + 'oikein +' + pts + ' (' + r.why + ')');
   if (te < S.quick.t) S.quick = { name, t: te, item: S.item.name };
   if (S.right.length === 1) {
     const left = TIME - t, cut = left > CUT && S.phase === 'play'; if (cut) { S.cut = t + CUT; $('ring').classList.add('cut'); }
-    sfx.first(); flash(`✓ ${name} arvasi oikein!${cut ? ` Aikaa enintään ${CUT} s` : ''}`, '', 3200);
-  } else sfx.right();
+    flash(`✓ ${name} arvasi oikein!${cut ? ` Aikaa enintään ${CUT} s` : ''}`, '', 3200);
+  }
   drawRight(); drawTries();
 }
 function drinkCmd(user, name, rest) {
@@ -315,7 +286,7 @@ function beginPlay(rec) {
   Z.z0 = it.vec ? 11 : clamp(src / 170, 5, 11);
   layout(); applyZoom(Z.z0);
   requestAnimationFrame(() => z.classList.add('on'));
-  S.phase = 'play'; S.fails = 0; S.t0 = performance.now(); S.lastSec = TIME + 1; S.hint = 0; $('ring').classList.remove('off'); sfx.go();
+  S.phase = 'play'; S.fails = 0; S.t0 = performance.now(); S.hint = 0; $('ring').classList.remove('off');
   const seen = seenList().filter(f => f !== it.file); seen.push(it.file); sv(SEEN_K, JSON.stringify(seen.slice(-Math.floor(ITEMS.length * .8))));
   cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame);
 }
@@ -332,12 +303,10 @@ function frame(now) {
 function tick(el) {
   const end = S.cut ? Math.min(TIME, S.cut) : TIME, left = end - el;
   setRing(left, S.cut ? CUT : TIME);
-  const sec = Math.ceil(left);
-  if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(sec); else if (sec > 0 && sec % 2 === 0) sfx.pulse(); }
   if (S.hint < 1 && el >= TIME * .5) { S.hint = 1; hint(); }
   if (S.hint < 2 && el >= TIME * .72) { S.hint = 2; hint(); }
   if (left <= 0) { // aika loppui: arvauksia otetaan vielä striimin viiveen verran
-    const d = streamDelay(); setRing(0, TIME); $('ring').classList.add('off'); sfx.end();
+    const d = streamDelay(); setRing(0, TIME); $('ring').classList.add('off');
     if (!d) return reveal();
     S.phase = 'grace'; flash('⏱️ Aika loppui! Viimeiset arvaukset…', 'warn', d * 1000); later(reveal, d * 1000);
   }
@@ -358,7 +327,7 @@ function drawTries() {
 
 /* ---------- paljastus: pisteet ja nopein kuvan päällä ---------- */
 function reveal() {
-  S.phase = 'reveal'; S.barDone = false; setRing(0, TIME); $('ring').classList.add('off'); $('hintBox').classList.add('hidden'); sfx.reveal();
+  S.phase = 'reveal'; S.barDone = false; setRing(0, TIME); $('ring').classList.add('off'); $('hintBox').classList.add('hidden');
   const it = S.item, R = S.right, rows = [], D = [];
   for (const r of R) { const p = S.players.get(r.user); p.pts += r.pts; p.ok++; p.tried++; p.best = Math.min(p.best, r.t); rows.push({ name: r.name, p: r.pts, d: 0, a: 1, c: 1, user: r.user }); }
   for (const [u, g] of S.guess) {
@@ -377,7 +346,6 @@ function reveal() {
   $('vTitle').textContent = 'Pisteet tästä kuvasta';
   const v = $('verdict'); v.classList.remove('hidden');
   v.innerHTML = D.length ? `<span class="dn"><b class="dr">Juomaan ${D.length}:</b> ${D.slice(0, 12).map(d => esc(d.name)).join(', ')}${D.length > 12 ? ' …' : ''}</span><small style="color:var(--mute)">Arvasivat, mutta eivät osuneet oikeaan.</small>` : (S.guess.size ? '<b>Kukaan ei juo!</b> Kaikki arvanneet osuivat oikeaan.' : 'Kukaan ei arvannut, kukaan ei juo.');
-  if (!R.length && S.guess.size) sfx.end(); else if (R.length) sfx.right();
   cancelAnimationFrame(Z.raf); Z.raf = requestAnimationFrame(frame);
   const last = S.round >= S.plan.length - 1;
   nextBtn(D.length ? 'Juomapöytään' : last ? 'Tulostaulu' : 'Seuraava kuva', D.length ? 7000 : 5200);
@@ -387,7 +355,7 @@ function countdown(onBar) { // 5 s laskuri seuraavaan kuvaan (paljastuksen pää
   const el = $('cd'); el.classList.remove('hidden');
   for (let i = 0; i <= CD; i++) later(() => {
     if (i === CD) return;
-    el.innerHTML = `Seuraava kuva <b class="pop">${CD - i}</b>`; if (CD - i <= 3) sfx.tick(CD - i);
+    el.innerHTML = `Seuraava kuva <b class="pop">${CD - i}</b>`;
   }, i * 1000);
 }
 function advanceRound() { nextRound(); }
@@ -409,7 +377,7 @@ function toBar() {
   const tok = S.barTok = (S.barTok || 0) + 1;
   drawSeats(true, () => { if (S.phase !== 'bar' || S.barTok !== tok) return; $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun lasi on tyhjä'; count(); });
   const steps = ['3', '2', '1', 'KIPPIS!'];
-  const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i < 3) sfx.count(); else { sfx.kippis(); S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 850));
+  const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i >= 3) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 850));
 }
 function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
@@ -425,7 +393,7 @@ function drank(user) {
     d.pend = true; JOK('kirjattu etuajassa: merkitään juoduksi, kun juominen alkaa');
     return feed(`⏳ <b>${esc(d.name)}</b>: kuittaus kirjattu, merkitään juoduksi kun KIPPIS! on annettu.`);
   }
-  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; sfx.drink(); JOK('juomakuittaus ✓ aika ' + d.f + ' s');
+  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; JOK('juomakuittaus ✓ aika ' + d.f + ' s');
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };
   feed(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}<b>${esc(d.name)}</b> joi ${fi(d.f)} sekunnissa`, rec);
   drawSeats(false);
@@ -439,7 +407,7 @@ function fromBar() { // juomapöydän jälkeen: 5 s laskuri paljastetun kuvan p�
 /* ---------- loppu: tulostaulu, erityismaininnat ja kaikkien aikojen listat ---------- */
 let spotT = 0;
 function toEnd() {
-  clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi sarja'); $('roundTag').textContent = ''; sfx.win();
+  clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi sarja'); $('roundTag').textContent = '';
   const P = [...S.players.values()], N = S.plan.length, top = (f, min = 1) => P.filter(p => f(p) >= min).sort((a, b) => f(b) - f(a))[0];
   const best = top(p => p.pts), drunk = top(p => p.drinks), sharp = top(p => p.ok, 2);
   $('endTitle').textContent = best ? `${best.name} voitti!` : 'Tulostaulu';

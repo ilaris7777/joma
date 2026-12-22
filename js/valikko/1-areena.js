@@ -50,7 +50,6 @@ const Areena = (() => {
     select.t = setTimeout(() => { g.style.setProperty('--gimg', `url("${new URL(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-sumea.webp'), location.href).href}")`); g.classList.remove('swap'); }, 260);
     panel(c, was !== sel); aim();
     if (focus === true) c.focus({ preventScroll: true });
-    if (was !== sel) Sfx.tick();
   }
   let hoverT = 0;
   cards.forEach((c, i) => {
@@ -69,7 +68,7 @@ const Areena = (() => {
   function go(c) {
     if (leaving) return; leaving = true;
     try { localStorage.setItem(LAST, c.getAttribute('href')); } catch {}
-    Sfx.go(); c.classList.add('launch'); B.classList.add('leaving');
+    c.classList.add('launch'); B.classList.add('leaving');
     setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 380);
   }
   addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => c.classList.remove('launch')); } });
@@ -89,27 +88,6 @@ const Areena = (() => {
   });
   addEventListener('resize', () => aim());
 
-  /* äänet: lyhyet syntetisoidut efektit, kulkevat yläpalkin äänenvoimakkuuden kautta */
-  const Sfx = (() => {
-    let ctx = null;
-    const ac = () => { try { ctx ??= new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx.state === 'running' ? ctx : null; } catch { return null; } };
-    function tone(f, d, type = 'sine', v = .08, at = 0, f2) {
-      const c = ac(); if (!c) return; const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
-      o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
-      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-      o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + d + .05);
-    }
-    let lt = 0;
-    return {
-      unlock: () => ac(),
-      tick() { const n = performance.now(); if (n - lt < 60) return; lt = n; tone(1800, .05, 'triangle', .025); },
-      go() { tone(220, .35, 'sawtooth', .05, 0, 880); tone(660, .25, 'triangle', .05, .06, 1320); },
-      vote() { tone(1320, .08, 'sine', .03); },
-      sting() { tone(55, 1.4, 'sine', .35, 0, 38); tone(110, .9, 'sawtooth', .06, 0, 70); [523, 659, 784, 1046].forEach((f, i) => tone(f, 1.2, 'triangle', .035, .25 + i * .06)); }
-    };
-  })();
-  addEventListener('pointerdown', () => Sfx.unlock(), { once: true });
-
   /* intro: kansikuva + logo kerran istunnossa; valikko avautuu sen alta */
   const Intro = (() => {
     const el = $('intro'); let t = 0;
@@ -121,7 +99,7 @@ const Areena = (() => {
       if (el.hidden || el.classList.contains('out')) return; clearTimeout(t);
       el.classList.add('out'); B.classList.remove('wait'); reveal(.15); setTimeout(() => { el.hidden = true; el.classList.remove('out'); }, 800);
     }
-    function play() { el.hidden = false; B.classList.add('wait', 'boot'); Sfx.sting(); t = setTimeout(skip, 4200); }
+    function play() { el.hidden = false; B.classList.add('wait', 'boot'); t = setTimeout(skip, 4200); }
     el.addEventListener('pointerdown', skip);
     let seen = false; try { seen = sessionStorage.getItem('joma_intro_nahty') === '1'; sessionStorage.setItem('joma_intro_nahty', '1'); } catch {}
     if (ls('joma_valikko_intro', '1') === '1' && !seen && !still) play(); else reveal(.05);
@@ -131,5 +109,5 @@ const Areena = (() => {
   select(sel);
   requestAnimationFrame(aim);
   addEventListener('storage', () => panel(cards[sel]));
-  return { cards, select, go: i => go(cards[i]), sel: () => sel, Sfx, drawCfg: () => panel(cards[sel]), esc, ls, Intro };
+  return { cards, select, go: i => go(cards[i]), sel: () => sel, drawCfg: () => panel(cards[sel]), esc, ls, Intro };
 })();

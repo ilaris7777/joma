@@ -34,36 +34,6 @@ const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id);
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 // Ilari 2026-12-19: tuotteita ei valita valmiiksi, juontaja valitsee itse joka pelin alussa (joma_hinta_moodi vain valikon yhteenvetoon).
 
-/* ---------- 채채ni ---------- */
-const VKEY = 'joma_aanenvoimakkuus';
-$('vol').value = localStorage.getItem(VKEY) ?? 70;
-$('vol').oninput = () => localStorage.setItem(VKEY, $('vol').value);
-let ac = null;
-function beep(f = 660, d = .12, type = 'sine', g = .18, when = 0, to = 0) {
-  try {
-    ac ??= new AudioContext(); const v = $('vol').value / 100 * g; if (!v) return;
-    const o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + when;
-    o.type = type; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
-    gn.gain.setValueAtTime(v, t); gn.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(gn).connect(ac.destination); o.start(t); o.stop(t + d + .02);
-  } catch {}
-}
-const sfx = {
-  intro: () => { beep(523, .12, 'triangle', .12); beep(784, .2, 'triangle', .12, .1); },
-  go: () => { beep(660, .1, 'square', .08); beep(990, .22, 'square', .08, .1); },
-  spec: () => beep(1180, .07, 'triangle', .07),
-  tick: n => beep(n <= 3 ? 1320 : 990, .05, 'square', .07),
-  vote: () => beep(1500 + rnd() * 400, .04, 'sine', .05),
-  end: () => { beep(440, .16, 'square', .1); beep(330, .16, 'square', .1, .15); beep(220, .4, 'square', .1, .3); },
-  pop: () => beep(700 + rnd() * 300, .05, 'triangle', .08),
-  roll: () => beep(300 + rnd() * 900, .03, 'square', .03),
-  cash: () => { [1046, 1318, 1568, 2093].forEach((f, i) => beep(f, .14, 'triangle', .14, i * .06)); beep(80, .3, 'sine', .2, .05); },
-  win: () => [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, .28, 'triangle', .18, i * .1)),
-  count: () => beep(440, .18, 'square', .1),
-  kippis: () => { beep(880, .5, 'triangle', .16); beep(1320, .6, 'triangle', .14, .05); },
-  drink: () => beep(980, .09, 'sine', .15)
-};
-
 /* ---------- tilastot (juomat yhteiset kaikille peleille, tiet채j채t pelikohtaiset) ---------- */
 const KEY = 'juomapelit_v1';
 const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -174,7 +144,6 @@ function answer(user, name, p) { // vastaus chatista tai juontajan n채pp채imist�
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - S.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, far: 0, host: isHost(user), fastest: Infinity });
   S.players.get(user).name = name;
-  if (first) sfx.vote();
   drawVotes();
 }
 function drinkCmd(user, name, rest) {
