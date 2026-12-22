@@ -336,7 +336,6 @@ nahtavyydet|Kreml|Moscow 05-2012 Kremlin 22.jpg|4338|2739
 nahtavyydet|Hagia Sofia|Hagia Sophia Mars 2013.jpg|5514|3681
 nahtavyydet|Riemukaari;arc de triomphe|Arc de Triomphe - Août 2026.jpg|4802|3203
 nahtavyydet|Atomium|Laeken Atomium 06.jpg|3350|3235
-nahtavyydet|Manneken Pis|Bruxelles Manneken Pis.jpg|2791|4216
 nahtavyydet|Mount Rushmore|Mount Rushmore detail view (100MP).jpg|12128|8246
 nahtavyydet|Valkoinen talo|WhiteHouseSouthFacade.JPG|1614|1196
 nahtavyydet|Westminster Abbey;westminsterin luostarikirkko|Westminster-Abbey.JPG|3000|4000
