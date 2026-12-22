@@ -27,6 +27,6 @@ function artistDecoys(s) {
   const pool = [...hand.map(a => [a, 1.4]), ...xa.map(a => [a, xw.get(a)]), ...shuffle(peers).slice(0, 10).map(a => [a, .3])];
   for (let tries = 0; out.length < 3 && tries < 60; tries++) { const p = wpick(pool, ([a]) => ok(a, out) ? pool.find(q => q[0] === a)[1] : 0); if (!p) break; add(p[0]); }
   for (const a of shuffle(peers)) if (out.length < 3) add(a);
-  for (const o of shuffle(SONGS)) if (out.length < 3 && !!o.fi === fiS) add(mainA(o.a));
+  for (const o of shuffle(SONGS)) if (out.length < 3 && !o.n && !!o.fi === fiS) add(mainA(o.a));
   return out;
 }

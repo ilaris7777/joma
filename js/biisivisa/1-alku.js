@@ -1,11 +1,11 @@
 /* Biisivisa: 1-alku.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 const SONGS = globalThis.BIISIT;
 const STREAMERS = window.JomaChat?.STREAMERS || ['ilaris', 'omaquu', 'nirmo', 'OfficialPappaPelaa']; // lista: js/yhteiset/chat.js
-const ORDER = ['Pop', 'Rock', 'Hip hop', 'R&B', 'EDM', 'Metal', 'Heavy', '2000-luvun hitit', 'Hardstyle', 'Hardcore', 'Trance', '303', 'Dubstep', "90's dance", 'Suomalainen iskelmä', 'Suomirock 80–90', 'Synthwave', "80's disco", 'Suomi'];
+const ORDER = ['Pop', 'Rock', 'Hip hop', 'R&B', 'EDM', 'Metal', 'Heavy', '2000-luvun hitit', 'Hardstyle', 'Hardcore', 'Trance', '303', 'Dubstep', "90's dance", 'Suomalainen iskelmä', 'Suomirock 80–90', 'Synthwave', "80's disco", 'Suomi', 'Elokuvat ja Sarjat'];
 const GENRES = [...new Set(SONGS.map(s => s.g).concat(SONGS.some(s => s.fi) ? ['Suomi'] : []))].sort((a, b) => (ORDER.indexOf(a) + 1 || 99) - (ORDER.indexOf(b) + 1 || 99));
 const MIX = 'Sekoitus', CHATVOTE = 'Chat äänestää';
 // 19 genren teemat (Baari-70 / Teemat/genret.js): tausta, korostusväri, toinen valo, paneelin sävy, otsikkotyyli, polttopiste, otsikon koko
-const THEMES = {"Pop": {"f": "01-Pop", "a": "#ff96cf", "l": "#ffb59e", "k": "#220e20", "s": "pop", "x": 26, "y": 31, "z": 116}, "Rock": {"f": "02-Rock", "a": "#ffad56", "l": "#ff735a", "k": "#1c1211", "s": "rock", "x": 27, "y": 38, "z": 116}, "Hip hop": {"f": "03-Hip-hop", "a": "#ffba63", "l": "#79c4ff", "k": "#101928", "s": "block", "x": 24, "y": 47, "z": 94}, "R&B": {"f": "04-RnB", "a": "#ffae8b", "l": "#e991de", "k": "#210e1b", "s": "soul", "x": 27, "y": 25, "z": 120}, "EDM": {"f": "05-EDM", "a": "#42f3ff", "l": "#aa83ff", "k": "#081227", "s": "pulse", "x": 27, "y": 45, "z": 128}, "Metal": {"f": "06-Metal", "a": "#c7e9ff", "l": "#7cabc7", "k": "#0c171e", "s": "steel", "x": 29, "y": 35, "z": 115}, "Heavy": {"f": "07-Heavy", "a": "#ffb452", "l": "#ff6045", "k": "#1f100e", "s": "heavy", "x": 28, "y": 34, "z": 110}, "2000-luvun hitit": {"f": "08-2000-luvun-hitit", "a": "#b5d5ff", "l": "#f6a4ed", "k": "#181329", "s": "bubble", "x": 25, "y": 47, "z": 62}, "Hardstyle": {"f": "09-Hardstyle", "a": "#ffb13e", "l": "#ff8041", "k": "#20120b", "s": "block", "x": 26, "y": 40, "z": 89}, "Hardcore": {"f": "10-Hardcore", "a": "#ff6967", "l": "#ffad92", "k": "#200c11", "s": "steel", "x": 30, "y": 58, "z": 87}, "Dubstep": {"f": "11-Dubstep", "a": "#beff48", "l": "#c48bff", "k": "#121022", "s": "pulse", "x": 25, "y": 50, "z": 91}, "90's dance": {"f": "12-90s-dance", "a": "#67ffdc", "l": "#ff83e0", "k": "#1a1031", "s": "retro", "x": 26, "y": 32, "z": 76}, "Suomalainen iskelmä": {"f": "13-Suomalainen-iskelmä", "a": "#ffda8b", "l": "#ffa573", "k": "#1c190f", "s": "folk", "x": 26, "y": 50, "z": 62}, "Suomirock 80–90": {"f": "14-Suomirock-80-90", "a": "#ffbf90", "l": "#a1c8cc", "k": "#1d1816", "s": "rock", "x": 27, "y": 45, "z": 62}, "Synthwave": {"f": "15-Synthwave", "a": "#ff72be", "l": "#6beaff", "k": "#1b0c2b", "s": "retro", "x": 28, "y": 51, "z": 79}, "80's disco": {"f": "16-80s-disco", "a": "#ffcf7e", "l": "#ff81bd", "k": "#210f1b", "s": "disco", "x": 24, "y": 40, "z": 85}, "Suomi": {"f": "17-Suomi", "a": "#8cd6ff", "l": "#e0efff", "k": "#071831", "s": "nordic", "x": 24, "y": 47, "z": 107}, "Sekoitus": {"f": "18-Sekoitus", "a": "#50eedc", "l": "#ffae56", "k": "#071d21", "s": "pop", "x": 27, "y": 50, "z": 88}, "Trance": {"f": "20-Trance", "a": "#7fd8ff", "l": "#c08bff", "k": "#0e0b2a", "s": "pulse", "x": 70, "y": 40, "z": 116}, "303": {"f": "21-303", "a": "#c6ff3a", "l": "#ffe14a", "k": "#0d1a08", "s": "block", "x": 72, "y": 55, "z": 130}, "Chat äänestää": {"f": "19-Chat-äänestää", "a": "#c0a3ff", "l": "#57f4f4", "k": "#1a102a", "s": "bubble", "x": 24, "y": 40, "z": 62}};
+const THEMES = {"Pop": {"f": "01-Pop", "a": "#ff96cf", "l": "#ffb59e", "k": "#220e20", "s": "pop", "x": 26, "y": 31, "z": 116}, "Rock": {"f": "02-Rock", "a": "#ffad56", "l": "#ff735a", "k": "#1c1211", "s": "rock", "x": 27, "y": 38, "z": 116}, "Hip hop": {"f": "03-Hip-hop", "a": "#ffba63", "l": "#79c4ff", "k": "#101928", "s": "block", "x": 24, "y": 47, "z": 94}, "R&B": {"f": "04-RnB", "a": "#ffae8b", "l": "#e991de", "k": "#210e1b", "s": "soul", "x": 27, "y": 25, "z": 120}, "EDM": {"f": "05-EDM", "a": "#42f3ff", "l": "#aa83ff", "k": "#081227", "s": "pulse", "x": 27, "y": 45, "z": 128}, "Metal": {"f": "06-Metal", "a": "#c7e9ff", "l": "#7cabc7", "k": "#0c171e", "s": "steel", "x": 29, "y": 35, "z": 115}, "Heavy": {"f": "07-Heavy", "a": "#ffb452", "l": "#ff6045", "k": "#1f100e", "s": "heavy", "x": 28, "y": 34, "z": 110}, "2000-luvun hitit": {"f": "08-2000-luvun-hitit", "a": "#b5d5ff", "l": "#f6a4ed", "k": "#181329", "s": "bubble", "x": 25, "y": 47, "z": 62}, "Hardstyle": {"f": "09-Hardstyle", "a": "#ffb13e", "l": "#ff8041", "k": "#20120b", "s": "block", "x": 26, "y": 40, "z": 89}, "Hardcore": {"f": "10-Hardcore", "a": "#ff6967", "l": "#ffad92", "k": "#200c11", "s": "steel", "x": 30, "y": 58, "z": 87}, "Dubstep": {"f": "11-Dubstep", "a": "#beff48", "l": "#c48bff", "k": "#121022", "s": "pulse", "x": 25, "y": 50, "z": 91}, "90's dance": {"f": "12-90s-dance", "a": "#67ffdc", "l": "#ff83e0", "k": "#1a1031", "s": "retro", "x": 26, "y": 32, "z": 76}, "Suomalainen iskelmä": {"f": "13-Suomalainen-iskelmä", "a": "#ffda8b", "l": "#ffa573", "k": "#1c190f", "s": "folk", "x": 26, "y": 50, "z": 62}, "Suomirock 80–90": {"f": "14-Suomirock-80-90", "a": "#ffbf90", "l": "#a1c8cc", "k": "#1d1816", "s": "rock", "x": 27, "y": 45, "z": 62}, "Synthwave": {"f": "15-Synthwave", "a": "#ff72be", "l": "#6beaff", "k": "#1b0c2b", "s": "retro", "x": 28, "y": 51, "z": 79}, "80's disco": {"f": "16-80s-disco", "a": "#ffcf7e", "l": "#ff81bd", "k": "#210f1b", "s": "disco", "x": 24, "y": 40, "z": 85}, "Suomi": {"f": "17-Suomi", "a": "#8cd6ff", "l": "#e0efff", "k": "#071831", "s": "nordic", "x": 24, "y": 47, "z": 107}, "Sekoitus": {"f": "18-Sekoitus", "a": "#50eedc", "l": "#ffae56", "k": "#071d21", "s": "pop", "x": 27, "y": 50, "z": 88}, "Trance": {"f": "20-Trance", "a": "#7fd8ff", "l": "#c08bff", "k": "#0e0b2a", "s": "pulse", "x": 70, "y": 40, "z": 116}, "303": {"f": "21-303", "a": "#c6ff3a", "l": "#ffe14a", "k": "#0d1a08", "s": "block", "x": 72, "y": 55, "z": 130}, "Elokuvat ja Sarjat": {"f": "22-Elokuvat-ja-Sarjat", "a": "#ffc65c", "l": "#ff6a5e", "k": "#210b0e", "s": "disco", "x": 26, "y": 60, "z": 62}, "Chat äänestää": {"f": "19-Chat-äänestää", "a": "#c0a3ff", "l": "#57f4f4", "k": "#1a102a", "s": "bubble", "x": 24, "y": 40, "z": 62}};
 const th = g => THEMES[g] || THEMES['EDM'];
 const img = (g, small) => `kuvat/genret/${small ? 'pienet/' : ''}${th(g).f}.webp`;
 const preImg = {};
@@ -22,7 +22,7 @@ let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
 const OPEN_AT = 5, OPEN_STEP = 0, REVEAL_S = 8, SPEED_MAX = 200, SPEED_S = 45;
 const DRINK_WARN_S = 5; // juomiseen valmistautuminen (Ilari 2026-12-19)
 let MODE = (() => { try { return localStorage.getItem('joma_bv_moodi') === 'esittaja' ? 'esittaja' : 'biisi'; } catch { return 'biisi'; } })();
-const isArt = () => MODE === 'esittaja';
+const isArt = () => MODE === 'esittaja' && !S.song?.n; // elokuvagenressä arvataan aina teosta (8-elokuvat.js)
 const VOTING = ['listen', 'fade', 'vote', 'grace'];
 const canVote = () => VOTING.includes(S.phase) && (S.shown || 0) > 0; // BG_VOL: taustamusiikin voimakkuus STOPin jälkeen
 const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; // tietäjät-lista on pelikohtainen
@@ -34,7 +34,7 @@ const SOFT_IDS = [67, 68, 69, 70, 71, 72, 74, 73, 11, 75]; // alkoholittomat kuv
 const MIN_KIP = 1.5; // nopeampi kippis ei kelpaa ennätykseksi
 const LOOP_IDLE = 40, LOOP_EACH = 14; // taustakierto pelin jälkeen
 const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaSami','DJ_Rauha','hevi_heikki','Liisa87','Ronja','kossu_kalle','Jaana','pirkko_pop','Masa','Ville_V','tanssiTiina','Esa','Mökki_Make','neon_nina','Kari'];
-const disp = s => s.a.split(' ft. ')[0] + ' – ' + s.t;
+const disp = s => s.n ? s.n : s.a.split(' ft. ')[0] + ' – ' + s.t;
 
 const S = { channel: '', genre: '', total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
   votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
@@ -59,6 +59,7 @@ function drawGenres() {
   $('gidx').textContent = S.genre ? `Genre ${String(i + 1).padStart(2, '0')} / ${all.length}` : `${all.length} genreä`;
   $('gtitle').textContent = S.genre || 'Valitse genre'; document.title = 'Biisivisa' + (S.genre ? ' – ' + S.genre : '');
   posterTo(img(g0)); setScene(g0);
+  if (window.FilmValmis) filmSetup(S.genre);
   if (window.GenreInfoValmis) { if (S.genre) GenreInfo.onGenre(S.genre, true); else { GenreInfo.stop(); GenreInfo.onGenre('', false); } } // (typeof ei käy: julkaisun nipussa const on silloin vielä alustamatta) // esikuuntelu + tietoruutu (7-genretieto.js)
 }
 drawGenres();
@@ -136,7 +137,7 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
     events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
-      onStateChange: e => { if (e.data === 0 && S.phase === 'listen') stop(true); },
+      onStateChange: e => { if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
       onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
 }
 const BAD_KEY = 'biisivisa_rikki', BAD = new Set((() => { try { return JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); } catch { return []; } })());
@@ -152,7 +153,7 @@ setInterval(() => {
   const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
   if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
   S.lastCt = ct;
-  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < 120) { toast('Kappale on alle 2 min, vaihdetaan'); return loadSong(); } } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
+  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < (S.song?.n ? 58 : 120)) { toast('Kappale on liian lyhyt, vaihdetaan'); return loadSong(); } } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
   const rg = Math.min(1, S.listened / MIN_LISTEN); $('ring').style.setProperty('--ring', rg.toFixed(3)); $('ring').classList.toggle('ready', rg >= 1);
   $('heard').innerHTML = fmt(S.listened) + '<br>' + (rg >= 1 ? 'STOP valmis' : 'kuunneltu');
   $('pos').textContent = dur ? fmt(ct) + ' / ' + fmt(dur) : '';
