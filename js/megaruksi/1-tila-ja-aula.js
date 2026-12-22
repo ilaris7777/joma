@@ -305,6 +305,7 @@ function genBoard() {
 /* ---------- matsi ---------- */
 function newTeam(t) { return { t, xp: 0, lvl: 1, fam: { v: 0, t: 0, o: 0 }, famGot: { v: 0, t: 0, o: 0 }, cls: null, bag: [], cd: {}, used: {}, cheer: 0, skip: 0, short: 0, mirror: 0, archUsed: -1, lvlUpShown: 1 }; }
 function startMatch() {
+  JomaLataa.poyta(); // baaripöydän kuvat valmiiksi ennen juomataukoa
   S.phase = 'play'; show('play'); nextBtn(null);
   genBoard(); S.T = [newTeam(0), newTeam(1)];
   const a = S.teams[0], b = S.teams[1];

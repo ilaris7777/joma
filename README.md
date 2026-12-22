@@ -142,7 +142,7 @@ Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttagenera
 - **Kuvan jälkeen:** oikea vastaus, nopein arvaaja ja pisteet näkyvät kuvan päällä. Arvanneet mutta väärin vastanneet juovat (juomapöytä, `!juotu`), sitten 5 s:n laskuri seuraavaan kuvaan. Jos kukaan ei juo, laskuri alkaa heti.
 - **Loppu:** tulostaulu (pisteet, oikein x/N, nopein arvaus), erityismaininnat ja kaikkien aikojen listat.
 - **Vastaussäännöt** (`js/zoomikuva/1-tunnistus.js`): isot kirjaimet, välilyönnit, väliviivat ja ääkköset eivät merkitse (`eiffeltorni`, `eiffel torni`). Kirjoitusvirheitä sallitaan nimen pituuden mukaan: 1–4 kirjainta 0, 5–7 kirjainta 1, 8–12 kirjainta 2, pidemmissä 3 (`eifeltorni` käy). Pelkkä osa ei käy (`torni`), eikä toisen kohteen nimi tai sitä lähempänä oleva arvaus (`merikotka` ei käy maakotkaksi). Julkkiksista riittää sukunimi, lipuista maan nimi tai "X:n lippu".
-- **Kuvat:** Wikidatan pääkuvat (P18) Wikimedia Commonsista, haetaan pelin aikana `Special:FilePath`-osoitteella. Jos kuva ei lataudu 12 s:ssa, tilalle vaihtuu toinen saman aiheen kuva. Kohdelista on `tyokalut/zoomikuva/kohteet.txt` (`aihe|vastaus;muut nimet|tiedosto|leveys|korkeus`); muokkauksen jälkeen `python3 tyokalut/zoomikuva/kohteet.py` kirjoittaa `data/zoomikuva/kohteet.js`:n.
+- **Kuvat:** Wikidatan pääkuvat (P18) Wikimedia Commonsista, ladataan valmiiksi aulasta alkaen (ks. Lataukset). Kohdelista on `tyokalut/zoomikuva/kohteet.txt` (`aihe|vastaus;muut nimet|tiedosto|leveys|korkeus`); muokkauksen jälkeen `python3 tyokalut/zoomikuva/kohteet.py` kirjoittaa `data/zoomikuva/kohteet.js`:n.
 - **Testit:** `node tyokalut/zoomikuva/match_test.cjs` (vastaussäännöt) ja `node tyokalut/zoomikuva/smoke.cjs` (3 kuvan sarja nopeutettuna). Testiparametrit: `?testi&nopea=4&kohde=Eiffel-torni,kissa`.
 
 Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu) ja `2-peli.js`, tyylit `css/zoomikuva.css`.
@@ -237,3 +237,14 @@ Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedost
 ## Megaruksi
 
 `megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+
+## Lataukset: peli ei pysähdy
+
+Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
+
+- Enintään kaksi latausta kerralla, tärkein ensin. Seuraavat kierrokset ladataan ja puretaan valmiiksi edellisten aikana, kuvapeleissä jo aulasta alkaen.
+- Jos vuorossa oleva kuva on kesken, tilalle vaihtuu jokin jo ladattu. Jos mikään ei ole valmiina, Zoomikuva ja Humalazoom käyttävät pelin omia juomakuvia (`data/varakuvat.js`).
+- Jos palvelin rajoittaa (429), siihen pidetään 5–40 s tauko. Tauko on yhteinen kaikille samassa selaimessa auki oleville peleille.
+- Wikimedia antaa pienoiskuvia vain leveyksillä 250, 330, 500, 960, 1280, 1920 ja 3840. Muut leveydet palauttavat virheen, joten osoitteet tehdään aina `JomaLataa.wiki(tiedosto, leveys)` -funktiolla.
+- Biisivisa: jos YouTube ei soita 20 sekuntiin, peli vaihtaa biisin itse.
+- Testi: `node tyokalut/yhteiset/lataus_testi.cjs <zoomikuva|nirmopelit|hinta> <ok|hidas|raja|esto|poikki> [pelejä yhtä aikaa]`.

@@ -92,7 +92,7 @@ html #jkBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-widt
 
   /* ---------- kuvan piirto ---------- */
   const kuvat = new Map();
-  const lataa = src => { if (!src) return Promise.resolve(null); if (!kuvat.has(src)) kuvat.set(src, new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; })); return kuvat.get(src); };
+  const lataa = src => { if (!src) return Promise.resolve(null); if (!kuvat.has(src)) kuvat.set(src, new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => { kuvat.delete(src); r(null); }; setTimeout(() => r(null), 8000); i.src = src; })); return kuvat.get(src); };
   const vari = (k, d) => (getComputedStyle(document.documentElement).getPropertyValue(k) || '').trim() || d;
   function cover(c, im, x, y, w, h, a = 1) { if (!im) return; const s = Math.max(w / im.width, h / im.height), iw = im.width * s, ih = im.height * s; c.save(); c.globalAlpha = a; c.drawImage(im, x + (w - iw) / 2, y + (h - ih) / 2, iw, ih); c.restore(); }
   function bevel(c, x, y, w, h, k) { c.beginPath(); c.moveTo(x + k, y); c.lineTo(x + w, y); c.lineTo(x + w, y + h - k); c.lineTo(x + w - k, y + h); c.lineTo(x, y + h); c.lineTo(x, y + k); c.closePath(); }

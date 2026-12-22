@@ -162,9 +162,9 @@ function drawCats() {
   const tot = catKeys().reduce((s, k) => s + DATA[k].length, 0);
   $('catInfo').textContent = `Valikoimassa yhteensä ${tot.toLocaleString('fi-FI')} tuotetta. Hinnat kerätty ${globalThis.HINTA_PVM || 'joulukuussa 2026'}.`;
 }
-$('cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; S.mode = b.dataset.k; try { localStorage.setItem('joma_hinta_moodi', S.mode); } catch {} drawCats(); };
+$('cats').onclick = e => { const b = e.target.closest('.cat'); if (!b) return; S.mode = b.dataset.k; try { localStorage.setItem('joma_hinta_moodi', S.mode); } catch {} valitseTuotteet(); drawCats(); };
 function toLobby() {
-  window.JomaKooste?.piilota(); S.phase = 'lobby'; S.mode = ''; show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; S.mode = ''; S.arvottu = ''; tyhjennaTuotteet(); show('lobby'); $('roundTag').textContent = ''; drawHere(); drawCats(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen hinta-asiantuntijat</h2><ol>' + all.map(([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }

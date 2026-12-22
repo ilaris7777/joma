@@ -9,7 +9,6 @@ const THEMES = {"Pop": {"f": "01-Pop", "a": "#ff96cf", "l": "#ffb59e", "k": "#22
 const th = g => THEMES[g] || THEMES['EDM'];
 const img = (g, small) => `kuvat/genret/${small ? 'pienet/' : ''}${th(g).f}.webp`;
 const preImg = {};
-const fetched = new Set();
 const TC = { c1: [66, 243, 255], c2: [170, 131, 255], a: [66, 243, 255], b: [170, 131, 255] }; // visualisoinnin värit seuraavat teemaa
 let curTheme = '';
 let sceneWant = ''; // nopeasti vaihdettaessa hitaammin latautunut vanha kuva ei saa jäädä taustaksi
@@ -131,7 +130,7 @@ function bots(kind) {
 
 /* ---------- YouTube ---------- */
 let player, ytApi = new Promise(r => { window.onYouTubeIframeAPIReady = r; });
-const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.append(tag);
+(function lataaYt() { const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; tag.onerror = () => { tag.remove(); setTimeout(lataaYt, 5000); }; document.head.append(tag); })();
 async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaskenta loppuu
   await ytApi;
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
@@ -143,6 +142,16 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
 const BAD_KEY = 'biisivisa_rikki', BAD = new Set((() => { try { return JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); } catch { return []; } })());
 function markBad(id) { BAD.add(id); try { localStorage.setItem(BAD_KEY, JSON.stringify([...BAD].slice(-400))); } catch {}
 }
+/* Jumivahti (Ilari 2026-12-22): jos YouTube jää lataamaan eikä biisi etene, soittoa yritetään ensin uudelleen (8 s) ja sitten peli jatkuu itse (20 s):
+   ennen vaihtoehtoja vaihdetaan biisi, vaihtoehtojen jälkeen siirrytään vastausaikaan. */
+let jumi = {};
+setInterval(() => {
+  if (S.phase !== 'listen') { jumi = {}; return; }
+  const now = performance.now();
+  if (jumi.s !== S.song || S.listened > jumi.l + .1) { jumi = { s: S.song, l: S.listened, t: now }; return; }
+  if (now - jumi.t > 8000 && !jumi.y) { jumi.y = true; try { player.playVideo(); } catch {} }
+  if (now - jumi.t > 20000) { jumi = {}; if (S.shown) return stop(true); clearInterval(fadeIv); toast('Biisi ei lataudu, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); }
+}, 500);
 let fadeIv;
 function fade(from, to, secs, done) {
   clearInterval(fadeIv); const steps = Math.max(1, Math.round(secs * 20)); let k = 0;
@@ -208,6 +217,6 @@ function start() {
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
-  ['poyta/osat/sali', 'poyta/osat/tiski-vasen', 'poyta/osat/tiski-keski', 'poyta/osat/tiski-oikea', 'poyta/osat/lasinalunen', 'baari/13-Savu', 'baari/14-Shottirivi'].forEach(f => prefetch(f + '.webp'));
+  JomaLataa.poyta();
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
 }

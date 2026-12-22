@@ -366,7 +366,7 @@ async function landscape(output){
         if (r.status >= 500) throw 0;
       } catch { voice = false; voiceAt = Date.now(); }
     }
-    if (WAV[text]) { try { const r = await fetch('nirmo/aani/' + WAV[text] + '.ogg'); return await actx.decodeAudioData(await r.arrayBuffer()); } catch {} }
+    if (WAV[text]) { try { const r = await fetch('nirmo/aani/' + WAV[text] + '.ogg', { signal: AbortSignal.timeout(8000) }); return await actx.decodeAudioData(await r.arrayBuffer()); } catch {} }
     if (!warned && !PREFS.nirmoMute) { warned = true; check(true); }
     return null;
   }

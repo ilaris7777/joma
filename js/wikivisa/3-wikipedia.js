@@ -16,7 +16,7 @@ async function wikiSummary(q) {
       if (!s || s.type === 'disambiguation' || !s.extract) return null;
       return { title: s.title, extract: s.extract, img: s.thumbnail?.source || '', url: s.content_urls?.desktop?.page || '' };
     } finally { clearTimeout(tm); }
-  })().catch(() => null);
+  })().catch(() => { SUMC.delete(key); return null; }); // verkkovirhe: uusi yritys sallitaan
   SUMC.set(key, p); return p;
 }
 function maskLause(text, ans) {

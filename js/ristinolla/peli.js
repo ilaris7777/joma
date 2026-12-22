@@ -247,6 +247,7 @@ function closeBets() {
 
 /* ---------- ottelu ---------- */
 function startMatch() {
+  JomaLataa.poyta(); // baaripöydän kuvat valmiiksi ennen juomataukoa
   S.phase = 'play'; show('play'); nextBtn('');
   S.board = new Int8Array(N * N); S.turn = 0; S.moves = 0; S.line = null; S.last = -1;
   buildBoard(); drawPlayers(); $('feed').textContent = ''; fitBanner();

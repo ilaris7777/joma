@@ -36,14 +36,39 @@ function afmt(q) {
   return `<div class="af-h">Vastaa chattiin${q.kind === 'year' || q.kind === 'free' ? ' · ei a–d' : ''}</div><div class="af-ex">${ex}</div><div class="af-t">${how}</div>`;
 }
 const abcOhje = q => `Vastaa chattiin ${q.opts.length > 3 ? 'a, b, c tai d' : q.opts.length > 2 ? 'a, b tai c' : 'a tai b'}.`;
+/* Seuraava kysymys valmistellaan jo edellisen aikana: Wikipedian tekstit, kilpajuoksun linkit ja kuvat (js/yhteiset/lataaja.js).
+   Mikä ei ehdi tai onnistu, vaihtuu kysymykseen, joka ei tarvitse latausta, joten peli ei jää odottamaan. */
+const spAt = i => isSpecial(i) ? S.specials[(Math.floor((i + 1) / SPF()) - 1) % S.specials.length] : null;
+const lataaWiki = (u, prio) => JomaLataa.kuva(u.startsWith('commons:') ? JomaLataa.wiki(decodeURIComponent(u.slice(8)), 960) : [u], { prio, aika: 9000, yritykset: 2 });
+function valmistele(qi) {
+  const g = S.playGenre, sp = spAt(qi), P = { avain: qi + '|' + g, sp, q: WQ.make(g, sp) || WQ.make(g) || WQ.make(MIX), sum: null, race: null, recs: [] };
+  let loppu; const aika = new Promise(r => { loppu = () => r(null); }); P.kiirehdi = () => setTimeout(loppu, 5000); // odotetaan enintään näin kauan, kun kysymyksen vuoro on tullut
+  P.valmis = P.q ? taydenna(P, g, aika).catch(e => console.error(e)) : Promise.resolve();
+  return P;
+}
+async function taydenna(P, g, aika) {
+  let q = P.q; const haku = p => Promise.race([p.catch(() => null), aika]);
+  const helppo = () => { for (let k = 0; k < 200; k++) { const n = WQ.make(k < 40 ? g : MIX); if (n && !hasImg(n) && !n.needLause && !n.needIntro && n.kind !== 'race') return n; } return q; };
+  if (q.needLause) { const s = await haku(wikiSummary(q)), l = s && maskLause(s.extract, q.ans); if (l) { q.lause = l; P.sum = s; } else q = WQ.make(g, 'suosio') || helppo(); }
+  if (q.needIntro) { const s = await haku(wikiSummary(q)), c = s && introClues(s.extract, q.ans); if (c) { q.clues = c; q.clueSrc = 'wiki'; P.sum = s; } }
+  if (q.kind === 'race' && !(P.race = await haku(raceStart(q)))) q = WQ.make(g, 'kartta') || helppo();
+  if (hasImg(q)) { // kuvakysymys ilman kuvaa on mahdoton: jos jokin kuva ei lataudu, tilalle kysymys ilman kuvaa
+    const R = [q.img, ...(q.optImgs || [])].filter(Boolean).map(u => lataaWiki(u, 1));
+    if (await haku(Promise.all(R.map(r => r.valmis))) && R.every(r => r.ok)) { P.recs.push(...R); let k = 0; if (q.img) q.img = R[k++].src; if (q.optImgs) q.optImgs = q.optImgs.map(u => u && R[k++].src); }
+    else { R.forEach(JomaLataa.vapauta); q = helppo(); }
+  }
+  if (q.img2) { const r = lataaWiki(q.img2, 6); q.img2 = ''; P.recs.push(r); r.valmis.then(() => { if (r.ok) q.img2 = r.src; }); } // paljastuksen kuva: ei odoteta
+  P.q = q; wikiSummary(q).then(s => { if (P.q !== q || !s) return; P.sum = s; if (S.q === q) S.sum = s; if (s.img) JomaLataa.taustalla([s.img]); }).catch(() => {});
+}
 async function loadQuestion() {
   cancelWait(); clearLater(); Beat.stop();
   if (S.qi >= S.total) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
-  const sp = isSpecial(S.qi) ? S.specials[(Math.floor((S.qi + 1) / SPF()) - 1) % S.specials.length] : null;
+  const P = S.seur?.avain === S.qi + '|' + S.playGenre ? S.seur : valmistele(S.qi), sp = P.sp;
+  S.vanhat?.forEach(JomaLataa.vapauta); S.vanhat = S.nyk?.recs; S.nyk = P; S.seur = null; // edellisen kysymyksen kuvat voivat näkyä vielä taustalla
   S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.hostChatOk = false; S.hostGuess = 0; S.readAt = 0; S.race = null; S.voteStart = 0;
   S.sabo = S.saboNext; S.saboNext = null; drawBank();
-  let q = WQ.make(S.playGenre, sp) || WQ.make(S.playGenre) || WQ.make(MIX);
+  let q = P.q;
   if (!q) { toast('Kysymyksiä ei saatu luotua'); return end(); }
   const final = S.qi + 1 === S.total;
   setScene(S.playGenre); hideMediaBits();
@@ -51,24 +76,12 @@ async function loadQuestion() {
   const sabTxt = S.sabo ? `<div class="tip sab">Chatin sabotaasi: ${Object.keys(S.sabo).map(k => esc(SABO[k][1])).join(' · ')}</div>` : '';
   showOv('intro', `<div class="iemb${rimg ? ' img' : ''}" style="--ta:${th(S.playGenre).a};--tl:${th(S.playGenre).l}">${rimg || ic(th(S.playGenre).i)}</div><div class="kick">${esc(S.playGenre === MIX ? MIX + ' · ' + q.topic : S.playGenre)}${q.cmpName && !sp ? ' · ' + esc(q.cmpName) : ''}</div><h2 class="${final ? 'fin' : ''}">${final ? 'Finaali!' : sp ? SPN[sp] : 'Kysymys ' + (S.qi + 1)}</h2><div class="sub">${final ? 'Väärin vastanneet juovat tuplasti' : sp ? SPD[sp] : (S.qi + 1) + ' / ' + S.total}</div>${sabTxt}${S.qi === 0 && PREFS.own ? '<div class="tip">Valitse oma juomasi chatissa kirjoittamalla <b>!juoma</b> ja juoman nimi. Esim. <b>!juoma lonkero</b></div>' : ''}`);
   const tok = S.lq = {}, stale = () => S.lq !== tok || S.phase !== 'intro'; // peli lopetettu tai vaihtunut haun aikana
-  if (q.needLause) { // lause haetaan Wikipediasta; jos ei onnistu, tilalle tavallinen kysymys
-    const s = await wikiSummary(q).catch(() => null);
-    const l = s && maskLause(s.extract, q.ans);
-    if (l) { q.lause = l; S.sum = s; } else q = WQ.make(S.playGenre, 'suosio') || WQ.make(S.playGenre);
-  }
-  if (q.needIntro) { const s = await wikiSummary(q).catch(() => null); const c = s && introClues(s.extract, q.ans); if (c) { q.clues = c; q.clueSrc = 'wiki'; S.sum = s; } }
-  if (q.kind === 'race' && !(await raceStart(q))) { q = WQ.make(S.playGenre, 'kartta') || WQ.make(S.playGenre); S.race = null; }
-  // kuvakysymys ilman kuvaa on mahdoton (Wikimedia Commons ei vastaa): tilalle kysymys, jonka kuvat latautuvat tai jossa ei ole kuvaa
-  if (hasImg(q) && (S.imgFail && performance.now() - S.imgFail < 120000 || !(await Promise.all([q.img, ...(q.optImgs || [])].filter(Boolean).map(imgOk))).every(Boolean))) {
-    if (stale()) return; S.imgFail ??= performance.now(); if (performance.now() - S.imgFail >= 120000) S.imgFail = performance.now(); // 2 min ilman kuvakysymyksiä, sitten yritetään uudelleen
-    for (let k = 0; k < 40; k++) { const n = WQ.make(k < 25 ? S.playGenre : MIX); if (n && !hasImg(n) && !n.needLause && !n.needIntro && n.kind !== 'race') { q = n; break; } }
-  }
+  P.kiirehdi(); await P.valmis;
   if (stale()) return;
+  q = P.q; S.sum = P.sum; S.race = P.race;
   if (sp && !final && spKey(q) !== sp) { const h = $('ov').querySelector('h2'), d = $('ov').querySelector('.sub'), k2 = spKey(q); if (h) h.textContent = SPN[k2] || 'Kysymys ' + (S.qi + 1); if (d) d.textContent = SPD[k2] || (S.qi + 1) + ' / ' + S.total; } // erikoiskierros vaihtui varakysymykseen
   S.q = q; S.opts = q.opts; S.correct = q.correct;
   $('afmt').innerHTML = afmt(q); $('afmt').classList.toggle('hidden', q.kind === 'race' || q.kind === 'abc'); // A–D: ohje lukee kysymyksen alla, vaihtoehdot heti sen jälkeen (kuten Biisivisassa)
-  if (q.img) { preload(q.img); }
-  if (!S.sum) wikiSummary(q).then(s => { if (S.q === q) S.sum = s; }).catch(() => {});
   const p2 = n => String(n).padStart(2, '0');
   $('qnum').textContent = (final ? 'Finaali · ' : '') + 'Kysymys ' + p2(S.qi + 1) + ' / ' + p2(S.total);
   $('qbar').innerHTML = Array.from({ length: S.total }, (_, i) => `<i class="${i <= S.qi ? (i === S.total - 1 ? 'on fin' : 'on') : ''} ${isSpecial(i) ? 'sp' : ''}"></i>`).join('');
@@ -77,13 +90,13 @@ async function loadQuestion() {
   const eimg = roundImg(q, final); $('emblem').innerHTML = eimg || ic(th(q.topic).i); $('emblem').classList.toggle('img', !!eimg); $('emblem').style.cssText = `--ta:${th(q.topic).a};--tl:${th(q.topic).l}`;
   $('opts').style.cssText = q.optImgs ? 'display:grid;grid-template-columns:1fr 1fr' : ''; // kuvavaihtoehdot 2×2, muuten neljäs ei mahdu ruudulle
   $('opts').innerHTML = q.kind === 'year' || q.kind === 'free' || q.kind === 'race' ? `<div class="yearbox locked"><span>${q.kind === 'free' ? 'Artikkelin nimi chattiin' : q.kind === 'race' ? 'Chat ohjaa' : q.num ? 'Luku chattiin' : 'Vuosiluku chattiin'}</span><b>????</b></div>` : ''; if (['abc', 'order'].includes(q.kind)) JomaVaihto.lukitut($('opts'), q.kind === 'order' ? 4 : q.opts.length); $('timer').textContent = ''; $('vtimer').className = 'hidden';
+  if (S.qi + 1 < S.total) S.seur = valmistele(S.qi + 1); // seuraava kysymys latautuu tämän aikana
   setP('Kysymys', 'Kysymys tulee…', ''); $('vcount').textContent = ''; $('voters').innerHTML = ''; $('lock').textContent = ''; $('lock').classList.remove('on');
   $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
   if (q.kind === 'race') { setP('Erikoiskierros', q.text, 'Chat äänestää joka askeleella, mihin linkkiin mennään. Jos maaliin ei päästä ' + S.race.max + ' askeleessa, juontaja juo.'); return wait(6, () => { hideOv(); raceStep(); }, 'Aloita kilpajuoksu'); }
   wait(5, readQ, 'Näytä kysymys');
 }
 const hasImg = q => !!(q.img || q.optImgs);
-const imgOk = src => new Promise(r => { const im = new Image(), t = setTimeout(() => r(false), 6000); im.onload = () => { clearTimeout(t); r(im.naturalWidth > 0); }; im.onerror = () => { clearTimeout(t); r(false); }; im.src = src; });
 const spKey = q => q?.special ? { vuosi: 'vuosiluku', kuka: 'kuka olen', jarjesta: 'järjestä' }[q.special] || q.special : null;
 const SPN = { 'vuosiluku': 'Vuosilukuarvaus', 'kuka olen': 'Kuka olen?', 'suosio': 'Suosiotaisto', 'lause': 'Mihin lause kuuluu?' };
 const SPD = { 'vuosiluku': 'Kirjoita vuosiluku chattiin. Lähin voittaa', 'kuka olen': 'Vihjeet paljastuvat yksi kerrallaan', 'suosio': 'Mistä on kirjoitettu useimmalla kielellä?', 'lause': 'Lause on poimittu Wikipediasta' };
