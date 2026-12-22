@@ -6,7 +6,7 @@ const Studio = (() => {
   const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
   function toggle(on = el.hidden) {
     clearTimeout(toggle.t);
-    if (!on && el.contains(document.activeElement)) document.activeElement.blur(); // muuten piilotettu kanavakenttä nielee näppäimet 1–6, nuolet ja Enterin
+    if (!on && el.contains(document.activeElement)) document.activeElement.blur(); // muuten piilotettu kanavakenttä nielee näppäimet 1–7, nuolet ja Enterin
     el.hidden = !on; $('studioBtn').classList.toggle('on', on);
     if (on) toggle.t = setTimeout(() => { if (!inp.value && !el.hidden) inp.focus(); }, 50);
   }
@@ -110,16 +110,16 @@ const Chat = (() => {
   return { connect, channel: () => ch };
 })();
 
-/* ---------- chat äänestää seuraavan pelin: 1–6 tai pelin nimi, viimeisin ääni jää voimaan ---------- */
+/* ---------- chat äänestää seuraavan pelin: 1–7 tai pelin nimi, viimeisin ääni jää voimaan ---------- */
 const Votes = (() => {
   const { cards } = Areena, deck = document.getElementById('deck'), btn = document.getElementById('voteGo');
-  const NAMES = [/^(biisi|biisivisa|musa|musavisa)$/, /^(wiki|wikivisa|wiki-visa)$/, /^(risti|ristinolla|ruksi|megaruksi)$/, /^(laby|labyrintti|sokkelo)$/, /^(zoomi|zoomikuva|zoom)$/, /^(hinta|hinta oikein|hintaoikein)$/];
+  const NAMES = [/^(biisi|biisivisa|musa|musavisa)$/, /^(wiki|wikivisa|wiki-visa)$/, /^(risti|ristinolla|ruksi|megaruksi)$/, /^(laby|labyrintti|sokkelo)$/, /^(zoomi|zoomikuva|zoom)$/, /^(hinta|hinta oikein|hintaoikein)$/, /^(nirmo|nirmopelit|humala|humalazoom)$/];
   let on = Areena.ls('joma_valikko_aanestys', '1') === '1';
   const votes = new Map();
   function chat(user, name, raw) {
     if (!on) return null;
     const t = raw.toLowerCase().replace(/^!(peli|vote)\s*/, '').trim();
-    let i = /^[1-6]$/.test(t) ? +t - 1 : NAMES.findIndex(r => r.test(t));
+    let i = /^[1-7]$/.test(t) ? +t - 1 : NAMES.findIndex(r => r.test(t));
     if (i < 0 || !cards[i]) return null;
     if (votes.get(user) === i) return i;
     votes.set(user, i); draw();

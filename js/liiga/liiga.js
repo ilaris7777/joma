@@ -3,7 +3,7 @@
 (() => {
   const K = window.JomaKausi, $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  const GN = { biisivisa: 'Biisivisa', wikivisa: 'Wiki-visa', ristinolla: 'Ristinolla', megaruksi: 'Megaruksi', labyrintti: 'Labyrintti', zoomikuva: 'Zoomikuva', hinta: 'Hinta oikein' };
+  const GN = { biisivisa: 'Biisivisa', wikivisa: 'Wiki-visa', ristinolla: 'Ristinolla', megaruksi: 'Megaruksi', labyrintti: 'Labyrintti', zoomikuva: 'Zoomikuva', hinta: 'Hinta oikein', nirmopelit: 'Nirmopelit' };
   const MED = ['m1', 'm2', 'm3'];
   const qs = new URLSearchParams(location.search).get('kanava');
   let ch = (qs || window.JomaNav?.channel() || '').toLowerCase(), kausi = K.nyt(), chat = null;

@@ -1,0 +1,119 @@
+/* Humalazoom: humalanäkymä (Ilari 2026-12-22: "ikäänkuin kuvaa katsoisi humalassa", "tee se niin hyvin kuin mahdollista").
+   Kuva piirretään canvakselle. Sumeat kerrokset lasketaan KERRAN kuvan latautuessa (ei animoitua CSS-filteriä), ja joka ruudulla
+   vain sekoitetaan valmiita kerroksia: näin efektit pyörivät sulavasti myös striimatessa.
+   Efektit tasoittain (taso = Hiprakka 1, Humala 2, Kännissä 3):
+     1: sumeusaallot, heilunta, selvät hetket 5–7 s välein, tarkennuksen haku, horjuva zoomi
+     2: kaksoiskuva, tunnelinäkö, hikka, värien hajoaminen, valojen hehku, viiveinen katse
+     3: jälkikuva, oluttuoppi-aaltoilu, silmien lupsahdus, nuokahdus, pyörrytys
+   Viimeisellä viidenneksellä efektit hellittävät, jotta kuva ehtii näkyä. !kippis antaa kuvalle ylimääräisen heilahduksen.
+   Käyttö: const fx = HumalaFX.create(canvas); fx.set(img, { focus:[x,y], light, z0 }); fx.frame(sek, osuus, { level, easy }); fx.kick(). */
+window.HumalaFX = (() => {
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const smooth = k => { k = clamp(k, 0, 1); return k * k * (3 - 2 * k); };
+  const canBlur = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch { return false; } })();
+  function layer(img, w, h, blur, tint, light) { // valmiiksi laskettu kerros (sumennus ja/tai värisävy)
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
+    if (light) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
+    if (blur && canBlur) { x.filter = `blur(${blur}px)`; x.drawImage(img, 0, 0, w, h); x.filter = 'none'; }
+    else if (blur) { // vanha selain: pienennys ja suurennus sumentaa ilman filteriä
+      const s = Math.max(4, Math.round(w / (blur * 2.2))), t = document.createElement('canvas'); t.width = s; t.height = Math.max(3, Math.round(s * h / w));
+      t.getContext('2d').drawImage(img, 0, 0, t.width, t.height); x.imageSmoothingQuality = 'high'; x.drawImage(t, 0, 0, w, h);
+    } else x.drawImage(img, 0, 0, w, h);
+    if (tint) { x.globalCompositeOperation = 'multiply'; x.fillStyle = tint; x.fillRect(0, 0, w, h); x.globalCompositeOperation = 'destination-in'; x.drawImage(img, 0, 0, w, h); x.globalCompositeOperation = 'source-over'; }
+    return c;
+  }
+  function create(cv) {
+    const ctx = cv.getContext('2d'), comp = document.createElement('canvas'), cx = comp.getContext('2d');
+    const F = { img: null, b1: null, b2: null, red: null, cyan: null, focus: [.5, .5], light: false, z0: 6, kickT: -99, kickD: 1, seed: 0, ev: {}, W: 0, H: 0, dpr: 1, last: -1 };
+    function size() {
+      const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (r.width * r.height > 2.2e6 ? .75 : 1);
+      const W = Math.max(2, Math.round(r.width * d)), H = Math.max(2, Math.round(r.height * d));
+      if (W !== F.W || H !== F.H) { F.W = cv.width = comp.width = W; F.H = cv.height = comp.height = H; }
+      F.dpr = d;
+    }
+    function set(img, o = {}) {
+      F.img = img; F.focus = o.focus || [.5, .5]; F.light = !!o.light; F.z0 = o.z0 || 6; F.seed = Math.random() * 100; F.kickT = -99; F.ev = {}; F.last = -1;
+      const ar = img.naturalWidth / img.naturalHeight, w = ar >= 1 ? 640 : Math.round(640 * ar), h = ar >= 1 ? Math.round(640 / ar) : 640;
+      F.b1 = layer(img, w, h, 3.5, 0, F.light); F.b2 = layer(img, w, h, 10, 0, F.light);
+      const s = 2; F.red = layer(img, Math.round(w / s), Math.round(h / s), 1, '#ff2a2a', F.light); F.cyan = layer(img, Math.round(w / s), Math.round(h / s), 1, '#21e6ff', F.light);
+      size();
+    }
+    function kick() { F.kickT = performance.now() / 1000; F.kickD = Math.random() < .5 ? -1 : 1; }
+    // tapahtumat (hikka, lupsahdus, nuokahdus, selvä hetki): satunnaiset ajat, jotka arvotaan uudelleen joka kuvalle
+    function ev(name, t, every, spread) { const e = F.ev[name] ??= { at: every * (.5 + Math.random() * .6) }; if (t > e.at + 3) e.at = t + every + (Math.random() - .5) * spread; return t - e.at; }
+    function fit() { const W = F.W, H = F.H, ar = F.img.naturalWidth / F.img.naturalHeight; let w = W, h = W / ar; if (h > H) { h = H; w = H * ar; } return { w, h, x: (W - w) / 2, y: (H - h) / 2 }; }
+    /* t = sekunteja kuvan alusta, p = zoomin eteneminen 0–1 (1 = koko kuva), o.level 0–3, o.fade 0–1 (1 = efektit täysillä) */
+    function frame(t, p, o = {}) {
+      if (!F.img) return; size(); const W = F.W, H = F.H, L = o.level ?? 2, now = performance.now() / 1000;
+      const z = Math.pow(F.z0, 1 - smooth(p) * .35 - p * .65); // hidas alku: zoomi lähtee liikkeelle rauhassa
+      // voimakkuus: taso, alkuhelpotus, selvät hetket ja loppuhellitys
+      let k = L ? [0, .55, .82, 1][L] * (o.easy ? .7 : 1) * (o.fade ?? 1) : 0;
+      const cm = ev('selva', t, 6, 2), clear = cm > 0 && cm < 1.6 ? 1 - smooth(cm / .35) * (1 - smooth((cm - 1.1) / .5)) : 1; // selvä hetki: 1,6 s lähes terävää
+      k *= .12 + .88 * clear; if (!Number.isFinite(k)) k = 0;
+      const T = t + F.seed, kd = now - F.kickT, kickA = kd >= 0 && kd < 1.6 ? Math.exp(-kd * 2.6) * Math.sin(kd * 9) * F.kickD : 0;
+      // heilunta ja horjuva zoomi
+      let sx = (Math.sin(T * .71) + .55 * Math.sin(T * 1.93 + 1.3) + .25 * Math.sin(T * 3.7)) * W * .028 * k + kickA * W * .09;
+      let sy = (Math.sin(T * .53 + 2) + .5 * Math.sin(T * 1.61)) * H * .022 * k + Math.abs(kickA) * H * .03;
+      let rot = (Math.sin(T * .47) * .03 + Math.sin(T * 1.3) * .008) * k + kickA * .06;
+      let s = z * (1 + (.055 * Math.sin(T * 1.27) + .03 * Math.sin(T * 3.1 + 1)) * k);
+      let dark = 0, lid = 0;
+      if (L >= 2) { // hikka: nopea nykäisy ylös
+        const h = ev('hikka', t, 8, 4); if (h > 0 && h < .6) { const e = Math.exp(-h * 7) * Math.sin(h * 32); sy -= e * H * .05 * k; s *= 1 + Math.abs(e) * .03 * k; }
+      }
+      if (L >= 3) {
+        rot += Math.sin(T * .19) * .09 * k; // pyörrytys: hidas kallistus
+        const n = ev('nuokahdus', t, 13, 5); // nuokahdus: katse valuu alas ja pimenee, sitten säpsähdys takaisin
+        if (n > 0 && n < 1.6) { const d = n < 1.2 ? smooth(n / 1.2) : 1 - smooth((n - 1.2) / .25); sy += d * H * .09 * k; dark = Math.max(dark, d * .55 * k); lid = Math.max(lid, d * .45 * k); }
+        const b = ev('lupsahdus', t, 7.5, 3); // silmien lupsahdus
+        if (b > 0 && b < 1) lid = Math.max(lid, b < .35 ? smooth(b / .35) : b < .5 ? 1 : 1 - smooth((b - .5) / .5));
+        lid *= clamp(k * 1.1, 0, 1);
+      }
+      // tarkennuksen haku: sumeus aaltoilee ja välillä silmä yrittää tarkentaa
+      const f = ev('tarkennus', t, 4.5, 2), hunt = f > 0 && f < .9 ? Math.sin(f / .9 * Math.PI) * .6 : 0;
+      const blur = clamp((.42 + .4 * Math.sin(T * .9) + .22 * Math.sin(T * 2.3 + 2) + hunt) * k + Math.abs(kickA) * .5, 0, 1);
+      const fr = fit(), fc = F.focus, e = 1 - smooth(clamp((F.z0 - s) / (F.z0 - 1 || 1), 0, 1)); // katse liukuu tarkennuskohdasta keskelle
+      let vx = fr.x + (fc[0] + (.5 - fc[0]) * (1 - e)) * fr.w, vy = fr.y + (fc[1] + (.5 - fc[1]) * (1 - e)) * fr.h;
+      const hw = W / 2 / s, hh = H / 2 / s; // ei näytetä kuvan ulkopuolta, kun ollaan lähellä
+      vx = hw * 2 >= fr.w ? fr.x + fr.w / 2 : clamp(vx, fr.x + hw, fr.x + fr.w - hw); vy = hh * 2 >= fr.h ? fr.y + fr.h / 2 : clamp(vy, fr.y + hh, fr.y + fr.h - hh);
+      const g = cx, draw = (src, dx = 0, dy = 0, a = 1, op = 'source-over') => {
+        if (a <= .003) return; g.globalAlpha = a; g.globalCompositeOperation = op;
+        g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2 + sx + dx, H / 2 + sy + dy); g.rotate(rot); g.scale(s, s); g.translate(-vx, -vy);
+        g.drawImage(src, fr.x, fr.y, fr.w, fr.h);
+      };
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+      g.fillStyle = F.light ? '#f4f5f7' : '#070b16'; g.fillRect(0, 0, W, H);
+      g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+      draw(F.img);
+      if (blur > .01) { draw(F.b1, 0, 0, Math.min(1, blur * 1.8)); draw(F.b2, 0, 0, clamp(blur * 1.6 - .6, 0, 1)); }
+      if (L >= 2) {
+        const d = W * .028 * k * (.55 + .45 * Math.sin(T * .63)) + Math.abs(kickA) * W * .03; // kaksoiskuva: toinen kuva erkanee ja palaa
+        draw(blur > .5 ? F.b1 : F.img, d, d * .35, .42 * k);
+        const c = W * .006 * k * (1 + Math.sin(T * 1.7)); // värien hajoaminen
+        if (c > .5) { draw(F.red, c, 0, .32 * k, 'screen'); draw(F.cyan, -c, 0, .32 * k, 'screen'); }
+        draw(F.b2, 0, 0, .22 * k * (.6 + .4 * Math.sin(T * .8)), F.light ? 'multiply' : 'screen'); // valojen hehku
+      }
+      g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+      if (L >= 2) { // tunnelinäkö
+        const r1 = Math.hypot(W, H) / 2, r0 = r1 * (.78 - .38 * k), gr = g.createRadialGradient(W / 2, H / 2, r0, W / 2, H / 2, r1);
+        gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${(.88 * k).toFixed(3)})`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
+      }
+      if (dark > .01) { g.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }
+      if (lid > .01) { // silmäluomet: pehmeät reunat ylhäältä ja alhaalta
+        const lh = H * .52 * lid;
+        for (const [y0, dir] of [[0, 1], [H, -1]]) { const gr = g.createLinearGradient(0, y0, 0, y0 + dir * (lh + H * .08)); gr.addColorStop(0, '#000'); gr.addColorStop(clamp(lh / (lh + H * .08), 0, 1), '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, dir > 0 ? 0 : H - lh - H * .08, W, lh + H * .08); }
+      }
+      // ruudulle: viiveinen katse ja jälkikuva (vanha ruutu jää näkyviin), Kännissä myös oluttuopin läpi katsottu aaltoilu
+      const trail = L >= 3 ? .55 * k : L >= 2 ? .3 * k : 0, a = F.last < 0 || t < F.last ? 1 : 1 - trail; F.last = t;
+      ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
+      if (L >= 3 && k > .05) {
+        const strip = Math.max(6, Math.round(H / 90)), amp = W * .012 * k;
+        for (let y = 0; y < H; y += strip) ctx.drawImage(comp, 0, y, W, strip, Math.sin(y / H * 9 + T * 2.4) * amp, y, W, strip);
+      } else ctx.drawImage(comp, 0, 0);
+      ctx.globalAlpha = 1;
+      return { s, blur, clear };
+    }
+    function still() { if (F.img) { F.last = -1; frame(999, 1, { level: 0 }); } } // terävä koko kuva (paljastus)
+    return { set, frame, kick, still, size, get ready() { return !!F.img; } };
+  }
+  return { create };
+})();

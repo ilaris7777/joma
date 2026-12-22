@@ -87,7 +87,7 @@ html{transition:--a .7s,--b .7s}
 
 /* ---------- julisteet ---------- */
 .deck{--gap:clamp(10px,1.3vw,28px);position:relative;container-type:size;display:flex;justify-content:center;align-items:center;gap:var(--gap);min-height:0}
-.card{--h:min(100cqh - 40px,(100cqw - 5 * var(--gap) - 40px) / 6 * 1.5);position:relative;flex:none;height:var(--h);aspect-ratio:2/3;display:block;text-decoration:none;color:inherit;outline:none;
+.card{--h:min(100cqh - 40px,(100cqw - (var(--n,7) - 1) * var(--gap) - 40px) / var(--n,7) * 1.5);position:relative;flex:none;height:var(--h);aspect-ratio:2/3;display:block;text-decoration:none;color:inherit;outline:none;
   perspective:900px;z-index:1;animation:cin .9s var(--ease) both;animation-delay:calc(var(--i,0) * 80ms + var(--d0,.35s))}
 @keyframes cin{from{opacity:0;transform:translateY(60px) scale(.94)}}
 .tilt{position:absolute;inset:0;transition:transform .5s var(--ease),filter .5s;will-change:transform;

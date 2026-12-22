@@ -19,7 +19,7 @@ window.JomaVol = (() => {
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; localStorage.setItem(KEY, v); localStorage.setItem(KEY + '_mute', muted ? '1' : '0'); apply(); };
   const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla'],
-    ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein'], ['liiga.html', 'Liiga']]; // Liiga = kauden liigataulukko (liiga.html) // Valikko = alkuvalikko (index.html)
+    ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein'], ['nirmopelit.html', 'Nirmopelit'], ['liiga.html', 'Liiga']]; // Liiga = kauden liigataulukko (liiga.html) // Valikko = alkuvalikko (index.html)
   const here = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
   const on = here === 'megaruksi.html' ? 'ristinolla.html' : here; // Megaruksi on Ristinollan pelimuoto
   if (here !== 'index.html' && here !== 'liiga.html') try { localStorage.setItem('joma_viimeisin_peli', here); } catch {}
