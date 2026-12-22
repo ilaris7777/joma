@@ -12,9 +12,9 @@
    Kaksintaistelut (valitus.js, tapahtuma joma:kaksintaistelu) kirjautuvat hetkiksi itsestään. */
 window.JomaKooste = (() => {
   const W = 1600, H = 900;
-  const PELIT = { biisivisa: 'Biisivisa', wikivisa: 'Wiki-visa', ristinolla: 'Ristinolla', megaruksi: 'Megaruksi', labyrintti: 'Labyrintti', zoomikuva: 'Zoomikuva', hinta: 'Hinta oikein' };
+  const PELIT = { biisivisa: 'Biisivisa', wikivisa: 'Wiki-visa', ristinolla: 'Ristinolla', megaruksi: 'Megaruksi', labyrintti: 'Labyrintti', zoomikuva: 'Zoomikuva', hinta: 'Hinta oikein', nirmopelit: 'Nirmopelit' };
   const POKAALI = { biisivisa: 'kuvat/pokaali.webp', wikivisa: 'kuvat/wiki/pokaali.webp', zoomikuva: 'kuvat/zoomikuva/pokaali.webp', hinta: 'kuvat/hinta/pokaali.webp' };
-  const JULISTE = { biisivisa: '04-biisivisa', wikivisa: '05-wikivisa', ristinolla: '06-ristinolla', megaruksi: '06-ristinolla', labyrintti: '07-labyrintti', zoomikuva: '08-zoomikuva', hinta: '09-hinta' };
+  const JULISTE = { biisivisa: '04-biisivisa', wikivisa: '05-wikivisa', ristinolla: '06-ristinolla', megaruksi: '06-ristinolla', labyrintti: '07-labyrintti', zoomikuva: '08-zoomikuva', hinta: '09-hinta', nirmopelit: '17-nirmopelit' };
   const FD = '"Barlow Condensed","Arial Narrow",sans-serif', FB = '"Barlow","Segoe UI",sans-serif', EMO = '"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
   let hetket = [], data = null, btn = null, ov = null, url = '', blob = null;
   const peli = () => document.documentElement.dataset.peli || (location.pathname.split('/').pop() || '').replace(/\.html$/, '');

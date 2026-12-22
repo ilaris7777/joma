@@ -1,6 +1,6 @@
 /* JOMA ARENA – päävalikko, osa 1: julisteet, tietopaneeli, näppäimet, valot, intro (Ilari 2026-12-19).
    Valittu juliste nousee ja hehkuu, valokeila siirtyy sen taakse, tietopaneeli vaihtuu ja areenan valot saavat pelin värin.
-   Näppäimet: 1–6 käynnistää, ←/→ selaa, Enter pelaa, S Studio, V chatin valinta. Muistaa joma_viimeisin_peli. */
+   Näppäimet: 1–7 käynnistää, ←/→ selaa, Enter pelaa, S Studio, V chatin valinta. Muistaa joma_viimeisin_peli. */
 const Areena = (() => {
   const $ = id => document.getElementById(id), H = document.documentElement, B = document.body;
   const cards = [...document.querySelectorAll('.card')], LAST = 'joma_viimeisin_peli';
@@ -17,6 +17,7 @@ const Areena = (() => {
     ristinolla: () => { const p = lsj('ristinolla_asetukset'); return [['Siirtoaika', (p.v >= 2 && p.turn || 25) + ' s'], ['Veikkausaika', (p.v >= 2 && p.bet || 25) + ' s']]; },
     labyrintti: () => [['Vastausaika', ls('joma_aika_labyrintti', '25') + ' s'], ['Kierroksia', '15']],
     zoomikuva: () => [['Aikaa', ls('joma_aika_zoomikuva', '40') + ' s'], ['Kuvia', ls('zoomikuva_kuvia', '10')], ['Aihe', { elaimet: 'Eläimet', ruoka: 'Ruoka ja juoma', esineet: 'Esineet', kulkuneuvot: 'Kulkuneuvot', nahtavyydet: 'Nähtävyydet', suomi: 'Suomi', kasvit: 'Kasvit ja sienet', liput: 'Liput', logot: 'Logot', julkkikset: 'Julkkikset' }[ls('zoomikuva_aihe')] || 'Sekoitus']],
+    nirmopelit: () => [['Aikaa', ls('joma_aika_humalazoom', '25') + ' s'], ['Kuvia', ls('humalazoom_kuvia', '10')], ['Humalataso', { 1: 'Hiprakka', 2: 'Humala', 3: 'Kännissä' }[ls('humalazoom_taso', '2')] || 'Humala']],
     hinta: () => [['Vastausaika', ls('joma_aika_hinta', '20') + ' s'], ['Tuotteet', { alko: 'Alko', ruoka: 'Ruokakauppa', elektro: 'Elektroniikka', ikea: 'IKEA', steam: 'Steam-pelit', tori: 'Tori.fi', mix: 'Sekoitus', chat: 'Chat äänestää' }[ls('joma_hinta_moodi', 'mix')] || 'Sekoitus']]
   };
   function cfgHtml(c) {

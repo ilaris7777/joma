@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nirmopelit – Juomapelit</title>
+<meta name="claude:search" content="Nirmopelit: Humalazoom. Kuva loitontuu yksityiskohdasta, heiluu ja sumenee kuin humalassa. Chat kirjoittaa nimen tai valitsee A–D, nopein oikea saa eniten pisteitä. Väärin vastanneet juovat.">
+<script src="js/yhteiset/valikkonappi.js"></script>
+<script src="js/yhteiset/pistenumerot.js"></script>
+<script src="js/yhteiset/chat.js"></script>
+<script src="js/yhteiset/kausi.js"></script>
+<script src="js/yhteiset/hiiri.js"></script>
+<script src="js/yhteiset/valitus.js"></script>
+<script src="js/yhteiset/kooste.js"></script>
+<script src="js/yhteiset/juomat.js"></script>
+<script src="js/yhteiset/juomat-tagit.js"></script>
+<script src="js/yhteiset/juomat-sanasto.js"></script>
+<script src="js/yhteiset/juomat-tunnistus.js"></script>
+<script src="js/yhteiset/juomat-paikat.js"></script>
+<script src="js/yhteiset/juomat-chat.js"></script>
+<link rel="stylesheet" href="poyta/poyta.css">
+<script src="poyta/poyta.js"></script>
+<script src="js/yhteiset/baaripoyta.js"></script>
+<link rel="stylesheet" href="css/nirmopelit.css">
+<link rel="stylesheet" href="css/ylapalkki.css">
+<link rel="stylesheet" href="css/teema.css">
+<link rel="stylesheet" href="css/areena.css">
+<script src="js/yhteiset/teema.js"></script>
+<script src="js/yhteiset/ylapalkki.js"></script>
+</head>
+<body>
+<div id="top">
+  <a href="index.html" id="menuBtn" data-joma-menu title="Takaisin alkuvalikkoon: vaihda peliä, juomat pysyvät muistissa">← Valikko</a>
+  <span class="t">Nirmopelit</span>
+  <span id="roundTag"></span>
+  <span class="sp"></span>
+  <span id="status">Ei yhdistetty</span>
+  <input id="vol" type="range" min="0" max="100" value="70" title="Äänenvoimakkuus">
+</div>
+
+<section id="connect" class="stage">
+  <div class="ztitle"><img src="kuvat/nirmopelit/logo.webp" alt="Nirmopelit" class="nlogo"></div>
+  <p class="lead">Kuva heiluu, sumenee ja tuplaantuu. Tunnista se ennen muita.</p>
+  <div class="card">
+    <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
+    <input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
+    <div class="streams" id="streamers"></div>
+    <div class="set">
+      <label>Kuvia <select id="setCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
+      <label>Aikaa kuvaa kohden <select id="setTime"><option>20</option><option selected>25</option><option>30</option><option>40</option></select> s</label>
+      <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään ja vastauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
+    </div>
+    <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
+  </div>
+</section>
+
+<section id="lobby" class="stage hidden">
+  <div class="kick"><span class="nCount">10</span> kuvaa · <span class="tSec">25</span> sekuntia kuvaa kohden</div>
+  <h1 class="hzTitle"><img src="kuvat/nirmopelit/humalazoom.webp" alt="Humalazoom"></h1>
+  <div class="levels" id="levels">
+    <button class="lvl" data-l="1"><img src="kuvat/nirmopelit/taso-1.webp" alt=""><span><b>Hiprakka</b><small>Kevyt huojunta</small></span><kbd>1</kbd></button>
+    <button class="lvl" data-l="2"><img src="kuvat/nirmopelit/taso-2.webp" alt=""><span><b>Humala</b><small>Kaksoiskuvat ja tunnelinäkö</small></span><kbd>2</kbd></button>
+    <button class="lvl" data-l="3"><img src="kuvat/nirmopelit/taso-3.webp" alt=""><span><b>Kännissä</b><small>Kaikki pyörii</small></span><kbd>3</kbd></button>
+  </div>
+  <div class="lobbyGrid">
+    <div class="card how">
+      <h2>Paikalla chatissa</h2>
+      <div id="here"><span class="hint">Kirjoita chattiin jotain, niin nimesi ilmestyy tähän.</span></div>
+    </div>
+    <div class="card help">
+      <h2 class="ch-h">Chatin komennot</h2>
+      <table>
+        <tr><td><code class="cmd">(nimi)</code></td><td>Vastaus nimellä, esim. <code>kettu</code>. Eniten pisteitä</td></tr>
+        <tr><td><code class="cmd">A</code>–<code class="cmd">D</code></td><td>Vaihtoehto, kun ne tulevat näkyviin. Vain ensimmäinen vastaus lasketaan</td></tr>
+        <tr><td><code class="cmd">!kippis</code></td><td>Heilauta kuvaa, kerran kuvaa kohden</td></tr>
+        <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
+      </table>
+      <div id="lobbyTop" class="board" style="padding:0"></div>
+    </div>
+  </div>
+</section>
+
+<section id="play" class="stage hidden">
+  <div class="phead">
+    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2></div>
+    <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>25</span></div>
+  </div>
+  <div class="pbody">
+    <div class="pmain">
+      <div id="ph"><canvas id="hz"></canvas><img id="selva" src="kuvat/nirmopelit/selva.webp" alt=""><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
+      <div id="opts"></div>
+    </div>
+    <aside>
+      <div id="votes"><h3><span id="vTitle">Vastanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
+      <div id="verdict" class="hidden"></div>
+    </aside>
+  </div>
+</section>
+
+<section id="bar" class="stage hidden">
+  <div class="barHead"><div class="kick" id="barKick" style="color:var(--gold)"></div><h2 id="barTitle"></h2><p id="barSub"></p></div>
+  <div id="clock" class="hidden">0,0 s</div>
+  <div id="count"></div>
+  <div id="seats"></div>
+  <div id="feed"></div>
+</section>
+
+<section id="end" class="stage hidden">
+  <div class="kick">Sarja päättyi</div>
+  <img src="kuvat/zoomikuva/pokaali.webp" alt="" class="endCup"><h1 class="big" style="font-size:clamp(34px,4.4vw,60px)" id="endTitle">Tulostaulu</h1>
+  <div class="endGrid" id="awards"></div>
+  <div class="boards" id="boards"></div>
+</section>
+
+<button class="btn hidden" id="next"><span>Seuraava</span> <kbd>Välilyönti</kbd><i class="auto"></i></button>
+<div id="toast"></div>
+
+<script src="data/humalazoom/kohteet.js"></script>
+<script src="js/zoomikuva/1-tunnistus.js"></script>
+<script src="js/nirmopelit/1-humala.js"></script>
+<script src="js/nirmopelit/2-humalazoom.js"></script>
+</body>
+</html>

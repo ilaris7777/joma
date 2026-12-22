@@ -13,6 +13,7 @@ html[data-peli=megaruksi]{--ga:#ffc94a;--gb:#ff72be}
 html[data-peli=labyrintti]{--ga:#aa83ff;--gb:#ff72be}
 html[data-peli=zoomikuva]{--ga:#42f3ff;--gb:#ff72be}
 html[data-peli=hinta]{--ga:#ffc94a;--gb:#5dffb0}
+html[data-peli=nirmopelit]{--ga:#ffb238;--gb:#ff5fa2}
 
 /* ---------- tausta: areena himmeänä + pelin värivalo (Ristinolla, Megaruksi, Labyrintti ja Zoomikuva pelinäkymissä) ---------- */
 html:is([data-peli=ristinolla],[data-peli=megaruksi],[data-peli=labyrintti],[data-peli=zoomikuva]) body{
