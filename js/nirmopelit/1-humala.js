@@ -5,6 +5,8 @@
      1: sumeusaallot, heilunta, selvät hetket 5–7 s välein, tarkennuksen haku, horjuva zoomi
      2: kaksoiskuva, tunnelinäkö, hikka, värien hajoaminen, valojen hehku, viiveinen katse
      3: jälkikuva, oluttuoppi-aaltoilu, silmien lupsahdus, nuokahdus, pyörrytys
+   Venyminen ja aaltoilu (Ilari 2026-12-22): kuva venyy vuorotellen leveäksi ja kapeaksi ja aaltoilee vaaka- ja pystysuunnassa.
+   Vain välillä: noin 3 s:n kohtaus 6–10 s välein. Humalassa lievänä, Kännissä voimakkaana.
    Viimeisellä viidenneksellä efektit hellittävät, jotta kuva ehtii näkyä. !kippis antaa kuvalle ylimääräisen heilahduksen.
    Käyttö: const fx = HumalaFX.create(canvas); fx.set(img, { focus:[x,y], light, z0 }); fx.frame(sek, osuus, { level, easy }); fx.kick(). */
 window.HumalaFX = (() => {
@@ -23,12 +25,12 @@ window.HumalaFX = (() => {
     return c;
   }
   function create(cv) {
-    const ctx = cv.getContext('2d'), comp = document.createElement('canvas'), cx = comp.getContext('2d');
+    const ctx = cv.getContext('2d'), comp = document.createElement('canvas'), cx = comp.getContext('2d'), wave = document.createElement('canvas'), wx = wave.getContext('2d');
     const F = { img: null, b1: null, b2: null, red: null, cyan: null, focus: [.5, .5], light: false, z0: 6, kickT: -99, kickD: 1, seed: 0, ev: {}, W: 0, H: 0, dpr: 1, last: -1 };
     function size() {
       const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (r.width * r.height > 2.2e6 ? .75 : 1);
       const W = Math.max(2, Math.round(r.width * d)), H = Math.max(2, Math.round(r.height * d));
-      if (W !== F.W || H !== F.H) { F.W = cv.width = comp.width = W; F.H = cv.height = comp.height = H; }
+      if (W !== F.W || H !== F.H) { F.W = cv.width = comp.width = wave.width = W; F.H = cv.height = comp.height = wave.height = H; }
       F.dpr = d;
     }
     function set(img, o = {}) {
@@ -71,13 +73,15 @@ window.HumalaFX = (() => {
       // tarkennuksen haku: sumeus aaltoilee ja välillä silmä yrittää tarkentaa
       const f = ev('tarkennus', t, 4.5, 2), hunt = f > 0 && f < .9 ? Math.sin(f / .9 * Math.PI) * .6 : 0;
       const blur = clamp((.42 + .4 * Math.sin(T * .9) + .22 * Math.sin(T * 2.3 + 2) + hunt) * k + Math.abs(kickA) * .5, 0, 1);
+      const vd = L >= 2 ? ev('aalto', t, 8, 4) : -1, wv = vd > 0 && vd < 2.9 ? Math.pow(Math.sin(vd / 2.9 * Math.PI), .7) : 0; // venymis- ja aaltokohtaus vain välillä
+      const st = L >= 2 ? (L >= 3 ? 1 : .45) * (k * wv * (.11 * Math.sin(vd * 2.1) + .04 * Math.sin(vd * 5.3 + 1)) + Math.abs(kickA) * .08) : 0; // venyminen: leveä ↔ kapea
       const fr = fit(), fc = F.focus, e = 1 - smooth(clamp((F.z0 - s) / (F.z0 - 1 || 1), 0, 1)); // katse liukuu tarkennuskohdasta keskelle
       let vx = fr.x + (fc[0] + (.5 - fc[0]) * (1 - e)) * fr.w, vy = fr.y + (fc[1] + (.5 - fc[1]) * (1 - e)) * fr.h;
       const hw = W / 2 / s, hh = H / 2 / s; // ei näytetä kuvan ulkopuolta, kun ollaan lähellä
       vx = hw * 2 >= fr.w ? fr.x + fr.w / 2 : clamp(vx, fr.x + hw, fr.x + fr.w - hw); vy = hh * 2 >= fr.h ? fr.y + fr.h / 2 : clamp(vy, fr.y + hh, fr.y + fr.h - hh);
       const g = cx, draw = (src, dx = 0, dy = 0, a = 1, op = 'source-over') => {
         if (a <= .003) return; g.globalAlpha = a; g.globalCompositeOperation = op;
-        g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2 + sx + dx, H / 2 + sy + dy); g.rotate(rot); g.scale(s, s); g.translate(-vx, -vy);
+        g.setTransform(1, 0, 0, 1, 0, 0); g.translate(W / 2 + sx + dx, H / 2 + sy + dy); g.rotate(rot); g.scale(s * (1 + st), s * (1 - st * .75)); g.translate(-vx, -vy);
         g.drawImage(src, fr.x, fr.y, fr.w, fr.h);
       };
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -105,9 +109,16 @@ window.HumalaFX = (() => {
       // ruudulle: viiveinen katse ja jälkikuva (vanha ruutu jää näkyviin), Kännissä myös oluttuopin läpi katsottu aaltoilu
       const trail = L >= 3 ? .55 * k : L >= 2 ? .3 * k : 0, a = F.last < 0 || t < F.last ? 1 : 1 - trail; F.last = t;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
-      if (L >= 3 && k > .05) {
-        const strip = Math.max(6, Math.round(H / 90)), amp = W * .012 * k;
-        for (let y = 0; y < H; y += strip) ctx.drawImage(comp, 0, y, W, strip, Math.sin(y / H * 9 + T * 2.4) * amp, y, W, strip);
+      const wa = (L >= 3 ? k : L >= 2 ? .35 * k : 0) * wv; // aaltoilu: vaakasuuntaiset aallot ja Kännissä myös pystysuuntaiset
+      if (wa > .04) {
+        const hs = Math.max(5, Math.round(H / 110)), vs = Math.max(5, Math.round(W / 140)), ax = W * .026 * wa, ay = H * .03 * wa, fq = 7 + 4 * Math.sin(T * .3);
+        wx.setTransform(1, 0, 0, 1, 0, 0); wx.globalAlpha = 1; wx.drawImage(comp, 0, 0); // reunat pysyvät täytettyinä
+        for (let y = 0; y < H; y += hs) wx.drawImage(comp, 0, y, W, hs, (Math.sin(y / H * fq + T * 2.6) + .4 * Math.sin(y / H * 23 - T * 4.1)) * ax, y, W, hs);
+        if (L >= 3) { // pystyaallot takaisin comp-kankaalle, jotta jälkikuvan läpinäkyvyys pysyy samana
+          cx.setTransform(1, 0, 0, 1, 0, 0); cx.globalAlpha = 1; cx.globalCompositeOperation = 'source-over'; cx.drawImage(wave, 0, 0);
+          for (let x = 0; x < W; x += vs) cx.drawImage(wave, x, 0, vs, H, x, (Math.sin(x / W * 6 - T * 2.1) + .35 * Math.sin(x / W * 17 + T * 3.3)) * ay, vs, H);
+          ctx.drawImage(comp, 0, 0);
+        } else ctx.drawImage(wave, 0, 0);
       } else ctx.drawImage(comp, 0, 0);
       ctx.globalAlpha = 1;
       return { s, blur, clear };
