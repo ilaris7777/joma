@@ -92,13 +92,6 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 #flash.on{opacity:1}
 #flash.cy{background:rgba(66,243,255,.95);box-shadow:0 8px 30px rgba(66,243,255,.5);color:#03131a}
 aside{display:flex;flex-direction:column;gap:10px;min-height:0}
-.fmt{padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
-.fmt h3{margin:0 0 8px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
-.keys{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.keys div{border-radius:12px;padding:6px 0 5px;text-align:center;font-weight:900;font-size:clamp(24px,2.2vw,34px);line-height:1;color:#06101c}
-.keys small{display:block;font-size:12px;font-weight:800;opacity:.7;margin-top:3px}
-.keys .o0{background:#42f3ff}.keys .o1{background:#ff72be}.keys .o2{background:#ffc94a}.keys .o3{background:#aa83ff}
-.fmt p{margin:8px 0 0;font-size:12.5px;color:var(--mute);line-height:1.4}
 #votes{flex:1;min-height:0;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;overflow:hidden}
 #votes h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 #votes h3 b{color:#fff;font-size:15px;letter-spacing:0}
@@ -107,10 +100,10 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #vlist span.host{background:rgba(255,201,74,.2);color:var(--gold)}
 .grp{border-radius:12px;border:1px solid var(--line);padding:6px 9px;display:flex;gap:9px;align-items:flex-start;transition:all .4s;opacity:0;transform:translateX(14px)}
 .grp.on{opacity:1;transform:none}
-.grp .L{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:20px;color:#06101c}
+.grp .L{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-weight:900;font-size:20px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.24)}
 .grp .names{display:flex;flex-wrap:wrap;gap:4px 8px;font-weight:700;font-size:14.5px;line-height:1.35;min-height:34px;align-content:center;min-width:0}
 .grp .names span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-@media (max-height:900px){#play.closed .fmt{display:none}#play.closed .grp{padding:4px 8px}#play.closed .grp .L{width:28px;height:28px;font-size:17px}#play.closed .grp .names{min-height:28px;font-size:13.5px}}
+@media (max-height:900px){#play.closed .grp{padding:4px 8px}#play.closed .grp .L{width:28px;height:28px;font-size:17px}#play.closed .grp .names{min-height:28px;font-size:13.5px}}
 .grp .names i{font-style:normal;color:var(--mute);font-weight:600}
 .grp .names span{animation:pop .3s both}
 .grp .names span.host{color:var(--gold)}
@@ -193,9 +186,9 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 .cat b{font-size:16px;font-weight:900}
 .cat small{font-size:12px;color:var(--mute);line-height:1.3}
 .cat.on{border-color:var(--cy);background:rgba(93,255,176,.14);box-shadow:0 0 0 1px var(--cy),0 0 24px rgba(93,255,176,.25)}
-.pbody.hv{grid-template-columns:minmax(0,1fr) clamp(250px,19vw,330px)}
-#prodWrap{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:10px}
-#prod{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:14px;padding:12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
+.pbody.hv{grid-template-columns:minmax(0,1fr) clamp(340px,32vw,620px);gap:clamp(12px,1.4vw,26px)}
+#prodWrap{position:relative;min-width:0;min-height:0;display:grid;grid-template-rows:minmax(0,1fr)}
+#prod{position:relative;min-height:0;display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;padding:12px;border-radius:18px;background:var(--panel);border:1px solid var(--line);box-shadow:0 24px 60px rgba(0,0,0,.5);overflow:hidden}
 #pimg{position:relative;min-height:0;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden}
 #pimg img{position:absolute;left:3%;top:3%;width:94%;height:94%;object-fit:contain;animation:zoom .6s cubic-bezier(.2,1.2,.4,1) both}
 #pimg.dark{background:#0a0f1c}
@@ -210,16 +203,11 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #specs li.desc{font-style:italic;color:#cfd8e8}
 @keyframes specIn{from{transform:translateX(30px);opacity:0;background:rgba(93,255,176,.35)}}
 #hintNo{font-size:12px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
-#opts{position:relative;z-index:3;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.opt{position:relative;border-radius:12px;padding:4px 10px;background:var(--panel);border:2px solid var(--c);display:flex;align-items:center;gap:12px;min-width:0;transition:all .45s}
-.opt .L{flex:none;width:34px;height:34px;border-radius:9px;background:var(--c);color:#06101c;display:grid;place-items:center;font-weight:900;font-size:20px}
-.opt .pr{font-weight:900;font-size:clamp(20px,1.9vw,34px);letter-spacing:.005em;white-space:nowrap;font-variant-numeric:tabular-nums}
-.opt .n{position:absolute;right:8px;top:50%;transform:translateY(-50%);font-size:13px;font-weight:800;color:var(--mute)}
-.opt.win{background:rgba(77,255,160,.18);border-color:var(--ok);box-shadow:0 0 40px rgba(77,255,160,.45);transform:scale(1.04)}
-.opt.win .L{background:var(--ok)}
-.opt.lose{opacity:.38;filter:grayscale(.6)}
-.opt.far{opacity:.75;border-color:var(--bad);box-shadow:0 0 26px rgba(255,90,110,.35)}
-.opt.far:after{content:"🍺 kauimpana";position:absolute;left:50%;bottom:-11px;transform:translateX(-50%);padding:1px 9px;border-radius:999px;background:var(--bad);color:#fff;font-size:12px;font-weight:900;white-space:nowrap}
+/* vaihtoehdot: css/vaihtoehdot.css, kauimpana ollut merkitään punaisella */
+html[data-peli=hinta] #opts{--acc:93,255,176}
+#opts .opt .wt{font-size:clamp(20px,1.8vw,34px);font-variant-numeric:tabular-nums}
+#opts .opt.far{opacity:.85;filter:none;border-color:var(--bad)}
+#opts .opt.far .tag{background:var(--bad);color:#fff}
 #bigPrice{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:18px 34px;border-radius:22px;background:rgba(5,8,15,.92);border:2px solid var(--ok);text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 60px rgba(77,255,160,.35);animation:zoom .5s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
 #bigPrice small{display:block;font-size:13px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--ok)}
 #bigPrice b{display:block;font-size:clamp(54px,7vw,120px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1.05;font-variant-numeric:tabular-nums}
@@ -250,7 +238,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 .boards.four{grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,1fr))}
 .board.res li span{color:var(--mute);font-weight:600;font-size:13px;margin-left:8px}
 .board.res li.me1{color:var(--gold)}
-@media (max-width:1100px){.cats{grid-template-columns:repeat(2,1fr)}#prod{grid-template-columns:1fr}#opts{grid-template-columns:repeat(2,1fr)}.boards.four{grid-template-columns:1fr 1fr}}
+@media (max-width:1100px){.cats{grid-template-columns:repeat(2,1fr)}#prod{grid-template-columns:1fr}.boards.four{grid-template-columns:1fr 1fr}}
 #prodWrap #flash{top:auto;bottom:20px}
 #nextIn{position:fixed;right:126px;top:84px}
 #verdict .big{font-size:clamp(19px,1.6vw,27px);white-space:nowrap}
@@ -285,8 +273,13 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 #catVote .c u{display:block;text-decoration:none;font-size:14px;font-weight:800;color:var(--mute)}
 #catVote .c em{display:block;font-style:normal;margin-top:6px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:900;font-size:clamp(13px,1vw,17px);color:var(--gold)}
 #catVote .c.win em{background:var(--gold);color:#06101c}
-.keys:has(div:nth-child(5)){grid-template-columns:repeat(4,1fr)}
-.keys:has(div:nth-child(5)) div{font-size:22px}
-.keys:has(div:nth-child(5)) small{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 2px}
 @media (max-height:820px){#end{gap:8px}#winner{padding:6px 20px}#winner .cup{width:clamp(70px,7vw,100px)}#winner b{font-size:clamp(28px,3vw,44px)}
   .endGrid{gap:10px}.award{padding:8px 12px}.award .ic{font-size:26px}.board{padding:10px 16px}.board h3{margin-bottom:4px}.board li{padding:3px 0;font-size:14px}.board.prods li{font-size:13px;padding:2px 0}.board.prods li span.nm{display:block;white-space:nowrap;text-overflow:ellipsis}}
+
+/* Oikea paneeli (2026-12-22): kysymys, ajastin ja vaihtoehdot ylhäällä, vastanneet niiden alla */
+aside>.phead,aside>#opts,aside>#verdict{flex:none}
+aside #question{font-size:clamp(26px,2.7vw,54px)}
+@media (max-height:820px){aside .phead{min-height:0}aside .ring{width:66px;height:66px}aside .ring span{font-size:26px}}
+#play.closed #rule{display:none}
+@media (max-height:820px){aside{gap:7px}#play.closed .ring{display:none}#fast{gap:2px}#fast div{padding:2px 8px}}
+@media (max-height:820px){#opts .opt .wt{font-size:20px}#verdict{padding:8px 12px;font-size:14px;line-height:1.35}#verdict .big{display:none}#votes{padding:8px 12px;gap:5px}#play.closed #groups{gap:4px!important}#play.closed .grp{padding:2px 8px}#play.closed .grp .L{width:24px;height:24px;font-size:15px}#play.closed .grp .names{min-height:24px}}

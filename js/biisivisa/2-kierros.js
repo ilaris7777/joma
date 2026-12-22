@@ -45,7 +45,7 @@ function loadSong() {
   $('qnum').textContent = (final ? 'Finaali · ' : '') + 'Kysymys ' + p2(S.qi + 1) + ' / ' + p2(S.total);
   $('qbar').innerHTML = Array.from({ length: S.total }, (_, i) => `<i class="${i <= S.qi ? (i === S.total - 1 ? 'on fin' : 'on') : ''}"></i>`).join('');
   $('gname').textContent = S.playGenre === MIX ? MIX + ' · ' + s.g : S.playGenre;
-  tvOff(); showVideo(false); $('vinyl').src = 'kuvat/vinyyli.webp'; $('opts').innerHTML = [39, 48, 32, 44].map((w, i) => `<div class="opt locked"><div class="l">${'ABCD'[i]}</div><span class="mask" style="width:${w}%"></span>${ic('i-lock')}</div>`).join(''); $('timer').textContent = ''; $('vtimer').className = 'hidden';
+  tvOff(); showVideo(false); $('vinyl').src = 'kuvat/vinyyli.webp'; JomaVaihto.lukitut($('opts')); $('timer').textContent = ''; $('vtimer').className = 'hidden';
   if (isFilm(s)) setP('Kuuntele', filmQ(s), '');
   else setP('Kuuntele', isArt() ? 'Kuka esittää?' : 'Tunnistatko biisin?', 'Vaihtoehdot tulevat esiin biisin aikana. Vastaa heti kun tiedät: nopeampi oikea vastaus = enemmän pisteitä.');
   $('vcount').textContent = ''; $('voters').innerHTML = ''; $('lock').textContent = ''; $('lock').classList.remove('on');
@@ -64,19 +64,13 @@ function countdown() {
     try { player.setVolume(0); player.unMute?.(); player.seekTo(0, true); player.playVideo(); } catch {}
     fade(0, 100, 1.5); $('skipBtn').classList.remove('invis'); }, 1000);
 }
-function showOpt(i) { // NOPEUS: yksi vaihtoehto lisää näkyviin; ensimmäisestä alkaa vastausaika ja nopeuslaskenta
-  if (i < S.shown || i >= S.opts.length) return;
-  if (S.shown === 0) { S.voteStart = performance.now(); bots('vote');
-    $('lock').textContent = 'Juontaja: vastaa chattiin a–d (tai näppäimet 1–4)'; $('lock').classList.remove('on');
-    if (S.phase === 'listen') setP('Vastaa nyt', isFilm(S.song) ? filmQ(S.song) : isArt() ? 'Kuka esittää?' : 'Mikä biisi soi?', 'Vastaa chattiin a, b, c tai d heti kun tiedät. Mitä nopeammin oikein, sitä enemmän pisteitä!'); }
-  S.shown = i + 1;
-  const el = $('opts').children[i], o = S.opts[i];
-  if (el) { const wp = S.phase === 'listen'; // biisin aikana: teemavärinen valokeila paljastaa tekstin vasemmalta oikealle, kaikissa yhtä aikaa
-    el.outerHTML = `<div class="opt pop${wp ? ' revealing' : ''}" style="--wipe:${REVEAL_S}s"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span class="${wp ? 'wipe' : ''}"><b class="wt">${esc(o)}</b></span><span class="pct"></span></div>`;
-    if (wp && i === S.opts.length - 1) { // keila kulkee pisimmän tekstin levyisen alueen yli, sama pystysuora viiva kaikissa
-      const ws = [...document.querySelectorAll('#opts span.wipe')], tw = Math.max(...ws.map(w => { const t = w.querySelector('.wt'); t.style.display = 'inline-block'; const x = t.getBoundingClientRect().width; t.style.display = ''; return x; }));
-      ws.forEach(w => { w.style.width = Math.min(w.parentElement.clientWidth, Math.ceil(tw) + 24) + 'px'; });
-      later(() => document.querySelectorAll('#opts .opt.revealing').forEach(e => { e.style.animation = 'none'; e.classList.remove('revealing'); }), (REVEAL_S + 1.4) * 1000); } } // none: muuten #opts .opt -sääntö käynnistäisi slide-animaation uudelleen ja vaihtoehdot välähtäisivät pois
+function showOpts() { // kaikki vaihtoehdot näkyviin yhtä aikaa; tästä alkaa vastausaika ja nopeuslaskenta
+  if (S.shown) return;
+  S.voteStart = performance.now(); bots('vote');
+  $('lock').textContent = 'Juontaja: vastaa chattiin a–d (tai näppäimet 1–4)'; $('lock').classList.remove('on');
+  if (S.phase === 'listen') setP('Vastaa nyt', isFilm(S.song) ? filmQ(S.song) : isArt() ? 'Kuka esittää?' : 'Mikä biisi soi?', 'Vastaa chattiin a, b, c tai d heti kun tiedät. Mitä nopeammin oikein, sitä enemmän pisteitä!');
+  S.shown = S.opts.length;
+  JomaVaihto.nayta($('opts'), S.opts, { kesto: S.phase === 'listen' ? REVEAL_S : 0 }); // biisin aikana hidas paljastus, STOPin jälkeen heti
   drawVoters();
 }
 function stop(ended) {
@@ -91,7 +85,7 @@ function stop(ended) {
 }
 $('stopBtn').onclick = () => stop(false);
 function vote() {
-  S.phase = 'vote'; while (S.shown < S.opts.length) showOpt(S.shown);
+  S.phase = 'vote'; showOpts();
   setP('Äänestys käynnissä', isFilm(S.song) ? filmQ(S.song) : isArt() ? 'Kuka esitti?' : 'Tunnistitko biisin?', 'Viimeiset hetket vastata: a, b, c tai d.');
   drawVoters();
   let left = VOTE_S; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / VOTE_S; $('vtimer').classList.toggle('low', left <= 5); };
@@ -197,7 +191,7 @@ function revealTally() {
 function revealStage(R) {
   const els = [...$('opts').children];
   els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
-    if (S.host === i) el.querySelector('span').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
+    if (S.host === i) el.querySelector('.wt').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
   if (isFilm(S.song)) setP('Oikea vastaus', S.song.n + ' (' + S.song.y + ')', filmSong(S.song));
   else setP('Oikea vastaus', isArt() ? S.song.a.split(' ft. ')[0] : S.song.t, (isArt() ? S.song.t : S.song.a.split(' ft. ')[0]) + (S.song.y ? ' · ' + S.song.y : '') + ' · oikea vastaus oli ' + 'ABCD'[S.correct] + '.');
   $('vinyl').src = 'kuvat/vastauslevy.webp'; showVideo(true); try { player.unMute?.(); player.playVideo(); } catch {} fade(Math.min(player?.getVolume?.() ?? 0, 70), 70, 3);

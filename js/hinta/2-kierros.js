@@ -91,8 +91,6 @@ function startCatVote() {
   $('roundTag').textContent = 'Kategoriaäänestys'; show('play'); nextBtn(null); clearProduct();
   $('kick').textContent = 'Chat äänestää · 10 tuotetta'; $('question').textContent = 'Mistä tuotteet tulevat?';
   $('rule').innerHTML = `Äänestä numerolla <b>1–${S.cvOpts.length}</b> tai nimellä (esim. <b>alko</b>, <b>ikea</b>, <b>sekoitus</b>). 10 % äänistä = 1 tuote.`;
-  $('keys').innerHTML = S.cvOpts.map((k, i) => `<div class="o${i % 4}">${i + 1}<small>${CV_SHORT[k] || esc(cvInfo(k).n)}</small></div>`).join('');
-  $('fmtNote').textContent = 'Yksi ääni per katsoja, viimeisin jää voimaan. Kymmenen tuotetta jaetaan äänten suhteessa.';
   const el = $('catVote'); el.classList.remove('hidden'); drawCatVote();
   S.t0 = performance.now(); $('ring').classList.remove('off');
   const loop = () => { if (S.phase !== 'catvote') return; const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) { S.phase = 'catgrace'; $('ring').classList.add('off'); const d = streamDelay(); el.querySelector('p').textContent = d ? 'Viimeiset äänet…' : ''; return later(endCatVote, d * 1000); } requestAnimationFrame(loop); };
@@ -126,12 +124,10 @@ function beginItem(cat, it, im) {
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
   $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : 'Kaupan <b>normaalihinta</b> keruuhetkellä.';
+  $('rule').innerHTML += ` Vastaa chattiin <b>a–d</b> tai <b>${numBase()}–${numBase() + 3}</b>.`;
   const pi = $('pimg'); pi.className = c.dark ? 'dark' : ''; pi.innerHTML = `<span class="src">${ico(cat)}${esc(c.src)}</span>`; if (im) { im.alt = ''; pi.prepend(im); } else pi.insertAdjacentHTML('afterbegin', ico(cat, 'ph'));
   $('pname').textContent = name;
-  $('opts').innerHTML = o.opts.map((v, i) => `<div class="opt" style="--c:${OPT[i]}" data-i="${i}"><span class="L">${LET[i]}</span><span class="pr">${fmtP(v, S.item.int)}</span><span class="n"></span></div>`).join('');
-  const nb = numBase();
-  $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${nb + i}</small></div>`).join('');
-  $('fmtNote').textContent = 'Pelkkä kirjain tai numero riittää. Vastausta saa vaihtaa; viimeisin jää voimaan ja sen aika ratkaisee nopeusbonuksen. Juontaja voi vastata myös näppäimillä 1–4.';
+  JomaVaihto.nayta($('opts'), o.opts.map(v => fmtP(v, S.item.int)), { nopeus: SP }); // kaikki hinnat yhtä aikaa, luvut paljastuvat hitaasti
   drawSpecs(); flash(`Tuote ${S.round + 1}/${ROUNDS} · ${c.e} ${c.n}`, 'cy', 1600);
   S.phase = 'play'; S.t0 = performance.now(); $('ring').classList.remove('off'); requestAnimationFrame(tick);
 }
@@ -163,11 +159,11 @@ function closeVotes() {
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
   $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
-  g.innerHTML = [0, 1, 2, 3].map(i => `<div class="grp" data-i="${i}"><div class="L" style="background:${OPT[i]}">${LET[i]}</div><div class="names"></div></div>`).join('');
+  g.innerHTML = [0, 1, 2, 3].map(i => `<div class="grp" data-i="${i}"><div class="L">${LET[i]}</div><div class="names"></div></div>`).join('');
   let t = 200;
   for (let i = 0; i < 4; i++) {
     const el = g.querySelector(`[data-i="${i}"]`), all = A.filter(a => a.pick === i), MAXN = 8, names = all.slice(0, all.length > MAXN ? MAXN - 1 : MAXN); // isoissa ryhmissä loput "+N"-merkintänä, ettei A–D leikkaannu
-    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; $('opts').querySelector(`[data-i="${i}"] .n`).textContent = all.length ? all.length + ' 👤' : ''; }, t); t += 220;
+    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; const o = $('opts').children[i], p = A.length ? Math.round(100 * all.length / A.length) : 0; o.querySelector('.pct').textContent = p + ' %'; o.querySelector('.fill').style.width = p + '%'; }, t); t += 220;
     const step = clamp(700 / (names.length || 1), 35, 140);
     names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); }, t); t += step; });
     if (all.length > names.length) { const more = all.length - names.length; later(() => { const s = document.createElement('i'); s.className = 'more'; s.dataset.n = more; s.textContent = `+${more} muuta`; el.querySelector('.names').append(s); }, t); t += step; }

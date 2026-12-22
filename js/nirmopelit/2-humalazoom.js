@@ -1,7 +1,7 @@
 /* Nirmopelit: Humalazoom (Ilari 2026-12-22). Vaikeampi Zoomikuva: kuva loitontuu yksityiskohdasta (eläimen silmä, tassu, höyhen…),
    ja samalla se heiluu, sumenee ja tuplaantuu kuin humalassa (js/nirmopelit/1-humala.js), välillä selvät hetket.
    Kaikki aiheet ovat yhtä kategoriaa: jokainen kuva arvotaan koko kuvapankista (data/humalazoom/kohteet.js), aiheet vain järjestävät harhautukset.
-   Vastaus: nimi chattiin (eniten pisteitä, ennen vaihtoehtoja vielä enemmän) tai A–D, kun vaihtoehdot paljastuvat (40 %, 55 %, 70 %, 80 %).
+   Vastaus: nimi chattiin (eniten pisteitä, ennen vaihtoehtoja vielä enemmän) tai A–D, kun vaihtoehdot tulevat (40 % ajasta).
    Jokaiselta katsojalta lasketaan vain ensimmäinen vastaus. Väärin vastanneet juovat (enintään yksi juoma kuvaa kohden), vastaamatta jättäneet eivät.
    Sarja: 10 kuvaa, kolme ensimmäistä helpompia, viimeinen tuplapisteillä. Humalataso valitaan aulassa. !kippis heilauttaa kuvaa (kerran kuvaa kohden). */
 (() => {
@@ -23,7 +23,7 @@ const ITEMS = (globalThis.HZ_KOHTEET || []).map(([cat, alts, src, focus, dec, q]
 });
 ZMatch.setAll(ITEMS);
 const NAMES = new Set(ITEMS.flatMap(it => it.alts.map(ZMatch.norm)));
-const REVEAL = [.4, .55, .7, .8], CD = 5; // vaihtoehtojen paljastus (osuus ajasta), laskuri seuraavaan kuvaan
+const REVEAL = .4, CD = 5; // vaihtoehdot tulevat näkyviin (osuus ajasta), laskuri seuraavaan kuvaan
 let TIME = 25, COUNT = 10, LEVEL = 2;
 
 const S = { channel: '', phase: 'connect', round: -1, plan: [], players: new Map(), seen: new Map(), timers: [], game: {},
@@ -297,7 +297,7 @@ function nextRound() {
   $('kick').textContent = `Kuva ${S.round + 1} / ${S.plan.length} · ${LVL[LEVEL]}${last ? ' · tuplapisteet' : ''}`;
   $('question').textContent = 'Mikä kuvassa on?';
   $('answer').classList.add('hidden'); $('cd').classList.add('hidden'); $('verdict').classList.add('hidden');
-  $('opts').innerHTML = ''; $('vTitle').textContent = 'Vastanneet'; drawAns();
+  JomaVaihto.lukitut($('opts')); $('rule').textContent = 'Kirjoita nimi chattiin.'; $('vTitle').textContent = 'Vastanneet'; drawAns();
   $('ring').classList.add('off'); setRing(TIME, TIME); $('ph').classList.toggle('light', it.light); $('hz').classList.remove('on');
   show('play'); nextBtn(null);
   const rec = preload(it);
@@ -338,7 +338,7 @@ function frame(now) {
 addEventListener('resize', () => { if (S.phase === 'reveal' || S.phase === 'bar') fx.still(); });
 function tick(el) {
   const left = TIME - el; setRing(left, TIME);
-  while (S.shown < 4 && el >= TIME * REVEAL[S.shown]) showOpt(S.shown++);
+  if (!S.shown && el >= TIME * REVEAL) showOpts();
   const sec = Math.ceil(left); if (sec !== S.lastSec) { S.lastSec = sec; if (sec <= 5 && sec > 0) sfx.tick(); }
   if (left <= 0) {
     const d = streamDelay(); setRing(0, TIME); $('ring').classList.add('off');
@@ -346,11 +346,10 @@ function tick(el) {
     S.phase = 'grace'; flash('Aika loppui! Viimeiset vastaukset…', 'warn', d * 1000); later(reveal, d * 1000);
   }
 }
-function showOpt(i) {
-  if (i === 0) $('question').textContent = S.item.q || 'Mikä kuvassa on?';
-  const d = document.createElement('div'); d.className = 'opt on'; d.dataset.i = i;
-  d.innerHTML = `<span class="l">${'ABCD'[i]}</span><span class="t" data-sovita>${esc(S.opts[i])}</span>`;
-  $('opts').append(d); sfx.opt();
+function showOpts(kesto) { // kaikki vaihtoehdot yhtä aikaa, tekstit paljastuvat hitaasti (JomaVaihto)
+  if (S.shown) return; S.shown = 4;
+  $('question').textContent = S.item.q || 'Mikä kuvassa on?'; $('rule').textContent = 'Vastaa chattiin nimi tai a, b, c tai d.';
+  JomaVaihto.nayta($('opts'), S.opts, { kesto, nopeus: SP }); drawAns();
 }
 function drawAns() {
   const A = [...S.ans.values()]; $('vCount').textContent = A.length;
@@ -361,14 +360,14 @@ function drawAns() {
     return;
   }
   $('vlist').innerHTML = A.slice(-14).map(a => `<li class="pend${a.host ? ' host' : ''}"><span>${esc(a.name)}</span><em>${a.kind === 'nimi' ? 'nimi' : 'vaihtoehto'}</em></li>`).join('');
-  $('tries').innerHTML = A.length ? '' : 'Kirjoita nimi chattiin tai valitse A–D, kun vaihtoehdot tulevat';
+  $('tries').innerHTML = '';
 }
-window.JomaHiiri?.on('#opts .opt.on', el => 'abcd'[+el.dataset.i]);
+window.JomaHiiri?.on('#opts .opt[data-i]', el => 'abcd'[+el.dataset.i]);
 
 /* ---------- paljastus ---------- */
 function reveal() {
   S.phase = 'reveal'; S.barDone = false; S.rv = performance.now(); setRing(0, TIME); $('ring').classList.add('off'); sfx.reveal();
-  while (S.shown < 4) showOpt(S.shown++);
+  showOpts(0);
   const it = S.item, A = [...S.ans.values()], R = A.filter(a => a.ok).sort((a, b) => a.t - b.t), rows = [], D = [];
   for (const a of A) {
     const p = S.players.get(a.user); p.tried++;

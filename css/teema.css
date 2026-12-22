@@ -167,14 +167,6 @@ html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .p
 .tcol .th{font-family:var(--fd);font-weight:700;letter-spacing:.015em}
 .tcol .th .n{font-family:var(--fd);font-weight:800}
 
-/* Hinta oikein: hintavaihtoehdot */
-.opt[style*="--c"]{border-width:1px!important;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 16%,transparent),rgba(255,255,255,.02) 60%),rgba(8,12,22,.86)!important;
-  box-shadow:inset 4px 0 0 var(--c),inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px -18px #000}
-.opt .L{border-radius:9px 3px 9px 3px!important;corner-shape:bevel;font-family:var(--fd);font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -3px 0 rgba(0,0,0,.25)}
-.opt .pr{font-family:var(--fd);font-weight:800;letter-spacing:.02em}
-.opt.win{box-shadow:inset 5px 0 0 var(--ok),0 0 0 1px var(--ok),0 0 44px -4px rgba(77,255,160,.6)!important;
-  background:linear-gradient(100deg,rgba(77,255,160,.26),rgba(77,255,160,.06) 60%),rgba(6,16,12,.9)!important}
-
 /* Vastausnäppäimet (Labyrintti, Hinta oikein, Zoomikuva): viistetyt näppäinhatut */
 .keys div{border-radius:11px 3px 11px 3px!important;corner-shape:bevel;font-family:var(--fd);font-weight:800;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -4px 0 rgba(0,0,0,.25),0 8px 22px -10px rgba(0,0,0,.8)}

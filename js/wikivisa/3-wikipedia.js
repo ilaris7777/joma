@@ -144,8 +144,9 @@ function revealYear() {
 }
 function revealStage(R) {
   const els = [...$('opts').children];
-  els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); if (S.q.optImgs) el.querySelector('span').textContent = S.opts[i]; // kuvavaihtoehtojen nimet vasta nyt const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
-    if (S.host === i) el.querySelector('span').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
+  els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); if (S.q.optImgs) el.querySelector('.wt').insertAdjacentHTML('beforeend', `<small>${esc(S.opts[i])}</small>`); // kuvavaihtoehtojen nimet vasta nyt
+    const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
+    if (S.host === i) el.querySelector('.wt').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
   setP('Oikea vastaus', S.q.ans, 'Oikea vastaus oli ' + 'ABCD'[S.correct] + '.');
   showFact();
   $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : R.hostOk ? 'Juontaja oikein' : 'Juontaja väärin'; $('lock').classList.toggle('on', R.hostOk);

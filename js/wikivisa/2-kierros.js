@@ -33,9 +33,9 @@ function afmt(q) {
   else if (q.kind === 'order') { ex = k('bdac'); how = `Neljä kirjainta peräkkäin järjestyksessä ${esc(q.text.replace(/^Järjestä\s*/i, ''))}. Vähintään 2 oikeaa paikkaa pelastaa.`; }
   else if (q.kind === 'free') { ex = '<code class="wide">artikkelin nimi</code><i>esim.</i><code class="wide">Suomi</code>'; how = 'Tässä EI ole vaihtoehtoja a–d. Kirjoita chattiin sen Wikipedia-artikkelin nimi, jonka johdantoa luetaan (henkilö, maa, kaupunki, elokuva tai yhtye). Kirjoitusvirheet sallitaan. Saat arvata monta kertaa, nopein oikea voittaa.'; }
   else if (q.kind === 'race') { ex = k('!1', '!2', '!3'); how = 'Äänestä joka askeleella, mihin linkkiin mennään.'; }
-  else { const n = q.opts?.length || 3; ex = k(...'abcd'.slice(0, n)); how = `Yksi kirjain chattiin. Vain ensimmäinen vastaus lasketaan${S.sabo?.piilota ? '' : ''}.`; }
   return `<div class="af-h">Vastaa chattiin${q.kind === 'year' || q.kind === 'free' ? ' · ei a–d' : ''}</div><div class="af-ex">${ex}</div><div class="af-t">${how}</div>`;
 }
+const abcOhje = q => `Vastaa chattiin ${q.opts.length > 3 ? 'a, b, c tai d' : q.opts.length > 2 ? 'a, b tai c' : 'a tai b'}.`;
 async function loadQuestion() {
   cancelWait(); clearLater(); Beat.stop();
   if (S.qi >= S.total) return end();
@@ -66,7 +66,7 @@ async function loadQuestion() {
   if (stale()) return;
   if (sp && !final && spKey(q) !== sp) { const h = $('ov').querySelector('h2'), d = $('ov').querySelector('.sub'), k2 = spKey(q); if (h) h.textContent = SPN[k2] || 'Kysymys ' + (S.qi + 1); if (d) d.textContent = SPD[k2] || (S.qi + 1) + ' / ' + S.total; } // erikoiskierros vaihtui varakysymykseen
   S.q = q; S.opts = q.opts; S.correct = q.correct;
-  $('afmt').innerHTML = afmt(q); $('afmt').classList.toggle('hidden', q.kind === 'race');
+  $('afmt').innerHTML = afmt(q); $('afmt').classList.toggle('hidden', q.kind === 'race' || q.kind === 'abc'); // A–D: ohje lukee kysymyksen alla, vaihtoehdot heti sen jälkeen (kuten Biisivisassa)
   if (q.img) { preload(q.img); }
   if (!S.sum) wikiSummary(q).then(s => { if (S.q === q) S.sum = s; }).catch(() => {});
   const p2 = n => String(n).padStart(2, '0');
@@ -76,7 +76,7 @@ async function loadQuestion() {
   $('qtype').textContent = spName(q) || q.cmpName || (q.img ? 'Kuvakysymys' : '');
   const eimg = roundImg(q, final); $('emblem').innerHTML = eimg || ic(th(q.topic).i); $('emblem').classList.toggle('img', !!eimg); $('emblem').style.cssText = `--ta:${th(q.topic).a};--tl:${th(q.topic).l}`;
   $('opts').style.cssText = q.optImgs ? 'display:grid;grid-template-columns:1fr 1fr' : ''; // kuvavaihtoehdot 2×2, muuten neljäs ei mahdu ruudulle
-  $('opts').innerHTML = q.kind === 'year' || q.kind === 'free' || q.kind === 'race' ? `<div class="yearbox locked"><span>${q.kind === 'free' ? 'Artikkelin nimi chattiin' : q.kind === 'race' ? 'Chat ohjaa' : q.num ? 'Luku chattiin' : 'Vuosiluku chattiin'}</span><b>????</b></div>` : [39, 48, 32, 41].slice(0, q.kind === 'order' ? 4 : q.opts.length).map((w, i) => `<div class="opt locked"><div class="l">${'ABCD'[i]}</div><span class="mask" style="width:${w}%"></span>${ic('i-lock')}</div>`).join(''); $('timer').textContent = ''; $('vtimer').className = 'hidden';
+  $('opts').innerHTML = q.kind === 'year' || q.kind === 'free' || q.kind === 'race' ? `<div class="yearbox locked"><span>${q.kind === 'free' ? 'Artikkelin nimi chattiin' : q.kind === 'race' ? 'Chat ohjaa' : q.num ? 'Luku chattiin' : 'Vuosiluku chattiin'}</span><b>????</b></div>` : ''; if (['abc', 'order'].includes(q.kind)) JomaVaihto.lukitut($('opts'), q.kind === 'order' ? 4 : q.opts.length); $('timer').textContent = ''; $('vtimer').className = 'hidden';
   setP('Kysymys', 'Kysymys tulee…', ''); $('vcount').textContent = ''; $('voters').innerHTML = ''; $('lock').textContent = ''; $('lock').classList.remove('on');
   $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
   if (q.kind === 'race') { setP('Erikoiskierros', q.text, 'Chat äänestää joka askeleella, mihin linkkiin mennään. Jos maaliin ei päästä ' + S.race.max + ' askeleessa, juontaja juo.'); return wait(6, () => { hideOv(); raceStep(); }, 'Aloita kilpajuoksu'); }
@@ -91,7 +91,7 @@ function hideMediaBits() { ['qpic', 'clues', 'lause', 'fact', 'qmap'].forEach(id
 // kysymys näkyviin: juontaja lukee sen ääneen, vaihtoehdot tulevat yksi kerrallaan
 function readQ() {
   hideOv(); const q = S.q; S.phase = 'read'; S.readAt = S.voteStart = performance.now();
-  setP(q.special ? 'Erikoiskierros' : 'Kysymys', q.text, q.sub || '');
+  setP(q.special ? 'Erikoiskierros' : 'Kysymys', q.text, q.kind === 'abc' ? [q.sub, abcOhje(q)].filter(Boolean).join(' ') : q.sub || '');
   if (q.zoom) { $('qpic').classList.add('zoom'); $('qimg').style.cssText = `transform-origin:${q.zoom[0]}% ${q.zoom[1]}%;transform:scale(7);filter:blur(2px)`; }
   if (q.map) { $('qmap').innerHTML = mapSvg(q.map); $('qmap').classList.remove('hidden'); $('disc').classList.add('hidden'); }
   if (q.img) { $('qimg').src = q.img; $('qimg').alt = ''; $('qpic').classList.remove('hidden'); $('qpic').classList.toggle('flag', !!q.flag); $('disc').classList.add('hidden'); $('cover').classList.add('img'); }
@@ -99,16 +99,15 @@ function readQ() {
   const allClues = q.special === 'nimittaja';
   if (q.clues) { $('clues').innerHTML = q.clues.map((c, i) => `<div class="clue${allClues ? ' on' : ''}" data-i="${i}"><b>${i + 1}</b><span>${i && !allClues ? (q.kind === 'free' ? 'Lause ' : 'Vihje ') + (i + 1) + ' paljastuu äänestyksen aikana' : esc(c)}</span></div>`).join(''); $('clues').classList.remove('hidden'); $('clues').children[0].classList.add('on'); $('clues').classList.toggle('intro', q.kind === 'free'); $('disc').classList.add('hidden'); }
   if (q.kind === 'year' || q.kind === 'free') { $('opts').innerHTML = `<div class="yearbox"><span>${q.kind === 'free' ? 'Kirjoita artikkelin nimi chattiin (ei a–d)' : q.num ? 'Luku chattiin' + (q.unit ? ' (' + esc(q.unit) + ')' : '') : 'Vuosiluku chattiin'}</span><b>????</b></div>`; }
-  else if (q.kind === 'order') $('opts').innerHTML = q.items.map((o, i) => `<div class="opt" style="animation-delay:${.5 + i * .6}s"><div class="fill"></div><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="pct"></span></div>`).join('');
-  else $('opts').innerHTML = q.opts.map((o, i) => `<div class="opt${q.optImgs ? ' oimg' : ''}" style="animation-delay:${.5 + i * .7}s${q.optImgs ? ';min-height:0' : ''}"><div class="fill"></div><div class="l">${'ABCD'[i]}</div>${q.optImgs ? `<img src="${esc(q.optImgs[i])}" alt="" style="height:clamp(44px,8vh,86px)">` : ''}<span>${q.optImgs ? '' : esc(o)}</span><span class="pct"></span></div>`).join('');
+  else JomaVaihto.nayta($('opts'), q.kind === 'order' ? q.items : q.opts, { kuvat: q.optImgs }); // kaikki yhtä aikaa, teksti paljastuu hitaasti
   if (S.sabo?.piilota && q.kind === 'abc') { S.hidden = Math.floor(Math.random() * q.opts.length); $('opts').children[S.hidden]?.classList.add('sabhide'); }
   $('lock').textContent = q.kind === 'year' ? `Juontaja: kirjoita ${q.num ? 'luku' : 'vuosi'} chattiin kuten muut (voit vastata jo nyt)` : q.kind === 'order' ? 'Juontaja: kirjoita järjestys chattiin kuten muut (esim. bdac)' : q.kind === 'free' ? 'Juontaja: kirjoita artikkelin nimi chattiin kuten muut (ei a–d)' : `Juontaja: vastaa chattiin kuten muut (tai näppäimet 1–${q.opts.length})`;
-  if (S.sabo?.kiire && q.kind !== 'free') { $('lock').textContent += ' · KIIRE: 6 s aikaa!'; later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); } }, 6000); }
-  wait(q.kind === 'year' ? 5 : q.kind === 'order' ? 8 : 7, vote, 'Avaa äänestys');
+  if (S.sabo?.kiire && q.kind !== 'free') { $('lock').textContent += ' · KIIRE: 6 s aikaa' + (q.kind === 'year' ? '!' : ' paljastuksen jälkeen!'); later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); } }, rushMs()); }
+  wait(q.kind === 'year' ? 5 : q.kind === 'free' ? 7 : JomaVaihto.KESTO + 1, vote, 'Avaa äänestys');
 }
 function vote() {
   const q = S.q; S.phase = 'vote'; S.voteStart = performance.now(); S.voteS = q.special === 'kuka' ? Math.max(28, VOTE_BASE() + 8) : q.kind === 'free' ? Math.max(40, VOTE_BASE() + 20) : q.kind === 'order' ? VOTE_BASE() + 10 : q.zoom ? VOTE_BASE() + 4 : q.kind === 'year' ? VOTE_BASE() + 5 : VOTE_BASE();
-  setP('Äänestys käynnissä', null, q.kind === 'year' ? (q.num ? 'Kirjoita luku chattiin. Vain ensimmäinen luku lasketaan.' : 'Kirjoita vuosiluku chattiin, esim. 1987. Vain ensimmäinen viesti lasketaan.') : q.kind === 'order' ? 'Kirjoita chattiin järjestys neljällä kirjaimella, vanhin ensin (esim. bdac).' : q.kind === 'free' ? 'Ei a–d! Kirjoita chattiin artikkelin nimi, esim. Suomi. Voit arvata monta kertaa.' : `Vastaa chattiin ${q.opts.length > 3 ? 'a, b, c tai d' : q.opts.length > 2 ? 'a, b tai c' : 'a tai b'}.`);
+  setP('Äänestys käynnissä', null, q.kind === 'year' ? (q.num ? 'Kirjoita luku chattiin. Vain ensimmäinen luku lasketaan.' : 'Kirjoita vuosiluku chattiin, esim. 1987. Vain ensimmäinen viesti lasketaan.') : q.kind === 'order' ? 'Kirjoita chattiin järjestys neljällä kirjaimella, vanhin ensin (esim. bdac).' : q.kind === 'free' ? 'Ei a–d! Kirjoita chattiin artikkelin nimi, esim. Suomi. Voit arvata monta kertaa.' : [q.sub, abcOhje(q)].filter(Boolean).join(' '));
   if (S.host === null && !rushOver()) $('lock').textContent = q.kind === 'year' ? `Juontaja: kirjoita ${q.num ? 'luku' : 'vuosi'} chattiin` : q.kind === 'order' ? 'Juontaja: kirjoita järjestys chattiin' : q.kind === 'free' ? 'Juontaja: kirjoita artikkelin nimi chattiin (ei a–d)' : 'Juontaja: vastaa chattiin kuten muut (tai näppäimet 1–' + q.opts.length + ')';
   if (q.kind === 'year' || q.kind === 'free') $('opts').querySelector('.yearbox')?.classList.add('open');
   if (S.hidden != null) { $('opts').children[S.hidden]?.classList.remove('sabhide'); S.hidden = null; }

@@ -16,7 +16,7 @@ function verdict() {
   const dist = i => Math.abs(Math.log(I.opts[i] / I.price)), cand = [0, 1, 2, 3].filter(i => i !== c && A.some(a => a.pick === i));
   const far = cand.length ? cand.reduce((x, y) => dist(y) > dist(x) ? y : x) : -1, farA = A.filter(a => a.pick === far);
   for (const a of farA) { const o = S.owe.get(a.user) || { user: a.user, name: a.name, host: a.host, n: 0 }; o.n++; o.pick = far; o.name = a.name; S.owe.set(a.user, o); S.players.get(a.user).far++; }
-  document.querySelectorAll('#opts .opt').forEach(o => { const i = +o.dataset.i; o.classList.add(i === c ? 'win' : i === far ? 'far' : 'lose'); });
+  document.querySelectorAll('#opts .opt').forEach(o => { const i = +o.dataset.i; o.classList.add(i === c ? 'right' : 'wrong'); if (i === far) { o.classList.add('far'); o.querySelector('.wt').insertAdjacentHTML('beforeend', '<span class="tag">KAUIMPANA</span>'); } });
   document.querySelectorAll('#groups .grp').forEach(g => g.classList.add(+g.dataset.i === c ? 'win' : 'lose'));
   $('fast').innerHTML = right.length ? '<h3 style="margin:6px 0 2px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)">Nopeimmat oikein</h3>' + right.slice(0, 3).map((a, k) => `<div style="animation-delay:${k * .15}s">${['🥇', '🥈', '🥉'][k]} <span class="fn">${esc(a.name)}</span> <small>${fi(a.te)} s</small><b>${JomaNum.html('+' + a.pts, { vari: k ? 'neon' : 'kulta', koko: '1.25em', efekti: k ? 'pomppu' : 'pomppu hehku', viive: .2 + k * .15 })}</b></div>`).join('') : '';
   const v = $('verdict'); v.classList.remove('hidden');
