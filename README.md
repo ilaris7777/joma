@@ -48,7 +48,7 @@ Pöydän selaus, lasin vaihto ja esikatselu eivät lisää laskuria. Pelin asetu
 
 ### Nirmo AI -juontaja
 
-Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä väärin vastanneille nimeltä (403 valmista repliikkiä, ei kielimallia). Nirmo ei koskaan puhu arvattavan biisin tai äänestyksen päälle.
+Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä väärin vastanneille nimeltä (463 valmista repliikkiä, ei kielimallia). Nirmo reagoi joka kierroksen tulokseen ja jokaiseen baaripöytään. Testi: `node tyokalut/yhteiset/nirmo_testi.cjs`. Nirmo ei koskaan puhu arvattavan biisin tai äänestyksen päälle.
 
 - Päälle: genrevalikon alla oleva Nirmo-kortti, tai automaattisesti kun yhdistetään kanavalle `nirmo`. Asetuksissa voi laittaa Nirmon kokonaan pois, peliselostuksen tai nimikuittaukset pois, valita paikan ja äänenvoimakkuuden.
 - Mykistys: kaiutinnappi hahmon vieressä tai näppäin M. Teksti näkyy edelleen kuplassa.
