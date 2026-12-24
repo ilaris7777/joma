@@ -45,7 +45,7 @@ const LOOP_IDLE = 40, LOOP_EACH = 14; // taustakierto pelin jälkeen
 const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaSami','DJ_Rauha','hevi_heikki','Liisa87','Ronja','kossu_kalle','Jaana','pirkko_pop','Masa','Ville_V','tanssiTiina','Esa','Mökki_Make','neon_nina','Kari'];
 
 const S = { channel: '', genre: MIX, total: 15, qi: -1, q: null, opts: [], correct: 0, phase: 'setup',
-  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
+  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), aani: null, gvotes: null, drinkers: null, timers: [] };
 S.picks = new Map(); S.said = new Set(); S.qUsed = new Set(); S.answers = [];
 
 /* ---------- tilastot ---------- */
@@ -102,8 +102,6 @@ let ws, wsRetry;
 // järjestys: "bdac", "B D A C!", "2-4-1-3", "bdac 😀", "vastaus bdac"
 const ordP = t => { const w = String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(x => x.replace(/[1-4]/g, d => 'abcd'[+d - 1]));
   return [w.join(''), w.filter(x => x.length === 1).join(''), ...w.reverse()].find(s => /^[abcd]{4}$/.test(s) && new Set(s).size === 4) || null; };
-// aihe- ja kilpajuoksuääni 1–3: numero yksin ("2", "2!") tai huutomerkin kanssa ("!2 historia"); "3 min" ei ole ääni
-const aani123 = t => { const m = String(t).trim().match(/^(?:!\s?([123])(?![\p{L}\p{N}])|\(?([123])\s*[).!]*$)/u); return m ? +(m[1] || m[2]) - 1 : -1; };
 function onChat(user, name, text, uid) {
   const hostU = S.channel && user === S.channel, raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim();
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i); // !juoma ei koskaan ole ääni
@@ -120,8 +118,8 @@ function onChat(user, name, text, uid) {
   if (saboCmd(user, name, raw)) return JOK('sabotaasikomento');
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
-  if (S.phase === 'gvote') { const v = aani123(t); if (v < 0) return JNO('aiheäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt aihetta'); S.gvotes.set(user, v); drawGVote(); return JOK('aiheääni ' + (v + 1)); }
-  if (S.phase === 'rvote') { raceVote(user, t, name); return; }
+  if (S.phase === 'gvote') { const r = S.aani.chat(user, hostU ? hostName() : name, raw); return r.syy ? JNO(r.syy) : JOK('aiheääni ' + (r.i + 1)); }
+  if (S.phase === 'rvote') { raceVote(user, raw, hostU ? hostName() : name); return; }
   const early = S.phase === 'read' && S.q && S.q.kind !== 'race'; // vastaus jo kysymyksen luvun aikana (pieni striimiviive): lasketaan, aika 0
   if (!early && S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')');
   if (wikiChat(user, name, raw, uid)) { if (early && S.votes.get(user)) S.votes.get(user).t = 0; return; }
@@ -144,7 +142,7 @@ function bots(kind) {
     else if (S.q?.kind === 'year' && S.q.num) { onChat('b_' + b, b, String(Math.round(S.q.y * (0.4 + Math.random() * 1.3)))); }
     else if (S.q?.kind === 'year') { const s = Math.max(2, S.q.tol * 3); onChat('b_' + b, b, (Math.random() < .2 ? 'veikkaan ' : '') + Math.round(S.q.y + (Math.random() - .5) * 2 * s * (Math.random() < .3 ? 3 : 1))); }
     else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle([...Array(S.q?.opts?.length || 4).keys()].filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); if (Math.random() < .04 && (S.bank || 0) > 3) later(() => onChat('b_' + b, b, shuffle(['!tuplaa', '!piilota', '!kiire'])[0]), 3000); }
-  }, 800 + Math.random() * (kind === 'gvote' || kind === 'rvote' ? 9000 : 16000)));
+  }, 800 + Math.random() * (kind === 'gvote' ? 9000 : kind === 'rvote' ? 7000 : 16000)));
 }
 
 /* ---------- ei soitinta: Wiki-visassa ei ole YouTubea. ---------- */
@@ -187,8 +185,8 @@ function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin aihe.'; return; }
   S.total = +$('count').value; S.seur = null; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
-  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); if (S.genre === CHATVOTE) setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); /* muuten vinkki on jo 1. kysymyksen introssa */ Nirmo.gameStart(); // pelin alku
-  WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); /* !juoma-ohje on 1. kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
+  WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE; S.havisi = [];
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen pelin juontajarivi ei jää aiheäänestykseen
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();

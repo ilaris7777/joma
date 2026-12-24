@@ -130,7 +130,7 @@ function onChat(user, name, text, uid) {
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
   if (JomaChat.juotu(raw)) return drank(user);
-  if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
+  if (S.phase === 'catvote' || S.phase === 'catgrace') { const v = JomaAani.nyt?.chat(user, name, raw); return v && !v.syy ? JOK('kategoriaääni ' + (v.i + 1)) : JNO(v?.syy || 'ei kategoriaääni'); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
   const p = JomaChat.kirjain(raw); /* kirjoitettu hinta ("3,99", "2 euroo") ei ole vastaus */ if (p < 0) return JNO('ei hinta-arvaus A–D');
   if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');

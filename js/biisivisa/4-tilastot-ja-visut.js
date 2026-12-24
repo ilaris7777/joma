@@ -8,6 +8,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   if (S.phase === 'loop') { e.preventDefault(); leaveLoop(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowLeft' ? -1 : 1; if (Bar.visible()) { e.preventDefault(); Bar.step(d); } else if (S.phase === 'setup' && !$('setup').classList.contains('hidden')) { e.preventDefault(); stepGenre(d); } return; }
+  if (e.code === 'Space' || e.key === 'Enter') { if (S.phase === 'gdone' && e.repeat || JomaAani.paina()) return e.preventDefault(); } // äänestys: kiinni, sitten tulos
   if (e.code === 'Space') { e.preventDefault(); if (S.phase === 'listen') stop(false); else go(); }
   else if (e.key === 's' || e.key === 'S') skip();
   else if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) longer();

@@ -1,7 +1,7 @@
 const { chromium } = require('playwright');
 const SHOT = '/tmp/wv/shots/'; require('fs').mkdirSync(SHOT, { recursive: true });
 (async () => {
-  const W = +(process.argv[2] || 1440), topic = process.argv[3] || 'Maantiede', count = process.argv[4] || '8';
+  const W = +(process.argv[2] || 1440), topic = process.argv[3] || 'Maantiede', count = process.argv[4] || '5';
   const b = await chromium.launch(); const pg = await b.newPage({ viewport: { width: W, height: 860 } });
   const errs = [];
   pg.on('pageerror', e => errs.push('PAGEERR ' + e.message)); pg.on('console', m => m.type() === 'error' && errs.push('CONSOLE ' + m.text().slice(0, 160)));

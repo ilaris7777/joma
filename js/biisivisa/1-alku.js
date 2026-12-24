@@ -36,7 +36,7 @@ const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaS
 const disp = s => s.n ? s.n : s.a.split(' ft. ')[0] + ' – ' + s.t;
 
 const S = { channel: '', genre: '', total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
-  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, stopAt: AUTO_STOP, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
+  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, stopAt: AUTO_STOP, lastCt: 0, durOk: false, game: {}, kip: new Map(), aani: null, gvotes: null, drinkers: null, timers: [] };
 S.picks = new Map(); S.said = new Set(); S.qUsed = new Set(); S.answers = [];
 
 /* ---------- tilastot ---------- */
@@ -108,7 +108,7 @@ function onChat(user, name, text, uid) {
   }
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
-  if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\p{L}\p{N}'’-])/u); if (!m) return JNO('genreäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt genreä'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('genreääni ' + m[1]); }
+  if (S.phase === 'gvote') { const r = S.aani.chat(user, hostU ? hostName() : name, raw); return r.syy ? JNO(r.syy) : JOK('genreääni ' + (r.i + 1)); }
   if (!canVote()) return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'countdown', 'intro'].includes(S.phase) ? ': vaihtoehdot eivät ole vielä näkyvissä' : ''));
   const i = JomaChat.kirjain(raw); if (i < 0) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
   if (i >= (S.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole');
@@ -272,7 +272,7 @@ function drawAuto() {
 $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
 // !valitus-kaksintaistelu ei keskeytä kierrosta: se odottaa seuraavaa taukoa (paljastuksen jälkeen, tilannetaulu, juomisen jälkeen, loppuruutu)
-if (window.JomaDuel) JomaDuel.esta = () => ['gvote', 'intro', 'countdown', 'listen', 'fade', 'vote', 'grace', 'counting', 'drinkers', 'drinkwarn', 'drinking', 'out'].includes(S.phase) || S.phase === 'reveal' && !A.fn;
+if (window.JomaDuel) JomaDuel.esta = () => ['gvote', 'gdone', 'intro', 'countdown', 'listen', 'fade', 'vote', 'grace', 'counting', 'drinkers', 'drinkwarn', 'drinking', 'out'].includes(S.phase) || S.phase === 'reveal' && !A.fn;
 // vastausaika, biisien määrä ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
 (() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
   // Ilari 2026-12-19: vastata voi jo biisin aikana, joten STOPin jälkeinen "Tunnistitko biisin?" -vaihe on lyhyt: oletus 5 s (2026-12-23, ennen 15 s)
@@ -286,7 +286,7 @@ function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
-  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); if (S.genre === CHATVOTE) setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); /* muuten sama ohje on jo ensimmäisen kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); /* !juoma-ohje on ensimmäisen kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);

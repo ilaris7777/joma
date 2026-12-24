@@ -119,8 +119,8 @@ function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
     case 'lobby': startGame(); break;
-    case 'catvote': catLoppui(); break;
-    case 'catgrace': clearTimers(); endCatVote(); break;
+    case 'catvote': case 'catgrace': JomaAani.paina(); break;
+    case 'loading': if (S.round < 0) nextRound(); break; // äänestyksen tuloksen ohitus
     case 'result': afterItem(); break;
     case 'bar': if (S.round >= ROUNDS - 1) toEnd(); else nextRound(); break;
     case 'end': toLobby(); break;
@@ -141,10 +141,6 @@ addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else paina(); return; }
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan nimellä kuten chatista
-  if (S.phase === 'catvote' && !e.repeat && S.channel) { // kategoriaääni näppäimillä 1–7
-    const np = /^Numpad([1-9])$/.exec(e.code || ''), k = np ? np[1] : e.key, n = /^[1-9]$/.test(k) ? +k - 1 : -1;
-    if (n < 0 || n >= S.cvOpts.length) return; e.preventDefault(); S.cv.set(S.channel, n); drawCatVote(); return;
-  }
   if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
     if (n < 0) return; e.preventDefault();
@@ -166,5 +162,4 @@ if (window.JomaDuel) JomaDuel.esta = () => ['catvote', 'catgrace', 'loading', 'p
 /* juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama kirjain chattiin juontajan nimellä */
 if (window.JomaHiiri) {
   JomaHiiri.on('#opts .opt[data-i]', el => 'abcd'[+el.dataset.i]);
-  JomaHiiri.on('#catVote .c[data-i]', el => S.phase === 'catvote' || S.phase === 'catgrace' ? String(+el.dataset.i + 1) : null); // kategoriaääni numerona 1–7
 }

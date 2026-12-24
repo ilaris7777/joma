@@ -1,6 +1,6 @@
 /* JOMA ARENA – päävalikko, osa 1: julisteet, tietopaneeli, näppäimet, valot, intro (Ilari 2026-12-19).
    Valittu juliste nousee ja hehkuu, valokeila siirtyy sen taakse, tietopaneeli vaihtuu ja areenan valot saavat pelin värin.
-   Näppäimet: 1–7 käynnistää, ←/→ selaa, Enter pelaa, S Studio, V chatin valinta. Muistaa joma_viimeisin_peli. */
+   Näppäimet: 1–7 käynnistää, ←/→ selaa, Enter pelaa, S Studio, V chat päättää (4-aanestys.js), Esc keskeyttää sen. Muistaa joma_viimeisin_peli. */
 const Areena = (() => {
   const $ = id => document.getElementById(id), H = document.documentElement, B = document.body;
   const cards = [...document.querySelectorAll('.card')], LAST = 'joma_viimeisin_peli';
@@ -70,9 +70,9 @@ const Areena = (() => {
   }
   let hoverT = 0;
   cards.forEach((c, i) => {
-    c.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (sel !== i) select(i); }, 70); });
+    c.addEventListener('mouseenter', () => { clearTimeout(hoverT); hoverT = setTimeout(() => { if (sel !== i && !Votes.lukittu()) select(i); }, 70); });
     c.addEventListener('mouseleave', () => { clearTimeout(hoverT); c.style.removeProperty('--rx'); c.style.removeProperty('--ry'); });
-    c.addEventListener('focus', () => { if (sel !== i) select(i); });
+    c.addEventListener('focus', () => { if (sel !== i && !Votes.lukittu()) select(i); });
     c.addEventListener('pointermove', e => { // hienovarainen 3D-kallistus
       if (still || e.pointerType !== 'mouse' || !c.classList.contains('sel')) return;
       const r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
@@ -83,25 +83,26 @@ const Areena = (() => {
   $('pnGo').addEventListener('click', e => { e.preventDefault(); go(cards[sel]); });
   let leaving = false;
   function go(c) {
-    if (leaving) return; leaving = true;
+    if (leaving) return; leaving = true; Votes.lahto();
     try { localStorage.setItem(LAST, c.getAttribute('href')); } catch {}
     c.classList.add('launch'); B.classList.add('leaving');
     setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 260);
   }
-  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => c.classList.remove('launch')); } });
+  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => { c.classList.remove('launch'); c.querySelector('.last').hidden = c.getAttribute('href') !== ls(LAST); }); Votes.reset(); } }); // takaisin pelistä: uusi valinta alkaa puhtaalta pöydältä
 
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     const t = e.target, typing = t.matches?.('input:not([type=checkbox]),select,textarea');
     if (!$('intro').hidden) { e.preventDefault(); Intro.skip(); return; } // intro peittää kaiken: Studion kanavakenttä voi olla jo fokuksessa sen alla
-    if (e.key === 'Escape') return Studio.toggle(false);
+    if (e.key === 'Escape') return Studio.open() ? Studio.toggle(false) : Votes.keskeyta();
     if (typing) return;
+    if (e.repeat && !/^Arrow/.test(e.key)) return; // pohjassa pidetty näppäin ei käynnistä eikä ohita mitään
     if (/^[1-9]$/.test(e.key) && cards[+e.key - 1]) { e.preventDefault(); select(+e.key - 1); go(cards[sel]); }
-    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); select(sel - 1, true); }
-    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1, true); }
-    else if (e.key === 'Enter' && (t === B || t.classList?.contains('card'))) { e.preventDefault(); go(cards[sel]); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { e.preventDefault(); if (!Votes.lukittu()) select(sel - 1, true); }
+    else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); if (!Votes.lukittu()) select(sel + 1, true); }
+    else if (e.key === 'Enter' && (t === B || t.classList?.contains('card'))) { e.preventDefault(); if (Votes.lukittu()) Votes.start(); else go(cards[sel]); }
     else if (e.key === 's' || e.key === 'S') { e.preventDefault(); Studio.toggle(); }
-    else if (e.key === 'v' || e.key === 'V') { if (Votes.leader() != null) { e.preventDefault(); Votes.start(); } }
+    else if (e.key === 'v' || e.key === 'V') { e.preventDefault(); Votes.start(); }
   });
   addEventListener('resize', () => aim());
 

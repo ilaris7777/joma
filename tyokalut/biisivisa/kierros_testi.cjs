@@ -79,8 +79,30 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   await p.run(4000); check('enintään 5 s', await p.evaluate(() => S.phase === 'countdown')); await p.kunnes('S.song.id !== __eka', 40000); check('jumi vaihtaa biisin', await p.evaluate(() => S.phase === 'intro'));
 
   // nolla ääntä genreäänestyksessä, biisien määrä muistissa
-  p = await avaa(); await p.evaluate(() => { document.getElementById('count').value = '5'; document.getElementById('count').dispatchEvent(new Event('change')); });
-  await p.genre('Chat äänestää'); await p.evaluate(() => start()); await p.kunnes("S.phase === 'gdone'"); check('nolla ääntä: arpa', /^Ei ääniä, arpa valitsi: /.test(await p.textContent('#gsub')), await p.textContent('#gsub'));
+  p = await avaa();
+  await p.genre('Chat äänestää'); await p.evaluate(() => start()); await p.kunnes("S.phase === 'gdone'"); await p.run(300);
+  const tulos = () => p.evaluate(() => document.querySelector('.jav-ots').textContent.replace(/\s+/g, ' '));
+  check('nolla ääntä: arpa', /Ei ääniä, arpa valitsi/.test(await tulos()), await tulos());
+  await p.run(4500); check('peli alkaa valitulla genrellä, !juoma-ohje alkuruudussa', await p.evaluate(() => S.phase === 'intro' && S.playGenre === GENRES.concat(MIX).find(g => g === S.playGenre) && !!document.querySelector('#ov.intro .tip')));
+
+  // genreäänestys: vaihtoehdot, viimeisin ääni, juontaja mukana, vinkit pois päältä, kaksintaistelu odottaa, välilyönti, lopetus kesken
+  check('kaksi eri tyylistä genreä + Sekoitus, ei edellistä', await p.evaluate(() => { const v = S.playGenre; let ok = true; for (const g of [...GENRES, MIX]) { S.playGenre = g; for (let i = 0; i < 40; i++) { const [a, b, c] = voteGenres();
+    ok &&= !!a && !!b && a !== b && c === MIX && a !== g && b !== g && a !== MIX && b !== MIX && !TYYLIT.some(t => t.includes(a) && t.includes(b)); } } S.playGenre = v; return ok && TYYLIT.flat().every(g => GENRES.includes(g)); }));
+  p = await avaa({}, { joma_viive: '8' }); await p.genre('Chat äänestää'); await p.evaluate(() => start()); await p.run(1000); check('ei juomavinkkiä äänestyksen päällä', await p.evaluate(() => !document.querySelector('#picks .tip')));
+  await p.chat('Eka', '1'); await p.chat('Toka', '!2'); await p.chat('Eka', 'kolme'); await p.chat('Toka', '3 biisiä vielä'); await p.chat('Eka', 'sekoitus'); await p.chat('ilaris', '2');
+  check('viimeisin ääni voimassa, juontaja äänestää kuten muut', await p.evaluate(() => S.gvotes === S.aani.aanet && S.gvotes.get('eka') === 2 && S.gvotes.get('toka') === 1 && S.gvotes.get('ilaris') === 1 && S.gvotes.size === 3 && S.host === null));
+  await p.chat('Eka', '!valitus'); await p.chat('Toka', '!valitus'); await p.run(1000);
+  await p.kunnes("S.aani.tila === 'viive'", 20000); await p.chat('Myoha', '2'); check('viiveellä katsova ehtii äänestää', await p.evaluate(() => S.phase === 'gvote' && S.gvotes.get('myoha') === 1));
+  await p.kunnes("S.phase === 'gdone'", 20000); await p.run(500); check('chat valitsi', /Chat valitsi/.test(await tulos()) && await p.evaluate(() => S.aani.t.voittaja === 1 && !JomaDuel.auki() && !document.querySelector('#picks .tip')), await tulos());
+  await p.keyboard.press('Space'); check('välilyönti ohittaa tuloksen', await p.evaluate(() => S.phase === 'intro'));
+  p = await avaa({}, { joma_viive: '8' }); await p.genre('Chat äänestää'); await p.evaluate(() => start()); await p.run(1000); await p.chat('Eka', '1');
+  await p.keyboard.press('Space'); check('välilyönti sulkee kellon', await p.evaluate(() => S.phase === 'gvote' && S.aani.tila === 'viive')); await p.run(500); await p.keyboard.press('Enter');
+  check('toinen painallus näyttää tuloksen', await p.evaluate(() => S.phase === 'gdone' && S.aani.tila === 'tulos'));
+  await p.evaluate(() => newGame()); await p.run(6000); check('lopetus tulosruudussa', await p.evaluate(() => S.phase === 'setup' && !A.fn && document.getElementById('ov').className === 'hidden'));
+  await p.genre('Chat äänestää'); await p.evaluate(() => start()); await p.run(1000); await p.chat('Eka', '1');
+  await p.evaluate(() => { const q = document.getElementById('quitBtn'); q.click(); q.click(); }); await p.run(40000);
+  check('lopetus kesken äänestyksen', await p.evaluate(() => S.phase === 'setup' && S.aani.tila === 'peruttu' && !A.fn && document.getElementById('ov').className === 'hidden'));
+  await p.evaluate(() => { document.getElementById('count').value = '5'; document.getElementById('count').dispatchEvent(new Event('change')); });
   await p.reload(); await p.run(500); check('biisien määrä muistetaan', await p.evaluate(() => document.getElementById('count').value === '5'));
 
   // pitkät vaihtoehdot: nimet eivät mene juontajan palkin alle
