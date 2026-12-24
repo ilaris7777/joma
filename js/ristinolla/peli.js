@@ -20,10 +20,13 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 const later = (f, ms) => S.timers.push(setTimeout(f, ms));
 
 /* ---------- asetukset ---------- */
-try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) { if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
-const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
-['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
-const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
+let AIKA = { vuoro: 20, koko: 180 }; // suositus: vuoroaika ja kokonaisaika / pelaaja (s), kello js/yhteiset/kello.js
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; AIKA = JomaKello.tallennettu(p, AIKA); if (p.v >= 2) { if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 3, turn: AIKA.vuoro, koko: AIKA.koko, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+['setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
+AIKA = JomaKello.asetukset($('aika'), AIKA, savePrefs);
+const kello = JomaKello.luo();
+const turnSec = () => AIKA.vuoro, betSec = () => +$('setBet').value;
 
 /* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
 const KEY = 'juomapelit_v1';
@@ -135,6 +138,7 @@ function onChat(user, name, text, uid) {
   }
   if (S.phase === 'play') {
     const who = [S.cur.a, S.cur.b][S.turn]; if (user !== who) return JNO(S.cur.a === user || S.cur.b === user ? 'ei ole sinun vuorosi' : 'ei pelaa tätä ottelua');
+    if (kello.loppu()) { turnTick(S.turnId); return JNO('kokonaisaika loppui'); }
     const mv = parseMove(t);
     if (!mv) { const ohi = t.replace(REUNA, '').match(/^(?:[a-zåäö]\s*[-:.,]?\s*\d+|\d+\s*[-:.,]?\s*[a-zåäö])$/); if (ohi) $('feed').textContent = `${ohi[0]} ei ole laudalla. Sarakkeet a–t, rivit 1–20.`; return JNO(ohi ? 'ruutu ei ole laudalla' : 'ei ruutu (esim. c3)'); }
     JOK('siirto ' + COLS[mv[0]] + (mv[1] + 1)); tryMove(mv[0], mv[1]);
@@ -163,7 +167,7 @@ function drinkCmd(user, name, rest) {
 }
 
 /* ---------- aula ---------- */
-function toLobby() { window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); drawLobby(); nextBtn('Aloita turnaus'); }
+function toLobby() { window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); document.querySelector('#lobby .help').prepend($('aika')); drawLobby(); nextBtn('Aloita turnaus'); }
 function join(user, name) {
   if (S.players.has(user)) return;
   S.players.set(user, { id: user, name, warn: 0, out: false, lost: false, w: 0 }); S.order.push(user);
@@ -290,6 +294,7 @@ function startMatch() {
   JomaLataa.poyta(); // baaripöydän kuvat valmiiksi ennen juomataukoa
   S.phase = 'play'; show('play'); nextBtn('');
   S.board = new Int8Array(N * N); S.turn = 0; S.moves = 0; S.line = null; S.last = -1;
+  kello.nollaa([S.cur.a, S.cur.b].map(u => [u, AIKA.koko]));
   buildBoard(); drawPlayers(); $('feed').textContent = ''; fitBanner();
   beginTurn();
 }
@@ -303,7 +308,7 @@ function drawPlayers() {
   [['pcX', m.a], ['pcO', m.b]].forEach(([el, id], i) => {
     const p = S.players.get(id), c = $(el), dr = S.juomat.get(id);
     c.querySelector('.nm').textContent = p.name;
-    c.querySelector('.wr').innerHTML = `Varoitukset <b>${p.warn}/3</b>` + (dr ? `<br>🍺 ${esc(dr)}` : '');
+    c.querySelector('.wr').innerHTML = `Varoitukset <b>${p.warn}/3</b>` + (dr ? `<br>🍺 ${esc(dr)}` : '') + kello.html(id);
     c.classList.toggle('turn', (S.phase === 'play' && S.turn === i) || S.cur.w === id);
     c.querySelector('.tag').textContent = S.cur.w === id ? 'Voittaja' : 'Sinun vuorosi';
     c.querySelector('.ring').style.visibility = S.phase === 'play' && S.turn === i ? '' : 'hidden';
@@ -321,12 +326,14 @@ function fitBanner() { // pitkä nimi voi rivittää bannerin: varataan molempie
 function beginTurn() {
   if (S.phase !== 'play') return;
   $('banner').innerHTML = bannerHtml(S.turn);
-  S.turnEnd = performance.now() + turnSec() * 1000; S.turnId = (S.turnId || 0) + 1; drawPlayers(); turnTick(S.turnId);
+  const u = [S.cur.a, S.cur.b][S.turn]; // katsojan kello lähtee vasta, kun vuoro on ehtinyt näkyä striimissä
+  S.turnSec = Math.min(turnSec(), kello.jaljella(u)); kello.aloita(u, onJuontaja(u) ? 0 : viiveVara(), S.turnSec); S.turnEnd = performance.now() + S.turnSec * 1000; S.turnId = (S.turnId || 0) + 1; drawPlayers(); turnTick(S.turnId);
 }
 function turnTick(tid) {
   if (S.phase !== 'play' || tid !== S.turnId || S.line) return;
   const left = (S.turnEnd - performance.now()) / 1000, el = (S.turn ? $('pcO') : $('pcX')).querySelector('.ring');
-  setRing(el, Math.max(0, left), turnSec());
+  setRing(el, Math.max(0, left), S.turnSec); kello.piirra();
+  if (kello.loppu()) { kello.nolla(); return finish(S.turn ^ 1, 'vastustajan aika loppui'); }
   if (left <= 0) {
     if (left <= -(onJuontaja([S.cur.a, S.cur.b][S.turn]) ? 0 : viiveVara())) return timeout();
     if (S.viiveId !== tid) { S.viiveId = tid; $('feed').textContent = 'Aika loppui, odotetaan striimin viivettä…'; }
@@ -361,7 +368,7 @@ function winLine(x, y, v) {
   return null;
 }
 function finish(wi, how) {
-  S.turnId++; const m = S.cur, w = [m.a, m.b][wi], l = [m.a, m.b][wi ^ 1];
+  S.turnId++; kello.seis(); $('feed').textContent = ''; const m = S.cur, w = [m.a, m.b][wi], l = [m.a, m.b][wi ^ 1];
   m.w = w; m.how = how; S.players.get(l).lost = true; S.players.get(w).w++;
   place(m); S.phase = 'won'; drawPlayers();
   $('banner').innerHTML = `<span class="${wi ? 'o' : 'x'}">${esc(pname(w))}</span> voitti (${esc(how)})!`;
@@ -481,7 +488,7 @@ setInterval(() => { // JOUHEVA: tulosnäkymä jatkuu kaavioon itsestään, kun j
   if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000) arm(k + 't', jatko(), JomaBaari.jatko());
 }, 500);
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.closest?.('.aika') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (S.phase === 'connect' && e.target.closest?.('button,a')) return; // näppäimistöllä valittu nappi tekee oman työnsä
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else painallus(); }
 });
