@@ -31,6 +31,11 @@ let virheet = 0; const ok = (n, v, x = '') => { if (!v) virheet++; console.log(v
     await pg.evaluate(() => HZ.advance()); await vaihe(pg, 'reveal'); await pg.waitForTimeout(OUT ? 1500 : 100); await kuva(pg, t + '_paljastus'); await pg.close();
   }
 
+  // 1b. Vastanneet-lista ei kerro oikeasta: tuntematon nimi näkyy samoin kuin oikea, ja uusi yritys ei muuta riviä
+  { const p1 = await avaa('aika=25&erikois=0&kohde=Kettu,Karhu,Susi'); await p1.evaluate(() => HZ.advance()); await vaihe(p1, 'play');
+    const l = await p1.evaluate(() => { const L = () => [...document.querySelectorAll('#vlist li')].map(e => e.textContent.trim()).reverse().join(); HZ.chat('Aino', 'kettu'); HZ.chat('Bertta', 'mikroaaltouuni'); HZ.chat('Cecilia', 'moi kaikki'); const a = L(); HZ.chat('Bertta', 'kettu'); return [a, L(), [...HZ.S.ans.values()].filter(x => x.ok).length]; });
+    ok('lista ei paljasta oikeaa', l[0] === 'Ainonimi,Berttanimi' && l[1] === l[0] && l[2] === 2, JSON.stringify(l)); await p1.close(); }
+
   // 2. huikkamittari
   let pg = await avaa('aika=25&erikois=0&kohde=Kettu,Karhu,Susi'); await pg.evaluate(() => HZ.advance()); await vaihe(pg, 'play');
   let m = await pg.evaluate(() => { HZ.chat('ilaris', '!huikka'); HZ.chat('Katsoja1', '!huikka'); HZ.chat('Katsoja1', '!huikka 2'); for (let i = 2; i < 6; i++) HZ.chat('Katsoja' + i, '!huikka'); return HumalaMittari.tila(); });

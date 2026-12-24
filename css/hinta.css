@@ -208,7 +208,7 @@ html[data-peli=hinta] #opts{--acc:93,255,176}
 #opts .opt.far .tag{background:var(--bad);color:#fff}
 #bigPrice{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:5;padding:18px 34px;border-radius:22px;background:rgba(5,8,15,.92);border:2px solid var(--ok);text-align:center;box-shadow:0 20px 80px rgba(0,0,0,.7),0 0 60px rgba(77,255,160,.35);animation:zoom .5s cubic-bezier(.2,1.4,.4,1) both;pointer-events:none}
 #bigPrice small{display:block;font-size:13px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--ok)}
-#bigPrice b{display:block;font-size:clamp(54px,7vw,120px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1.05;font-variant-numeric:tabular-nums}
+#bigPrice b{display:block;white-space:nowrap;font-size:clamp(54px,7vw,120px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1.05;font-variant-numeric:tabular-nums}
 #bigPrice span{display:block;font-size:14px;color:var(--mute);font-weight:700}
 #fast{display:flex;flex-direction:column;gap:4px;font-size:14px}
 #fast div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(77,255,160,.1);animation:up .4s both}
@@ -269,7 +269,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 #catVote .c em{display:block;font-style:normal;margin-top:6px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:900;font-size:clamp(13px,1vw,17px);color:var(--gold)}
 #catVote .c.win em{background:var(--gold);color:#06101c}
 @media (max-height:820px){#end{gap:8px}#winner{padding:6px 20px}#winner .cup{width:clamp(70px,7vw,100px)}#winner b{font-size:clamp(28px,3vw,44px)}
-  .endGrid{gap:10px}.award{padding:8px 12px}.award .ic{font-size:26px}.board{padding:10px 16px}.board h3{margin-bottom:4px}.board li{padding:3px 0;font-size:14px}.board.prods li{font-size:13px;padding:2px 0}.board.prods li span.nm{display:block;white-space:nowrap;text-overflow:ellipsis}}
+  .endGrid{gap:10px}.award{padding:8px 12px}.award .ic{font-size:26px}.board{padding:10px 16px}.board h3{margin-bottom:4px}.board li{padding:3px 0;font-size:14px}.board.prods li{font-size:12px;padding:1px 0}.board.prods li span.nm{line-height:1.12;text-align:left}}
 
 /* Oikea paneeli (2026-12-22): kysymys, ajastin ja vaihtoehdot ylhäällä, vastanneet niiden alla */
 aside>.phead,aside>#opts,aside>#verdict{flex:none}
@@ -326,5 +326,5 @@ aside #question{font-size:clamp(26px,2.7vw,54px)}
 #kassa>span{min-width:0;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto}#kassa>span:first-child{flex-shrink:0}
 #rule b{white-space:nowrap}
 #prodWrap #flash{bottom:62px}#prodWrap #erik:not(.hidden)~#flash{bottom:auto;top:16px}
-#prodWrap #erik:is(.kallein,.outo)~#flash{left:25%}
+#prodWrap #erik:is(.kallein,.outo)~#flash{left:28%}
 .pchip.more{color:var(--gold)}

@@ -116,8 +116,8 @@ function readQ() {
   else if (q.kind === 'abc' || q.kind === 'order') JomaVaihto.nayta($('opts'), q.kind === 'order' ? q.items : q.opts, { kuvat: q.optImgs }); // kaikki yhtä aikaa, teksti paljastuu hitaasti
   if (S.sabo?.piilota && q.kind === 'abc') { S.hidden = Math.floor(Math.random() * q.opts.length); $('opts').children[S.hidden]?.classList.add('sabhide'); }
   aloitaSabotaasi();
-  if (S.host === null) $('lock').textContent = hostOhje(q);
-  if (S.sabo?.kiire) { $('lock').textContent += ' · KIIRE: 6 s aikaa' + (q.kind === 'year' ? '!' : ' paljastuksen jälkeen!'); later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); } }, rushMs()); }
+  if (S.host === null) $('lock').textContent = S.sabo?.kiire ? 'KIIRE! 6 s aikaa vastata' + (q.kind === 'year' ? '' : ', kun vaihtoehdot näkyvät') : laskuKesken() ? 'Laske ensin: ' + S.lasku.q : hostOhje(q);
+  if (S.sabo?.kiire) { later(() => { if (S.host === null) { $('lock').textContent = 'Aika loppui! Chatin sabotaasi: juontaja ei ehtinyt vastata'; $('lock').classList.remove('on'); } }, rushMs()); }
   wait(q.kind === 'year' ? 5 : q.kind === 'free' ? 7 : JomaVaihto.KESTO + 1, vote, 'Avaa äänestys');
 }
 function vote() {

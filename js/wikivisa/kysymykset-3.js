@@ -6,9 +6,10 @@
     const r = three(f[1], W.maat.filter(x => x[2] === c[2] || Math.random() < .25).slice(0, 90).map(x => x[0])); if (!r) return null;
     return { text: `Mistä maasta ${f[0]} on kotoisin?`, ...r, ans: f[1], fact: `${cap(f[0])}: ${f[1]}.`, q: f[4], wiki: f[0], img2: img(f[3]) };
   });
+  const JUOTAVA = /^(ayran|lassi)$/; // juomia ruokien pankissa
   add('ruoka kuva', ['Ruoka ja juoma'], 1.5, () => {
-    const f = wqRnd(wqTop(W.ruoat.filter(f => f[3]), 50));
-    const r = three(f[0], W.ruoat.filter(x => x[1] !== f[1]).map(x => x[0])); if (!r) return null; // saman maan ruoat voivat näyttää samalta
+    const f = wqRnd(wqTop(W.ruoat.filter(f => f[3] && !JUOTAVA.test(f[0])), 50));
+    const r = three(f[0], W.ruoat.filter(x => x[1] !== f[1] && !JUOTAVA.test(x[0])).map(x => x[0])); if (!r) return null; // saman maan ruoat voivat näyttää samalta
     return { text: 'Mikä ruoka kuvassa on?', ...r, ans: f[0], img: img(f[3]), fact: `Kuvassa on ${f[0]} (${f[1]}).`, q: f[4], wiki: f[0] };
   });
   add('juoma maa', ['Ruoka ja juoma'], 2, () => {
@@ -155,7 +156,7 @@
     return { text: `Minkä teoksen kirjoitti ${b[1]}?`, ...r, ans: b[0], fact: `${b[0]} (${ys(b[2])}), kirjoittaja ${b[1]}.`, q: b[4], wiki: b[0] };
   });
   add('kirjailija syntymä', ['Kirjat'], 1, () => {
-    const p = wqRnd(people(p => p[8][0] === 'kirjailija' && p[12] && p[1] > 1500, 60)); if (!p) return null;
+    const p = wqRnd(people(p => p[8][0] === 'kirjailija' && p[12] && p[1] > 1500 && varmaSynty(p), 60)); if (!p) return null;
     const r = years(p[1], 15); if (!r) return null;
     return { text: `Minä vuonna kirjailija ${p[0]} syntyi?`, ...r, ans: String(p[1]), y: p[1], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });

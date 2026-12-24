@@ -233,3 +233,13 @@ body:has(#ov:is(.end,.loop,.mentions)) #quitBtn{display:none}
   html body:has(:is(#ov:is(.tally,.race,.gvote),#game:not(.hidden) :is(#clues,#lause,#qmap,#qpic):not(.hidden))) #picks[data-at=game] .pick:nth-child(n+3){display:none}
 }
 @media (max-height:820px){#ov.end .lb li:nth-child(n+4){display:none}} /* Uusi peli -nappi ei peitä listan loppua */
+/* yhden rivin otsikko ilman alatekstiä: äänestyskello ei tule ohjelaatikon päälle */
+@media(min-width:901px){.pmid:has(#vtimer:not(.hidden)):has(#answer:empty) #prompt{min-height:calc(clamp(74px,8vw,104px) - 42px)}}
+/* Nirmon puhekupla on oikeassa yläkulmassa: vertailulista alkaa sen alta */
+@media(max-height:820px){body:has(#nirmo:not([hidden])) .thead .tvslot:has(.flist){margin-top:100px}}
+@media(min-width:1101px) and (max-width:1699px){ /* otsikko loppuu ennen kuplaa */
+  body:has(#nirmo:not([hidden])) .thead:not(:has(.flist))>div:first-child{padding-right:100px}
+  body:has(#nirmo:not([hidden])) .ptally .thead{text-align:left}body:has(#nirmo:not([hidden])) .ptally .thead>div:first-child{padding-right:370px}
+}
+/* matala näyttö ja ohje- tai sabotaasilaatikko: nimet samalle riville laskurin kanssa, muuten niistä näkyi vain ohut viiru */
+@media(min-width:901px) and (max-height:820px){.pmid:has(:is(#sabobox,#afmt):not(.hidden)):has(#opts .opt) #voters{margin:-28px 0 0 104px;height:34px;flex:none}}

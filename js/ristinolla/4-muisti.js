@@ -23,6 +23,7 @@ window.RistiMuisti = R => {
     if (o.vaihe === 'lobby') return R.toLobby();
     if (o.vaihe === 'end') { S.phase = 'end'; return R.reset(); }
     if (o.pelit) return R.O().jatka(o.pelit);
+    if (o.vaihe !== 'result') S.lohko--; // sama ottelu uudestaan: erikoisottelun vuoro ei siirry
     R.toBracket();
   }
   function kuvaus(o) { const n = o.vaihe === 'lobby' ? o.order.length : o.vaihe === 'end' ? o.jono.length : o.players.filter(([, p]) => !p.out && !p.lost).length;

@@ -314,6 +314,7 @@ async function landscape(output){
     if (!ui || ui.hidden) return;
     let side = PREFS.nirmoSide || 'auto';
     if (side === 'auto') side = Bar.visible() ? 'left' : !$('ov').classList.contains('hidden') ? 'right' : 'mid';
+    if (document.querySelector('#ov.tally .thead.paljas')) side = 'ala'; // paljastus: yläreunassa ovat biisin nimi ja video, vasen alakulma on tyhjä
     ui.dataset.side = side;
     // kapeammilla näytöillä hahmo pidetään kapeana otsikoiden vieressä; baaripöydässä (video oikealla) otsikko siirtyy hahmon ja videon väliin
     const inBar = Bar.visible(), cap = innerWidth < 1700 && (inBar || !$('ov').classList.contains('hidden')), st = cap && innerWidth <= 1100;

@@ -211,10 +211,11 @@ function onChat(user, name, text, uid) {
     if (S.bets.get(user)?.pick !== i) { S.bets.delete(user); S.bets.set(user, { name, pick: i }); drawBets(user); } return JOK('veikkaus ' + n);
   }
   if (S.tap) { const n = firstNum(t); if (n != null && tapahtumaAani(user, n)) return JOK('tapahtumaääni ' + n); }
-  if (S.phase === 'play' && !S.choice && !S.ended) {
+  if (S.phase === 'play' && !S.ended) {
     if (user !== curPlayer()) return JNO(inMatch(user) ? 'ei ole sinun vuorosi' : 'ei pelaa tätä matsia');
     if (kello.loppu()) { turnTick(S.turnId); return JNO('kokonaisaika loppui'); }
-    JOK('pelikomento'); if (S.valissa) S.odottaa = { u: user, t }; else command(t); // vuoron jälkeinen tapahtuma kesken: siirto odottaa hetken
+    if (S.choice && /^!?\d+\D*$/.test(t) && !parseCell(t)) return JNO('ei valinnan numero');
+    JOK('pelikomento'); if (S.valissa || S.choice) S.odottaa = { u: user, t }; else command(t); // valinta tai vuoron jälkeinen tapahtuma kesken: siirto odottaa hetken
   }
 }
 
@@ -358,14 +359,17 @@ const kokoAika = u => AIKA.koko * S.order.filter(x => x === u).length; // yksin 
 const curPlayer = () => S.order[S.ti % 4];
 const curTeam = () => (S.ti % 4) % 2; // 0,1,0,1
 
+function vuoroAika() { // vuorossa olevan vuoroaika sekunteina
+  let sec = turnSec();
+  if (S.effects.fast > S.turnNo) sec = Math.max(kiireSec(), Math.round(sec / 2));
+  if (S.T[curTeam()].short) sec = kiireSec();
+  return Math.min(sec, kello.jaljella(curPlayer()));
+}
 function beginTurn() {
   if (S.ended) return;
   const T = S.T[curTeam()];
   if (T.skip) { T.skip = 0; feed(`<b>${esc(pname(curPlayer()))}</b> on jäässä, vuoro menee ohi.`); return endTurn(true); }
-  let sec = turnSec();
-  if (S.effects.fast > S.turnNo) sec = Math.max(kiireSec(), Math.round(sec / 2));
-  if (T.short) { sec = kiireSec(); T.short = 0; }
-  const u = curPlayer(); sec = Math.min(sec, kello.jaljella(u)); kello.aloita(u, onJuontaja(u) ? 0 : viiveVara(), sec); // katsojan kello lähtee vasta, kun vuoro on ehtinyt näkyä striimissä
+  const u = curPlayer(), sec = vuoroAika(); T.short = 0; S.vuoroKay = true; kello.aloita(u, onJuontaja(u) ? 0 : viiveVara(), sec); // katsojan kello lähtee vasta, kun vuoro on ehtinyt näkyä striimissä
   S.turnSec = sec; S.turnEnd = performance.now() + sec * 1000; S.turnId++;
   T.archUsed = -1; tapahtumaAuki();
   drawAll(); turnTick(S.turnId);
@@ -393,7 +397,7 @@ function timeout() {
   if (w >= MAX_WARN) {
     S.warn.set(u, 0); addDrink(u, 'kolmas varoitus');
     const t = teamOf(u), q = S.queue[t].length ? S.queue[t] : S.queue[t ^ 1];
-    if (q.length) { const sub = q.shift(); S.bets.delete(sub); /* pelaaja ei voi veikata omaa matsiaan */ S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); kello.uusi(sub, kokoAika(sub)); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee vaihtoon ${esc(pname(u))}n tilalle`); }
+    if (q.length) { const sub = q.shift(); S.bets.delete(sub); /* pelaaja ei voi veikata omaa matsiaan */ S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); kello.uusi(sub, kokoAika(sub)); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee kentälle, ${esc(pname(u))} siirtyy jonoon`); }
   }
   if (S.miss >= MAX_MISS) return keskeyta('Kukaan ei siirtänyt, matsi keskeytyi');
   endTurn(true);
@@ -407,7 +411,7 @@ function keskeyta(syy) {
 }
 function endTurn(noMoveCount) {
   if (S.ended) return;
-  kello.seis(); S.turnNo++; S.ti++;
+  kello.seis(); S.vuoroKay = false; S.turnNo++; S.ti++;
   for (const T of S.T) for (const k in T.cd) if (T.cd[k] > 0) T.cd[k]--;
   runChoices(() => vuoronJalkeen(() => beginTurn()));
 }

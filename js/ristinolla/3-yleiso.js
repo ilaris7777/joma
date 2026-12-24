@@ -8,7 +8,7 @@ window.RistiYleiso = (R, O) => {
   const { S, $, esc } = R, { ruutu } = RistiSaannot, nyt = () => performance.now();
   const tila = [0, 1].map(() => ({ tuki: new Map(), g: new Map(), ed: null, t: 0, id: 0, haamu: -1, tulos: '' }));
   S.osumat ??= new Map();
-  function alku(G) { const Y = tila[G.i]; Y.g = new Map(); Y.ed = null; Y.t = nyt(); Y.id++; Y.haamu = -1; Y.tulos = ''; if (!G.erat[0] && !G.erat[1]) { Y.tuki = new Map([...(G.i ? S.bets2 : S.bets)].map(([u, b]) => [u, b.pick])); } mittari(G); arvaukset(G); }
+  function alku(G) { const Y = tila[G.i]; Y.g = new Map(); Y.ed = null; Y.t = nyt(); Y.id++; Y.haamu = -1; Y.tulos = ''; if (!G.erat[0] && !G.erat[1] || !Y.tuki.size) { Y.tuki = new Map([...(G.i ? S.bets2 : S.bets)].map(([u, b]) => [u, b.pick])); } mittari(G); arvaukset(G); }
   function mittari(G) {
     const n = [0, 0]; tila[G.i].tuki.forEach(p => n[p]++); const tot = n[0] + n[1], pr = tot ? Math.round(100 * n[0] / tot) : 50, nro = G.i ? S.betPair2 : S.betPair || [1, 2];
     const palkki = `<div class="mp"><code>${nro[0]}</code><div class="palkki${tot ? '' : ' tyhja'}"><i style="width:${pr}%"></i></div><code>${nro[1]}</code></div>`;

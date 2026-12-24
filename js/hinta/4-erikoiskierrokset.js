@@ -94,10 +94,10 @@ function beginErik(p) {
   if (er === 'kallein') { I.dist = i => -H[i]; I.farT = f => `Halvin valinta ${f.map(i => LET[i]).join(' ja ')}`; I.farTag = 'HALVIN VALINTA'; }
   if (er === 'ketju') { I.dist = i => i === 3 - o.correct ? 1 : -1; I.farT = f => `Molemmat väärin (${LET[f[0]]})`; I.farTag = 'MOLEMMAT VÄÄRIN'; }
   if (er === 'outo') I.dist = () => -1; else if (er === 'kallein') { const min = I.dist; I.dist = i => 1e9 + min(i); }
-  S.ans = new Map(); S.hist.push({ er, cat: I.cat, name: I.name, price: I.price, nimet: K.map(k => k.it[0]) }); K.forEach(k => markUsed(k.cat + ':' + k.it[0]));
+  S.ans = new Map(); S.hist.push({ er, cat: I.cat, name: I.name, price: I.price, int: I.int, nimet: K.map(k => k.it[0]) }); K.forEach(k => markUsed(k.cat + ':' + k.it[0]));
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${E.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = E.q;
-  let r = E.r; if (er === 'outo') { const m = H.filter((_, i) => i !== o.correct); r = `Kolme maksaa <b>${erPyorista(Math.min(...m), Math.floor)}–${erPyorista(Math.max(...m), Math.ceil)} €</b>, yksi jotain aivan muuta.`; }
+  let r = E.r; if (er === 'outo') { const m = H.filter((_, i) => i !== o.correct); const lo = erPyorista(Math.min(...m), Math.floor), hi = erPyorista(Math.max(...m), Math.ceil); r = `Kolme maksaa <b>${lo < hi ? lo + '–' : ''}${hi} €</b>, yksi jotain aivan muuta.`; }
   $('rule').innerHTML = `${r} Vastaa <b>a–d</b> tai <b>1–4</b>.`;
   piirraErik(er, K, H, I);
   JomaVaihto.nayta($('opts'), kori ? o.opts.map(v => fmtP(v, I.int)) : [0, 1, 2, 3].map(I.teksti), { nopeus: SP, kesto: kori ? 8 : 2 });

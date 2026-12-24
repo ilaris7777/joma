@@ -12,8 +12,8 @@ function visaBaari(peli, omaHost) {
   <div class="pub-tv tvslot" id="barTv"></div><div id="bonusArea"></div>
   </div><div id="feed"></div><div id="pubSay" class="hidden"></div><button type="button" id="barClose" class="cta">${ic('close')}Sulje esikatselu</button>`;
   const pub = $('pub');
-  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0, kierto = 0, sivuja = null;
-  const jp = JomaPoyta.luo($('pubJp'), { hero: false, onPage: () => { drawDots(); onPage?.(); }, hahmo });
+  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0, autoMs = 0, kierto = 0, sivuja = null;
+  const jp = JomaPoyta.luo($('pubJp'), { hero: false, onPage: () => { drawDots(); if (autoMs) askel(); onPage?.(); }, hahmo });
   const stateOf = u => (!preview && S.dk?.get(u)) || {};
   const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin && !p.n ? ' ×2' : ''); // p.n = kerätyt huikat (juomatauko), näkyy kyltissä erikseen
   const row = p => { const s = stateOf(p.u); return { id: p.u, name: p.name, drink: p.drink, drinkId: p.drinkId, drinkName: p.drinkName, token: p.answer, n: p.n || 0, host: !!p.host, label: label(p),
@@ -35,15 +35,18 @@ function visaBaari(peli, omaHost) {
   }
   function startAuto(lead = 0) { // sivujen kierto alkaa vasta, kun lasit ovat laskeutuneet
     stopAuto(); if (!PREFS.tAuto || !PREFS.bar || jp.tieto().pages < 2) return;
-    const secs = sivuS() * 1000 + 900;
-    leadT = setTimeout(() => { jp.seuraava(1); jp.kierto(secs); }, lead + secs);
+    autoMs = sivuS() * 1000 + 900; askel(lead);
+  }
+  function askel(lead = 0) { // juuri ennen "Juoma käteen" -hetkeä sivu ei enää vaihdu: lasit putoaisivat silloin tyhjälle pöydälle
+    clearTimeout(leadT);
+    leadT = setTimeout(() => { if (!preview && S.phase === 'drinkers' && A.fn && !A.paused && A.left < 2.5) return askel(); jp.seuraava(1); }, lead + autoMs);
   }
   const sivuS = () => sivuja ? sivuja(jp.tieto().pages) : Math.max(3, Math.min(PREFS.tSecs, kierto ? kierto / jp.tieto().pages : 99)); // juomatauko: koko kierros enintään noin kierto s, ettei iso porukka venytä esittelyä
-  function stopAuto() { clearTimeout(leadT); jp.kierto(0); }
+  function stopAuto() { clearTimeout(leadT); autoMs = 0; jp.kierto(0); }
   // juomisen ajaksi: kaikki juojat näkyvät sivu kerrallaan (enintään kolme pöytää), sivut vaihtuvat itsestään
   function group() {
     if (!people.length || grp) return; grp = true; stopAuto();
-    if (jp.tieto().pages > 1) { jp.sivulle(0); jp.kierto(7000); }
+    if (jp.tieto().pages > 1) jp.kierto(7000); // näkyvä pöytä jää paikalleen, seuraavat vaihtuvat siitä eteenpäin
     drawDots();
   }
   function ranking(list, late, valmis) { // juomisen jälkeen: nopeusjärjestys !juotu-kuittausten mukaan; valmis = myöhässä olevat on jo ratkaistu

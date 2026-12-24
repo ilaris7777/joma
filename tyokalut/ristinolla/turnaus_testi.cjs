@@ -48,7 +48,7 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
     ok('finaalin jälkeen nappi vie lopputuloksiin', r.napit.join() === 'Kaavioon,Kaavioon,Lopputulokset' && r.ph === 'end', r); ok('tuplapainallus ei pyyhi lopputuloksia', r.heti === 'end' && r.sitten === 'lobby', r);
     ok('ei virheitä', !p.errs.length, p.errs); await p.context().close(); }
   { // siirtomuodot, juoma, kuittaus
-    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); go('play'); const o = {}, siirto = t => { const n = S.moves; RN.chat(vuoro(), t); const k = S.moves > n; if (k) S.board.fill(0); return k; };
+    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); go('play'); S.board.fill(0); /* arvottu Valmis alku voi varata ruudun j10 */ const o = {}, siirto = t => { const n = S.moves; RN.chat(vuoro(), t); const k = S.moves > n; if (k) S.board.fill(0); return k; };
       o.ei = ['j10', 'J10', '10j', 'j 10', 'j-10', '10:d', 'j10!', '!j10', 'j,10', 'j.10', '(j10)', 'j10 :D', 'j10 xD', 'siirto j10'].filter(t => !siirto(t)); o.turha = ['j10 k11', 'j100', 'k21', 'z5', 'moi', 'j10 vai ei', '5'].filter(siirto);
       siirto('k21'); o.feed = document.querySelector('#feed > span:last-child').textContent; const t = () => document.getElementById('toast').lastChild?.textContent || ''; const w = vuoro();
       RN.chat(w, '!juoma lonkero'); o.j1 = t(); __step(2000); RN.chat(w, '!juoma ' + 'x'.repeat(80)); o.j2 = t(); o.pit = S.juomat.get(w).length; o.kortti = document.querySelector('.pcard.turn .wr').textContent;

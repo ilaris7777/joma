@@ -13,6 +13,8 @@ const ctx = vm.createContext({ console, Math, JSON, Date, URLSearchParams, encod
   setTimeout: (f, ms) => { ajast.push({ f, t: T + (ms || 0), i: tid++ }); return tid; }, performance: { now: () => T },
   JomaPisteet: { vara: v => v ? v + 2 : 0, viive: () => 8 }, JomaLataa: { poyta() {} }, JomaChat: { STREAMERS: [], clean: String, juotu: () => false, ok() {}, no() {} }, JomaKausi: { lue: () => ({}), kanava: (d, k) => d[k] ??= { all: {}, nights: {}, games: {} }, lisaa() {} }, JomaBaari: { VALMIS: 5, AIKA: 10, drink: () => ({ name: '', file: '' }) } });
 ctx.window = ctx;
+vm.runInContext(fs.readFileSync(path.join(ROOT, 'js/yhteiset/kello.js'), 'utf8'), ctx, { filename: 'kello.js' });
+ctx.JomaKello.asetukset = () => ({ vuoro: 20, koko: 0 }); // tasapainomittaus ilman kokonaisajan rajaa
 const dir = path.join(ROOT, 'js/megaruksi');
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });
 const aja = c => vm.runInContext(c, ctx);

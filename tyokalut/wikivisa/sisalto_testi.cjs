@@ -42,9 +42,13 @@ const KELLO = () => {
     kerays({ wrong: [], host: false, final: false }); o.yksi = m(); const D = kerays({ wrong: [], host: false, final: false }); o.kaksi = m(); o.pois = D.pyyhitty.includes('a');
     S.sabo = { tuplaa: 1 }; kerays({ wrong: [{ u: 'a', name: 'a' }], host: true, final: false }); o.tupla = [m(), S.owe.get('__host').n]; S.sabo = null;
     S.qi = 14; S.owe = new Map(); S.pelaajat = new Map([['a', { u: 'a', id: 'a', name: 'a' }]]); JomaVastakkain.alku('ilaris'); ottelu(false, true); o.havio = taukoJuojat().map(x => [x.u, x.n]); o.lisa = S.lisa;
-    JomaVastakkain.piiloon(); nollaaTauot(); S.total = 0; S.votes = new Map(); return o; });
+    JomaVastakkain.piiloon();
+    nollaaTauot(); S.qi = 4; huikka('b', 'b', 1, 'b'); S.bonukset = [{ win: 'a', names: ['a', 'b'] }]; taukoJuojat(); o.bonus = S.bonukset.map(x => x.win).join();
+    S.bank = 10; S.saboNext = null; S.saboVotes = {}; S.dk = new Map(); S.phase = 'drinking'; ['x', 'y'].forEach(n => __bv.onChat(n, n, '!kiire')); o.tauolla = !!S.saboNext?.kiire; S.phase = 'setup'; S.saboNext = null; S.bank = 0;
+    nollaaTauot(); S.total = 0; S.votes = new Map(); return o; });
   ok('väärästä huikka, oikeasta ei', k.vaarin[0] === 1 && !k.vaarin[1] && k.vaarin[2] === 1, k); ok('kaksi oikein putkeen vie yhden pois', k.yksi === 1 && k.kaksi === 0 && k.pois, k);
   ok('!tuplaa osuu vain juontajaan', k.tupla[0] === 1 && k.tupla[1] === 2, k); ok('ottelun häviäjäpuoli ottaa viimeisellä tauolla yhden', JSON.stringify(k.havio) === '[["a",1]]', k);
+  ok('bonus menee vain pöydässä istuvalle', k.bonus === 'b', k); ok('sabotaasin voi ostaa myös juomatauolla', k.tauolla, k);
 
   // --- pelin apurit: katsojat vastaavat, juontaja kirjoittaa chattiin
   await pg.evaluate(() => {

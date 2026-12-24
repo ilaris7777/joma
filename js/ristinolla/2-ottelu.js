@@ -53,7 +53,7 @@ window.RistiOttelu = R => {
   }
   function feed(G, html) { G.selos = html ?? G.selos;
     const t = S.saanto === 'pika' && !G.done && !G.tauko ? `<span class="tahti">Pikaottelu ${Math.min(R.turnSec(), LYHYT)} s</span>` : '';
-    ui.feed(G).innerHTML = t + `<span>${G.selos}</span>`; }
+    const el = ui.feed(G); el.innerHTML = t + `<span>${G.selos}</span>`; if (S.toka) { el.classList.remove('pitka'); el.classList.toggle('pitka', el.scrollWidth > el.clientWidth); } }
   function banneri(G) { if (S.toka || G.done || G.tauko || nyt() < G.ilmo) return; $('banner').innerHTML = G.kumpi ? 'Kumpi ehtii ensin? Kirjoita ruutu, esim. <code>j10</code>' : vuoroHtml(G, G.turn); }
   function ilmoita(G, t, ms = 5000) { if (S.toka) return feed(G, `<b class="huom">${t}</b>`); G.ilmo = nyt() + ms; $('banner').innerHTML = `<span class="pieni">${t}</span>`; R.later(() => banneri(G), ms + 30); }
 
@@ -131,17 +131,18 @@ window.RistiOttelu = R => {
   function luovuta(user) { const G = omaPeli(user); if (!G || G.done || S.phase !== 'play') return false; finish(G, pelaajat(G).indexOf(user) ^ 1, 'luovutus'); return true; }
 
   const KESKEN = ['pudotus', 'luovutus', 'molemmat poissa']; // ratkaisee koko finaalin, ei vain erää
+  const SELITE = { pudotus: 'vastustaja putosi', luovutus: 'vastustaja luovutti' };
   function finish(G, wi, how) {
     G.turnId++; G.kello.seis(); const m = mm(G), [w, l] = [parit(m)[wi], parit(m)[wi ^ 1]]; ui.ohita(G).classList.add('hidden'); R.yleiso.loppu(G);
     const otsikko = `<span class="${KY[wi]}">${esc(pname(w))}</span>`;
     if (finaali(m) && !KESKEN.includes(how)) {
       G.erat[wi]++;
-      if (G.erat[wi] < 2) { G.tauko = true; G.era = wi; kortit(G); $('banner').innerHTML = `${otsikko} voitti erän ${G.erat[0] + G.erat[1]} (${esc(how)})`; feed(G, ''); R.tallenna();
-        G.start ^= 1; return R.later(() => { if (S.phase !== 'play') return; era(G); vuoro(G); if (G.erat[0] && G.erat[1]) ilmoita(G, 'Ratkaiseva erä!'); }, 4000); }
+      if (G.erat[wi] < 2) { G.tauko = true; G.era = wi; G.start ^= 1; kortit(G); $('banner').innerHTML = `${otsikko} voitti erän ${G.erat[0] + G.erat[1]} (${esc(how)})`; feed(G, ''); R.tallenna(); // aloittaja vaihtuu ennen tallennusta: F5 ei anna samalle kahta aloitusta
+        return R.later(() => { if (S.phase !== 'play') return; era(G); vuoro(G); if (G.erat[0] && G.erat[1]) ilmoita(G, 'Ratkaiseva erä!'); }, 4000); }
     }
     G.done = true; G.w = w; G.l = l; G.how = how; m.w = w; m.how = how; S.players.get(l).lost = true; S.players.get(w).w++; R.place(m);
     const kaikki = kaynnissa().every(g => g.done); if (kaikki) S.phase = 'won';
-    kortit(G); const teksti = `${otsikko} voitti (${esc(how)})!`; if (S.toka) feed(G, teksti); else { $('banner').innerHTML = teksti; feed(G, ''); }
+    kortit(G); const teksti = `${otsikko} voitti (${esc(SELITE[how] || how)})!`; if (S.toka) feed(G, teksti); else { $('banner').innerHTML = teksti; feed(G, ''); }
     R.tallenna(); if (kaikki) R.later(valmis, how === 'viisi suoraan' || /suor/.test(how) ? 3200 : 2200);
   }
   const valmis = () => R.tulos(kaynnissa().map(G => ({ m: mm(G), w: G.w, l: G.l, how: G.how, bets: G.i ? S.bets2 : S.bets })));

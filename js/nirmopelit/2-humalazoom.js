@@ -35,7 +35,7 @@ let TIME = 25, COUNT = 10, LEVEL = 2;
 
 let vaihe = 'connect', vaiheT = 0; // vaiheT = milloin vaihe vaihtui (liian nopea toinen painallus ei saa ohittaa seuraavaa vaihetta)
 const S = { channel: '', get phase() { return vaihe; }, set phase(v) { vaihe = v; vaiheT = performance.now(); }, round: -1, plan: [], players: new Map(), seen: new Map(), timers: [], game: {},
-  ans: new Map(), opts: [], correct: 0, shown: 0, drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, quick: { name: '', t: Infinity, item: '' }, kip: new Set(), kipT: 0,
+  ans: new Map(), nahty: new Map(), opts: [], correct: 0, shown: 0, drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, quick: { name: '', t: Infinity, item: '' }, kip: new Set(), kipT: 0,
   owe: new Map(), era: null, eraPaikat: new Set(), eraKaytetyt: [], parit: new Map(), ottelu: '' };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
@@ -165,8 +165,7 @@ function kippis(user, name) {
 /* Pisteet (yhteinen sääntö: js/yhteiset/pisteet.js): oikea 12 000 + nopeus 0–8 000. Nimi täydet, ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplat.
    Nimi näkyy chatissa: ensimmäisen oikean nimen jälkeen nopeuslisä pienenee enintään puoleen. */
 const points = (te, k = 1) => 12000 + Math.round(8000 * JomaPisteet.nopeus(te, TIME) * k);
-const TAYTE = /^(?:mä|mää|minä|että|joku|oisko|oiskohan|oliskohan|vastaus|vastaan|onko|on|se|tää|toi|veikkaan|veikkaus|arvaan|arvaus|sanon|laitan|otan|taitaa|olla|olisko|ois|no|eli|varmaan|ehkä|ehka)[\s:,]+/i;
-function ilmanTaytetta(raw) { let t = raw.trim(), e; do { e = t; t = t.replace(TAYTE, '').replace(/\s+kappa$/i, ''); } while (t !== e); return t; }
+const ilmanTaytetta = HumalaTayte; // 1-puhe.js
 // kirjain: a, A), a?, !a, aaa, "a varmaan", "vastaus a", 1–8 yksinään. "D:" ja "C-kasetti" eivät ole kirjaimia. "a vai b" ei ole vastaus.
 function kirjain(raw) {
   const t = ilmanTaytetta(raw.replace(/^!/, '')), n = t.match(/^\(?([1-8])[\s.):!?]*$/); if (n) return (+n[1] - 1) % 4; // 5–8 kuten muissa peleissä
@@ -200,17 +199,21 @@ function vaaraNimi(raw) {
   if (ITEMS.some(it => it.cat === S.item.cat && it !== S.item && it.alts.some(sama))) return -1;
   return !arki && NAMES.has(n) ? -1 : null;
 }
+/* Kesken kuvan mikään ruudulla ei saa kertoa, menikö oikein. Lista näyttää siksi jokaisen, jonka viesti näyttää nimeltä, vaikka peli ei tuntisi nimeä eikä lukitsisi sitä:
+   muuten puuttuva nimi olisi varmasti väärä. Katsojan ensimmäinen viesti määrää rivin. */
+function nayta(user, name, kind) { if (!S.nahty.has(user)) S.nahty.set(user, { name, kind, host: isHost(user) }); drawAns(); }
+const nimenNakoinen = raw => { const t = ilmanTaytetta(raw), n = ZMatch.norm(t); return NAMES.has(n) || kirjain(raw) < 0 && !PUHE.has(n) && ZMatch.arvausko(t); };
 function answer(user, name, raw) {
   const t = (performance.now() - S.t0) / 1000 * SP, host = isHost(user);
   if (S.ans.has(user)) return JNO('vastasi jo tähän kuvaan (vain ensimmäinen lasketaan)');
   if (host && S.phase === 'grace') return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   let kind = 'nimi', ok, letter = -1, opt = -1; const l = kirjain(raw), toinen = toinenKuva(raw);
-  if (toinen < 0) return JNO('kaksoiskuvan toinen kohde, ei kysytty: saa vastata uudelleen');
+  if (toinen < 0) { nayta(user, name, 'nimi'); return JNO('kaksoiskuvan toinen kohde, ei kysytty: saa vastata uudelleen'); }
   if (toinen || oikeaNimi(raw)) { ok = true; opt = S.correct; }
   else if (l >= 0) {
     if (l >= S.shown) return JNO('vaihtoehto ' + 'ABCD'[l] + ' ei ole vielä näkyvissä');
     kind = 'kirjain'; letter = opt = l; ok = l === S.correct;
-  } else { const v = vaaraNimi(raw); if (v === null) return JNO('ei vastaus: "' + raw.slice(0, 40) + '"'); ok = false; opt = v; }
+  } else { const v = vaaraNimi(raw); if (v === null) { if (nimenNakoinen(raw)) nayta(user, name, 'nimi'); return JNO('ei vastaus: "' + raw.slice(0, 40) + '"'); } ok = false; opt = v; }
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, tried: 0, drinks: 0, best: Infinity, host });
   const p = S.players.get(user); p.name = name;
   // juontaja näkee kuvan heti, katsojat vasta viiveen jälkeen: viive vähennetään vain katsojilta, ja lisäpisteet lasketaan katsojan omasta kellosta
@@ -221,7 +224,7 @@ function answer(user, name, raw) {
   const pts = ok ? Math.round(points(te, JomaPisteet.kopio(t, host, d, eka)) * (kind === 'nimi' ? (early ? 1.25 : 1) : .5) * (last ? 2 : 1)) : 0;
   S.ans.set(user, { user, name, t: te, at: t, ok, kind, pts, letter, opt, early, host });
   JOK((host ? 'JUONTAJA ' : '') + (kind === 'kirjain' ? 'kirjain ' + 'ABCD'[letter] : 'nimi') + ' kirjattu');
-  drawAns();
+  nayta(user, name, kind);
 }
 function drinkCmd(user, name, rest) {
   const now = Date.now(); if (now - (PICK_T.get(user) || 0) < 1500) return; PICK_T.set(user, now);
@@ -337,7 +340,7 @@ function nextRound() {
 function kuvaValmis() { const it = S.plan[S.round]; naytaKierros(it); $('loading').classList.add('hidden'); beginPlay(K.hae(it)); }
 const kysymys = () => S.pari ? HumalaErikois.kysymys(S.item) : S.shown && S.item?.q || 'Mikä kuvassa on?';
 function naytaKierros(it) {
-  S.item = it; S.ans = new Map(); S.kip = new Set(); S.shown = 0; S.tauko = false;
+  S.item = it; S.ans = new Map(); S.nahty = new Map(); S.kip = new Set(); S.shown = 0; S.tauko = false;
   valitseEra(it); if (it) Object.assign(S, makeOpts(it));
   const last = S.round === S.plan.length - 1;
   $('roundTag').textContent = `Kuva ${S.round + 1}/${S.plan.length}`;
@@ -400,15 +403,15 @@ function drawAns() {
     $('tries').innerHTML = A.length ? `Oikein <b>${R.length}</b> / ${A.length}` : '';
     return;
   }
-  const uusi = A.length > (drawAns.n || 0); drawAns.n = A.length; // uusin ylimpänä, vain uusi rivi ponnahtaa
-  $('vlist').innerHTML = A.slice(-14).reverse().map((a, i) => `<li class="pend${a.host ? ' host' : ''}${uusi && !i ? ' uusi' : ''}"><span>${esc(a.name)}</span><em>${a.kind === 'nimi' ? 'nimi' : 'vaihtoehto'}</em></li>`).join('');
+  const N = [...S.nahty.values()], uusi = N.length > (drawAns.n || 0); drawAns.n = N.length; $('vCount').textContent = N.length; // uusin ylimpänä, vain uusi rivi ponnahtaa
+  $('vlist').innerHTML = N.slice(-14).reverse().map((a, i) => `<li class="pend${a.host ? ' host' : ''}${uusi && !i ? ' uusi' : ''}"><span>${esc(a.name)}</span><em>${a.kind === 'nimi' ? 'nimi' : 'vaihtoehto'}</em></li>`).join('');
   $('tries').innerHTML = '';
 }
 window.JomaHiiri?.on('#opts .opt[data-i]', el => 'abcd'[+el.dataset.i]);
 
 /* ---------- paljastus ---------- */
 // huikka talteen: enintään KATTO yhdellä tauolla
-function kerryta(user, name, host) { const o = S.owe.get(user) || { user, n: 0 }; o.name = name; o.host = host; o.n = Math.min(KATTO, o.n + 1); S.owe.set(user, o); }
+function kerryta(user, name, host) { const o = S.owe.get(user) || { user, n: 0 }, mahtuu = o.n < KATTO; o.name = name; o.host = host; if (mahtuu) o.n++; S.owe.set(user, o); return mahtuu; }
 const viimeinen = () => S.round >= S.plan.length - 1, isBreak = () => S.owe.size > 0 && (viimeinen() || (S.round + 1) % TAUKO === 0);
 /* chat vastaan juontaja: chatin yhteinen vastaus on yleisin valinta (vaihtoehtojen ulkopuoliset nimet ovat jokainen oma valintansa) */
 function otteluKierros(A) {
@@ -425,7 +428,7 @@ function reveal() {
   for (const a of A) {
     const p = S.players.get(a.user); p.tried++;
     if (a.ok) { p.pts += a.pts; p.ok++; p.best = Math.min(p.best, a.t); rows.push({ name: a.name, p: a.pts, d: 0, a: 1, c: 1, user: a.user }); if (a.t < S.quick.t) S.quick = { name: a.name, t: a.t, item: it.name }; }
-    else { D.push(a); kerryta(a.user, a.name, a.host); rows.push({ name: a.name, p: 0, d: 0, a: 1, c: 0, user: a.user }); }
+    else { if (kerryta(a.user, a.name, a.host)) D.push(a); /* katto täynnä: ei uutta huikkaa, ei listalle */ rows.push({ name: a.name, p: 0, d: 0, a: 1, c: 0, user: a.user }); }
   }
   record(rows); S.drinkers = []; window.JomaKooste?.kierros(rows, it.name, [...S.players.values()].find(p => p.host)?.name);
   document.querySelectorAll('#opts .opt').forEach((o, i) => {

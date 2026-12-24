@@ -28,10 +28,10 @@
     () => { const b = wqRnd(wqTop(W.kirjat, 60)); const o = wqRnd(W.kirjat.filter(x => x[1] !== b[1] && Math.abs(x[2] - b[2]) < 60)); return o && [`Teoksen ${b[0]} kirjoitti ${b[1]}.`, `Teoksen ${b[0]} kirjoitti ${o[1]}.`]; },
     () => { const e = wqRnd(ELS()); const o = wqRnd(W.alkuaineet.slice(0, 60).filter(x => x !== e && x[1][0] === e[1][0])) || wqRnd(W.alkuaineet.slice(0, 60).filter(x => x !== e)); return [`Alkuaineen ${e[0]} kemiallinen merkki on ${e[1]}.`, `Alkuaineen ${e[0]} kemiallinen merkki on ${o[1]}.`]; },
     () => { const b = wqRnd(wqTop(W.bandit, 60).filter(b => b[1] > 1950)); const d = wqRnd([-1, 1]) * (3 + Math.floor(Math.random() * 6)); return [`Yhtye ${b[0]} perustettiin vuonna ${b[1]}.`, `Yhtye ${b[0]} perustettiin vuonna ${b[1] + d}.`]; },
-    () => { const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1 && !nz(v[0]).includes(nz(v[2]).slice(0, 4)))); const o = wqRnd(W.maat.filter(c => c[0] !== v[2] && c[3] > 5e6)); return [v[2], o[0]].map(m => `${cap(vuori(v[0]))}, sijaintimaa ${m}.`); },
+    () => { const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1 && !nz(v[0]).includes(nz(v[2]).slice(0, 4)))); const o = wqRnd(W.maat.filter(c => c[0] !== v[2] && c[3] > 5e6)); return [v[2], o[0]].map(m => `Vuoren ${v[0]} sijaintimaa on ${m}.`); },
     () => { const k = wqRnd(wqTop(W.keksinnot, 60)); const o = wqRnd(W.keksinnot.filter(x => x[1] !== k[1])); return [`${cap(k[0])}: keksijä tai löytäjä on ${k[1]}.`, `${cap(k[0])}: keksijä tai löytäjä on ${o[1]}.`]; },
-    () => { const p = wqRnd(people(p => p[1] > 1800, 80)); const d = wqRnd(p[1] > 2000 ? [-1] : [-1, 1]) * (4 + Math.floor(Math.random() * 9)); return [`${p[0]} syntyi vuonna ${p[1]}.`, `${p[0]} syntyi vuonna ${p[1] + d}.`]; },
-    () => { const e = wqRnd(W.euroviisut); const o = wqRnd(W.euroviisut.filter(x => x[3] !== e[3])); return o && [`Euroviisut ${e[0]}: voittaja ${e[1]}, maa ${e[3]}.`, `Euroviisut ${e[0]}: voittaja ${e[1]}, maa ${o[3]}.`]; },
+    () => { const p = wqRnd(people(p => p[1] > 1800 && varmaSynty(p), 80)); const d = wqRnd(p[1] > 2000 ? [-1] : [-1, 1]) * (4 + Math.floor(Math.random() * 9)); return [`${p[0]} syntyi vuonna ${p[1]}.`, `${p[0]} syntyi vuonna ${p[1] + d}.`]; },
+    () => { const e = wqRnd(W.euroviisut); const o = wqRnd(W.euroviisut.filter(x => x[3] !== e[3])); return o && [e[3], o[3]].map(m => `Vuoden ${e[0]} Euroviisujen voittajamaa oli ${m}.`); },
     () => { const k = wqRnd(W.kunnat.slice(0, 120).filter(k => k[1])); const o = wqRnd([...new Set(W.kunnat.map(x => x[1]))].filter(x => x && x !== k[1])); return [`${k[6]} maakunta on ${k[1]}.`, `${k[6]} maakunta on ${o}.`]; },
     () => { const b = wqRnd(W.automerkit.filter(b => b[1])); const o = wqRnd([...new Set(W.automerkit.map(x => x[1]).filter(x => x && x !== b[1]))]); return [`Automerkin ${b[0]} kotimaa on ${b[1]}.`, `Automerkin ${b[0]} kotimaa on ${o}.`]; },
     () => { const i = Math.floor(Math.random() * KEHO.length), k = KEHO[i], f = KEHO_S[i]; if (!f) return null; return [f.replace('%', k[1]), f.replace('%', wqRnd(k[2]))]; },
@@ -61,6 +61,7 @@
     return null;
   });
   // Lähimmäs: chat arvaa luvun, lähin voittaa
+  const TAIVAAN = { Maa: 'Maan', Kuu: 'Kuun', Mars: 'Marsin', Venus: 'Venuksen', Merkurius: 'Merkuriuksen', Jupiter: 'Jupiterin', Uranus: 'Uranuksen', Saturnus: 'Saturnuksen', Neptunus: 'Neptunuksen', Pluto: 'Pluton' };
   const LUVUT = [
     () => { const b = wqRnd(wqTop(W.rakennukset.filter(b => b[3] > 20), 50)); return [`Kuinka korkea on ${b[0]} (metreinä)?`, b[3], 'm', b[0], b[7], img(b[4])]; },
     () => { const v = wqRnd(wqTop(W.vuoret, 50)); return [`Kuinka korkea on ${vuori(v[0])} (metreinä)?`, v[1], 'm', v[0], v[5], img(v[4])]; },
@@ -70,7 +71,7 @@
     () => { const j = wqRnd(W.jarvet.filter(j => j[6] > 0)); return [`Kuinka syvä on ${j[0]} syvimmästä kohdastaan (metreinä)?`, j[6], 'm', j[0], j[5], img(j[4])]; },
     () => { const a = wqRnd(W.automallit.filter(a => a[3] > 100)); return [`Mikä on auton ${a[0]} huippunopeus (km/h)?`, a[3], 'km/h', a[0], a[6], img(a[5])]; },
     () => { const e = wqRnd(W.alkuaineet.filter(e => e[2] <= 92)); return [`Mikä on alkuaineen ${e[0]} järjestysluku?`, e[2], '', e[0], e[5], '']; },
-    () => { const p = wqRnd(W.planeetat.filter(p => p[8] === 'p' && p[3])); return [`Mikä on taivaankappaleen ${p[0]} halkaisija (kilometreinä)?`, Math.round(p[3] / 500), 'km', p[0], p[9], img(p[6])]; },
+    () => { const p = wqRnd(W.planeetat.filter(p => p[8] === 'p' && p[3])); return [`Mikä on ${TAIVAAN[p[0]] || 'taivaankappaleen ' + p[0]} halkaisija (kilometreinä)?`, Math.round(p[3] / 500), 'km', p[0], p[9], img(p[6])]; },
   ];
   add('lahimmas', ['Sekalainen'], 0, (topic) => {
     const s = wqRnd(omat(LUVUT, topic))(); if (!s || !s[1]) return null;
@@ -79,13 +80,13 @@
   }, 'year');
   // Yhteinen nimittäjä: mikä yhdistää nämä kolme?
   const GROUPS = [
-    () => { const by = {}; wqTop(W.kaupungit, 200).forEach(k => (by[k[1]] ??= []).push(k[0])); return ['maa', by, x => `Kaupunkeja, maa ${x}`]; },
+    () => { const by = {}; wqTop(W.kaupungit, 200).forEach(k => (by[k[1]] ??= []).push(k[0])); return ['maa', by, x => `Kaupunkien maa on ${x}`]; },
     () => { const by = {}; W.elokuvat.forEach(f => f[2]?.length === 1 && (by[f[2][0]] ??= []).push(f[0])); return ['ohjaaja', by, x => `Ohjaaja on ${x}`]; },
     () => { const by = {}; W.kirjat.forEach(b => (by[b[1]] ??= []).push(b[0])); return ['kirjailija', by, x => `Kirjoittaja on ${x}`]; },
     () => { const by = {}; W.albumit.concat(W.salbumit).forEach(a => (by[a[1]] ??= []).push(a[0])); return ['artisti', by, x => `Albumien tekijä on ${x}`]; },
-    () => { const by = {}; W.kunnat.forEach(k => k[1] && (by[k[1]] ??= []).push(k[0])); return ['maakunta', by, x => `Kuntia, maakunta ${x}`]; },
+    () => { const by = {}; W.kunnat.forEach(k => k[1] && (by[k[1]] ??= []).push(k[0])); return ['maakunta', by, x => `Kuntien maakunta on ${x}`]; },
     () => { const by = {}; people(p => p[7], 300).forEach(p => (by[p[7]] ??= []).push(p[0])); return ['laji', by, x => `Laji: ${x}`]; },
-    () => { const by = {}; W.ruoat.forEach(f => (by[f[1]] ??= []).push(f[0])); return ['ruoka', by, x => `Ruokia, kotimaa ${x}`]; },
+    () => { const by = {}; W.ruoat.forEach(f => (by[f[1]] ??= []).push(f[0])); return ['ruoka', by, x => `Ruokien kotimaa on ${x}`]; },
     () => { const by = {}; W.automallit.forEach(a => (by[a[1]] ??= []).push(a[7])); return ['auto', by, x => `Automerkki on ${x}`]; },
     () => { const by = {}; W.elaimet.forEach(e => e[4] && (by[e[4]] ??= []).push(e[0])); return ['eläin', by, x => `Ne kuuluvat ryhmään ${x}`]; },
   ];

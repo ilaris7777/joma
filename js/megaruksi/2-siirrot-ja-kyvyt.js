@@ -98,7 +98,7 @@ function doMove(k, q, opts = {}) {
   drawAll();
   if (checkWin()) return;
   if (opts.noEnd) return;
-  if (S.extra) { S.extra = 0; kello.seis(); toast(`⚡ ${esc(pname(curPlayer()))} saa lisävuoron!`); return runChoices(() => beginTurn()); }
+  if (S.extra) { S.extra = 0; kello.seis(); S.vuoroKay = false; toast(`⚡ ${esc(pname(curPlayer()))} saa lisävuoron!`); return runChoices(() => { beginTurn(); odottanut(); }); }
   endTurn();
 }
 function capture(p, team, code, q = -1) {
@@ -202,7 +202,7 @@ function itemChoice(team, opts, title, after) {
 }
 function classVote(team, who) {
   openChoice({
-    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa vuorossa olevan ääni ratkaisee.', voters: S.teams[team], tie: who, sec: 20,
+    title: `${MARK[team]} ${TEAM[team]} taso 2: valitkaa luokka`, sub: 'Tiimin pelaajat äänestävät. Tasatilanteessa siirron tehneen ääni ratkaisee.', voters: S.teams[team], tie: who, sec: 20,
     opts: CLASS_KEYS.map(k => ({ l: CLASSES[k].ic + ' ' + CLASSES[k].n, d: CLASSES[k].d + ': ' + CLASSES[k].ab[0].d })),
     done: i => { S.T[team].cls = CLASS_KEYS[i]; toast(`${CLASSES[CLASS_KEYS[i]].ic} ${TEAM[team]} on nyt <b>${CLASSES[CLASS_KEYS[i]].n}</b>!`, 4000); drawTeam(team); }
   });
@@ -389,7 +389,8 @@ function drawTeam(t) {
 function drawAll() {
   if (!S.T) return; drawBoard(); drawTeam(0); drawTeam(1);
   const t = curTeam();
-  if (!S.ended) $('banner').innerHTML = `${ringHtml(Math.max(0, Math.ceil((S.turnEnd - performance.now()) / 1000)))}<div>Vuorossa <span class="t${t}">${MARK[t]} ${esc(pname(curPlayer()))}</span></div>`;
+  const aika = S.vuoroKay ? (S.turnEnd - performance.now()) / 1000 : vuoroAika(); // valinnan ja tapahtuman aikana kello seisoo: näkyy alkavan vuoron aika
+  if (!S.ended) $('banner').innerHTML = `${ringHtml(Math.max(0, Math.ceil(aika)))}<div>Vuorossa <span class="t${t}">${MARK[t]} ${esc(pname(curPlayer()))}</span></div>`;
   $('board').classList.toggle('kulta', S.effects.gold > S.turnNo); piirraChatti();
   $('stopMatch').classList.toggle('hidden', S.ended);
 }

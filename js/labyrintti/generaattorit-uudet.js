@@ -30,6 +30,7 @@ function genLaser(o) {
     for (let u = 0; u < 25; u++) {
       const v = [pick(osuu), ...shuffle(ohi.slice()).slice(0, 3)], alku = v.map(a => a.s.pts[0]);
       if (!kaukana(alku, W * .22)) continue;
+      const ovi = v.map(({ r: [x, y, d] }) => (x - SUUNTA[d][0]) + ',' + (y - SUUNTA[d][1])); if (v.some(a => ovi.includes(a.s.ulos))) continue; // säde ei saa tulla ulos toisen kirjaimen kohdalta: ne olisivat sama säde kahteen suuntaan, ja yhdellä seuraamisella karsiutuisi kaksi vaihtoehtoa
       const jarj = v.slice().sort((a, b) => a.s.pts[0][0] - b.s.pts[0][0] || a.s.pts[0][1] - b.s.pts[0][1]), c = jarj.indexOf(v[0]); // kirjaimet vasemmalta oikealle kuten muissakin
       return { kind: 'laser', mode: 'laser', tier: o.tier, W, H, maali, peilit: [...peilit].map((m, i) => ({ x: i % W, y: Math.floor(i / W), m })).filter(p => p.m), lahdot: jarj.map(a => a.r), correct: c, anim: 'seq',
         routes: jarj.map((a, i) => ({ pts: a.s.pts, ok: i === c })) };
@@ -153,7 +154,7 @@ function genFinal(o) {
     const routes = P.map(p => { for (let j = 0; j < p.length; j++) {
       if (ansat.has(p[j])) return { cells: p.slice(0, j + 1), ok: false, fail: { t: 'trap', cell: p[j] } }; if (varattu.has(p[j])) return { cells: p.slice(0, j + 1), ok: false, fail: { t: 'guard', cell: p[j] } };
       const a = j + 1 < p.length && nuolet.get(L.sideOf(G, p[j], p[j + 1])); if (a && a.from !== p[j]) return { cells: p.slice(0, j + 1), ok: false, fail: { t: 'arrow', s: a.s } }; } return { cells: p, ok: true }; });
-    if (routes.filter(r => r.ok).length !== 1 || !routes[c].ok) return null;
+    if (routes.filter(r => r.ok).length !== 1 || !routes[c].ok || routes.some(r => r.fail?.t === 'arrow' && [G.sides[r.fail.s].a, G.sides[r.fail.s].b].includes(B.goal))) return null; // ratkaiseva nuoli ei saa jäädä maalin kuvan alle
     return round('final', o, B, s, c, { routes, vartijat: vartijat(partiot), icons: [...ansat].map(cell => ({ cell, t: 'trap' })), arrows: [...nuolet.values()] });
   });
 }

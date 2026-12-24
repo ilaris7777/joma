@@ -217,7 +217,7 @@ function genOneway(o) {
     const free = shuffle(range(G.sides.length).filter(i => B.open[i] && !on.has(i) && G.sides[i].b >= 0)), want = Math.round(G.n * (.025 + .008 * o.tier));
     for (const i of free.slice(0, want)) { const sd = G.sides[i]; rnd() < .5 ? arr.set(i, { s: i, from: sd.a, to: sd.b }) : arr.set(i, { s: i, from: sd.b, to: sd.a }); }
     const routes = P.map(p => { for (let j = 0; j + 1 < p.length; j++) { const a = arr.get(sideOf(G, p[j], p[j + 1])); if (a && a.from !== p[j]) return { cells: p.slice(0, j + 1), ok: false, fail: { t: 'arrow', s: a.s } }; } return { cells: p, ok: true }; });
-    if (routes.filter(r => r.ok).length !== 1 || !routes[c].ok) return null;
+    if (routes.filter(r => r.ok).length !== 1 || !routes[c].ok || routes.some(r => r.fail && [G.sides[r.fail.s].a, G.sides[r.fail.s].b].includes(B.goal))) return null; // ratkaiseva nuoli ei saa jäädä maalin kuvan alle
     return round('oneway', o, B, s, c, { routes, arrows: [...arr.values()] });
   });
 }

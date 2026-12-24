@@ -192,13 +192,18 @@ function revealTally() {
     colEl(S.correct).classList.add('right'); Nirmo.result();
     S.opts.forEach((_, i) => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     $('tsub').closest('.thead').classList.add('paljas'); // laskennan otsikko pois: tulosrivit mahtuvat sen tilalle eivätkä sarakkeet siirry alas
-    $('tsub').innerHTML = `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>${isFilm(S.song) ? `<div class="filmsong">${esc(filmSong(S.song))}</div>` : ''}`;
-    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ Nopeimmat oikein: ${S.fast.map((f, k) => `<span class="nop"><b>${esc(f.name)}</b> ${fmtT(f.t)} <span>${JomaNum.html('+' + f.p, { koko: '1.5em', efekti: 'pomppu', viive: .2 + k * .25 })} p</span>${k < S.fast.length - 1 ? ' ·' : ''}</span>`).join(' ')}</div>`);
-    if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, { el: $('tsub') }, { vari: 'kulta' }); // nopeimman pisteet lentävät ruudulle
+    $('tsub').innerHTML = S.eri?.k === 'toinen' ? `<span id="tsong">${esc(mainA(S.song.a) + ' – ' + S.eri.toinen.t)}</span><div class="filmsong">Soi: ${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</div>` // vihreällä oikea vastaus, ei soinut biisi
+      : `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>${isFilm(S.song) ? `<div class="filmsong">${esc(filmSong(S.song))}</div>` : ''}`;
+    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ ${S.fast.length > 1 ? 'Nopeimmat' : 'Nopein'} oikein: ${S.fast.map((f, k) => `<span class="nop"><b>${esc(f.name)}</b> ${fmtT(f.t)} <span>${JomaNum.html('+' + f.p, { koko: '1.5em', efekti: 'pomppu', viive: .2 + k * .25 })} p</span></span>`).join(' ')}</div>`);
+    if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, ...lentoPaikka()); // nopeimman pisteet lentävät ruudulle
     $('tsub').insertAdjacentHTML('beforeend', putkiRivi(R.pois) + huikkaRivi(S.drinkers, R.mult));
     revealStage(R); otteluKierros(R.hostOk); later(() => tvTo($('tvSlot')), 300);
     const tauko = onTauko(); wait(tauko ? 10 : 8, tauko ? toTable : () => next(), tauko ? 'Juomatauko' : nextLbl());
   }, 2200 + wrongIdx.length * 1200 + 700);
+}
+function lentoPaikka() { // lentävä luku ei saa peittää biisin nimeä eikä nimilappuja: oikean sarakkeen alle tai, jos sarake on pitkä, tyhjään tilaan juontajan palkin viereen
+  const r = colEl(S.correct).getBoundingClientRect(), h = Math.max(48, Math.min(110, innerWidth * .07)), y = r.bottom + h * 1.3;
+  return y + h * .6 < $('host').getBoundingClientRect().top ? [{ x: r.left + r.width / 2, y }, { vari: 'kulta' }] : [{ x: innerWidth * .42, y: innerHeight - h * .6 }, { vari: 'kulta', koko: Math.round(h * .6) + 'px' }];
 }
 function revealStage(R) {
   const els = [...$('opts').children];

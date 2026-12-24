@@ -40,7 +40,7 @@ function drawKassa() {
   } else if (S.saboEns) { c = 'sabo'; h = `<span><b>${SABOT[S.saboEns].n}</b> seuraavassa: ${SABOT[S.saboEns].t()}</span><span class="vih">${S.saboKet}</span>`; }
   else if (S.round < ROUNDS - 1) {
     const auki = Object.keys(SABOT).filter(k => S.kassa >= saboHinta(k)), n = tarvitaan(), seur = Math.min(...Object.keys(SABOT).map(saboHinta));
-    h = `<span>Chatin kassa <b>${S.kassa} €</b></span>` + (auki.length && kauppaAuki() ? auki.map(k => `<span class="os"><code>!${k}</code> ${SABOT[k].t()} <i>${Math.min(S.pyynto[k].size, n)}/${n}</i></span>`).join('') : `<span class="vih">Oikea vastaus = 1 €, sabotaasi ${seur} €</span>`);
+    h = `<span>Chatin kassa <b>${S.kassa} €</b></span>` + (auki.length && kauppaAuki() ? auki.map(k => `<span class="os"><code>!${k}</code> ${SABOT[k].t()} <i>${Math.min(S.pyynto[k].size, n)}/${n}</i></span>`).join('') : `<span class="vih">Oikea vastaus = 1 €${S.hinnasto ? `, sabotaasi ${seur} €` : ''}</span>`);
   }
   el.className = c + (h ? '' : ' hidden'); if (el.innerHTML !== h) el.innerHTML = h;
 }
@@ -90,6 +90,10 @@ function valtaTulos(A, right) {
 function otteluTeksti() {
   const T = JomaVastakkain.tilanne(), n = juontajanNimi(); if (!T.chat && !T.juontaja) return '';
   return T.chat === T.juontaja ? `Chat ja ${n} tasan ${T.chat}–${T.juontaja}` : T.chat > T.juontaja ? `Chat voitti: ${n} hävisi ${T.juontaja}–${T.chat}` : `${n} voitti chatin ${T.juontaja}–${T.chat}`;
+}
+function otteluTulos() { // viimeinen tuote: ottelun tulos ja kuka siitä juo
+  const t = otteluTeksti(); if (!t) return 'Kukaan ei kerää huikkaa.';
+  return t + (S.havisi === 'juontaja' ? ' ja juo huikan' : S.havisi === 'chat' ? '. Katsojat, joilla ei vielä ole huikkaa, juovat yhden' : ', kukaan ei juo tästä') + '.';
 }
 function yllatysKortti() {
   const y = S.yll; if (!y) return '';

@@ -89,9 +89,10 @@
   add('suosio', ['Sekalainen'], 0, (topic) => {
     const fit = { Maantiede: ['maat', 'kaupungit', 'vuoret'], Musiikki: ['bandit', 'ihmiset'], Elokuvat: ['elokuvat'], Urheilu: ['seurat'], Eläimet: ['elaimet'], Historia: ['ihmiset'], Tiede: ['yritykset'], Kulttuuri: ['ihmiset'], Suomi: ['ihmiset'], Avaruus: ['planeetat'], 'Ruoka ja juoma': ['ruoat'], Autot: ['automerkit'], Pelit: ['videopelit'], Kielet: ['kielet'], 'Kuninkaalliset ja presidentit': ['kuninkaalliset'], Kirjat: ['kirjat'], Keksinnöt: ['keksinnot'], 'Liput ja vaakunat': ['maat'], 'Suomen kunnat': ['kunnat'], 'Suomalainen arki': ['syritykset'], 'Pelit ja striimit': ['pelit2'] }[topic];
     const def = wqRnd(POPS.filter(p => fit ? fit.includes(p[0]) : !/syritykset|pelit2/.test(p[0])));
-    const sopii = def[0] !== 'ihmiset' ? () => true : topic === 'Suomi' ? p => p[10] : topic === 'Musiikki' ? p => p[8].some(o => /laulaja|muusikko/.test(o)) : () => true;
+    // näiden kielimäärä pankissa on väärästä Wikidata-kohteesta (Tanskan kuningaskunta, Alankomaiden kuningaskunta, flaamin kieli)
+    const sopii = def[0] !== 'ihmiset' ? r => !['Tanska', 'Alankomaat', 'hollanti'].includes(r[0]) : topic === 'Suomi' ? p => p[10] : topic === 'Musiikki' ? p => p[8].some(o => /laulaja|muusikko/.test(o)) : () => true;
     const pool = wqTop(W[def[0]].filter(sopii), def[0] === 'maat' ? 120 : 60); // ensin aiheen mukaan, sitten tunnetuimmat
-    const p = compare(pool, x => x[def[2]], 1.18) || compare(pool, x => x[def[2]], 1.1); /* tunnetuimpien erot ovat pieniä */ if (!p) return null;
+    const p = compare(pool, x => x[def[2]], 1.18) || compare(pool, x => x[def[2]], 1.1) || compare(pool, x => x[def[2]], 1.04); /* tunnetuimpien, varsinkin maiden, erot ovat pieniä */ if (!p) return null;
     const best = p.slice().sort((a, b) => b[def[2]] - a[def[2]])[0], opts = p.map(x => x[0]);
     return { special: 'suosio', text: `Mistä näistä ${def[4]} on kirjoitettu Wikipediaan useimmalla kielellä?`, sub: 'Suosiotaisto: mikä on maailmalla tunnetuin?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(x => [x[0], x[def[2]] + ' kieltä']), q: best[def[3]], wiki: best[0] };
   });

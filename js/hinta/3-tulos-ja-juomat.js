@@ -23,7 +23,7 @@ function verdict() {
   $('fast').innerHTML = right.length ? '<h3 style="margin:6px 0 2px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)">Nopeimmat oikein</h3>' + right.slice(0, 3).map((a, k) => `<div style="animation-delay:${k * .15}s">${['🥇', '🥈', '🥉'][k]} <span class="fn">${esc(a.name)}</span> <small>${a.te < .05 ? 'heti' : fi(a.te) + ' s'}</small><b>${JomaNum.html('+' + a.pts, { vari: k ? 'neon' : 'kulta', koko: '1.25em', efekti: k ? 'pomppu' : 'pomppu hehku', viive: .2 + k * .15 })}</b></div>`).join('') : '';
   const v = $('verdict'); v.classList.remove('hidden');
   v.innerHTML = `<div class="big">${I.teksti ? `Oikein: ${LET[c]}` : `Oikea hinta: ${fmtP(I.price, I.int)}`}</div><div>Oikein <b>${right.length}/${A.length}</b>${right[0] ? ` · nopein <b>${esc(right[0].name)}</b>` : ''}</div>` +
-    `<div>${far.length ? `🍺 ${I.farT ? I.farT(far) : `Kauimpana ${far.map(i => `${LET[i]} (${fmtP(I.opts[i], I.int)})`).join(' ja ')}`}: <b>${farA.slice(0, farA.length > 6 ? 5 : 6).map(a => esc(a.name)).join(', ')}${farA.length > 6 ? ` +${farA.length - 5} muuta` : ''}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : !A.length ? 'Kukaan ei vastannut.' : right.length === A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : S.round < ROUNDS - 1 ? 'Kukaan ei kerää huikkaa.' : esc(otteluTeksti())}</div>${valta}`;
+    `<div>${far.length ? `🍺 ${I.farT ? I.farT(far) : `Kauimpana ${far.map(i => `${LET[i]} (${fmtP(I.opts[i], I.int)})`).join(' ja ')}`}: <b>${farA.slice(0, farA.length > 6 ? 5 : 6).map(a => esc(a.name)).join(', ')}${farA.length > 6 ? ` +${farA.length - 5} muuta` : ''}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : S.round >= ROUNDS - 1 ? esc(otteluTulos()) : !A.length ? 'Kukaan ei vastannut.' : right.length === A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : 'Kukaan ei kerää huikkaa.'}</div>${valta}`;
   fitGroups(); const eka = $('fast').querySelector('div b'); const er = eka?.getBoundingClientRect(); if (er) JomaNum.lenna('+' + right[0].pts, { x: er.right - 62, y: er.top + er.height / 2 }, { vari: 'kulta', koko: '38px', ms: 1300 / SP }); // nopeimman pisteet lentävät omalta riviltään: iso numero peittäisi nimet
   later(countdown, 2600);
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava tuote');
@@ -105,7 +105,7 @@ function toEnd() {
   const drinks = Object.entries(c.all || {}).filter(([, v]) => v.d).sort((a, b) => b[1].d - a[1].d).slice(0, 4), fast = Object.entries(c.all || {}).filter(([, v]) => v.f).sort((a, b) => a[1].f - b[1].f).slice(0, 4);
   $('boards').innerHTML = `<div class="card board res spot"><h3>Tulostaulu</h3>${list(P.filter(p => p.pts || p.ok || p.bad).slice(0, 10), (p, i) => `<li class="${W.includes(p) ? 'me1' : ''}" style="counter-set:r ${P.findIndex(x => x.pts === p.pts && x.ok === p.ok)}"><span class="nm">${esc(p.name)}</span><span>${p.ok} oikein</span> <b>${JomaNum.html(p.pts, { vari: W.includes(p) ? 'kulta' : 'neon', koko: '1.2em', efekti: i ? '' : 'hehku' })}</b></li>`, 'Ei vastauksia.')}</div>` +
     `<div class="card board"><h3>Kaikkien aikojen hinta-asiantuntijat</h3>${list(all, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${JomaNum.html(v.p, { koko: '1.2em' })}</b></li>`, 'Ei vielä tuloksia.')}</div>` +
-    `<div class="card board prods"><h3>Tämän pelin tuotteet</h3><ol>${S.hist.map(h => `<li><span class="nm">${CATS[h.cat].e} ${esc(h.name)}</span> <b>${fmtP(h.price)}</b></li>`).join('')}</ol></div>` +
+    `<div class="card board prods"><h3>Tämän pelin tuotteet</h3><ol>${S.hist.map(h => `<li><span class="nm">${CATS[h.cat].e} ${esc(h.name)}</span> <b>${fmtP(h.price, h.int)}</b></li>`).join('')}</ol></div>` +
     `<div class="card board"><h3>Nopeimmat juojat · kaikki pelit</h3>${list(fast, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${fi(v.f)} s</b></li>`, 'Ei vielä aikoja.')}<h3 style="margin-top:12px">Eniten juoneet · kaikki pelit</h3>${list(drinks, ([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${JomaNum.html(v.d, { vari: 'punainen', koko: '1.2em' })}</b></li>`, 'Ei vielä juomia.')}</div>`;
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('.board')]; const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
@@ -149,7 +149,7 @@ addEventListener('keydown', e => {
   if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
     if (n < 0) return; e.preventDefault();
-    answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey();
+    answer(S.channel, S.seen.get(S.channel) || S.channel, n); if (S.ans.get(S.channel)?.pick === n) hostKey(); // !kiire: myöhässä tullutta ei kuitata vastaukseksi
   }
 });
 function hostKey() { const el = $('hostPick'); el.textContent = '✓ Juontaja on vastannut'; /* ei kirjainta: chat voisi kopioida */ el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }

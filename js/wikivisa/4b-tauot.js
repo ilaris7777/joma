@@ -17,7 +17,7 @@ function kerays(D) {
   if (D.bonus) S.bonukset.push({ win: D.bonus, names: D.wrong.map(w => w.name) }); // arvotaan näyttävästi tauolla
   return D;
 }
-const nimiLista = (a, k = 3) => a.slice(0, k).map(n => `<b>${esc(n)}</b>`).join(', ') + (a.length > k ? ` ja ${a.length - k} muuta` : '');
+const nimiLista = (a, k = 3) => a.slice(0, k).map(n => `<b>${esc(n)}</b>`).join(', ') + (a.length > k ? ` ja ${a.length - k} ${a.length - k === 1 ? 'muu' : 'muuta'}` : '');
 function kerattyHtml(allOk) { // paljastukseen: kuka keräsi huikan
   const D = S.drinkers, a = D.wrong.map(w => w.name); if (D.host) a.unshift(hostName() + (D.hostN > (D.final ? 2 : 1) ? ' ×' + D.hostN : ''));
   const p = D.pyyhitty || [];
@@ -35,6 +35,8 @@ function taukoJuojat() {
   if (h === 'juontaja') huikka('__host', hostName(), 1); else if (h === 'chat') S.pelaajat.forEach(p => huikka(p.u, p.name, 1, p.id));
   if (h) { const t = V.tilanne(); S.lisa = `${h === 'chat' ? `Juontaja voitti chatin ${t.juontaja}–${t.chat}: chat` : `Chat voitti juontajan ${t.chat}–${t.juontaja}: juontaja`} ottaa yhden lisää`; }
   const list = [...S.owe.values()].filter(o => o.n > 0).sort((a, b) => (b.u === '__host') - (a.u === '__host') || b.n - a.n); S.owe = new Map();
+  // bonus arvotaan vain pöydässä istuville: voittaja on voinut pyyhkiä huikkansa pois kahdella oikealla, eikä kukaan saisi bonusta
+  if (list.length) { const poyta = new Set(list.map(o => o.name)); S.bonukset = S.bonukset.map(b => { const names = b.names.filter(n => poyta.has(n)); return { names, win: names.includes(b.win) ? b.win : shuffle(names)[0] }; }).filter(b => b.win); }
   record(list.map(o => ({ name: o.name, p: 0, d: o.n, a: 0, c: 0 })));
   const hn = list.find(o => o.u === '__host')?.n || 0;
   S.drinkers = { wrong: list.filter(o => o.u !== '__host'), host: hn > 0, hostN: hn, hostNone: false, bonus: null, final: hn > 1 }; // final: Omaquun hahmo etenee kaksi askelta, jos huikkoja on useampi

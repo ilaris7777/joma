@@ -15,7 +15,8 @@ const ROOT = path.join(__dirname, '..', '..'), KUVA = fs.readFileSync(path.join(
   await pg.screenshot({ path: '/tmp/hz_lobby.png' }); await pg.evaluate(() => HZ.S.phase === 'lobby' || HZ.advance());
   await pg.evaluate(() => HZ.advance());
   await wait(async () => await ph() === 'play');
-  for (const ms of [300, 1500, 2500]) { await pg.waitForTimeout(ms); await pg.screenshot({ path: `/tmp/hz_play_${ms}.png` }); }
+  const kello = ms => pg.evaluate(ms => { if (HZ.S.phase === 'play') HZ.S.t0 = performance.now() - ms; }, ms); // hidas kuvakaappaus kuormitetulla koneella ei saa kuluttaa kuvan aikaa loppuun
+  for (const ms of [300, 1500, 2500]) { await pg.waitForTimeout(ms); await pg.screenshot({ path: `/tmp/hz_play_${ms}.png` }); await kello(ms); }
   await pg.evaluate(() => { HZ.chat('Pekka', 'kettu'); HZ.chat('Matti', '!kippis'); HZ.chat('Matti', 'susi'); HZ.chat('Sanna', 'mitä ihmettä'); HZ.chat('Pekka', 'ilves'); });
   await wait(async () => await pg.evaluate(() => HZ.S.shown >= 2));
   await pg.evaluate(() => { const S = HZ.S; HZ.chat('Liisa', 'ABCD'[S.correct]); HZ.chat('Sanna', 'ABCD'[(S.correct + 1) % 2]); HZ.chat('Sanna', 'c'); });

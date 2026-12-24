@@ -325,7 +325,7 @@ Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
 
 - Vastaus: nimi chattiin tai vaihtoehto (`a`, `!a`, `a?`, `vastaus a`, `1`–`4`), kun vaihtoehdot tulevat 40 %:n kohdalla. Vain ensimmäinen vastaus lasketaan.
 - Pisteet: oikea 12 000 + nopeus enintään 8 000. Nimi ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplana.
-- Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan.
+- Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan. Vastanneet-listalla näkyy kesken kuvan jokainen nimeltä näyttävä viesti, myös tuntematon, jotta lista ei paljasta oikeaa (`nayta`).
 - `!valitus`-kaksintaistelu odottaa kuvan loppuun: peli asettaa `JomaDuel.esta`-funktion, ja `JomaDuel.auki()` pysäyttää automaattisen etenemisen.
 - Huikat: väärästä vastauksesta kertyy huikka. Ne juodaan yhdessä joka viidennen kuvan jälkeen ja lopussa, enintään 3 tauolla (`kerryta`, `isBreak`).
 - Chat vastaan juontaja (`otteluKierros`): chatin vastaus on yleisin valinta. Häviäjä saa viimeiselle tauolle yhden huikan lisää, samaan 3 huikan kattoon.

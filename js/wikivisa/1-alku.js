@@ -118,11 +118,11 @@ function onChat(user, name, text, uid) {
   if (am) { JOK('!vastaa (Nirmon kysymys)'); return askAnswer(user, name, am[1]); }
   const nmm = raw.match(/^!nimi\s+(pois|päälle|paalle|on|off)\s*$/i); // Nirmon nimikuittausten esto omalle nimelle
   if (nmm) { JOK('!nimi'); return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1])); }
+  if (saboCmd(user, name, raw)) return JOK('sabotaasikomento'); // myös paljastuksessa ja juomatauolla: pankki kasvaa juuri silloin
   if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) {
     if (S.phase === 'reveal') return JNO('vastausaika on jo päättynyt (paljastus)');
     JOK('juomapöydän viesti (!juotu / kommentti)'); drinkChat(user, name, raw); return;
   }
-  if (saboCmd(user, name, raw)) return JOK('sabotaasikomento');
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
   if (S.phase === 'gvote') { const v = aani123(t); if (v < 0) return JNO('aiheäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt aihetta'); S.gvotes.set(user, v); drawGVote(); return JOK('aiheääni ' + (v + 1)); }

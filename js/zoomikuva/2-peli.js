@@ -344,8 +344,13 @@ function drawGuessers() { // kesken kuvan: kuka on arvannut, ei sitä menikö oi
   $('vCount').textContent = S.guess.size; $('votes').classList.remove('karki'); $('votes').classList.add('kesken'); $('vlist').classList.remove('tiivis');
   const uusi = S.guess.size > (drawGuessers.n || 0); drawGuessers.n = S.guess.size; // uusin ylimpänä, jotta jokainen näkee nimensä; vain uusi rivi ponnahtaa
   $('vlist').innerHTML = [...S.guess.keys()].slice(-24).reverse().map((u, i) => { const p = S.players.get(u); return `<li class="arv${p.host ? ' host' : ''}${uusi && !i ? ' uusi' : ''}"><span>${esc(p.name)}</span></li>`; }).join('');
-  $('tries').innerHTML = S.guess.size ? `Arvauksia <b>${S.tries}</b>` : '';
+  $('tries').innerHTML = S.guess.size ? `Arvauksia <b>${S.tries}</b>` : ''; mahdu();
 }
+function mahdu() { // nimi, joka ei mahdu kokonaan listaan, jää piiloon eikä näy puolikkaana (vihje ja hudit pienentävät listaa kesken kuvan)
+  const L = $('vlist'), kesken = $('votes').classList.contains('kesken'), h = L.clientHeight; if (!L.children.length) return;
+  const y0 = L.firstElementChild.offsetTop; for (const li of L.children) li.style.visibility = kesken && li.offsetTop - y0 + li.offsetHeight > h + 1 ? 'hidden' : '';
+}
+new ResizeObserver(mahdu).observe($('vlist'));
 function drawRight() { // paljastus: pisteet ja mistä ne tulivat
   $('vCount').textContent = S.right.length; $('tries').textContent = ''; $('votes').classList.remove('kesken');
   $('vlist').innerHTML = [...S.right].sort((a, b) => b.pts - a.pts || a.t - b.t).map((r, i) => `<li class="${i ? '' : 'first'}${r.host ? ' host' : ''}"><span>${esc(r.name)}</span><em>${fi(r.t, 2)} s</em><b>+${r.pts}</b>` +
@@ -405,10 +410,11 @@ function drawSeats(anim, onShown) {
 }
 function feed(html, rec) { const d = document.createElement('div'); if (rec) d.className = 'rec'; d.innerHTML = html; $('feed').append(d); while ($('feed').children.length > 5) $('feed').firstChild.remove(); }
 /* Juomatauko joka viidennen kuvan ja viimeisen kuvan jälkeen, jos jollakulla on huikkia. Viimeisellä tauolla juo myös ottelun hävinnyt puoli. */
-const viimeinen = () => S.round >= S.plan.length - 1, onTauko = () => (viimeinen() || (S.round + 1) % TAUKO === 0) && (S.owe.size > 0 || viimeinen() && !!JomaVastakkain.havisi());
+const viimeinen = () => S.round >= S.plan.length - 1, onTauko = () => (viimeinen() || (S.round + 1) % TAUKO === 0) && (S.owe.size > 0 || viimeinen() && havinneet().length > 0);
+const havinneet = () => { const h = JomaVastakkain.havisi(); return h ? [...S.players.values()].filter(p => p.tried && p.host === (h === 'juontaja')) : []; }; // tyhjä, jos hävinnyt puoli ei pelannut: muuten pöytään tultaisiin ilman juojia
 function kokoaJuojat() { // palauttaa rivin ottelusta tai tyhjän
-  let rivi = ''; const h = viimeinen() ? JomaVastakkain.havisi() : null, t = JomaVastakkain.tilanne();
-  if (h) for (const p of S.players.values()) { if (!p.tried || p.host !== (h === 'juontaja')) continue; // hävinneestä chatista juo jokainen vähintään yhden, jolla jo on huikkia ei saa lisää: pelin juomat eivät kasva
+  let rivi = ''; const H = viimeinen() ? havinneet() : [], h = H.length ? JomaVastakkain.havisi() : null, t = JomaVastakkain.tilanne();
+  for (const p of H) { // hävinneestä chatista juo jokainen vähintään yhden, jolla jo on huikkia ei saa lisää: pelin juomat eivät kasva
     const o = S.owe.get(p.user) || { user: p.user, name: p.name, host: p.host, n: 0 }; if (p.host) o.n++; else o.n = Math.max(1, o.n); S.owe.set(p.user, o); }
   if (h) rivi = h === 'chat' ? `${esc(t.nimi)} voitti chatin ${t.juontaja}–${t.chat}: chat juo` : `Chat voitti juontajan ${t.chat}–${t.juontaja}: ${esc(t.nimi)} juo`;
   S.drinkers = [...S.owe.values()].sort((a, b) => b.n - a.n).map(o => ({ ...o })); S.owe = new Map();

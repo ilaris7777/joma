@@ -63,5 +63,8 @@ const TAVAT = ['kehat', 'laatat', 'pikselit', 'valokeila', 'zoomi'], KANSIO = pr
   assert.deepEqual(tauot, [5, 10]); ok('tauot kuvien', tauot.join(' ja '), 'jälkeen; huikkia katsojaa kohden', N ? (NIM.reduce((s, x) => s + (juotu.get(x) || 0), 0) / N).toFixed(1) : '–'); ok('ottelu', await pg.textContent('#endVs'), '· yläpalkista piilossa', await pg.evaluate(() => document.getElementById('jvs').hidden));
   // uusi sarja: laskurit nollautuvat, ja kesken jätetty sarja ei jätä huikkia
   await pg.evaluate(() => { ZK.advance(); ZK.advance(); }); await pg.waitForFunction(() => ZK.S.phase === 'play'); assert.equal(await pg.evaluate(() => ZK.S.owe.size + JomaVastakkain.tilanne().chat), 0);
+  // vain juontaja pelaa: ottelun hävinneellä puolella ei ole ketään, joten tyhjää juomataukoa ei tule
+  await pg.goto(`${url}&kohde=kissa`); await pg.evaluate(() => { document.getElementById('setDelay').value = '0'; ZK.connect(); ZK.advance(); }); await pg.waitForFunction(() => ZK.S.phase === 'play');
+  assert.deepEqual(await pg.evaluate(() => { ZK.chat('ilaris', 'kissa'); ZK.advance(); const t = ZK.onTauko(); ZK.advance(); return [t, ZK.S.phase]; }), [false, 'end']); ok('ei tyhjää juomataukoa');
   assert.deepEqual(errs, []); ok('ei JS-virheitä'); await b.close(); srv.close();
 })().catch(e => { console.error(e); process.exit(1); });

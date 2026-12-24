@@ -52,7 +52,7 @@
 .chip .ct{opacity:.7;font-weight:600;font-size:.8em;margin-left:4px}
 .fastest{margin-top:8px;font-weight:700;font-size:clamp(14px,1.5vw,19px)}
 .fastest span span{color:var(--ok,#5dff9a);font-weight:900}
-.fastest .nop{display:inline-block;white-space:nowrap} /* nimi, aika ja pisteet samalla rivillä */
+.fastest .nop{display:inline-block;white-space:nowrap;margin-right:12px} /* nimi, aika ja pisteet samalla rivillä */
 .filmsong{margin-top:4px;font-weight:700;font-size:clamp(16px,1.9vw,26px);color:var(--ink,#fff);opacity:.92}
 
 /* Genren esikuuntelu ja tietoruutu (7-genretieto.js) */
@@ -171,3 +171,4 @@
 .thead.paljas #tsong{font-size:clamp(24px,2.5vw,40px);line-height:1.15}
 .putket .eripois,.putket .eripois b{color:var(--ok,#5dff9a)}
 #pubJp .jp-x{left:-.9em;top:-1em} /* ei pitkän nimimerkin päällä */
+.thead.paljas .filmsong{margin-top:1px;font-size:clamp(15px,1.45vw,22px)} /* tulosrivit eivät työnnä sarakkeita juontajan palkin alle */

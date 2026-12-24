@@ -292,6 +292,7 @@ function start() {
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
   S.total = +$('count').value; S.game = Object.create(null); S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); if (S.genre === CHATVOTE) setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); /* muuten sama ohje on jo ensimmäisen kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
+  ['kulta', 'neon'].forEach(JomaNum.esilataa); // illan ensimmäinen paljastus: pistenumerot ovat jo valmiina
   huikatAlku(); GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);

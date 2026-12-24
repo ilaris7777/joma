@@ -159,7 +159,7 @@ function otaTuote() {
 function beginItem(cat, it, im) {
   clearTimers(); const [name, price, , specs] = it, o = makeOptions(price, cat), c = CATS[cat];
   S.item = { cat, name, price, img: im?.src || '', specs: specs || [], opts: o.opts, correct: o.correct, shown: 0, int: o.opts.every(Number.isInteger) }; S.ans = new Map();
-  S.hist.push({ cat, name, price }); markUsed(cat + ':' + name);
+  S.hist.push({ cat, name, price, int: S.item.int }); markUsed(cat + ':' + name);
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
   $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : `Hinta kaupassa <b>${globalThis.HINTA_PVM || 'keruuhetkellä'}</b>.`;
@@ -199,7 +199,7 @@ function aikaKuluu(now) {
   }
 }
 function closeVotes() {
-  S.phase = 'tally'; merkitseVali(); drawKassa(); setRing(0); $('ring').classList.add('off');
+  S.phase = 'tally'; clearTimeout(flash.t); $('flash').className = ''; /* "Viimeiset vastaukset" pois, vaikka viivevara loppui etuajassa */ merkitseVali(); drawKassa(); setRing(0); $('ring').classList.add('off');
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
   $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
@@ -233,7 +233,8 @@ function reveal() {
   if (S.item.er) return revealErik();
   S.phase = 'reveal'; const I = S.item, p = I.price;
   const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}${globalThis.HINTA_PVM ? ' · ' + HINTA_PVM : ''}</span>`; $('prodWrap').append(box);
-  const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
-  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { requestAnimationFrame(roll); } else { verdict(); } };
-  requestAnimationFrame(roll);
+  const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP; let ohi = false;
+  const valmis = () => { if (ohi || S.phase !== 'reveal') return; ohi = true; b.textContent = fmtP(p, I.int); verdict(); };
+  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) requestAnimationFrame(roll); else valmis(); };
+  requestAnimationFrame(roll); later(valmis, 1500); // ajastin varmistaa: piilossa oleva välilehti ei piirrä, ja peli jäisi paljastukseen
 }

@@ -123,6 +123,9 @@ function siemenetJaPommit() {
     flash(p, 'boom'); vaikutus('Ap', p, pois.length ? `räjähti, ${pois.length} merkki${pois.length > 1 ? 'ä' : ''} pois` : 'räjähti tyhjään', pois);
   };
 }
+function odottanut() { // valinnan tai tapahtuman aikana kirjoitettu siirto pelataan heti vuoron alettua
+  const o = S.odottaa; S.odottaa = null; if (o && S.phase === 'play' && !S.ended && !S.choice && !S.valissa && o.u === curPlayer()) command(o.t);
+}
 function vuoronJalkeen(then) {
   const m = S.matchNo; S.valissa = 1;
   const ok = () => S.matchNo === m && S.phase === 'play' && !S.ended;
@@ -130,7 +133,7 @@ function vuoronJalkeen(then) {
   const seuraava = () => {
     if (!ok()) return;
     const teko = kierros++ < 8 ? siemenetJaPommit() || chatinMerkki() || tapahtumaRatkeaa() : null;
-    if (!teko) { S.valissa = 0; then(); const o = S.odottaa; S.odottaa = null; if (o && ok() && !S.choice && !S.valissa && o.u === curPlayer()) command(o.t); return; }
+    if (!teko) { S.valissa = 0; then(); return odottanut(); }
     later(() => { if (!ok()) return; teko(); drawAll(); if (!checkWin()) seuraava(); }, HETKI);
   };
   seuraava();

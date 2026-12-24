@@ -15,6 +15,7 @@ const omaHost = window.Omaquu?.create();
 const Bar = visaBaari('Biisivisa', omaHost);
 function toTable() {
   S.phase = 'drinkers'; const vaki = taukoVaki(), D = S.drinkers, viimeinen = S.qi + 1 >= S.total, SS = Math.max(3, PREFS.tSecs), sivuS = n => Math.max(2, Math.min(SS, 20 / n - .9)); // paljon juojia: pöydät vaihtuvat nopeammin, kierros noin 20 s
+  $('lock').textContent = ''; $('lock').classList.remove('on'); // "Juontaja oikein" kuuluu paljastukseen
   fade(player?.getVolume?.() ?? 70, 35, 2); // oikea biisi jää soimaan hiljempaa taustalle
   const from = new Map(); document.querySelectorAll('#ov .chip[data-u]').forEach(el => from.set(el.dataset.u, el.getBoundingClientRect()));
   const people = seatPeople(vaki);

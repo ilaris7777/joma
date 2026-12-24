@@ -289,7 +289,7 @@ function toBet() {
   S.betPair = S.toka ? [1, 2] : BET_PAIRS[(S.matchNo = (S.matchNo || 0) + 1) % BET_PAIRS.length]; S.betPair2 = [3, 4];
   $('bet').classList.toggle('kaksi', !!S.toka); $('vs2').classList.toggle('hidden', !S.toka);
   const nro = v => `<code>${v.nro[0]}</code> tai <code>${v.nro[1]}</code>`;
-  $('betAsk').innerHTML = S.toka ? `Ketkä voittavat? Kirjoita chattiin ${veikattavat().map(nro).join(' ja ')}` : `Kumpi voittaa? Kirjoita chattiin ${nro(veikattavat()[0])}`;
+  $('betAsk').innerHTML = S.toka ? 'Ketkä voittavat? Kirjoita molemmat numerot, esim. <code>1 4</code>' : `Kumpi voittaa? Kirjoita chattiin ${nro(veikattavat()[0])}`;
   $('betRound').textContent = roundName(m.r) + (S.saanto ? ' · ' + O.SAANNOT[S.saanto].join(': ') : m.r === S.rounds.length - 1 ? ' · paras kolmesta' : '');
   veikattavat().forEach((v, i) => [['num', v.nro[0], v.nro[1]], ['bet', pname(v.m.a), pname(v.m.b)]].forEach(([e, a, b]) => { $(e + 'AC'[i]).textContent = a; $(e + 'BD'[i]).textContent = b; }));
   S.betStart = performance.now(); S.betEnd = S.betStart + betSec() * 1000; drawBets(); tallenna(); betTick();
@@ -306,6 +306,7 @@ function drawBets(uusi) { // uusi = juuri veikannut: vain hänen nimensä animoi
       if (!mahtuu(0)) { let a = 0, b = nimet.length - 1; while (b - a > 1) { const k = (a + b) >> 1; mahtuu(k) ? b = k : a = k; } if (b) mahtuu(b); } // puolitushaku: isossa ryöpyssä yksi kerrallaan mittaaminen jumitti peliä. Ei mahdu: vanhimmat luvuksi, uusin veikkaaja näkee aina nimensä
     }); });
   const miss = mustBet().filter(u => !veikannut(u));
+  $('must').classList.toggle('monta', miss.length > 18); // iso turnaus: lista mahtuu ruudulle
   $('must').innerHTML = miss.length ? `Turnauksen pelaajat, veikkaus puuttuu: <b>${miss.map(u => esc(pname(u)) + (S.players.get(u).warn ? ` (${S.players.get(u).warn}/3)` : '')).join(', ')}</b><br>Väliin jäänyt veikkaus antaa varoituksen. Kolmas varoitus pudottaa turnauksesta.` : mustBet().length ? 'Kaikki turnauksen pelaajat ovat veikanneet.' : '';
   // ei turhaa odottelua: kun turnauslaiset ja 3/4 viimeksi veikanneista katsojista ovat veikanneet, veikkaus päättyy 4 s kuluttua
   const ed = [...S.edVeikkaajat || []].filter(u => !pelissa(u) && !onJuontaja(u)); if (!S.betCut && S.edVeikkaajat?.size && !miss.length && ed.filter(veikannut).length >= ed.length * .75) S.betCut = Math.max(performance.now() + 4000, S.betStart + (viive() + 8) * 1000);
@@ -331,13 +332,17 @@ function warn(id, why, hiljaa) { // hiljaa = kutsuja kokoaa ilmoituksen itse
 function closeBets() {
   const vain = [], ulos = [];
   for (const u of mustBet()) if (!veikannut(u)) (warn(u, '', true) ? ulos : vain).push(u);
-  const lista = (a, f) => a.slice(0, 10).map(f).join(', ') + (a.length > 10 ? ` ja ${a.length - 10} muuta` : '');
-  const ilmo = [ulos.length && `<span style="color:var(--bad)">Putosi turnauksesta (3. varoitus): ${lista(ulos, u => esc(pname(u)))}</span>`, vain.length && `Varoitus, ei veikannut: ${lista(vain, u => `<span style="color:var(--gold)">${esc(pname(u))}</span> ${S.players.get(u).warn}/3`)}`].filter(Boolean);
-  if (ilmo.length) toast(ilmo.join('<br>'), 5000); // yksi ilmoitus: ei peitä lautaa eikä yksikään nimi katoa
+  const ryhmat = [[ulos, 'Putosi turnauksesta (3. varoitus)', 'bad'], ...[2, 1].map(n => [vain.filter(u => S.players.get(u).warn === n), `Varoitus ${n}/3, ei veikannut`, 'gold'])].filter(([l]) => l.length);
+  const rivit = ryhmat.flatMap(([l, otsikko, vari]) => { // kahden laudan näkymässä ilmoitus on yksi rivi: pitkä lista näytetään peräkkäisinä riveinä, ettei se peitä pelaajien nimiä
+    const nimet = l.slice(0, 10).map(pname), osat = [[]]; let pit = 0;
+    for (const n of nimet) { if (S.toka && pit + n.length > 85) { osat.push([]); pit = 0; } osat.at(-1).push(n); pit += n.length + 2; }
+    return osat.map((o, i) => `${otsikko}: <span style="color:var(--${vari})">${o.map(esc).join(', ')}</span>${i === osat.length - 1 && l.length > 10 ? ` ja ${l.length - 10} muuta` : ''}`);
+  });
   S.edVeikkaajat = new Set(veikattavat().flatMap(v => [...v.bets.keys()]));
   if ([S.cur, S.toka].some(m => m && (gone(m.a) || gone(m.b)))) return toBracket();
   JomaLataa.poyta(); // baaripöydän kuvat valmiiksi ennen juomataukoa
   O.aloita();
+  if (S.toka) rivit.forEach((r, i) => later(() => toast(r, 3500), i * 3300)); else if (rivit.length) toast(rivit.join('<br>'), 5000);
 }
 
 /* ---------- tulos ja juomat ---------- */

@@ -73,6 +73,9 @@ for (const kind of TYYPIT) for (let tier = 0; tier < 3; tier++) for (const geo o
     if (!R) { stat[key].nul++; continue; }
     const s = solve(R); if (s.filter(Boolean).length !== 1 || !s[R.correct]) { bad++; console.log('VIRHE', key, i, s, R.correct); continue; }
     if (R.routes.filter(r => r.ok).length !== 1 && R.kind !== 'portals') { bad++; console.log('REITTIVIRHE', key); }
+    // kaksi kirjainta ei saa olla sama säde eri suuntiin, eikä ratkaiseva nuoli jäädä maalin kuvan alle
+    if (R.mode === 'laser') { const m = R.routes.map(r => r.pts.slice(1, -1)); if (m.some((a, i) => m.some((b, j) => i < j && a.join() === b.slice().reverse().join()))) { bad++; console.log('SAMA SÄDE', key, i); } }
+    if (R.routes.some(r => r.fail?.t === 'arrow' && [R.G.sides[r.fail.s].a, R.G.sides[r.fail.s].b].includes(R.goal))) { bad++; console.log('NUOLI MAALIN ALLA', key, i); }
     stat[key].ok++; stat[key].c[R.correct]++;
     for (const [n, x] of Object.entries(vihje(R))) stat[key].v[n] = (stat[key].v[n] || 0) + (x === R.correct);
     if (R.mode !== 'mirror' && R.mode !== 'ice' && R.mode !== 'memory' && R.mode !== 'maze') { L.peilaa(R); const p = solve(R); if (p.filter(Boolean).length !== 1 || !p[R.correct]) { bad++; console.log('PEILIVIRHE', key, i); } } // !peili ei saa muuttaa vastausta

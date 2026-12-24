@@ -45,7 +45,8 @@ const RACER = ['🐌', '🚶', '🏃', '🚗'], RACEIMG = ['hahmo-etana', 'hahmo
 const IMG = {};
 // Kuvat ladataan vasta tarvittaessa (Pagesin latausraja): yleiset pelin alussa, teeman kuvat kierrosta ennen.
 const IMG_L = new Set();
-function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); JomaLataa.kuva(['kuvat/labyrintti/' + n + '.webp'], { prio: 1, yritykset: 2 }).valmis.then(r => { if (!r.ok) return IMG_L.delete(n); IMG[n] = r.img; if (n === 'tausta-' + S.R?.themeId && typeof paintStatic === 'function') paintStatic(); }); }
+function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); JomaLataa.kuva(['kuvat/labyrintti/' + n + '.webp'], { prio: 1, yritykset: 2 }).valmis.then(r => { if (!r.ok) return IMG_L.delete(n); IMG[n] = r.img; if ((n.endsWith('-' + S.R?.themeId) || ['seikkailija', 'lamppu-pois'].includes(n)) && typeof paintStatic === 'function') paintStatic(); }); // myös myöhässä tullut ansa tai maali vaihtuu varamerkin tilalle
+  }
 const lataaTeema = id => id && ['tausta', 'ansa', 'kerattava', 'maali'].forEach(k => lataaKuva(k + '-' + id));
 const lataaYleiset = () => ['seikkailija', 'lamppu', 'lamppu-pois', 'kyltti-juoma', ...RACEIMG, ...KUVAT.filter(n => n.startsWith('tyyppi-'))].forEach(lataaKuva);
 if (KUVAT.includes('aloitus')) $('connect').style.backgroundImage = 'linear-gradient(rgba(5,8,15,.55),rgba(5,8,15,.8)),url("kuvat/labyrintti/aloitus.webp")'; else $('connect').style.background = 'none';
@@ -220,7 +221,7 @@ function nextRound() {
   document.documentElement.style.setProperty('--th', th.th);
   $('roundTag').textContent = `Kierros ${S.round + 1}/${ROUNDS}`;
   $('kick').textContent = `Kierros ${S.round + 1}/${ROUNDS} · ${ty.n} · ${th.n}${R.final ? ' · pisteet ja huikat tuplana' : BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
-  const ico = (name, ch) => KUVAT.includes(name) ? `<img src="kuvat/labyrintti/${name}.webp" alt="" style="height:1.5em;vertical-align:-.4em">` : (ch === 'ink' ? '⚫' : ch);
+  const ico = (name, ch) => KUVAT.includes(name) ? `<img src="kuvat/labyrintti/${name}.webp" alt="" style="height:1.5em;margin:-.3em 0;vertical-align:middle${name === 'ansa-vihko' ? ';background:#fbf8ee;border-radius:50%' : ''}">` : (ch === 'ink' ? '⚫' : ch);
   $('question').textContent = ty.q; $('rule').innerHTML = ty.r({ trap: ico('ansa-' + R.themeId, th.trap), coin: ico('kerattava-' + R.themeId, th.coin), racer: RACER.map((e, k) => ico(RACEIMG[k], e)) });
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${i + 1}</small></div>`).join('');
   $('hostPick').classList.add('hidden');

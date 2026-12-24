@@ -56,7 +56,7 @@
   });
   add('konsolin vuosi', [PELIT, 'Pelit'], 1.2, () => { const k = wqRnd(W.konsolit); return vuosi(`Minä vuonna ${k[0]} tuli ensi kertaa myyntiin?`, k[2], `${k[0]} (${k[1]}) julkaistiin vuonna ${k[2]}.`, k[0]); });
   add('studion maa', [PELIT, 'Pelit'], 1.4, () => {
-    const s = wqRnd(W.studiot); return valinta(`Mistä maasta pelitalo ${s[0]} on kotoisin?`, s[1], W.studiot.map(x => x[1]).filter(x => x !== s[1]).concat(['Etelä-Korea', 'Italia', 'Norja']), `${s[0]} on kotoisin maasta ${s[1]}.`, s[0]);
+    const s = wqRnd(W.studiot); return valinta(`Mistä maasta pelitalo ${s[0]} on kotoisin?`, s[1], W.studiot.map(x => x[1]).filter(x => x !== s[1]).concat(['Etelä-Korea', 'Italia', 'Norja']), `${s[0]}: ${s[1]}.`, s[0]);
   });
 
   /* ===== UUDET EUROVIISUT ===== */
@@ -99,7 +99,7 @@
   add('suomihistorian vuosi', [HIST, 'Historia'], 3, () => { const h = wqRnd(W.histvuodet); return vuosi(`Minä vuonna ${h[2]}?`, h[1], `${h[0]}: ${h[1]}.`, h[0]); });
   add('presidentin seuraaja', [HIST], 1, () => {
     const i = Math.floor(Math.random() * (W.presidentit.length - 1)), p = W.presidentit[i], n = W.presidentit[i + 1];
-    return valinta(`Kuka seurasi presidenttiä ${p[0]}?`, n[0], W.presidentit.filter(x => x !== p && x !== n).map(x => x[0]), `${n[0]} aloitti presidenttinä vuonna ${n[1]}.`, n[0]);
+    return valinta(`Kuka oli seuraava Suomen presidentti, kun ${p[0]} jätti tehtävän?`, n[0], W.presidentit.filter(x => x !== p && x !== n).map(x => x[0]), `${n[0]} aloitti presidenttinä vuonna ${n[1]}.`, n[0]);
   });
   add('presidentti vuonna', [HIST], 1.5, () => { // vaihtovuosia ei kysytä: silloin presidenttejä oli kaksi
     const p = wqRnd(W.presidentit.filter(p => p[2] - p[1] >= 2)), y = p[1] + 1 + Math.floor(Math.random() * (p[2] - p[1] - 1));
@@ -149,11 +149,11 @@
   lisaa(CLAIMS, [PELIT, 'Pelit'], () => { const k = wqRnd(W.konsolit); return vuosiPari(k[2], v => `${k[0]} tuli myyntiin vuonna ${v}.`); });
   lisaa(CLAIMS, [VIISUT, 'Euroviisut'], () => pari(wqRnd(esc()), W.esc2000, 2, (e, v) => `${e[3]} edusti vuonna ${e[0]} maata ${v}.`));
   lisaa(CLAIMS, [VIISUT, 'Euroviisut'], () => pari(wqRnd(W.escKaupungit), W.escKaupungit, 1, (k, v) => `Vuoden ${k[0]} Euroviisukaupunki oli ${v}.`));
-  lisaa(CLAIMS, [HIST, 'Historia', 'Suomi'], () => { const h = wqRnd(W.histvuodet); return vuosiPari(h[1], v => `${h[0]}: vuosi ${v}.`); });
-  lisaa(CLAIMS, [HIST], () => { const p = wqRnd(W.suurmiehet.filter(h => h[2])); return pari(p, W.suurmiehet, 2, (h, v) => `${h[0]} syntyi paikassa ${v}.`); });
-  lisaa(CLAIMS, ['Urheilu'], () => { const s = wqRnd(wqTop(W.seurat, 80).filter(s => s[2] && !nz(s[0]).includes(nz(s[2]).slice(0, 4)))); return pari(s, wqTop(W.seurat, 80), 1, (x, v) => `Seura ${x[0]} on maasta ${v}.`); });
+  lisaa(CLAIMS, [HIST, 'Historia', 'Suomi'], () => { const h = wqRnd(W.histvuodet); return vuosiPari(h[1], v => `Vuonna ${v} ${h[2]}.`); });
+  lisaa(CLAIMS, [HIST], () => { const p = wqRnd(W.suurmiehet.filter(h => h[2])); return pari(p, W.suurmiehet, 2, (h, v) => `Syntymäpaikka: ${h[0]}, ${v}.`); });
+  lisaa(CLAIMS, ['Urheilu'], () => { const s = wqRnd(wqTop(W.seurat, 80).filter(s => s[2] && !nz(s[0]).includes(nz(s[2]).slice(0, 4)))); return pari(s, wqTop(W.seurat, 80), 1, (x, v) => `Seuran ${x[0]} kotimaa on ${v}.`); });
   lisaa(CLAIMS, ['Eläimet'], () => pari(wqRnd(wqTop(W.elaimet, 80).filter(e => e[2])), W.elaimet, 2, (e, v) => `${cap(e[0])} on ${v}.`));
-  lisaa(CLAIMS, ['Ruoka ja juoma'], () => pari(wqRnd(W.ruoat.filter(r => r[1])), W.ruoat, 1, (r, v) => `${cap(r[0])} on kotoisin maasta ${v}.`));
+  lisaa(CLAIMS, ['Ruoka ja juoma'], () => pari(wqRnd(W.ruoat.filter(r => r[1] && !JUOTAVA.test(r[0]))), W.ruoat, 1, (r, v) => `Ruoan ${r[0]} kotimaa on ${v}.`));
   lisaa(CLAIMS, ['Avaruus'], () => { const m = wqRnd(wqTop(W.avaruuslennot, 60).filter(m => !digits(m[0]))); return vuosiPari(m[1], v => `Avaruuslento ${m[0]} laukaistiin vuonna ${v}.`); });
   lisaa(CLAIMS, ['Kuninkaalliset ja presidentit'], () => { const k = wqRnd(wqTop(W.kuninkaalliset.filter(k => k[1] > 1500), 60)); return vuosiPari(k[1], v => `${k[0]} syntyi vuonna ${v}.`); });
 
@@ -161,12 +161,12 @@
   const ryhmat = (rivit, avain, nimi) => { const by = {}; rivit.forEach(r => { const L = (by[r[avain]] ??= []); if (!L.includes(r[nimi])) L.push(r[nimi]); }); return by; };
   lisaa(GROUPS, [PELIT, 'Pelit'], () => ['studio', ryhmat(W.pelit2, 1, 0), x => `Kehittäjä on ${x}`]);
   lisaa(GROUPS, [PELIT, 'Pelit'], () => ['pelisarja', ryhmat(W.pelihahmot, 1, 0), x => `Hahmot ovat pelisarjasta ${x}`]);
-  lisaa(GROUPS, [VIISUT, 'Euroviisut'], () => ['viisumaa', ryhmat(W.esc2000, 2, 3), x => `Euroviisuedustajia maasta ${x}`]);
+  lisaa(GROUPS, [VIISUT, 'Euroviisut'], () => ['viisumaa', ryhmat(W.esc2000, 2, 3), x => `Euroviisuissa edustettu maa on ${x}`]);
   lisaa(GROUPS, [ARKI], () => ['kanava', ryhmat(W.tvohjelmat.filter(o => o[2]), 2, 0), x => `Ohjelmat alkoivat kanavalla ${x}`]);
 
   merkitse(LUVUT, [['Kulttuuri', 'Historia', 'Maantiede'], ['Maantiede'], ['Maantiede'], ['Suomi', 'Suomen kunnat'], ['Maantiede', 'Liput ja vaakunat'], ['Maantiede'], ['Autot'], ['Tiede'], ['Avaruus']]);
   lisaa(LUVUT, ['Ihmiskeho'], () => { const k = wqRnd(W.kehonumerot); return [k[0], k[1], k[2], k[3], '', '']; });
-  lisaa(LUVUT, ['Kielet'], () => { const k = wqRnd(wqTop(W.kielet.filter(k => k[1] > 2), 30)); return [`Kuinka moni puhuu kieltä ${k[0]} (miljoonina)?`, k[1] < 10 ? k[1] : Math.round(k[1]), 'milj.', k[0], k[5], '']; });
+  lisaa(LUVUT, ['Kielet'], () => { const k = wqRnd(wqTop(W.kielet.filter(k => k[1] > 2), 30)); return [`Kuinka monta miljoonaa puhujaa on kielellä ${k[0]}?`, k[1] < 10 ? k[1] : Math.round(k[1]), 'milj.', k[0], k[5], '']; });
 
   merkitse(ARTIKKELIT, [Object.keys(KUKA).filter(t => t !== 'Elokuvat' && t !== 'Maantiede'), ['Maantiede', 'Liput ja vaakunat'], ['Elokuvat'], ['Musiikki'], ['Maantiede']]);
   lisaa(ARTIKKELIT, [PELIT, 'Pelit'], () => { const g = wqRnd(W.pelit2.filter(g => g[4] >= 45)); return [g[0], [], [`Videopeli${g[2] ? ' vuodelta ' + g[2] : ''}.`, `Kehittäjä: ${g[1]}.`], g[3], '']; });

@@ -42,7 +42,7 @@ function maskLause(text, ans) {
 }
 function factHtml(q, sum) {
   const im = sum?.img || q.img2 || q.img || '';
-  const list = q.facts ? `<ul class="flist">${q.facts.map(([n, v]) => `<li class="${n === q.ans ? 'ok' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></li>`).join('')}</ul>` : '';
+  const list = q.facts ? `<ul class="flist">${q.facts.map(([n, v]) => `<li class="${n === q.ans || String(q.ans).startsWith(n + ' (') /* "Måneskin (Italia)" */ ? 'ok' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></li>`).join('')}</ul>` : '';
   let txt = sum?.extract || q.fact || '';
   if (txt.length > 330) txt = txt.slice(0, 330).replace(/\s+\S*$/, '') + '…';
   return `<div class="fcard${q.map ? ' kartalla' : ''}">${q.map ? `<div class="fimg fmap">${karttaPalj(q)}</div>` : im ? `<div class="fimg${q.flag ? ' flag' : ''}"><img src="${esc(im)}" alt=""></div>` : ''}<div class="ftxt"><small>${sum ? 'Wikipedia · ' + esc(sum.title) : 'Wikidata'}</small>${list}<p>${esc(txt)}</p></div></div>`;
@@ -56,7 +56,7 @@ function tiivista(...boxit) {
     const raja = Math.min($('host').getBoundingClientRect().top - 8, innerHeight - 150), y0 = box.getBoundingClientRect().top - box.offsetTop, C = [...box.querySelectorAll('.chip')], mahtuu = c => y0 + c.offsetTop + c.offsetHeight <= raja, yli = +box.dataset.yli || 0; // offsetTop: tuloanimaation siirto ei sotke
     if (!C.length || (!yli && mahtuu(C[C.length - 1]))) continue;
     const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = yli; if (yli) { m.textContent = `+${yli} muuta`; if (mahtuu(m)) continue; }
-    while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} muuta`; if (mahtuu(m)) break; }
+    while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} ${k === 1 ? 'muu' : 'muuta'}`; if (mahtuu(m)) break; }
     if (!C.length) m.remove(); // yksikään nimi ei mahdu: pelkkä "+50 muuta" ei kerro mitään
   }
 }
