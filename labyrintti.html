@@ -69,7 +69,7 @@
         <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
         <tr><td><code class="cmd">!juotu</code></td><td>Huikat on otettu</td></tr>
         <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
-        <tr><td><code class="cmd">!sumu</code></td><td>Sabotaasi: kolme kirjoittaa, seuraava kartta sumuun</td></tr>
+        <tr><td><code class="cmd" id="sabCmd">!sumu</code></td><td id="sabTxt"></td></tr>
       </table>
       <div id="lobbyTop" class="board" style="padding:0"></div>
     </div>
@@ -104,6 +104,7 @@
 <section id="end" class="stage hidden">
   <div class="kick">Peli päättyi · Erityismaininnat</div>
   <h1 class="big" style="font-size:clamp(34px,4.4vw,64px)" id="endTitle">Labyrintti selvitetty</h1>
+  <div id="vsEnd" class="hidden"></div>
   <div class="endGrid" id="awards"></div>
   <div class="boards" id="boards"></div>
 </section>
@@ -112,8 +113,11 @@
 <div id="toast"></div>
 
 <script src="js/labyrintti/generaattorit.js"></script>
+<script src="js/labyrintti/generaattorit-uudet.js"></script>
 <script src="js/labyrintti/1-tila-ja-kierros.js"></script>
+<script src="js/labyrintti/1b-kaari.js"></script>
 <script src="js/labyrintti/2-piirto.js"></script>
+<script src="js/labyrintti/2b-uudet-kierrokset.js"></script>
 <script src="js/labyrintti/3-tulos-ja-juomat.js"></script>
 </body>
 </html>
