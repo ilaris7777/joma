@@ -19,10 +19,12 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 const later = (f, ms) => S.timers.push(setTimeout(f, ms));
 
 /* ---------- asetukset ---------- */
-try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) { if (p.turn) $('setTurn').value = p.turn; if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
-const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
-['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
-const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
+let AIKA = { vuoro: 20, koko: 180 }; // suositus: vuoroaika ja kokonaisaika / pelaaja (s), kello js/yhteiset/kello.js
+try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; AIKA = JomaKello.tallennettu(p, AIKA); if (p.v >= 2) { if (p.bet) $('setBet').value = p.bet; } /* v2: oletusajat nostettu 25 s:iin striimiviiveen takia */ if (p.betDrink === false) $('setBetDrink').checked = false; } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 3, turn: AIKA.vuoro, koko: AIKA.koko, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
+['setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
+AIKA = JomaKello.asetukset($('aika'), AIKA, savePrefs);
+const turnSec = () => AIKA.vuoro, kokoSec = () => AIKA.koko, betSec = () => +$('setBet').value;
 
 /* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
 const KEY = 'juomapelit_v1';
@@ -30,7 +32,7 @@ const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: Object.create(null) }; return c; }
 
 /* !juoma-valinnat yhteiset kaikkien Joman pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena Twitchin käyttäjä-id */
 const UIDS = new Map(); // login → Twitchin pysyvä käyttäjä-id
@@ -48,7 +50,7 @@ S.juomat = {
     for (const [id, p] of Object.entries(c.picks)) if (String(p?.u || p?.n || '').toLowerCase() === u) delete c.picks[id]; dbSave(d); this._t = 0; }
 };
 function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = veikkauksia, c = oikein
-  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= Object.create(null); const gm = c.games[GAME_ID].all;
   for (const r of rows) {
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
@@ -57,7 +59,7 @@ function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = v
   dbSave(d);
 }
 function recordKip(name, f) {
-  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= Object.create(null);
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
@@ -194,7 +196,7 @@ function drinkCmd(user, name, rest) {
 }
 
 /* ---------- aula ---------- */
-function toLobby() { window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); nextBtn('Aloita turnaus'); drawLobby(); tallenna(); }
+function toLobby() { window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); document.querySelector('#lobby .help').prepend($('aika')); nextBtn('Aloita turnaus'); drawLobby(); tallenna(); }
 function join(user, name) {
   if (S.players.has(user)) return;
   S.players.set(user, { id: user, name, warn: 0, out: false, lost: false, w: 0 }); S.order.push(user);
@@ -441,7 +443,7 @@ function reset() {
 
 /* ---------- ottelu, yleisö ja muisti omissa tiedostoissaan (2-ottelu.js, 3-yleiso.js, 4-muisti.js) ---------- */
 const viive = () => JomaPisteet.viive();
-const R = { S, $, esc, pname, setRing, JNO, JOK, show, nextBtn, later, warn, place, onJuontaja, viiveVara, viive, turnSec, tulos, toBracket, toLobby, reset, tallenna: () => tallenna(), O: () => O };
+const R = { S, $, esc, pname, setRing, JNO, JOK, show, nextBtn, later, warn, place, onJuontaja, viiveVara, viive, turnSec, kokoSec, tulos, toBracket, toLobby, reset, tallenna: () => tallenna(), O: () => O };
 const O = RistiOttelu(R); R.yleiso = RistiYleiso(R, () => O);
 const muisti = RistiMuisti(R); function tallenna() { muisti.talteen(); }
 function jatkaTurnausta(o) { valitseTila(); $('channel').value = o.ch; connect(o); }
@@ -469,7 +471,7 @@ setInterval(() => { // JOUHEVA: tulosnäkymä jatkuu kaavioon itsestään, kun j
   if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000) arm(k + 't', jatko(), JomaBaari.jatko());
 }, 500);
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.closest?.('.aika') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (S.phase === 'connect' && e.target.closest?.('button,a')) return; // näppäimistöllä valittu nappi tekee oman työnsä
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else painallus(); }
 });

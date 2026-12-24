@@ -26,7 +26,7 @@ function drank(user, name) {
 
 /* ---------- matsin loppu ---------- */
 function finish(wt, how) {
-  S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; S.afterChoices = null; $('choice').classList.add('hidden');
+  kello.seis(); S.ended = true; S.turnId++; S.choice = null; S.choiceQ = []; S.afterChoices = null; $('choice').classList.add('hidden');
   drawAll();
   $('banner').innerHTML = `<span class="t${wt}">${MARK[wt]} ${TEAM[wt]}</span> voitti (${esc(how)})!`;
   later(() => toResult(wt, how), 3500);
@@ -118,7 +118,7 @@ setInterval(() => { // JOUHEVA: tulos → aula → seuraava matsi etenevät itse
     if (L.every(d => d.done)) return arm(k + 'ok', 'Seuraava matsi', 4000);
     if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000) arm(k + 't', 'Seuraava matsi', JomaBaari.jatko());
     return; }
-  if (S.phase === 'lobby' && S.matchNo) { const k = 'l' + S.matchNo, ok = S.teams[0].length && S.teams[1].length;
+  if (S.phase === 'lobby' && S.matchNo) { const k = 'l' + S.matchNo, ok = S.teams[0].length && S.teams[1].length && !document.activeElement?.closest('.aika'); // matsi ei ala kesken ajan kirjoittamisen
     if (ok) arm(k, 'Seuraava matsi', 15000); else if (armed === k) nextBtn('Seuraava matsi'); }
 }, 500);
 /* kesken jäänyt matsi: pieni nappi laudan alla, toinen painallus 4 s:n sisällä vahvistaa */
@@ -129,7 +129,7 @@ $('stopMatch').onclick = () => { const b = $('stopMatch'); b.blur();
   b.classList.add('varma'); b.textContent = 'Vahvista: lopeta matsi'; clearTimeout(stopT); stopT = setTimeout(stopPois, 4000); };
 $('endNight').onclick = () => { if (['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd(); };
 addEventListener('keydown', e => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.closest?.('.aika') || e.altKey || e.ctrlKey || e.metaKey) return;
   if (S.phase === 'connect' && e.target.closest?.('button,a')) return; // näppäimistöllä valittu nappi tekee oman työnsä
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else painallus(); }
   if ((e.key === 'l' || e.key === 'L') && ['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd();

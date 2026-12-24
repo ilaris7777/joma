@@ -220,5 +220,6 @@
   }
   setInterval(() => { if (!S.phase && S.comp.size) drawChip(); else place(); }, 5000);
   addEventListener('resize', () => place());
+  if (window.ResizeObserver) addEventListener('load', () => { const sp = document.querySelector('#jbar .jb-sp'); if (sp) new ResizeObserver(() => place()).observe(sp); }); // palkin sisältö muuttui (ottelutilanne, Kooste-nappi): siru ei jää sen päälle
   window.JomaDuel = { chat, auki: () => !!ov?.classList.contains('on'), state: () => S, players, need };
 })();

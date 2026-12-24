@@ -1,12 +1,10 @@
 /* Ristinollaturnaus: ottelun säännöt ilman ruutua (RistiSaannot). Sama tiedosto toimii selaimessa ja Nodessa (tyokalut/ristinolla/kesto_simulointi.cjs).
-   Lauta 20×20 ja viisi suoraan (Ilari 2026-12-18) eivät muutu. Ottelulla on kesto: loppukiri lyhentää siirtoajan, ja
-   viimeisten siirtojen jälkeen pisin suora ratkaisee. Rajat on valittu simuloimalla, ks. README "Turnaus". */
+   Lauta 20×20 ja viisi suoraan (Ilari 2026-12-18) eivät muutu. Ajan rajaa shakkikello
+   (js/yhteiset/kello.js). Pisin suora ratkaisee vain, jos lauta täyttyy. */
 (root => {
   'use strict';
   const N = 20, WIN = 5, COLS = 'abcdefghijklmnopqrst', SUUNNAT = [[1, 0], [0, 1], [1, 1], [1, -1]];
-  const KIRI_AIKA = 10, VIIME = 3; // siirtoaika loppukirissä (s), viimeisiä siirtoja kummallekin
-  /* kiri = loppukiri alkaa, loppu = viimeiset siirrot alkavat (s ottelun alusta). pari = kaksi ottelua rinnakkain, sarja = yksi finaalin erä, pika = pikaottelu */
-  const RAJAT = { tavallinen: { kiri: 150, loppu: 225 }, pari: { kiri: 120, loppu: 195 }, sarja: { kiri: 90, loppu: 165 }, pika: { kiri: 0, loppu: 110 } };
+  const LYHYT = 10; // vuoroaika (s) enintään pikaottelussa ja heti väliin jääneen vuoron jälkeen
   const PARI_ALKAEN = 11; // näin monesta pelaajasta alkukierrosten ottelut pelataan kaksi kerrallaan
 
   const ala = (x, y) => x >= 0 && y >= 0 && x < N && y < N;
@@ -29,7 +27,7 @@
     return out.sort((p, q) => q.cells.length - p.cells.length);
   }
   const pisin = (b, v) => suorat(b, v)[0]?.cells.length || (b.includes(v) ? 1 : 0);
-  /* Pisin suora ratkaisee. Tasan → kummalla on niitä enemmän, sitten seuraavaksi pisimmät. Palauttaa { w: 0 | 1 | null, cells, how } */
+  /* Lauta täynnä: pisin suora ratkaisee. Tasan → kummalla on niitä enemmän, sitten seuraavaksi pisimmät. Palauttaa { w: 0 | 1 | null, cells, how } */
   function ratkaise(b) {
     const s = [suorat(b, 1), suorat(b, 2)], n = s.map(l => { const a = [0, 0, 0, 0, 0, 0]; for (const x of l) a[Math.min(5, x.cells.length)]++; return a; });
     const pit = b.includes(1) || b.includes(2) ? [pisin(b, 1), pisin(b, 2)] : [0, 0];
@@ -61,6 +59,6 @@
       if (pisin(b, 1) < 2 && pisin(b, 2) < 2) return b;
     }
   }
-  const S = { N, WIN, COLS, KIRI_AIKA, VIIME, RAJAT, PARI_ALKAEN, ruutu, suora, voittorivi, suorat, pisin, ratkaise, arvioi, valmisAlku };
+  const S = { N, WIN, COLS, LYHYT, PARI_ALKAEN, ruutu, suora, voittorivi, suorat, pisin, ratkaise, arvioi, valmisAlku };
   if (typeof module !== 'undefined' && module.exports) module.exports = S; else root.RistiSaannot = S;
 })(typeof window === 'undefined' ? globalThis : window);

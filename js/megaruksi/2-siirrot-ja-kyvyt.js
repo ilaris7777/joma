@@ -98,7 +98,7 @@ function doMove(k, q, opts = {}) {
   drawAll();
   if (checkWin()) return;
   if (opts.noEnd) return;
-  if (S.extra) { S.extra = 0; toast(`⚡ ${esc(pname(curPlayer()))} saa lisävuoron!`); return runChoices(() => beginTurn()); }
+  if (S.extra) { S.extra = 0; kello.seis(); toast(`⚡ ${esc(pname(curPlayer()))} saa lisävuoron!`); return runChoices(() => beginTurn()); }
   endTurn();
 }
 function capture(p, team, code, q = -1) {
@@ -212,7 +212,7 @@ function classVote(team, who) {
 function openChoice(c) {
   S.flip ^= 1; const base = S.flip ? 1 : (c.opts.length > 2 ? 5 : 3);
   c.nums = c.opts.map((_, i) => base + i); c.votes = new Map(); c.end = performance.now() + c.sec * 1000; c.id = (S.choiceId = (S.choiceId || 0) + 1);
-  S.choice = c; S.pausedLeft = S.turnEnd - performance.now(); drawChoice(); choiceTick(c.id);
+  S.choice = c; S.pausedLeft = S.turnEnd - performance.now(); kello.tauko(); drawChoice(); choiceTick(c.id);
 }
 function choiceVote(user, n) {
   const c = S.choice; const i = c.nums.indexOf(n); if (i < 0) return false;
@@ -237,7 +237,7 @@ function closeChoice() {
   if (max === 0) win = c.def ?? rnd(c.opts.length);
   else { const tops = cnt.map((v, i) => v === max ? i : -1).filter(i => i >= 0); const cv = c.votes.get(c.tie || curPlayer()); win = tops.length > 1 && tops.includes(cv) ? cv : tops[rnd(tops.length)]; }
   S.choice = null; $('choice').classList.add('hidden');
-  S.turnEnd = performance.now() + Math.max(3000, S.pausedLeft || 0);
+  kello.jatka(); S.turnEnd = performance.now() + Math.max(3000, S.pausedLeft || 0);
   c.done(win); drawAll();
   while (S.choiceQ.length && !S.choice && !S.ended) S.choiceQ.shift()();
   const next = S.afterChoices; if (!S.choice && next) { S.afterChoices = null; next(); }
@@ -266,7 +266,7 @@ function useItem(T, key, ar) {
       case 'tyonna': return ar.length >= 2 && moveOwn(team, ar[0].k, ar[1].k);
       case 'jaadyta': if (mirrorBlock(opp)) return true; S.T[opp].skip = 1; return true;
       case 'peili': T.mirror = 1; return true;
-      case 'aika': S.turnEnd += 10000; S.turnSec += 10; return true;
+      case 'aika': S.turnEnd += 10000; S.turnSec += 10; kello.lisaa(curPlayer(), 10); return true;
     }
   })();
   if (ok === 'done') return;
@@ -372,7 +372,7 @@ function drawTeam(t) {
   const fam = Object.entries(T.fam).sort((a, b) => b[1] - a[1])[0];
   const next = T.lvl < 5 ? LEVELS[T.lvl] : null, prev = LEVELS[T.lvl - 1];
   const pct = next ? Math.min(100, (T.xp - prev) / (next - prev) * 100) : 100;
-  const plist = [...new Set(S.teams[t])].map(u => { const now = curPlayer() === u && turn; const w = S.warn.get(u) || 0; return `<div class="plr${now ? ' now' : ''}">${esc(pname(u))}${S.juomat.get(u) ? ` <small>🍺 ${esc(S.juomat.get(u))}</small>` : ''}${w ? ` <small>⚠ ${w}/${MAX_WARN}</small>` : ''}</div>`; }).join('');
+  const plist = [...new Set(S.teams[t])].map(u => { const now = curPlayer() === u && turn; const w = S.warn.get(u) || 0; return `<div class="plr${now ? ' now' : ''}">${esc(pname(u))}${S.juomat.get(u) ? ` <small>🍺 ${esc(S.juomat.get(u))}</small>` : ''}${w ? ` <small>⚠ ${w}/${MAX_WARN}</small>` : ''}${kello.html(u)}</div>`; }).join('');
   let abil = '';
   if (C) abil = C.ab.map((a, i) => { const lv = i + 2, have = T.lvl >= lv; const cd = T.cd['a' + i] || 0; const st = !have ? 'lock' : a.once ? (T.used.ult ? 'cd' : 'rdy') : a.p ? (a.u ? 'rdy' : '') : cd ? 'cd' : 'rdy'; // Arkkitehti (siirra) käytettävissä joka vuoro
     return `<div class="${st}"><b>T${lv} ${a.n}</b>${a.u && have ? ` <code>${a.u}</code>` : ''}${cd && have ? ` · latautuu ${cd}` : ''}<br>${a.d}</div>`; }).join('');

@@ -46,9 +46,9 @@ const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: Object.create(null) }; return c; }
 function record(rows) {
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null), gm = c.games[GAME_ID].all;
   for (const r of rows) {
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
@@ -57,7 +57,7 @@ function record(rows) {
   dbSave(d);
 }
 function recordKip(name, f) {
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {};
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null);
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
@@ -266,7 +266,7 @@ function makePlan(COUNT) {
   return out;
 }
 function startGame() {
-  clearTimers(); applySet(); S.round = -1; arvoSarja(); S.players = new Map(); S.game = {}; S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
+  clearTimers(); applySet(); S.round = -1; arvoSarja(); S.players = new Map(); S.game = Object.create(null); S.fastest = { name: '', f: Infinity }; S.quick = { name: '', t: Infinity, item: '' }; window.JomaKooste?.nollaa();
   S.owe = new Map(); S.drinkers = []; S.eraKaytetyt = []; S.ottelu = ''; HumalaMittari.nollaa(); window.JomaVastakkain?.alku(S.seen.get(S.channel) || S.channel);
   S.arvottu = 0; JomaLataa.poyta(); nextRound();
 }
@@ -488,9 +488,7 @@ function drank(user) {
     d.pend = true; JOK('kirjattu etuajassa');
     return feed(`⏳ <b>${esc(d.name)}</b>: kuittaus kirjattu, merkitään juoduksi kun KIPPIS! on annettu.`);
   }
-  d.done = true; const s = Math.round((performance.now() - S.drinkStart) / 100) / 10 - (d.host ? 0 : streamDelay()); // katsoja näkee KIPPIS!-hetken viiveellä
-  if (s < 2) { d.f = null; recordKip(d.name, null); JOK('juomakuittaus ✓ ilman aikaa'); feed(`🍻 <b>${esc(d.name)}</b> joi`); drawSeats(false); if (S.drinkers.every(x => x.done)) feed('✅ Kaikki huikat otettu. Hyvin juotu!'); return; }
-  d.f = Math.round(s * 10) / 10; JOK('juomakuittaus ✓ aika ' + d.f + ' s');
+  d.done = true; d.f = Math.round((performance.now() - S.drinkStart) / 100) / 10; JOK('juomakuittaus ✓ aika ' + d.f + ' s'); // sellaisenaan kuten muissa peleissä: ennätyslista on yhteinen
   const rec = recordKip(d.name, d.f); if (d.f < S.fastest.f) S.fastest = { name: d.name, f: d.f };
   feed(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}<b>${esc(d.name)}</b> joi ${fi(d.f)} sekunnissa`, rec);
   drawSeats(false);

@@ -41,10 +41,10 @@ const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: Object.create(null) }; return c; }
 const rivi = (o, n, uusi) => Object.hasOwn(o, n) ? o[n] : (o[n] = uusi); // nimi voi olla myös "constructor"
 function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = vastauksia, c = oikein
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null), gm = c.games[GAME_ID].all;
   for (const r of rows) {
     for (const b of [S.game, c.all, n]) { const x = rivi(b, r.name, { p: 0, d: 0, a: 0 }); x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a || r.p) { const y = rivi(gm, r.name, { p: 0, c: 0, a: 0 }); y.p += r.p; y.c += r.c || 0; y.a += r.a; }
@@ -53,7 +53,7 @@ function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = v
   dbSave(d);
 }
 function recordKip(name, f) {
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {};
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null);
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
   for (const b of [S.game, c.all, n]) { const x = rivi(b, name, { p: 0, d: 0, a: 0 }); x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);

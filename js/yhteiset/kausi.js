@@ -20,15 +20,16 @@ window.JomaKausi = (() => {
   const olio = o => !!o && typeof o === 'object' && !Array.isArray(o);
   const pois = o => { for (const k in o) if (!olio(o[k])) delete o[k]; };
   const luvut = (x, kentat) => { for (const f of kentat) if (!Number.isFinite(x[f])) x[f] = +x[f] || 0; };
+  const nimin = o => Object.setPrototypeOf(o, null); // nimimerkki avaimena: "constructor" ei saa osua perittyyn kenttään
   function siisti(d) {
     pois(d);
     for (const ch in d) {
-      const c = d[ch], rivit = o => { pois(o); for (const n in o) luvut(o[n], PDA); };
+      const c = d[ch], rivit = o => { nimin(o); pois(o); for (const n in o) luvut(o[n], PDA); };
       for (const f of ['all', 'nights', 'games', 'kausi', 'picks']) if (f in c) { if (olio(c[f])) pois(c[f]); else delete c[f]; }
       if ('played' in c && !Array.isArray(c.played)) delete c.played;
       if (c.all) rivit(c.all); for (const i in c.nights) rivit(c.nights[i]);
-      for (const g in c.games) { const x = c.games[g]; if (olio(x.all)) rivit(x.all); else x.all = {}; }
-      for (const k in c.kausi) { const s = c.kausi[k]; pois(s); for (const n in s) { const x = s[n]; luvut(x, LAC); for (const f of ['g', 'n']) if (olio(x[f])) luvut(x[f], Object.keys(x[f])); else x[f] = {}; } }
+      for (const g in c.games) { const x = c.games[g]; if (olio(x.all)) rivit(x.all); else x.all = nimin({}); }
+      for (const k in c.kausi) { const s = nimin(c.kausi[k]); pois(s); for (const n in s) { const x = s[n]; luvut(x, LAC); for (const f of ['g', 'n']) if (olio(x[f])) luvut(x[f], Object.keys(x[f])); else x[f] = {}; } }
     }
     return d;
   }
@@ -39,7 +40,7 @@ window.JomaKausi = (() => {
     catch { try { if (raw && localStorage.getItem(KEY + '_rikki') !== raw) localStorage.setItem(KEY + '_rikki', raw); } catch {} return {}; }
   };
   // kanavan tietue kaikkine kenttineen: valikko tai toinen peli on voinut luoda sen vajaana
-  const kanava = (d, ch) => { const c = d[ch] ??= {}; c.all ??= {}; c.nights ??= {}; c.played ??= []; c.games ??= {}; return c; };
+  const kanava = (d, ch) => { const c = d[ch] ??= {}; c.all ??= nimin({}); c.nights ??= {}; c.played ??= []; c.games ??= {}; return c; };
   // juontaja on visoissa "nimi (juontaja)", muualla pelkkä nimi, ja kirjainkoko vaihtelee: sama ihminen, yksi rivi
   const paljas = s => String(s).replace(/ \(juontaja\)$/, ''), avain = s => paljas(s).toLowerCase();
   function yhdista(s) {
@@ -56,7 +57,7 @@ window.JomaKausi = (() => {
   // c = kanavan tietue (pelin record() antaa sen ennen tallennusta), rows = [{name,p,a,c}] tai [{name,lp}]
   function lisaa(c, peli, rows) {
     if (!c || !rows?.length) return;
-    const s = (c.kausi ??= {})[nyt()] ??= {}, i = ilta();
+    const s = (c.kausi ??= {})[nyt()] ??= nimin({}), i = ilta();
     const nimet = new Map(Object.keys(s).map(n => [avain(n), n]));
     const max = Math.max(0, ...rows.map(r => +r.p || 0));
     for (const r of rows) {
