@@ -261,6 +261,7 @@ function betTick() {
   if (S.phase !== 'bet') return;
   const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), Math.max(0, left), betSec());
   if (left <= -viiveVara()) return closeBets();
+  if (left <= 0 && S.viiveBet !== S.matchNo) { S.viiveBet = S.matchNo; $('betAsk').textContent = 'Aika loppui, odotetaan striimin viivettä…'; }
   kehys(betTick);
 }
 /* Rengas piirtyy ruudunpäivityksen tahdissa, mutta selain pysäyttää sen piilossa olevassa ikkunassa: ajastin pitää kellon käynnissä. */
@@ -454,7 +455,7 @@ function koosteTurnaus(fin, champ, bets, drinks) { // illan kooste -kortti
 }
 function reset() {
   clearTimers(); S.players = new Map(); S.order = []; S.rounds = []; S.cur = null; S.drinks = {}; S.betStats = new Map(); S.game = {};
-  fastest.name = ''; fastest.f = Infinity; S.matchNo = 0; toLobby();
+  fastest.name = ''; fastest.f = Infinity; S.matchNo = 0; S.viiveBet = 0; toLobby();
 }
 
 /* ---------- juontaja ---------- */
@@ -469,7 +470,7 @@ function advance() {
 // juontajan painallus: tuplapainallus ei saa ohittaa juuri vaihtunutta vaihetta eikä pyyhkiä lopputuloksia
 function painallus() { if (performance.now() - S.vaiheT > (S.phase === 'end' ? 3000 : 600)) advance(); }
 $('next').onclick = painallus;
-const juotuLoppu = () => !S.drinkers.length || S.drinkStart && (S.drinkers.every(d => d.done) || performance.now() - S.drinkStart > 45000);
+const juotuLoppu = () => !S.drinkers.length || S.drinkStart && (S.drinkers.every(d => d.done) || performance.now() - S.drinkStart > JomaBaari.AIKA * 1000);
 if (window.JomaDuel) JomaDuel.esta = () => ['bet', 'play', 'won'].includes(S.phase) || S.phase === 'result' && !juotuLoppu(); // kaksintaistelu ei peitä veikkausta, siirtovuoroja eikä juomista
 setInterval(() => { // JOUHEVA: tulosnäkymä jatkuu kaavioon itsestään, kun juotu (tai aika loppui)
   if (S.phase !== 'result') return; const L = S.drinkers || [], k = 'r' + S.resTok;

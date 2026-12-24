@@ -11,6 +11,7 @@ function addDrink(u, why) {
   S.drinkers.push({ id: u, name: pname(u), why, done: false, m: S.matchNo, t0: performance.now() + JomaBaari.VALMIS * 1000 }); // juominen alkaa ilmoituksen lähtölaskennan jälkeen
   S.drinks[pname(u)] = (S.drinks[pname(u)] || 0) + 1; record([{ name: pname(u), p: 0, d: 1, a: 0 }]);
 }
+const fi = v => v.toFixed(1).replace('.', ','), kpl = (n, yksi, monta) => n + ' ' + (n === 1 ? yksi : monta);
 const fastest = { name: '', f: Infinity };
 function drank(user, name) {
   const mine = S.drinkers.filter(x => x.id === user && !x.done); if (!mine.length) return JNO('ei juotavaa (ei juojissa tai jo kuitattu)');
@@ -19,7 +20,7 @@ function drank(user, name) {
   const f = Math.round((performance.now() - d.t0) / 100) / 10; alkoi.forEach(x => { x.done = true; x.f = f; }); JOK('juomakuittaus ✓ aika ' + d.f + ' s');
   const rec = recordKip(d.name, f);
   if (f < fastest.f) { fastest.f = f; fastest.name = d.name; }
-  toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${f.toFixed(1)} s:ssa`);
+  toast(`${rec ? '🏆 Uusi ennätys! ' : '🍻 '}${esc(d.name)} joi ${fi(f)} s:ssa`);
   if (S.phase === 'result') drawDrinkers();
 }
 
@@ -88,14 +89,14 @@ function toEnd() {
   const list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
   $('endGrid').innerHTML =
     `<div class="card"><h3>Illan voittajat</h3>${list(tonight, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku' })}</b></li>`, '–')}<h3 style="margin-top:14px">Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${JomaNum.html(b.c + '/' + b.a, { koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
-    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fastest.f.toFixed(1)} s</p>` : ''}</div>` +
-    `<div class="card"><h3>Kaikkien aikojen voitot</h3>${list(wins, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? '' : 'hehku' })}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${v.f.toFixed(1)} s</b></li>`, '')}` : ''}</div>`;
-  if (window.JomaKooste) { const fi = v => v.toFixed(1).replace('.', ','), pal = [], th = drinks[0], b = bets[0], w = tonight[0]; // illan kooste -kortti
+    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fi(fastest.f)} s</p>` : ''}</div>` +
+    `<div class="card"><h3>Kaikkien aikojen voitot</h3>${list(wins, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? '' : 'hehku' })}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, '')}` : ''}</div>`;
+  if (window.JomaKooste) { const pal = [], th = drinks[0], b = bets[0], w = tonight[0], juotuja = Object.values(S.drinks).reduce((s, v) => s + v, 0); // illan kooste -kortti
     if (b) pal.push({ ic: '🔮', t: 'Paras veikkaaja', n: b.name, s: `${b.c}/${b.a} veikkausta oikein` });
-    if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: `${th[1]} juomaa` });
+    if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: kpl(th[1], 'juoma', 'juomaa') });
     if (fastest.name) pal.push({ ic: '⚡', t: 'Nopein party drinker', n: fastest.name, s: `kippis ${fi(fastest.f)} sekunnissa` });
-    JomaKooste.valmis({ kanava: S.channel, voittaja: w ? { n: w[0], v: `${w[1]} voittoa`, s: 'eniten matsivoittoja' } : null, top: tonight.slice(1, 3).map(([n, v]) => ({ n, v: v + ' voittoa' })), palkinnot: pal,
-      luvut: [[S.matchNo, 'matsia'], [Object.values(S.drinks).reduce((s, v) => s + v, 0), 'juomaa'], [fastest.name ? fi(fastest.f) + ' s' : '', 'nopein kippis']] }); }
+    JomaKooste.valmis({ kanava: S.channel, voittaja: w ? { n: w[0], v: kpl(w[1], 'voitto', 'voittoa'), s: 'eniten matsivoittoja' } : null, top: tonight.slice(1, 3).map(([n, v]) => ({ n, v: kpl(v, 'voitto', 'voittoa') })), palkinnot: pal,
+      luvut: [[S.matchNo, S.matchNo === 1 ? 'matsi' : 'matsia'], [juotuja, juotuja === 1 ? 'juoma' : 'juomaa'], [fastest.name ? fi(fastest.f) + ' s' : '', 'nopein kippis']] }); }
 }
 function resetNight() { window.JomaKooste?.nollaa(); clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = {}; S.betStats = new Map(); S.game = {}; S.wins = {}; S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
 
@@ -107,7 +108,9 @@ function advance() {
     case 'end': resetNight(); break;
   }
 }
-$('next').onclick = advance;
+// juontajan painallus: tuplapainallus ei saa ohittaa juuri vaihtunutta vaihetta eikä pyyhkiä lopputuloksia
+function painallus() { if (performance.now() - S.vaiheT > (S.phase === 'end' ? 3000 : 600)) advance(); }
+$('next').onclick = painallus;
 setInterval(() => { // JOUHEVA: tulos → aula → seuraava matsi etenevät itsestään (ensimmäinen matsi aloitetaan napilla)
   if (S.phase === 'result') { const L = S.resultDrinkers || [], k = 'r' + S.resTok;
     if (!L.length) return arm(k, 'Seuraava matsi', 8000);
@@ -127,15 +130,16 @@ $('stopMatch').onclick = () => { const b = $('stopMatch'); b.blur();
 $('endNight').onclick = () => { if (['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd(); };
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); }
+  if (S.phase === 'connect' && e.target.closest?.('button,a')) return; // näppäimistöllä valittu nappi tekee oman työnsä
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else painallus(); }
   if ((e.key === 'l' || e.key === 'L') && ['lobby', 'result'].includes(S.phase) && S.matchNo) toEnd();
 });
 // kaksintaistelu odottaa vuoroja, veikkausta ja juomista: ne eivät saa jäädä sen alle kellon käydessä
-if (window.JomaDuel) JomaDuel.esta = () => ['bet', 'play'].includes(S.phase) || S.phase === 'result' && (S.resultDrinkers || []).some(d => !d.done) && !(S.drinkStart && performance.now() - S.drinkStart > 45000);
+if (window.JomaDuel) JomaDuel.esta = () => ['bet', 'play'].includes(S.phase) || S.phase === 'result' && (S.resultDrinkers || []).some(d => !d.done) && !(S.drinkStart && performance.now() - S.drinkStart > JomaBaari.AIKA * 1000);
 if (TEST) window.MR = { chat: (u, t) => onChat(u.toLowerCase(), u, t), S, advance, connect, P, cname, curPlayer, curTeam, FX, closeChoice, toEnd, toResult, addDrink };
 /* Valikkonappi (Ilari 2026-12-18): kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
-  JomaNav.busy = () => ['play', 'bet', 'result'].includes(S.phase);
+  JomaNav.busy = () => S.phase === 'lobby' ? [...S.teams, ...S.queue].some(a => a.length) : ['play', 'bet', 'result'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();
 }
 if (/[?&]debug\b/.test(location.search)) window.__peli = { S, connect }; // vain ?debug: chat-lokin testit

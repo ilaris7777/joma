@@ -83,7 +83,7 @@ function paintBg(c) {
   c.restore();
 }
 function paintStatic() {
-  if (!V.R || !VW) return;
+  if (!V.R || !VW) return; V.uusi = true;
   const b = V.bgc.getContext('2d'); b.clearRect(0, 0, VW, VH); paintBg(b);
   const c = V.stat.getContext('2d'); c.clearRect(0, 0, VW, VH); c.drawImage(V.bgc, 0, 0);
   if (V.R.mode === 'maze') paintMaze(c); else if (V.R.mode === 'wires') paintWires(c); else paintMirror(c);
@@ -327,6 +327,8 @@ function frame(now) {
   requestAnimationFrame(frame); V.last = now;
   if (!V.R || !VW || $('play').classList.contains('hidden')) return;
   tick(now);
+  if (S.phase === 'verdict' && now - S.vt > 1500 / SP && !V.uusi) return; // ratkaisu on paikallaan: samaa kuvaa ei piirretä uudelleen (koon muutos ja myöhässä tullut kuva piirtävät, ks. paintStatic)
+  V.uusi = false;
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }
   cx.drawImage(V.stat, 0, 0);

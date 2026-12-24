@@ -384,19 +384,23 @@ function genWires(o) {
     for (let i = 0; i < N; i++) resv[yTop[i] * cols + colOf(i)] = i;
     const wires = []; let fail = false;
     for (const i of shuffle(range(N))) {
-      const c0 = colOf(i); let best = null, c1 = -1, sock = -1;
-      for (let u = 0; u < 80 && !best; u++) {
+      const c0 = colOf(i), y1 = yTop[i], at = (c, r) => r * cols + c; let best = null, c1 = -1, sock = -1;
+      // pohja = varaukset täysinä ja oma alkuveto merkittynä: sama kaikille yrityksille, joten se tehdään vain kerran
+      const pohja = occ.slice(); for (let q = 0; q < pohja.length; q++) if (resv[q] >= 0) pohja[q] = 3;
+      let alku = occ[at(c0, y1)] === 0; for (let r = 0; r < y1 && alku; r++) { const q = at(c0, r); if (pohja[q] < 2) pohja[q] = pohja[q] ? 3 : 2; else alku = false; }
+      const w = new Uint8Array(pohja.length);
+      for (let u = 0; u < 80 && !best && alku; u++) {
         // ohjattu satunnaiskulku: vuorotellen vaaka- ja pystyveto, jokainen pysähdys vapaaseen ruutuun; lopuksi oman alamutkan kautta pistorasiaan
-        const y1 = yTop[i], w = occ.slice(), at = (c, r) => r * cols + c;
-        const pass = (c, r, hz) => resv[at(c, r)] < 0 && (w[at(c, r)] === 0 || w[at(c, r)] === (hz ? 2 : 1)), stop = (c, r) => resv[at(c, r)] < 0 && w[at(c, r)] === 0;
+        w.set(pohja); const pass = (c, r, hz) => { const v = w[r * cols + c]; return v === 0 || v === (hz ? 2 : 1); }, stop = (c, r) => w[r * cols + c] === 0;
         const mark = (c, r, hz) => { w[at(c, r)] = w[at(c, r)] === 0 ? (hz ? 1 : 2) : 3; };
-        let good = true; for (let r = 0; r < y1 && good; r++) { if (pass(c0, r, false)) mark(c0, r, false); else good = false; }
-        if (!good || w[at(c0, y1)] !== 0) continue; w[at(c0, y1)] = 3;
+        let good = true, vapaa = null, ylin = 0;
+        // vapaa[q] = ylin rivi, jolta langanpään sarakkeesta q pääsee suoraan alas; rows, jos pistorasia ei käy
+        const alas = () => { const v = new Uint8Array(cols).fill(rows); for (const q of ends) { const sI = sockOf.get(q); if (sockUsed[sI] || Math.abs(sI - i) < 2) continue; let b = rows; while (b > 0 && pass(q, b - 1, false)) b--; v[q] = b; } return v; };
         const endings = (x, y, len0) => { // kaikki tavat päättää sarakkeesta x: pystyveto riville yb, vaakaveto vapaan pistorasian sarakkeeseen ja alas
           const out = [];
           for (const dv of [1, -1]) for (let yb = y + dv; yb >= 0 && yb < rows; yb += dv) {
-            if (stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
-              if (ends.has(q) && stop(q, yb)) { const sI = sockOf.get(q); let can = !sockUsed[sI] && Math.abs(sI - i) >= 2 && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN; for (let b = yb + 1; b < rows && can; b++) can = pass(q, b, false); if (can) out.push([yb, q, sI]); }
+            if (yb >= ylin && len0 + Math.abs(yb - y) + cols + rows - yb >= MINLEN && stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
+              if (vapaa[q] <= yb && stop(q, yb) && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN) out.push([yb, q, sockOf.get(q)]);
               if (!pass(q, yb, true)) break;
             }
             if (!pass(x, yb, false)) break;
@@ -408,7 +412,7 @@ function genWires(o) {
           if (hz) {
             const cands = []; for (const dir of [1, -1]) for (let x = c + dir; x >= 0 && x < cols; x += dir) { if (stop(x, r) && !ends.has(x)) cands.push(x); if (!pass(x, r, true)) break; }
             if (!cands.length) { good = false; break; }
-            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55)) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
+            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55) && (ylin = Math.min(...vapaa = alas())) < rows) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
             const end = endable.length ? pick(endable) : null, far = cands.filter(x => Math.abs(x - c) >= cols / 3), x = end ? end[0] : pick(far.length && rnd() < .5 ? far : cands), dir = Math.sign(x - c);
             for (let q = c + dir; q !== x; q += dir) mark(q, r, true); w[at(x, r)] = 3; len += Math.abs(x - c); c = x; corners.push([c, r]); jogs++; hz = false;
             if (end) { corners.push([c, end[1][0]], [end[1][1], end[1][0]]); c1 = end[1][1]; sock = end[1][2]; fin = true; }

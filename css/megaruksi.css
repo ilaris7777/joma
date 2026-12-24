@@ -59,7 +59,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .side .num{font-size:clamp(50px,7vw,96px);font-weight:900;line-height:1}
 .side.t0 .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.t1 .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
 .side .nm{font-size:clamp(22px,2.6vw,36px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word}
-.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:30vh;overflow:auto}
+.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:30vh;overflow:hidden}
 .side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
 .vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:42px;color:var(--mute)}
 .ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
