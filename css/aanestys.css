@@ -88,7 +88,7 @@
 
 /* voittaja liukuu keskelle (--dx), keskimmäinen kortti väistää sen paikalle */
 .jav-k.voitti{--c:#ffc94a!important;z-index:3;transform:translateX(var(--dx,0px)) scale(1.05);& .jav-hehku{opacity:1}& .jav-runko{border-color:#ffe9b0}& .jav-valo{--p:1!important;opacity:1}
-  & .jav-hehku:before{content:"";position:absolute;left:50%;top:50%;width:190cqh;height:190cqh;margin:-95cqh;background:repeating-conic-gradient(rgba(255,201,74,.42) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:javSateet 4s cubic-bezier(.1,.7,.3,1) both}
+  & .jav-hehku:before{content:"";position:absolute;left:50%;top:50%;width:150cqh;height:150cqh;margin:-75cqh;background:repeating-conic-gradient(rgba(255,201,74,.42) 0 7deg,transparent 7deg 20deg);-webkit-mask:radial-gradient(closest-side,#000 30%,transparent);mask:radial-gradient(closest-side,#000 30%,transparent);animation:javSateet 4s cubic-bezier(.1,.7,.3,1) both}
   & .jav-runko:after{content:"";position:absolute;inset:-20% -60%;z-index:4;background:linear-gradient(100deg,transparent 42%,rgba(255,255,255,.45) 50%,transparent 58%);transform:translateX(-70%);animation:javKiilto .8s .5s ease-out both;pointer-events:none}}
 .jav-k.havisi{opacity:.5;transform:translateX(var(--sx,0px)) scale(.92);z-index:4}
 .jav:not([data-n="3"]) .jav-k.voitti{--dx:0px!important}

@@ -15,7 +15,7 @@ const Votes = (() => {
 
   /* ---------- äänet ---------- */
   function chat(user, name, raw) {
-    if (!on) return null;
+    if (!on) return null; if (vaihe === 'tyhja' && a.tulkitse(raw) >= 0) keskeyta();
     const { i, syy } = a.chat(user, name, raw); if (i < 0) return null;
     JomaChat.ok?.('ääni: ' + nimi(i)); if (!syy) lappu(user, name, i); return i;
   }
@@ -41,7 +41,7 @@ const Votes = (() => {
     clearTimeout(piirto); piirto = 0; const n = a.laske(), yht = a.aanet.size, max = Math.max(...n), l = johdossa(), piilo = vaihe === 'viive';
     deck.classList.toggle('voting', on && (yht > 0 || vaihe !== 'avoin')); deck.classList.toggle('peite', piilo);
     if (!piilo) K.forEach((x, i) => {
-      x.valo.style.setProperty('--p', yht ? Math.min(.94, n[i] / Math.max(yht / 2, max)).toFixed(3) : 0);
+      x.valo.style.setProperty('--p', yht ? Math.min(.82, n[i] / Math.max(yht / 2, max)).toFixed(3) : 0);
       const lead = l.length === 1 && l[0] === i, kulta = vaihe === 'voitto' ? i === a.t.voittaja : lead, v = n[i] + (kulta ? 'k' : ''); x.c.classList.toggle('lead', lead);
       if (x.n !== v) { x.n = v; if (n[i]) JomaNum.aseta(x.luku, n[i], { vari: kulta ? 'kulta' : 'neon', efekti: 'pomppu' }); else x.luku.textContent = ''; }
     });
@@ -95,7 +95,11 @@ const Votes = (() => {
   }
   const avaa = () => { if (vaihe === 'voitto') Areena.go(a.t.voittaja); };
   function keskeyta() { if (vaihe === 'avoin') return; a.avoimeksi(); aseta('avoin'); draw(); } // äänet jäävät
-  function kehote() { if (!live() && (vaihe === 'kello' || vaihe === 'viive')) return keskeyta(); if (vaihe === 'avoin') otsikko(''); nappi(); } // yhteyden tila vaihtui
+  let katko = 0;
+  function kehote() { // yhteyden tila vaihtui: lyhyt katko ei peru laskuria
+    if (live()) { clearTimeout(katko); katko = 0; } else if ((vaihe === 'kello' || vaihe === 'viive') && !katko) katko = setTimeout(() => { katko = 0; if (!live() && (vaihe === 'kello' || vaihe === 'viive')) keskeyta(); }, 5000);
+    if (vaihe === 'avoin') otsikko(''); nappi();
+  }
   function reset() { keskeyta(); a.nollaa(); viesti.clear(); laput.forEach(l => l.remove()); laput.clear(); draw(); kehote(); }
 
   btn.innerHTML = '<span><small></small><b></b></span><kbd>V</kbd>';

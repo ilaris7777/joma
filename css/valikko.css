@@ -37,7 +37,7 @@ html{transition:--a .7s,--b .7s}
 .pt{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:15.5vh;display:flex;align-items:center;justify-content:center;gap:1.8vh;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.85)}
 .pt>div{display:grid;gap:.7vh;text-align:left;animation:tin .35s var(--ease)}
 .pt b{font-weight:900;font-size:max(28px,5.6vh);line-height:1;letter-spacing:.02em}.pt small{font-weight:700;font-size:max(17px,2.9vh);line-height:1.05;letter-spacing:.03em;color:#dbe5f8;text-transform:none}
-.pt .luku{flex:none;min-width:1.35em;font-size:14vh;line-height:1;height:1em;text-align:right;letter-spacing:0}
+.pt .luku{flex:none;width:1.55em;font-size:14vh;line-height:1;height:1em;text-align:right;letter-spacing:0}
 .pt.yksi>div{text-align:center;justify-items:center}.pt.voitto b{font-size:max(36px,7.6vh);color:var(--gold)}.pt.voitto small{font-size:max(20px,3.4vh);color:#fff}
 
 /* HUD-laatikot (LIVE, Hall of Fame): tumma lasi + kulmakoristeet */

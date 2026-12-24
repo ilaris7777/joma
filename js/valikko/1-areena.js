@@ -88,7 +88,7 @@ const Areena = (() => {
     c.classList.add('launch'); B.classList.add('leaving');
     setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 260);
   }
-  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => { c.classList.remove('launch'); c.querySelector('.last').hidden = c.getAttribute('href') !== ls(LAST); }); Votes.reset(); } }); // takaisin pelistä: uusi valinta alkaa puhtaalta pöydältä
+  addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => { c.classList.remove('launch'); c.querySelector('.last').hidden = c.getAttribute('href') !== ls(LAST).replace('megaruksi.html', 'ristinolla.html'); }); Votes.reset(); } }); // takaisin pelistä: uusi valinta alkaa puhtaalta pöydältä
 
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;

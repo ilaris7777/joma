@@ -103,6 +103,7 @@ window.JomaAani = (() => {
       const t = a.t; stop(); tila('tulos'); if (a.tila !== 'peruttu') o.tulos?.(t);
     };
     a.paina = () => { // 400 ms suoja: tuplapainallus ei hyppää kahden vaiheen yli eikä edellisen vaiheen painallus sulje uutta äänestystä
+      if (a.tila === 'tulos' && now() - vaihtui < 400) return true; // juuri selvinnyt tulos ehtii näkyä
       if (!a.auki() && a.tila !== 'arvonta' || a.avoin()) return false; if (!elossa()) { a.peru(); return false; }
       if (now() - vaihtui >= 400) a.tila === 'auki' ? a.sulje() : a.ratkaise();
       return true;

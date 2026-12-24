@@ -24,9 +24,9 @@ const kan = c => ({ joma_kanava: { c, t: Date.now() } });
     const p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message)); await p.goto(base + url); if (!kello) await p.waitForTimeout(400); return p; };
   const loppu = async (p, n) => { check('ei JS-virheitä (' + n + ')', !p.errs.length, p.errs); await p.context().close(); };
 
-  { const p = await sivu('index.html', kan('ilaris')), t = id => p.evaluate(i => { const e = document.getElementById(i); return e.hidden ? '' : e.textContent; }, id), aanet = () => p.evaluate(() => [...document.querySelectorAll('.votes b')].map(b => b.textContent).join(''));
-    await p.evaluate(() => { __sano('A', '3!'); __sano('B', 'wiki visa'); __sano('C', '3'); __sano('D', '2'); });
-    check('äänet: huutomerkki ja välilyönti kelpaavat, tasatilanne arvotaan', /Tasan/.test(await t('voteGo')) && /Wiki-visa \/ Ristinolla/.test(await t('voteGo')) && await aanet() === '0220000', await aanet());
+  { const p = await sivu('index.html', kan('ilaris')), t = id => p.evaluate(i => { const e = document.getElementById(i); return e.hidden ? '' : e.textContent; }, id), aanet = () => p.evaluate(() => Votes.aanet.laske().join(''));
+    await p.evaluate(() => { __sano('A', '3!'); __sano('B', 'wiki visa'); __sano('C', '3'); __sano('D', '2'); }); await p.waitForTimeout(200); // ryöppy piirretään kerralla
+    check('äänet: huutomerkki ja välilyönti kelpaavat, tasatilanne arvotaan', /Tasan 2 peliä/.test(await t('voteGo')) && await aanet() === '0220000', await aanet());
     await p.evaluate(() => { Studio.toggle(true); JomaChat.setAccount('ilaris', 'kick', ''); Chat.connect('ilaris'); }); await p.waitForTimeout(150);
     check('chat-tilin vaihto säilyttää äänet', await aanet() === '0220000' && /Tasan/.test(await t('voteGo')) && /Twitch-chattiin/.test(await t('stStatus')), await t('stStatus'));
     await p.fill('#channel', '!'); await p.keyboard.press('Enter'); check('virheellinen nimi neuvotaan', /Kirjoita kanavan nimi/.test(await t('stStatus')));

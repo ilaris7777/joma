@@ -11,6 +11,7 @@ function genreVote(after) {
   const G = [...shuffle(TOPICS.filter(t => t !== MIX && t !== S.playGenre && !S.havisi?.includes(t))).slice(0, 2), MIX]; // ei nykyistä aihetta eikä edellisen äänestyksen hävinneitä
   S.phase = 'gvote'; showOv('gvote', '<div id="aani"></div>'); Beat.play(96, .45);
   S.aani = JomaAani.avaa($('aani'), { otsikko: 'Chat valitsee aiheen', vaihdot: G.map(g => ({ nimi: g, sanat: AIHESANAT[g], kuva: `kuvat/wiki/pienet/${th(g).f}.webp`, vari: th(g).a })), kesto: 12, viive: streamDelay(),
+    onTila: s => { if (s === 'viive') S.aaniRaja = performance.now() + JomaPisteet.vara(streamDelay()) * 1000; },
     elossa: () => S.phase === 'gvote', // lopetus (Aiheet) peruu äänestyksen
     tulos: t => {
       S.phase = 'gdone'; Beat.stop(); S.havisi = G.filter((g, i) => i !== t.voittaja && g !== MIX); S.playGenre = G[t.voittaja]; setScene(S.playGenre);

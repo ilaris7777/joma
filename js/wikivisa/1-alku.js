@@ -120,6 +120,7 @@ function onChat(user, name, text, uid) {
   const t = raw.toLowerCase();
   if (S.phase === 'gvote') { const r = S.aani.chat(user, hostU ? hostName() : name, raw); return r.syy ? JNO(r.syy) : JOK('aiheääni ' + (r.i + 1)); }
   if (S.phase === 'rvote') { raceVote(user, raw, hostU ? hostName() : name); return; }
+  if (performance.now() < (S.aaniRaja || 0) && /^!?\s*[1-3][\s.!)]*$/.test(raw)) return JNO('myöhästynyt aiheääni'); // juontaja ohitti loppuodotuksen: numero ei saa kirjautua uuden kysymyksen vastaukseksi
   const early = S.phase === 'read' && S.q && S.q.kind !== 'race'; // vastaus jo kysymyksen luvun aikana (pieni striimiviive): lasketaan, aika 0
   if (!early && S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')');
   if (wikiChat(user, name, raw, uid)) { if (early && S.votes.get(user)) S.votes.get(user).t = 0; return; }

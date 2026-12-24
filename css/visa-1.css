@@ -166,7 +166,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 html.jbar-pad #ov:is(.gvote,.race.vote){padding-top:1vh}
 #ov:is(.gvote,.race.vote)>*{flex:1 1 0;min-height:0;width:100%}
 body:has(#ov:is(.gvote,.race.vote)){& #host{padding-block:0 max(9px,1vh);width:min(560px,50%);background:none}& :is(#hinfo,#idleBtn){display:none}& #mainSlot>button{min-height:58px}
-  &&& #picks[data-at=game]{top:auto;bottom:max(12px,1.2vh);left:2.5vw}& .pick:nth-child(n+2){display:none}}
+  &&& #picks[data-at=game]{top:auto;bottom:max(12px,1.2vh);left:2.5vw}& :is(#toast,.pick.tip,.pick:nth-child(n+2)){display:none}}
 #ov.safe{background:radial-gradient(circle at 50% 40%,rgba(46,232,143,.25),rgba(5,8,15,.96) 70%)}
 
 /* äänten laskenta */

@@ -224,14 +224,14 @@ function raceOpts() {
 function raceStep() {
   const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map();
   if (!R.opts.length) return raceEnd(false, 'Umpikuja: artikkelista ei päässyt eteenpäin.'); // yksikin linkki riittää jatkamaan
-  const alku = performance.now(), edelliset = R.edelliset || [];
-  // edellisen askeleen äänestäjät (väh. 3) ovat kaikki äänestäneet ja 5 s on kulunut: askel sulkeutuu heti
-  const kaikki = () => { if (S.race === R && S.aani === a && a.auki() && edelliset.length >= 3 && performance.now() - alku >= 5000 && edelliset.every(u => S.rv.has(u))) a.ratkaise(); };
+  const alku = performance.now(), edelliset = R.edelliset || [], vahin = 5000 + streamDelay() * 1000;
+  // edellisen askeleen äänestäjät (väh. 3) ovat kaikki äänestäneet ja muutkin ovat ehtineet nähdä askeleen 5 s (viive huomioon): askel sulkeutuu heti
+  const kaikki = () => { if (S.race === R && S.aani === a && a.auki() && edelliset.length >= 3 && performance.now() - alku >= vahin && edelliset.every(u => S.rv.has(u))) a.ratkaise(); };
   showOv('race vote', '<div id="aani"></div>'); Beat.play(100, .5);
   const a = S.aani = JomaAani.avaa($('aani'), { otsikko: `${R.at} → ${q.target}`, vaihdot: R.opts.map(nimi => ({ nimi })), nimella: false, peite: false, arvonta: 900, kesto: 10, viive: streamDelay(),
     ylaHtml: `<div class="rpath"><b>Askel ${R.step + 1} / ${R.max}</b>${R.path.slice(0, -1).map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>`, // nykyinen artikkeli on jo otsikossa
     elossa: () => S.race === R && S.phase === 'rvote', onAani: kaikki, tulos: t => raceTulos(t.voittaja) });
-  S.rv = a.aanet; if (edelliset.length >= 3) later(kaikki, 5050); bots('rvote');
+  S.rv = a.aanet; if (edelliset.length >= 3) later(kaikki, vahin + 50); bots('rvote');
 }
 function raceTulos(win) {
   const R = S.race, q = S.q, t0 = performance.now(); Beat.stop(); R.edelliset = [...S.rv.keys()];
