@@ -14,16 +14,17 @@ function verdict() {
   }
   record(rows); window.JomaKooste?.kierros(rows, `${I.name} ${fmtP(I.price, I.int)}`);
   // kauimmas arvanneet: väärä vaihtoehto, joka on suhteessa kauimpana oikeasta hinnasta ja jota joku valitsi
-  const dist = i => Math.abs(Math.log(I.opts[i] / I.price)), cand = [0, 1, 2, 3].filter(i => i !== c && A.some(a => a.pick === i));
+  const dist = I.dist || (i => Math.abs(Math.log(I.opts[i] / I.price))), cand = [0, 1, 2, 3].filter(i => i !== c && dist(i) >= 0 && S.round < ROUNDS - 1 && A.some(a => a.pick === i)); // I.dist: erikoiskierrokset; viimeisessä tuotteessa huikat ratkaisee ottelu chat vastaan juontaja
   const far = cand.length ? cand.reduce((x, y) => dist(y) > dist(x) ? y : x) : -1, farA = A.filter(a => a.pick === far);
   for (const a of farA) { const o = S.owe.get(a.user) || { user: a.user, name: a.name, host: a.host, n: 0 }; o.n++; o.pick = far; o.name = a.name; S.owe.set(a.user, o); S.players.get(a.user).far++; }
-  document.querySelectorAll('#opts .opt').forEach(o => { const i = +o.dataset.i; o.classList.add(i === c ? 'right' : 'wrong'); if (i === far) { o.classList.add('far'); o.querySelector('.wt').insertAdjacentHTML('beforeend', '<span class="tag">KAUIMPANA</span>'); } });
+  S.kauimpana = new Set(farA.map(a => a.user)); const valta = valtaTulos(A, right);
+  document.querySelectorAll('#opts .opt').forEach(o => { const i = +o.dataset.i; o.classList.add(i === c ? 'right' : 'wrong'); if (i === far) { o.classList.add('far'); o.querySelector('.wt').insertAdjacentHTML('beforeend', `<span class="tag">${I.farTag || 'KAUIMPANA'}</span>`); } });
   document.querySelectorAll('#groups .grp').forEach(g => g.classList.add(+g.dataset.i === c ? 'win' : 'lose'));
   $('fast').innerHTML = right.length ? '<h3 style="margin:6px 0 2px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)">Nopeimmat oikein</h3>' + right.slice(0, 3).map((a, k) => `<div style="animation-delay:${k * .15}s">${['🥇', '🥈', '🥉'][k]} <span class="fn">${esc(a.name)}</span> <small>${fi(a.te)} s</small><b>${JomaNum.html('+' + a.pts, { vari: k ? 'neon' : 'kulta', koko: '1.25em', efekti: k ? 'pomppu' : 'pomppu hehku', viive: .2 + k * .15 })}</b></div>`).join('') : '';
   const v = $('verdict'); v.classList.remove('hidden');
   if (right[0]) JomaNum.lenna('+' + right[0].pts, { el: $('fast') }, { vari: 'kulta' }); // nopeimman pisteet lentävät
-  v.innerHTML = `<div class="big">Oikea hinta: ${fmtP(I.price, I.int)}</div><div>Oikein <b>${right.length}/${A.length}</b>${right[0] ? ` · nopein <b>${esc(right[0].name)}</b>` : ''}</div>` +
-    `<div>${far >= 0 ? `🍺 Kauimpana ${LET[far]} (${fmtP(I.opts[far], I.int)}): <b>${farA.slice(0, farA.length > 6 ? 5 : 6).map(a => esc(a.name)).join(', ')}${farA.length > 6 ? ` +${farA.length - 5} muuta` : ''}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>`;
+  v.innerHTML = `<div class="big">${I.teksti ? `Oikein: ${LET[c]}` : `Oikea hinta: ${fmtP(I.price, I.int)}`}</div><div>Oikein <b>${right.length}/${A.length}</b>${right[0] ? ` · nopein <b>${esc(right[0].name)}</b>` : ''}</div>` +
+    `<div>${far >= 0 ? `🍺 ${I.farT ? I.farT(far) : `Kauimpana ${LET[far]} (${fmtP(I.opts[far], I.int)})`}: <b>${farA.slice(0, farA.length > 6 ? 5 : 6).map(a => esc(a.name)).join(', ')}${farA.length > 6 ? ` +${farA.length - 5} muuta` : ''}</b> ${farA.length > 1 ? 'keräävät' : 'kerää'} huikan` : !A.length ? 'Kukaan ei vastannut.' : right.length === A.length ? 'Kaikki osuivat oikeaan, kukaan ei kerää huikkaa!' : S.round < ROUNDS - 1 ? 'Kukaan ei kerää huikkaa.' : esc(otteluTeksti())}</div>${valta}`;
   fitGroups();
   later(countdown, 2600);
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava tuote');
@@ -59,7 +60,7 @@ function toBar() {
   record(S.drinkers.map(d => ({ name: d.name, p: 0, d: d.n, a: 0, c: 0 })));
   const last = S.round >= ROUNDS - 1;
   $('barKick').textContent = last ? 'Viimeinen juomatauko' : `Juomatauko · ${S.round + 1}/${ROUNDS} tuotetta takana`;
-  $('barTitle').textContent = 'Kauimmas arvanneet juovat';
+  $('barTitle').textContent = 'Kerätyt huikat juodaan'; if (last && otteluTeksti()) $('barKick').textContent += ` · ${otteluTeksti()}`;
   $('allok').classList.add('hidden');
   nextBtn(last ? 'Tulokset' : 'Seuraava tuote');
   $('barSub').innerHTML = 'Jokainen ottaa keräämänsä huikat · juominen alkaa lähtölaskennan jälkeen';
@@ -91,9 +92,10 @@ function drank(user) {
 /* ---------- loppu: voittaja, tulostaulu, erityismaininnat ---------- */
 let spotT = 0;
 function toEnd() {
-  clearTimers(); S.phase = 'end'; show('end'); nextBtn('Uusi peli'); $('roundTag').textContent = '';
+  clearTimers(); S.phase = 'end'; $('endKick').textContent = ['Peli päättyi', otteluTeksti()].filter(Boolean).join(' · '); JomaVastakkain.piiloon(); show('end'); nextBtn('Uusi peli'); $('roundTag').textContent = '';
   const P = [...S.players.values()].sort((a, b) => b.pts - a.pts || b.ok - a.ok), w = P[0];
   $('winner').innerHTML = w && w.pts ? `<div class="cup">${ico('pokaali')}${ico('jalusta', 'ped')}</div><div><small>Voittaja</small><b>${esc(w.name)}</b><span>${JomaNum.html(w.pts, { vari: 'kulta', koko: '1.5em', efekti: 'sisaan hehku' })} pistettä · ${w.ok}/${S.hist.length} oikein</span></div>` : `<div class="cup">${ico('hintalappu')}</div><div><small>Peli päättyi</small><b>Kukaan ei saanut pisteitä</b></div>`;
+  $('yllatysPaikka').innerHTML = yllatysKortti();
   const top = (f, min = 1, low) => P.filter(p => f(p) >= min && f(p) < Infinity).sort((a, b) => low ? f(a) - f(b) : f(b) - f(a))[0];
   const fastP = P.filter(p => p.fastest < Infinity).sort((a, b) => a.fastest - b.fastest)[0], drunk = top(p => p.drinks), streak = top(p => p.best, 2), far = top(p => p.far, 2);
   const aw = [['⚡', 'Nopein oikea arvaus', fastP && fastP.name, fastP && `${fi(fastP.fastest)} sekunnissa`], ['🔥', 'Pisin putki', streak && streak.name, streak && `${streak.best} oikein peräkkäin`], ['🍺', 'Eniten huikkia', drunk && drunk.name, drunk && `${drunk.drinks} huikkaa`], ['🥇', 'Nopein party drinker', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['💸', 'Hinnat hukassa', far && far.name, far && `${far.far} kertaa kauimpana`]].filter(a => a[2]).slice(0, 4);
