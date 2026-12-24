@@ -31,6 +31,7 @@ function begin(genre) {
   S.queue = [...new Map(S.queue.map(s => [s.id, s])).values()]; // sama video kahdessa genressä vain kerran
   if (S.prevId) S.queue = [...S.queue.filter(s => s.id !== S.prevId), ...S.queue.filter(s => s.id === S.prevId)]; // esikuunneltu biisi ei tule heti kysymykseksi
   S.total = Math.min(S.total, S.queue.length);
+  JomaEsittaja.uusiPeli(); if (MODE === 'esittaja' && genre !== FILM) S.queue = artistQueue(S.queue, S.total); // sama esittäjä vain kerran pelissä
   S.qi++; loadSong();
 }
 function loadSong() {
