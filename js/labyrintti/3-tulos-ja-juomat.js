@@ -2,11 +2,14 @@
 /* Labyrintti: 3-tulos-ja-juomat.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- tulos ja juojat ---------- */
 function verdict() {
-  S.phase = 'verdict'; const R = S.R, c = R.correct, A = [...S.ans.values()], right = A.filter(a => a.pick === c), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  S.phase = 'verdict'; const R = S.R, c = R.correct, A = [...S.ans.values()], viive = streamDelay(), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  // siirtyvissä seinissä vasta viimeinen asento ratkaisee, joten nopeus lasketaan siitä
+  const alku = R.gates ? TIME * 2 / 3 : 0; for (const a of A) a.te = Math.max(0, JomaPisteet.aika(a.t, a.host, viive) - alku);
+  const right = A.filter(a => a.pick === c).sort((a, b) => a.te - b.te || a.t - b.t);
   document.querySelectorAll('#groups .grp').forEach(g => { const i = g.dataset.i; g.classList.add(i === String(c) ? 'win' : 'lose'); });
   const rows = [], D = [];
   for (const a of A) {
-    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * clamp(1 - a.t / TIME, 0, 1))) * mul : 0;
+    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * JomaPisteet.nopeus(a.te, TIME - alku))) * mul : 0;
     p.pts += pts; if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); } else { p.bad++; p.streak = 0; D.push({ user: a.user, name: a.name, pick: a.pick, n: mul, host: a.host, why: 'vastasi ' + LET[a.pick] }); }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0, user: a.user });
   }
@@ -21,7 +24,7 @@ function verdict() {
   S.lowStreak = A.length >= 3 && right.length / A.length < .2 ? S.lowStreak + 1 : 0;
   const fast = right[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
   const v = $('verdict'); v.classList.remove('hidden');
-  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.t)} s` : ''}</div>` +
+  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.te)} s` : ''}</div>` +
     `<div>${D.length ? `${R.final ? 'Kaksi huikkaa' : 'Huikan'} ${D.length > 1 ? 'keräävät' : 'kerää'} <b>${D.length}</b>` : A.length ? 'Kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonushuikka: ${esc(bonus.name)}</div>` : ''}`;
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA
 }
@@ -122,10 +125,10 @@ addEventListener('keydown', e => {
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan omalla nimellä kuten chatista
   if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
-    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n); }
+    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(); }
   }
 });
-function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
+function hostKey() { const el = $('hostPick'); el.innerHTML = '✓ Juontajan vastaus lukittu'; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES, toBar };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {

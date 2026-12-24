@@ -4,10 +4,11 @@
 /* ---------- tulos: pisteet ja huikat ---------- */
 function verdict() {
   S.phase = 'result'; const I = S.item, c = I.correct, A = [...S.ans.values()], d = streamDelay(), rows = [];
-  const right = A.filter(a => a.pick === c).sort((a, b) => a.t - b.t);
+  const right = A.filter(a => a.pick === c); for (const a of A) a.te = JomaPisteet.aika(a.t, a.host, d);
+  right.sort((a, b) => a.te - b.te || a.t - b.t);
   for (const a of A) {
-    const p = S.players.get(a.user), ok = a.pick === c, te = Math.max(0, a.t - d), pts = ok ? 100 + Math.round(200 * clamp(1 - te / TIME, 0, 1)) : 0;
-    a.pts = pts; a.te = te; p.pts += pts;
+    const p = S.players.get(a.user), ok = a.pick === c, te = a.te, pts = ok ? JomaPisteet.laske({ t: a.t, host: a.host, viive: d, ikkuna: TIME, perus: 200, lisa: 100 }) : 0;
+    a.pts = pts; p.pts += pts;
     if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); p.fastest = Math.min(p.fastest, te); } else { p.bad++; p.streak = 0; }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0 });
   }
@@ -144,10 +145,10 @@ addEventListener('keydown', e => {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
     if (n < 0) return; e.preventDefault();
 
-    answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n);
+    answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey();
   }
 });
-function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
+function hostKey() { const el = $('hostPick'); el.innerHTML = '✓ Juontajan vastaus lukittu'; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.HV = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, advance, connect, makeOptions, fmtP, DATA, allocate, parseCat };
 if (window.JomaNav) {
   JomaNav.busy = () => !['connect', 'lobby', 'end'].includes(S.phase);

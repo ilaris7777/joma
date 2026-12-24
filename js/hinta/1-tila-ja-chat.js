@@ -137,10 +137,11 @@ function onChat(user, name, text, uid) {
   if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
   const p = parseAnswer(raw); if (p < 0) return JNO('ei hinta-arvaus A–D');
+  if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'hinta ' + LET[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä; viimeisin vastaus ja sen aika jäävät voimaan
-  const first = !S.ans.has(user);
+  if (S.ans.get(user)?.pick === p) return; // sama vastaus uudelleen: alkuperäinen aika jää voimaan
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - S.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, far: 0, host: isHost(user), fastest: Infinity });
   S.players.get(user).name = name;

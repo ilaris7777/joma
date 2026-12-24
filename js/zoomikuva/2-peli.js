@@ -129,24 +129,19 @@ function onChat(user, name, text, uid) {
   if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) return drank(user);
   if (raw.startsWith('!')) return JNO('komento, ei arvaus');
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
+  if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   guess(user, name, raw);
 }
-/* Pisteet (Ilari 2026-12-23: "paljon paremmaksi", tarkka seuranta):
-   1. Oikea 5 000 + nopeus 0–5 000, sadasosan tarkkuudella: 5 000 × (jäljellä oleva osuus)². 40 s:n kuvassa 2 s ≈ 4 500 · 10 s ≈ 2 800 · 20 s 1 250 · 40 s 0.
+/* Pisteet (yhteinen sääntö: js/yhteiset/pisteet.js):
+   1. Oikea 6 000 + nopeus 0–4 000. Ensimmäiset 3 s täydet, sitten lisä pienenee tasaisesti nollaan kuvan loppuun mennessä.
    2. Striimin viive vähennetään vain katsojilta: juontaja näkee kuvan heti.
-   3. Kopiointi: chatissa näkyvän ensimmäisen oikean jälkeen nopeuslisä säilyy 2 s (samaan aikaan kirjoittaneet) ja puolittuu sitten 2 s välein.
-      Jos ensimmäinen oli juontaja, katsojien 2 s alkaa vasta viiveen jälkeen (he näkevät kuvan myöhemmin), mutta aika ei voi olla juontajan aikaa parempi.
+   3. Kopiointi: ensimmäisen oikean jälkeen nopeuslisä säilyy 5 s ja pienenee sitten enintään puoleen. Katsojan aika ei voi olla juontajan jo kirjoittamaa oikeaa parempi.
    4. Väärä arvaus −500 saman kuvan pisteistä, ei alle nollan. Pitkä juttelu (yli 6 sanaa) ei vähennä pisteitä.
-   5. Putki: peräkkäiset oikeat kuvat +500, +1 000, +1 500, sitten aina +2 000 (lisätään paljastuksessa). */
-const OIKEA = 5000, NOPEUS = 5000, VAARA = 500, PUTKI = 500, PUTKI_MAX = 2000, SAMAAN = 2, PUOLI = 2;
-const nopeus = te => NOPEUS * Math.pow(1 - clamp(te / TIME, 0, 1), 2);
+   5. Putki: peräkkäiset oikeat kuvat +250, +500, +750, sitten aina +1 000 (lisätään paljastuksessa). */
+const OIKEA = 6000, NOPEUS = 4000, VAARA = 500, PUTKI = 250, PUTKI_MAX = 1000;
 function pisteet(t, host, vaarat) { // t = arvauksen saapumisaika sekunteina kuvan alusta
-  const eka = S.right[0]; let te = Math.max(0, host ? t : t - streamDelay()), k = 1;
-  if (eka && t - eka.at > SAMAAN) {
-    const vain = eka.host && !host; if (vain) te = Math.max(te, eka.t);
-    k = Math.pow(.5, Math.max(0, t - eka.at - (vain ? streamDelay() : 0) - SAMAAN) / PUOLI);
-  }
-  const nop = Math.round(nopeus(te) * k), miinus = Math.min(OIKEA + nop, VAARA * vaarat);
+  const eka = S.right[0], d = streamDelay(); te = JomaPisteet.rajaa(JomaPisteet.aika(t, host, d), t, host, eka);
+  const nop = Math.round(NOPEUS * JomaPisteet.nopeus(te, TIME) * JomaPisteet.kopio(t, host, d, eka)), miinus = Math.min(OIKEA + nop, VAARA * vaarat);
   return { te, nop, miinus, pts: OIKEA + nop - miinus };
 }
 function guess(user, name, raw) {
@@ -301,11 +296,12 @@ function tick(el) {
   setRing(left, TIME);
   if (S.hint < 1 && el >= TIME * .5) { S.hint = 1; hint(); }
   if (S.hint < 2 && el >= TIME * .72) { S.hint = 2; hint(); }
-  if (left <= 0) { // aika loppui: arvauksia otetaan vielä striimin viiveen verran
-    const d = streamDelay(); setRing(0, TIME); $('ring').classList.add('off');
-    if (!d) return reveal();
-    S.phase = 'grace'; flash('⏱️ Aika loppui! Viimeiset arvaukset…', 'warn', d * 1000); later(reveal, d * 1000);
-  }
+  if (left <= 0) aikaLoppui();
+}
+function aikaLoppui() { // arvauksia otetaan vielä striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
+  const d = JomaPisteet.vara(streamDelay()); setRing(0, TIME); $('ring').classList.add('off');
+  if (!d) return reveal();
+  S.phase = 'grace'; flash('⏱️ Aika loppui! Viimeiset arvaukset…', 'warn', d * 1000); later(reveal, d * 1000);
 }
 function hint() { // 50 %: kirjainten määrä, 72 %: ensimmäinen kirjain
   const n = [...S.item.name], mask = n.map((ch, i) => !/[\p{L}\p{N}]/u.test(ch) ? (ch === ' ' ? '\u2003' : ch) : (S.hint >= 2 && (i === 0 || /[\s-]/.test(n[i - 1])) ? ch.toUpperCase() : '_')).join(' '); // välimerkit (-, ', &, .) näkyvät sellaisinaan
@@ -437,7 +433,8 @@ function advance() {
   switch (S.phase) {
     case 'lobby': startGame(); break;
     case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break; // Yritä uudelleen
-    case 'play': case 'grace': clearTimers(); reveal(); break; // juontaja voi lopettaa kuvan etuajassa
+    case 'play': clearTimers(); aikaLoppui(); break; // juontaja voi lopettaa kuvan etuajassa
+    case 'grace': clearTimers(); reveal(); break;
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;
     case 'end': toLobby(); break;

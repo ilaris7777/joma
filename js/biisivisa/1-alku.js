@@ -16,9 +16,9 @@ function setScene(g) { const src = img(g); sceneWant = src; applyTheme(g); prelo
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
 let VOTE_S = 5; const MIN_LISTEN = 30, AUTO_STOP = 60, LONG_STOP = 120, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa: vaihtoehdot näkyvät OPEN_AT s kuuntelun jälkeen.
-// Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
+// Oikeasta vastauksesta 200 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa (js/yhteiset/pisteet.js).
 // Ilari 2026-12-19: kaikki neljä vaihtoehtoa tulevat yhtä aikaa ja teksti paljastuu hiljalleen vasemmalta oikealle (REVEAL_S).
-const OPEN_AT = 5, REVEAL_S = JomaVaihto.KESTO, SPEED_MAX = 200, SPEED_S = 45;
+const OPEN_AT = 5, REVEAL_S = JomaVaihto.KESTO, SPEED_MAX = 100, SPEED_S = 45;
 let MODE = (() => { try { return localStorage.getItem('joma_bv_moodi') === 'esittaja' ? 'esittaja' : 'biisi'; } catch { return 'biisi'; } })();
 const isArt = () => MODE === 'esittaja' && !S.song?.n; // elokuvagenressä arvataan aina teosta (8-elokuvat.js)
 const VOTING = ['listen', 'fade', 'vote', 'grace'];

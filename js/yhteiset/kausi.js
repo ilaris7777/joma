@@ -3,7 +3,8 @@
    Kaikki pelit kerryttävät samaa liigaa kanavittain: juomapelit_v1 → kanava → kausi → 'YYYY-MM' → nimi.
    Liigapisteet (LP) lasketaan jokaisesta kierroksesta, jotta pelien eri pisteasteikot ovat reiluja:
      vastasi = 1 LP, pisteitä sai = 3–10 LP lisää sen mukaan, kuinka lähelle kierroksen parasta pääsi.
-   Ristinollan / Megaruksin matsivoitto = 10 LP. Edellisen kauden kolme parasta ovat mitalisteja, ykkönen on Kauden mestari.
+   Ristinolla ja Megaruksi: matsivoitto 10 LP, hävinnyt pelaaja 2, turnauksen mestari +10, oikea veikkaus 4, väärä 1.
+   Sama ihminen on yksi rivi: "ilaris", "Ilaris" ja "ilaris (juontaja)" lasketaan yhteen. Edellisen kauden kolme parasta ovat mitalisteja, ykkönen on Kauden mestari.
    Chat: !sija näyttää kirjoittajan sijoituksen hetkeksi ruudulla, !liiga kauden kärkikolmikon. */
 window.JomaKausi = (() => {
   const KEY = 'juomapelit_v1';
@@ -17,23 +18,30 @@ window.JomaKausi = (() => {
   const jaljella = () => { const d = day(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1); return Math.max(0, Math.ceil((end - d) / 864e5)); };
   const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
 
+  const perus = n => String(n).replace(/ \(juontaja\)$/i, ''), sama = n => perus(n).toLowerCase();
   // c = kanavan tietue (pelin record() antaa sen ennen tallennusta), rows = [{name,p,a,c}] tai [{name,lp}]
   function lisaa(c, peli, rows) {
     if (!c || !rows?.length) return;
     const s = (c.kausi ??= {})[nyt()] ??= {}, i = ilta();
     const max = Math.max(0, ...rows.map(r => +r.p || 0));
+    const avain = n => Object.keys(s).find(k => sama(k) === sama(n)) ?? perus(n);
     for (const r of rows) {
       if (!r?.name) continue;
       const lp = r.lp != null ? +r.lp : (r.a ? 1 : 0) + (r.p > 0 && max > 0 ? Math.round(3 + 7 * r.p / max) : 0);
       if (!lp) continue;
-      const x = s[r.name] ??= { lp: 0, a: 0, c: 0, g: {}, n: {} };
+      const x = s[avain(r.name)] ??= { lp: 0, a: 0, c: 0, g: {}, n: {} };
       x.lp += lp; x.a += r.a ? 1 : 0; x.c += r.c ? 1 : 0;
       x.g[peli] = (x.g[peli] || 0) + lp; x.n[i] = (x.n[i] || 0) + lp;
     }
   }
   // järjestys: LP, sitten oikeat vastaukset, sitten aakkoset. ilman = jätä illan pisteet pois (sijoitusmuutosta varten)
   function taulukko(ch, kausi = nyt(), ilman = '') {
-    const s = db()[ch]?.kausi?.[kausi] || {};
+    const s = {}; // vanhat tuplarivit (eri kirjoitusasut) yhteen
+    for (const [n, x] of Object.entries(db()[ch]?.kausi?.[kausi] || {})) {
+      const k = Object.keys(s).find(y => sama(y) === sama(n)); if (!k) { s[perus(n)] = { ...x, g: { ...x.g }, n: { ...x.n } }; continue; }
+      const y = s[k]; y.lp += x.lp; y.a += x.a; y.c += x.c;
+      for (const o of ['g', 'n']) for (const [i, v] of Object.entries(x[o] || {})) y[o][i] = (y[o][i] || 0) + v;
+    }
     return Object.entries(s).map(([name, x]) => ({ name, ...x, lp: x.lp - (ilman ? x.n?.[ilman] || 0 : 0), illat: Object.keys(x.n || {}).length, tanaan: x.n?.[ilta()] || 0 }))
       .filter(r => r.lp > 0).sort((a, b) => b.lp - a.lp || b.c - a.c || a.name.localeCompare(b.name, 'fi'))
       .map((r, k) => ({ ...r, sija: k + 1 }));
@@ -73,7 +81,7 @@ window.JomaKausi = (() => {
       nayta(tab.length ? tab.slice(0, 3).map(r => `${r.sija}. ${esc(r.name)} <b>${r.lp}</b>`).join(' &nbsp;·&nbsp; ') : `Kausi ${esc(nimi(nyt()))} alkaa ensimmäisestä vastauksesta`);
       return true;
     }
-    const want = [String(name || ''), u, ch + ' (juontaja)'].filter(Boolean).map(s => s.toLowerCase());
+    const want = [String(name || ''), u, ch].filter(Boolean).map(s => s.toLowerCase());
     const r = tab.find(x => (u === ch ? want : want.slice(0, 2)).includes(x.name.toLowerCase()));
     nayta(r ? `${esc(r.name)}: <b>${r.sija}.</b> / ${tab.length} &nbsp;·&nbsp; <b>${r.lp}</b> LP` : `${esc(name || user)}: ei vielä liigapisteitä tällä kaudella`);
     return true;

@@ -45,7 +45,7 @@ function wikiChat(user, name, t, uid) {
   if (q.kind === 'free') {
     const v = S.votes.get(user) || { name, n: 0, ok: false, t: now, id: uid || user, g: '' };
     if (v.ok) return JNO('arvasi jo oikein'), true; v.n++; v.g = t.slice(0, 40); JOK('arvaus ' + v.n);
-    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { v.ok = true; v.t = now; if (!S.firstOk) { S.firstOk = { name, t: now }; $('hint').textContent = `${name} tiesi ensimmäisenä!`; } }
+    if (q.alts.some(a => fuzzy(t.replace(/^!/, ''), a))) { v.ok = true; v.t = now;  }
     S.votes.set(user, v); drawVoters(); return true;
   }
   return false;
@@ -66,7 +66,9 @@ function hostWikiKey(k) {
   if (q.kind === 'free') { if (k !== 'Enter') return false; S.host = 1; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000; $('lock').textContent = '✓ Juontaja sanoi vastauksensa ääneen (' + S.hostT.toFixed(1) + ' s)'; $('lock').classList.add('on'); return true; }
   return false;
 }
-const orderScore = o => o ? [...o].filter((c, i) => c === S.q.order[i]).length : 0;
+// järjestys: montako kuudesta parista on oikein päin (yksi väärään kohtaan siirtynyt ei vie kaikkea)
+const orderScore = o => { if (!o) return 0; let n = 0; for (let i = 0; i < 4; i++) for (let j = i + 1; j < 4; j++) if (S.q.order.indexOf(o[i]) < S.q.order.indexOf(o[j])) n++; return n; };
+const orderPts = s => ({ 6: 150, 5: 100, 4: 50 })[s] || 0;
 function showTallyOrder() {
   S.phase = 'counting'; $('afmt').classList.add('hidden'); const q = S.q;
   const all = [...S.votes.entries()].sort((a, b) => a[1].t - b[1].t);
@@ -80,9 +82,9 @@ function showTallyOrder() {
 }
 function resultsOrder() {
   const final = S.qi + 1 === S.total, mult = mul(final), rows = [], wrong = [];
-  S.votes.forEach((v, u) => { const s = orderScore(v.o), ok = s >= 2; rows.push({ name: v.name, p: s === 4 ? 150 : s === 2 ? 60 : 0, d: ok ? 0 : mult, a: 1, c: s === 4 ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
-  const hs = orderScore(S.host), hostOk = hs >= 2;
-  rows.push({ name: hostName(), p: hs === 4 ? 150 : hs === 2 ? 60 : 0, d: hostOk ? 0 : mult, a: 1, c: hs === 4 ? 1 : 0 });
+  S.votes.forEach((v, u) => { const s = orderScore(v.o), ok = s >= 4; rows.push({ name: v.name, p: orderPts(s), d: ok ? 0 : mult, a: 1, c: s === 6 ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
+  const hs = orderScore(S.host), hostOk = hs >= 4;
+  rows.push({ name: hostName(), p: orderPts(hs), d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hs === 6 ? 1 : 0 });
   record(rows); bank(rows);
   S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus: null, final };
   return { hostOk, hs, perfect: [...S.votes.values()].filter(v => v.o === S.q.order).map(v => v.name) };
@@ -93,10 +95,10 @@ function revealOrder() {
   [...q.order].forEach((c, k) => later(() => { const el = document.querySelector(`.oitem[data-c="${c}"]`); if (!el) return; el.style.order = k; el.classList.add('on'); el.querySelector('em').textContent = (k + 1) + '. · ' + (q.facts[k]?.[1] || ''); }, 900 + k * 900));
   later(() => {
     Nirmo.result();
-    document.querySelectorAll('#ychips .chip[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { o: S.host } : S.votes.get(u); const s = orderScore(v?.o); el.classList.add(s >= 2 ? 'okc' : 'badc'); el.insertAdjacentHTML('beforeend', ` <small>${s}/4</small>`); });
-    $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${R.perfect.length ? 'Täysin oikein: <b>' + esc(joinNames(R.perfect.slice(0, 5))) + '</b>' : 'Kukaan ei saanut täysin oikein.'} · vähintään 2 oikeaa paikkaa pelastaa</div>`;
+    document.querySelectorAll('#ychips .chip[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { o: S.host } : S.votes.get(u); const s = orderScore(v?.o); el.classList.add(s >= 4 ? 'okc' : 'badc'); el.insertAdjacentHTML('beforeend', ` <small>${s}/6</small>`); });
+    $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${R.perfect.length ? 'Täysin oikein: <b>' + esc(joinNames(R.perfect.slice(0, 5))) + '</b>' : 'Kukaan ei saanut täysin oikein.'} · vähintään 4/6 paria oikein päin pelastaa</div>`;
     $('opts').innerHTML = q.order.split('').map((c, k) => `<div class="opt right"><div class="l">${k + 1}</div><span>${esc(q.items['abcd'.indexOf(c)])}</span><span class="pct">${esc(q.facts[k]?.[1] || '')}</span></div>`).join('');
-    setP('Oikea vastaus', q.ans, ''); $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : `Juontaja: ${R.hs}/4 oikein`; $('lock').classList.toggle('on', R.hostOk);
+    setP('Oikea vastaus', q.ans, ''); $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : `Juontaja: ${R.hs}/6 paria oikein`; $('lock').classList.toggle('on', R.hostOk);
     showFact(); later(() => tvTo($('tvSlot')), 300); afterReveal('Kaikki selvisivät!');
   }, 900 + 4 * 900 + 600);
 }
@@ -113,16 +115,16 @@ function showTallyFree() {
   showOv('tally', `<div class="thead"><div><div class="kick">Arvaa artikkeli</div><h2>Kuka tai mikä oli oikea vastaus?</h2><div class="sub" id="tsub">${ok.length} arvasi oikein, ${bad.length} arvasi väärin.</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols two"><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Oikein (nopein ensin)</span><span class="n">${ok.length}</span></div><div class="chips" id="okc"></div></div><div class="tcol"><div class="th" style="grid-template-columns:minmax(0,1fr) auto"><span>Väärin</span><span class="n">${bad.length}</span></div><div class="chips" id="badc"></div></div></div>`);
   let t = 600; const step = Math.max(120, Math.min(380, 6000 / Math.max(1, ok.length + bad.length)));
-  ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${v.t.toFixed(1)} s</small></span>`); }, t += step));
+  ok.forEach(([u, v]) => later(() => { $('okc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${omaAika(v.t).toFixed(1)} s</small></span>`); }, t += step));
   bad.forEach(([u, v]) => later(() => { $('badc').insertAdjacentHTML('beforeend', `<span class="chip" data-u="${esc(u)}">${esc(v.name)} <small>${esc(v.g)}</small></span>`); }, t += step));
   later(() => { if (S.host !== null && !S.hostChatOk) { S.phase = 'judge'; $('tsub').innerHTML = `Juontaja vastasi ääneen ${S.hostT.toFixed(1)} s kohdalla. <b>Oliko juontajan vastaus oikein?</b> Paina 1 = oikein, 2 = väärin.`; S.judgeFn = revealFree; setP('Laskenta', null, 'Juontaja: 1 = vastasin oikein, 2 = väärin'); }
     else wait(4, revealFree, 'Paljasta vastaus'); }, t + 500);
 }
 function revealFree() {
   S.phase = 'reveal'; const q = S.q, final = S.qi + 1 === S.total, mult = mul(final), rows = [], wrong = [];
-  const first = S.firstOk; const hostWin = S.host !== null && S.hostOk && (!first || S.hostT <= first.t);
-  S.votes.forEach((v, u) => { rows.push({ name: v.name, p: v.ok ? 100 + Math.round(50 * Math.max(0, 1 - v.t / S.voteS)) : 0, d: v.ok ? 0 : mult, a: 1, c: v.ok ? 1 : 0 }); if (!v.ok) wrong.push({ u, name: v.name }); });
-  rows.push({ name: hostName(), p: hostWin ? 150 : S.hostOk ? 60 : 0, d: hostWin ? 0 : mult, a: 1, c: S.hostOk ? 1 : 0 });
+  const first = [...S.votes.values()].filter(v => v.ok).map(v => ({ name: v.name, t: omaAika(v.t) })).sort((a, b) => a.t - b.t)[0]; const hostWin = S.host !== null && S.hostOk && (!first || S.hostT <= first.t);
+  S.votes.forEach((v, u) => { rows.push({ name: v.name, p: v.ok ? pts(v.t) : 0, d: v.ok ? 0 : mult, a: 1, c: v.ok ? 1 : 0 }); if (!v.ok) wrong.push({ u, name: v.name }); });
+  rows.push({ name: hostName(), p: S.host !== null && S.hostOk ? pts(S.hostT, true) : 0, d: hostWin ? 0 : mult, a: S.host !== null || S.hostGuess ? 1 : 0, c: S.hostOk ? 1 : 0 });
   record(rows); bank(rows);
   S.drinkers = { wrong, host: !hostWin, hostNone: S.host === null, bonus: null, final };
   Nirmo.result();
@@ -150,7 +152,7 @@ function saboCmd(user, name, raw) {
 }
 const mul = final => (final ? 2 : 1) * (S.sabo?.tuplaa && !final ? 2 : 1);
 const rushMs = () => 6000 + (['abc', 'order'].includes(S.q?.kind) ? JomaVaihto.KESTO * 1000 : 0); // 6 s siitä, kun vaihtoehdot ovat kokonaan näkyvissä
-const rushOver = () => S.sabo?.kiire && S.readAt && performance.now() - S.readAt > rushMs();
+const rushOver = () => S.sabo?.kiire && S.q?.kind !== 'free' && S.readAt && performance.now() - S.readAt > rushMs();
 // Wiki-kilpajuoksu: linkit haetaan suomenkielisestä Wikipediasta, chat äänestää !1/!2/!3
 const WAPI = p => fetch('https://fi.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*', formatversion: 2 }, p)), { signal: AbortSignal.timeout(7000) }).then(r => r.json());
 async function wikiLinks(title) {
@@ -161,7 +163,7 @@ async function raceStart(q) { // palauttaa kilpajuoksun tilan tai null, jos Wiki
   try {
     const [a, back] = await Promise.all([wikiLinks(q.start), WAPI({ action: 'query', list: 'backlinks', bltitle: q.target, blnamespace: 0, bllimit: 'max', blfilterredir: 'nonredirects' })]);
     if (!a.links.length) throw 0;
-    return { at: a.title, links: a.links, near: new Set((back?.query?.backlinks || []).map(b => b.title)), path: [a.title], step: 0, max: 6, voters: new Set() };
+    return { at: a.title, links: a.links, near: new Set((back?.query?.backlinks || []).map(b => b.title)), path: [a.title], step: 0, max: 6, voters: new Map() };
   } catch { return null; }
 }
 function raceOpts() {
@@ -184,7 +186,7 @@ function raceStep() {
   S.raceDraw = () => draw(); draw(true); bots('rvote'); Beat.play(100, .5);
   clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left); if (left > 0) return; clearInterval(iv); Beat.stop();
     const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length); const max = Math.max(...c); const win = shuffle(R.opts.map((_, i) => i).filter(i => c[i] === max))[0];
-    S.rv.forEach((_, u) => R.voters.add(u));
+    S.rv.forEach((_, u) => R.voters.set(u, (R.voters.get(u) || 0) + 1));
     [...document.querySelectorAll('#ov .gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
     const go = R.opts[win]; R.path.push(go); R.step++;
     if (go === q.target) return later(() => raceEnd(true), 1600);
@@ -195,8 +197,9 @@ function raceStep() {
 function raceVote(user, t, name) { if (name) (S.race.names ??= new Map()).set(user, name); const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (+m[1] > S.race.opts.length) return JNO('linkkiä ' + m[1] + ' ei ole'); S.rv.set(user, +m[1] - 1); S.raceDraw?.(); JOK('kilpajuoksuääni ' + m[1]); }
 function raceEnd(ok, why) {
   const R = S.race, q = S.q, final = S.qi + 1 === S.total;
-  const rows = [...R.voters].map(u => ({ name: R.names?.get(u) || u.replace(/^[bt]_/, ''), p: ok ? 80 : 0, d: 0, a: 1, c: ok ? 1 : 0 }));
-  rows.push({ name: hostName(), p: 0, d: ok ? 0 : mul(final), a: 1, c: 0 }); record(rows);
+  const osuus = n => ok ? Math.round(100 * n / Math.max(1, R.step)) : 0, ch = String(S.channel || '').toLowerCase(), hn = R.voters.get(ch) || 0; // pisteet sen mukaan, monellako askeleella äänesti
+  const rows = [...R.voters].filter(([u]) => u !== ch).map(([u, n]) => ({ name: R.names?.get(u) || u.replace(/^[bt]_/, ''), p: osuus(n), d: 0, a: 1, c: ok ? 1 : 0 }));
+  rows.push({ name: hostName(), p: osuus(hn), d: ok ? 0 : mul(final), a: hn ? 1 : 0, c: ok && hn ? 1 : 0 }); record(rows);
   S.votes = new Map(); S.drinkers = { wrong: [], host: !ok, hostNone: false, bonus: null, final }; S.phase = 'reveal';
   showOv('race', `<div class="kick">Wiki-kilpajuoksu</div><h2 class="${ok ? 'okt' : 'badt'}">${ok ? 'Maalissa!' : 'Ei päästy maaliin'}</h2><div class="rpath big">${R.path.map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
     <div class="sub">${ok ? `Chat pääsi kohteeseen ${esc(q.target)} ${R.step} askeleella. Juontaja selvisi.` : `${why || R.max + ' askelta ei riittänyt.'} Juontaja juo.`}</div>`);
