@@ -110,7 +110,7 @@ function results() {
   const rows = [], wrong = [];
   S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
   const hostOk = S.host === S.correct;
-  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT) : 0, d: hostOk ? 0 : mult, a: 1, c: hostOk ? 1 : 0 });
+  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
   let bonus = null;
   if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
   record(rows); bank(rows);
@@ -119,19 +119,22 @@ function results() {
 }
 function resultsYear() {
   const q = S.q, final = S.qi + 1 === S.total, mult = mul(final), rows = [], wrong = [];
-  let best = Infinity; S.votes.forEach(v => { best = Math.min(best, Math.abs(v.y - q.y)); });
-  let within = 0;
-  S.votes.forEach((v, u) => { const d = Math.abs(v.y - q.y), lahella = d <= q.tol, ok = lahella || d === best; if (lahella) within++; // lähin voittaa kierroksen, joten hän ei juo, vaikka raja ylittyisi
-    rows.push({ name: v.name, p: (lahella ? 100 + Math.round(50 * (1 - d / (q.tol + 1))) : 0) + (d === best ? 50 : 0), d: ok ? 0 : mult, a: 1, c: lahella ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
+  // tarkkuus: täsmälleen 130, rajalla noin 100, siitä tasaisesti nollaan kolminkertaisella rajalla; lähin (myös juontaja) +20
   const hd = S.host === null ? Infinity : Math.abs(S.host - q.y);
+  const tark = d => { const p = d <= q.tol ? 100 + Math.round(30 * (1 - d / (q.tol + 1))) : Math.round(100 * Math.max(0, 1 - (d - q.tol) / (2 * q.tol + 1))); return p && p + (d === best ? 20 : 0); };
+  let best = hd; S.votes.forEach(v => { best = Math.min(best, Math.abs(v.y - q.y)); });
+  let within = 0;
+  let lahin = Infinity; S.votes.forEach(v => { lahin = Math.min(lahin, Math.abs(v.y - q.y)); });
+  S.votes.forEach((v, u) => { const d = Math.abs(v.y - q.y), lahella = d <= q.tol, ok = lahella || d === lahin; if (lahella) within++; // chatin lähin ei juo, vaikka raja ylittyisi
+    rows.push({ name: v.name, p: tark(d), d: ok ? 0 : mult, a: 1, c: lahella ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
   const hostOk = S.host !== null && (S.yAvg != null ? hd <= Math.abs(S.yAvg - q.y) : hd <= q.tol);
-  rows.push({ name: hostName(), p: hd <= q.tol ? 100 + Math.round(50 * (1 - hd / (q.tol + 1))) : 0, d: hostOk ? 0 : mult, a: 1, c: hd <= q.tol ? 1 : 0 });
+  rows.push({ name: hostName(), p: tark(hd), d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hd <= q.tol ? 1 : 0 });
   let bonus = null;
   if (hostOk && hd <= q.tol && S.votes.size > 0 && within / S.votes.size < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
   record(rows); bank(rows);
-  const winners = [...S.votes.values()].filter(v => Math.abs(v.y - q.y) === best).map(v => v.name);
+  const winners = [...S.votes.values()].filter(v => Math.abs(v.y - q.y) === best).map(v => v.name); if (hd === best && hd < Infinity) winners.unshift(hostName());
   S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
-  return { hostOk, winners, best, within, hd };
+  return { hostOk, winners, best, lahin, within, hd };
 }
 function revealTally() {
   S.phase = 'reveal'; const R = results();
@@ -154,7 +157,7 @@ function revealYear() {
   $('tsub').textContent = q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…'; setP('Paljastus', null, q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…');
   later(() => {
     $('ytrue').classList.remove('hidden'); Nirmo.result();
-    document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add(d <= q.tol || (u !== '__host' && d === R.best) ? 'ok' : 'bad'); if (u !== '__host' && d === R.best) el.classList.add('best'); });
+    document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add(d <= q.tol || (u !== '__host' && d === R.lahin) ? 'ok' : 'bad'); if (d === R.best) el.classList.add('best'); });
     const tops = R.winners.length ? `Lähimpänä: <b>${esc(joinNames(R.winners.slice(0, 4)))}</b> (${R.best ? '±' + yfmt(R.best) : 'täsmälleen oikein!'})` : 'Kukaan ei arvannut.';
     $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${tops} · ${q.num ? rajaNum(q) : `yli ${q.tol} vuotta`} pieleen mennyt juo${S.yAvg != null && S.host !== null ? ` · juontaja ${R.hostOk ? 'voitti chatin mediaanin' : 'hävisi chatin mediaanille'}` : ''}</div>`;
     $('ychips').innerHTML = [...S.votes.entries()].map(([u, v]) => ({ u, v, d: Math.abs(v.y - q.y) })).sort((a, b) => a.d - b.d).map(x => `<span class="chip ${x.d <= q.tol || x.d === R.best ? 'okc' : ''}" data-u="${esc(x.u)}">${esc(x.v.name)} <small>${yfmt(x.v.y)}</small></span>`).join('');

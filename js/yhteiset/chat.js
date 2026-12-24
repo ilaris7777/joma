@@ -275,6 +275,7 @@
       if (meta?.reply) t = t.replace(new RegExp('^@' + meta.reply.replace(/[^\w]/g, '') + '\\b[,:]?\\s*', 'i'), '');
       t = t.replace(/^(?:@\w+[,:]?\s+)+(?=\S)/, ''); // "@kaveri b" → "b"
       t = t.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f\u200d\s]+(?=[\p{L}\p{N}!])/u, ''); // huom. ei Emoji_Component: siihen kuuluvat numerot // "🍺 b" → "b"
+      t = t.replace(/^!\s*(juoma|drink)(?:\s*[:=]\s*|\s+)(?=\S)/i, '!$1 '); // "!juoma: lonkero", "! juoma lonkero"
       return t.replace(/\s+/g, ' ').trim();
     }
     const oliossa = s => s in {} ? s + '_' : s; // nimi "constructor", "toString", "__proto__"… osuisi olion valmiiseen kenttään ja kaataisi tilastot

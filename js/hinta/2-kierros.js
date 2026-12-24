@@ -176,7 +176,7 @@ function tick(now) {
   while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); }
   if (left <= 0) { // aika loppui: odotetaan striimin viiveen verran myöhässä tulevia vastauksia
     I.shown = I.specs.length; drawSpecs();
-    const d = streamDelay(); if (!d) return closeVotes();
+    const d = JomaPisteet.vara(streamDelay()); if (!d) return closeVotes();
     S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); return;
   }
   requestAnimationFrame(tick);

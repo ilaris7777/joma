@@ -3,7 +3,8 @@
    Kaikki pelit kerryttävät samaa liigaa kanavittain: juomapelit_v1 → kanava → kausi → 'YYYY-MM' → nimi.
    Liigapisteet (LP) lasketaan jokaisesta kierroksesta, jotta pelien eri pisteasteikot ovat reiluja:
      vastasi = 1 LP, pisteitä sai = 3–10 LP lisää sen mukaan, kuinka lähelle kierroksen parasta pääsi.
-   Ristinollan / Megaruksin matsivoitto = 10 LP. Edellisen kauden kolme parasta ovat mitalisteja, ykkönen on Kauden mestari.
+   Ristinolla ja Megaruksi: matsivoitto 10 LP, hävinnyt pelaaja 2, turnauksen mestari +10, oikea veikkaus 4, väärä 1.
+   Sama ihminen on yksi rivi: "ilaris", "Ilaris" ja "ilaris (juontaja)" lasketaan yhteen. Edellisen kauden kolme parasta ovat mitalisteja, ykkönen on Kauden mestari.
    Chat: !sija näyttää kirjoittajan sijoituksen hetkeksi ruudulla, !liiga kauden kärkikolmikon. */
 window.JomaKausi = (() => {
   const KEY = 'juomapelit_v1';
@@ -116,7 +117,7 @@ window.JomaKausi = (() => {
       nayta(tab.length ? tab.slice(0, 3).map(r => `<span>${r.sija}. <i>${esc(r.name)}</i> <b>${r.lp}</b></span>`).join('') : `<span>Kausi alkaa ensimmäisestä vastauksesta</span>`);
       return true;
     }
-    const want = [String(name || ''), u].filter(Boolean).map(s => s.toLowerCase());
+    const want = [String(name || ''), u, u === ch ? ch : ''].filter(Boolean).map(s => s.toLowerCase());
     const r = tab.find(x => want.includes(x.name.toLowerCase()));
     nayta(r ? `<span><i>${esc(r.name)}</i></span><span><b>${r.sija}.</b> / ${tab.length}</span><span><b>${r.lp}</b> LP</span>` : `<span><i>${esc(name || user)}</i></span><span>ei vielä liigapisteitä</span>`);
     return true;

@@ -131,6 +131,7 @@ function onChat(user, name, text, uid) {
   if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
   const p = JomaChat.kirjain(raw); /* kirjoitettu hinta ("3,99", "2 euroo") ei ole vastaus */ if (p < 0) return JNO('ei hinta-arvaus A–D');
+  if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'hinta ' + LET[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä; viimeisin vastaus ja sen aika jäävät voimaan

@@ -94,8 +94,7 @@ try { const p = JSON.parse(localStorage.getItem(PREF_KEY)) || {}; if (p.v >= 2) 
 const savePrefs = () => { try { localStorage.setItem(PREF_KEY, JSON.stringify({ v: 2, turn: $('setTurn').value, bet: $('setBet').value, betDrink: $('setBetDrink').checked })); } catch {} };
 ['setTurn', 'setBet', 'setBetDrink'].forEach(id => $(id).onchange = savePrefs);
 const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
-const viive = () => { let v = NaN; try { v = parseFloat(localStorage.getItem('joma_viive') ?? '8'); } catch {} return v >= 0 ? Math.min(v, 30) : 8; }; // striimin viive (yhteinen asetus kaikille peleille)
-const kiireSec = () => Math.min(turnSec(), 8 + viive()); // Kiire: 8 s siitä, kun vuoro näkyy katsojalle
+const kiireSec = () => Math.min(turnSec(), 8); // Kiire: 8 s; katsojan viive hyvitetään turnTickissä (viiveVara)
 
 /* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
 const KEY = 'juomapelit_v1';
@@ -137,6 +136,8 @@ function recordKip(name, f) {
   const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
   return rec;
 }
+const onJuontaja = u => !!S.channel && u === S.channel, viiveVara = () => JomaPisteet.vara(JomaPisteet.viive()); // katsoja näkee ruudun viiveellä: vuoro ja veikkaus odottavat sen verran, juontajan aika loppuu ajastimeen
+function kirjaaLp(name, lp) { const d = db(); window.JomaKausi?.lisaa(chanDb(d), GAME_ID, [{ name, lp }]); dbSave(d); }
 function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; window.JomaKausi?.lisaa(c, GAME_ID, [{ name, lp: 10 }]); dbSave(d); S.wins[name] = (S.wins[name] || 0) + 1; }
 
 /* ---------- näkymät ---------- */
@@ -202,6 +203,7 @@ function onChat(user, name, text, uid) {
   if (S.phase === 'bet') {
     const n = firstNum(t); if (n == null) return JNO('veikkauksessa vain numero'); if (inMatch(user)) return JNO('pelaaja ei veikkaa omaa matsiaan');
     const i = S.betNums.indexOf(n); if (i < 0) return JNO('numero ' + n + ' ei ole veikkausnumero (' + S.betNums.join('/') + ')');
+    if (onJuontaja(user) && performance.now() > S.betEnd) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
     S.bets.set(user, { name, pick: i }); drawBets(); return JOK('veikkaus ' + n);
   }
   if (S.phase === 'play' && !S.choice && !S.ended) {
@@ -275,8 +277,8 @@ function drawBets() {
 }
 function betTick(m) {
   if (S.phase !== 'bet' || m !== S.matchNo) return;
-  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), left, betSec());
-  if (left <= 0) return startMatch();
+  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), Math.max(0, left), betSec());
+  if (left <= -viiveVara()) return startMatch();
   requestAnimationFrame(() => betTick(m));
 }
 
@@ -332,7 +334,7 @@ function startMatch() {
   genBoard(); S.T = [newTeam(0), newTeam(1)];
   const a = S.teams[0], b = S.teams[1];
   S.order = [a[0], b[0], a[1] || a[0], b[1] || b[0]];
-  S.ti = 0; S.turnNo = 0; S.moves = 0; S.line = null; S.ended = false; S.matchDrinks = []; S.choiceQ = []; S.choice = null;
+  S.ti = S.matchNo % 2 ? 0 : 1; /* aloittava joukkue vuorottelee matseittain */ S.turnNo = 0; S.moves = 0; S.line = null; S.ended = false; S.matchDrinks = []; S.choiceQ = []; S.choice = null;
   S.userPortals = []; S.extra = 0; S.afterChoices = null; S.miss = 0; S.poissa = new Set(); S.warn = new Map(); ilmoPaikka(1); // edellisestä matsista ei jää mitään
   S.effects = {}; S.cheers = new Map(); S.hist = []; S.fog = 0; S.reserved = new Map(); S.lastMove = null;
   buildBoard(); drawAll(); feed('Kirjoita koordinaatti, esim. <b>j10</b>. Ruudun erikoisuus tapahtuu heti.');
@@ -356,8 +358,11 @@ function turnTick(id) {
   if (S.phase !== 'play' || id !== S.turnId || S.ended) return;
   if (S.choice) return requestAnimationFrame(() => turnTick(id));
   const left = (S.turnEnd - performance.now()) / 1000;
-  setRing(document.querySelector('#banner .ring'), left, S.turnSec);
-  if (left <= 0) return timeout();
+  setRing(document.querySelector('#banner .ring'), Math.max(0, left), S.turnSec);
+  if (left <= 0) {
+    if (left <= -(onJuontaja(curPlayer()) ? 0 : viiveVara())) return timeout();
+    if (S.viiveId !== id) { S.viiveId = id; feed('Aika loppui, odotetaan striimin viivettä…'); }
+  }
   requestAnimationFrame(() => turnTick(id));
 }
 function timeout() {
@@ -366,7 +371,7 @@ function timeout() {
   if (w >= MAX_WARN) {
     S.warn.set(u, 0); addDrink(u, 'kolmas varoitus');
     const t = teamOf(u), q = S.queue[t].length ? S.queue[t] : S.queue[t ^ 1];
-    if (q.length) { const sub = q.shift(); S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee vaihtoon ${esc(pname(u))}n tilalle`); }
+    if (q.length) { const sub = q.shift(); S.bets.delete(sub); /* pelaaja ei voi veikata omaa matsiaan */ S.teams[t][S.teams[t].indexOf(u)] = sub; S.order = S.order.map(x => x === u ? sub : x); S.queue[t].push(u); toast(`🔁 ${esc(pname(sub))} tulee vaihtoon ${esc(pname(u))}n tilalle`); }
   }
   if (S.miss >= MAX_MISS) return keskeyta('Kukaan ei siirtänyt, matsi keskeytyi');
   endTurn(true);

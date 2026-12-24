@@ -2,12 +2,14 @@
 /* Labyrintti: 3-tulos-ja-juomat.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- tulos ja juojat ---------- */
 function verdict() {
-  S.phase = 'verdict'; S.vt = performance.now(); const R = S.R, c = R.correct, A = [...S.ans.values()], right = A.filter(a => a.pick === c), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  S.phase = 'verdict'; S.vt = performance.now(); const R = S.R, c = R.correct, A = [...S.ans.values()], viive = streamDelay(), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  // siirtyvissä seinissä vasta viimeinen asento ratkaisee, joten nopeus lasketaan siitä
+  const alku = R.gates ? TIME * 2 / 3 : 0; for (const a of A) a.te = Math.max(0, JomaPisteet.aika(a.t, a.host, viive) - alku);
+  const right = A.filter(a => a.pick === c).sort((a, b) => a.te - b.te || a.t - b.t);
   document.querySelectorAll('#groups .grp').forEach(g => { const i = g.dataset.i; g.classList.add(i === String(c) ? 'win' : 'lose'); });
-  const rows = [], D = [], viive = streamDelay();
+  const rows = [], D = [];
   for (const a of A) {
-    a.s = Math.max(0, a.t - (a.host ? 0 : viive)); // katsoja näkee kartan striimin viiveen verran myöhässä, juontaja heti
-    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * clamp(1 - a.s / TIME, 0, 1))) * mul : 0;
+    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * JomaPisteet.nopeus(a.te, TIME - alku))) * mul : 0;
     p.pts += pts; if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); } else { p.bad++; p.streak = 0; D.push({ user: a.user, name: a.name, pick: a.pick, n: mul, host: a.host, why: 'vastasi ' + LET[a.pick] }); }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0, user: a.user });
   }
@@ -20,9 +22,9 @@ function verdict() {
   }
   record(rows); window.JomaKooste?.kierros(rows, `${TYPES[R.kind]?.n || 'Labyrintti'} · kierros ${S.round + 1}`, A.find(a => a.host)?.name);
   S.lowStreak = A.length >= 3 && right.length / A.length < .2 ? S.lowStreak + 1 : 0;
-  const fast = right.slice().sort((a, b) => a.s - b.s || a.t - b.t)[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
+  const fast = right[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
   const v = $('verdict'); v.classList.remove('hidden');
-  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.s)} s` : ''}</div>` +
+  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.te)} s` : ''}</div>` +
     `<div>${D.length ? `${R.final ? 'Kaksi huikkaa' : 'Huikan'} ${D.length > 1 ? 'keräävät' : 'kerää'} <b>${D.length}</b>` : A.length ? 'Kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonushuikka: ${esc(bonus.name)}</div>` : ''}`;
   fitGroups();
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA

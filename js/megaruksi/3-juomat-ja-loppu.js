@@ -34,12 +34,12 @@ function toResult(wt, how) {
   S.phase = 'result'; show('result'); nextBtn('Seuraava matsi');
   const win = [...new Set(S.teams[wt])], lose = [...new Set(S.teams[wt ^ 1])];
   $('winner').innerHTML = `<small>Matsin voittaja · ${esc(how)}</small>${MARK[wt]} ${TEAM[wt]}: ${win.map(u => esc(pname(u))).join(' & ')}`;
-  win.forEach(u => recordWin(pname(u)));
+  win.forEach(u => recordWin(pname(u))); lose.forEach(u => kirjaaLp(pname(u), 2));
   const rows = [];
   const startIdx = S.drinkers.length;
   lose.forEach(u => addDrinkQuiet(u, 'hävisi matsin'));
   const right = [], wrong = [];
-  S.bets.forEach((b, u) => { const ok = b.pick === wt; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok && $('setBetDrink').checked) addDrinkQuiet(u, 'veikkasi väärin'); });
+  S.bets.forEach((b, u) => { const ok = b.pick === wt; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0, lp: ok ? 4 : 1 }); if (!ok && $('setBetDrink').checked) addDrinkQuiet(u, 'veikkasi väärin'); });
   record(rows);
   if (S.bets.size >= 3 && !right.length) window.JomaKooste?.hetki({ key: 'ylla-' + S.matchNo, ic: '💥', t: 'Yllätysvoitto', n: win.map(pname).join(' & '), s: `yksikään ${S.bets.size} veikkaajasta ei uskonut`, w: 70 + S.bets.size });
   S.resultDrinkers = S.drinkers.slice(startIdx).concat(S.drinkers.slice(0, startIdx).filter(d => !d.done && d.m === S.matchNo)); // vain tämän matsin juomat: muuten pöytä kasvaisi matsi matsilta

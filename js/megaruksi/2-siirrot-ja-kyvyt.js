@@ -218,14 +218,15 @@ function choiceVote(user, n) {
   const c = S.choice; const i = c.nums.indexOf(n); if (i < 0) return false;
   if (c.voters && !c.voters.includes(user)) return false;
   if (c.exclude && c.exclude.includes(user)) return false;
+  if (onJuontaja(user) && performance.now() > c.end) return false;
   c.votes.set(user, i); drawChoice();
   if (c.voters && c.voters.length && c.voters.every(v => c.votes.has(v))) closeChoice();
   return true;
 }
 function choiceTick(id) {
   const c = S.choice; if (!c || c.id !== id) return;
-  const left = (c.end - performance.now()) / 1000; setRing($('chRing'), left, c.sec);
-  if (left <= 0) return closeChoice();
+  const left = (c.end - performance.now()) / 1000; setRing($('chRing'), Math.max(0, left), c.sec);
+  if (left <= -(c.voters?.length && c.voters.every(onJuontaja) ? 0 : viiveVara())) return closeChoice();
   requestAnimationFrame(() => choiceTick(id));
 }
 function closeChoice() {

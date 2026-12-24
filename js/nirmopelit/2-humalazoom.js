@@ -149,11 +149,9 @@ function kippis(user, name) {
   const now = performance.now(); if (now - S.kipT < 700) return JNO('!kippis: edellinen heilahdus kesken');
   S.kip.add(user); S.kipT = now; fx.kick(); JOK('!kippis'); toast(`<img src="kuvat/nirmopelit/kippis.webp" alt="" style="height:30px;vertical-align:-9px;margin-right:6px"><b>${esc(name)}</b> heilautti kuvaa`, 1800);
 }
-/* Pisteet: sama käyrä kuin Zoomikuvassa (20 000 → 500, alussa jyrkkä). Nimi täydet, ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplat. */
-function points(te) {
-  const p = clamp(te / TIME, 0, 1), f = (Math.exp(-5 * p) - Math.exp(-5)) / (1 - Math.exp(-5));
-  return Math.round(500 + 17500 * f + 2000 * (1 - p));
-}
+/* Pisteet (yhteinen sääntö: js/yhteiset/pisteet.js): oikea 12 000 + nopeus 0–8 000. Nimi täydet, ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplat.
+   Nimi näkyy chatissa: ensimmäisen oikean nimen jälkeen nopeuslisä pienenee enintään puoleen. */
+const points = (te, k = 1) => 12000 + Math.round(8000 * JomaPisteet.nopeus(te, TIME) * k);
 const TAYTE = /^(?:vastaus|vastaan|onko|on|se|tää|toi|veikkaan|veikkaus|arvaan|arvaus|sanon|laitan|otan|taitaa|olla|olisko|ois|no|eli|varmaan|ehkä|ehka)[\s:,]+/i;
 function ilmanTaytetta(raw) { let t = raw.trim(), e; do { e = t; t = t.replace(TAYTE, ''); } while (t !== e); return t; }
 // kirjain: a, A), a?, !a, aaa, "a varmaan", "vastaus a", 1–4 yksinään. "a vai b" ei ole vastaus.
@@ -195,9 +193,12 @@ function answer(user, name, raw) {
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, tried: 0, drinks: 0, best: Infinity, host });
   const p = S.players.get(user); p.name = name;
   // juontaja näkee kuvan heti, katsojat vasta viiveen jälkeen: viive vähennetään vain katsojilta, ja lisäpisteet lasketaan katsojan omasta kellosta
-  const te = host ? t : Math.max(0, t - streamDelay()), early = kind === 'nimi' && te < TIME * REVEAL, last = S.round === S.plan.length - 1;
-  const pts = ok ? Math.round(points(te) * (kind === 'nimi' ? (early ? 1.25 : 1) : .5) * (last ? 2 : 1)) : 0;
-  S.ans.set(user, { user, name, t: te, ok, kind, pts, letter, opt, early, host });
+  const d = streamDelay(), eka = kind === 'nimi' && ok ? [...S.ans.values()].find(a => a.ok && a.kind === 'nimi') : null; let te = JomaPisteet.aika(t, host, d);
+  if (kind === 'kirjain') te = Math.max(te, TIME * REVEAL); // kirjainta ei voi tietää ennen kuin vaihtoehdot näkyvät omalla ruudulla
+  te = JomaPisteet.rajaa(te, t, host, eka); // juontajan nimen kopiointi ei ole nopeampi kuin juontaja
+  const early = kind === 'nimi' && te < TIME * REVEAL, last = S.round === S.plan.length - 1;
+  const pts = ok ? Math.round(points(te, JomaPisteet.kopio(t, host, d, eka)) * (kind === 'nimi' ? (early ? 1.25 : 1) : .5) * (last ? 2 : 1)) : 0;
+  S.ans.set(user, { user, name, t: te, at: t, ok, kind, pts, letter, opt, early, host });
   JOK((host ? 'JUONTAJA ' : '') + (kind === 'kirjain' ? 'kirjain ' + 'ABCD'[letter] : 'nimi') + ' kirjattu');
   drawAns();
 }
@@ -339,11 +340,12 @@ addEventListener('resize', () => { if (S.phase === 'reveal' || S.phase === 'bar'
 function tick(el) {
   const left = TIME - el; setRing(left, TIME);
   if (!S.shown && el >= TIME * REVEAL) showOpts();
-  if (left <= 0) {
-    const d = streamDelay(); setRing(0, TIME); $('ring').classList.add('off');
-    if (!d) return reveal();
-    S.phase = 'grace'; flash('Aika loppui! Viimeiset vastaukset…', 'warn', d * 1000); later(reveal, d * 1000);
-  }
+  if (left <= 0) aikaLoppui();
+}
+function aikaLoppui() { // katsojia odotetaan striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
+  const d = JomaPisteet.vara(streamDelay()); setRing(0, TIME); $('ring').classList.add('off');
+  if (!d) return reveal();
+  S.phase = 'grace'; flash('Aika loppui! Viimeiset vastaukset…', 'warn', d * 1000); later(reveal, d * 1000);
 }
 function showOpts(kesto) { // kaikki vaihtoehdot yhtä aikaa, tekstit paljastuvat hitaasti (JomaVaihto)
   if (S.shown) return; S.shown = 4;
@@ -474,7 +476,8 @@ function advance() {
     case 'pick': toLobby(); break;
     case 'lobby': startGame(); break;
     case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break;
-    case 'play': case 'grace': clearTimers(); reveal(); break;
+    case 'play': clearTimers(); aikaLoppui(); break;
+    case 'grace': clearTimers(); reveal(); break;
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;
     case 'end': toLobby(); break;

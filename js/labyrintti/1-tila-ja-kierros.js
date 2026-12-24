@@ -157,6 +157,7 @@ function onChat(user, name, text, uid) {
   if (/^!sumu\b/i.test(raw)) { JOK('!sumu'); return sabotage(user, name); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')'); // grace: striimin viiveellä tulevat vastaukset
   const p = JomaChat.kirjain(raw); if (p < 0) return JNO('ei reittivastaus A–D');
+  if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'reitti ' + 'ABCD'[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä
@@ -261,12 +262,12 @@ function drawVotes() {
   const a = [...S.ans.values()]; $('vCount').textContent = a.length;
   $('vlist').innerHTML = a.map(v => `<span class="${v.host ? 'host' : ''}">${v.host ? '👑 ' : ''}${esc(v.name)}</span>`).join('');
 }
-/* Kaikki mukana olevat ovat vastanneet: vastausaikaa ei istuta loppuun. Mukana = edelliselläkin kierroksella vastanneet (1. kierroksella ei vielä tiedetä).
+/* Kaikki mukana olevat ovat vastanneet: vastausaikaa ei istuta loppuun. Mukana = viimeisillä kahdella kierroksella vastanneet (1. kierroksella ei vielä tiedetä).
    Vastausta ehtii vielä vaihtaa 3 s. Siirtyvissä seinissä odotetaan viimeistä asentoa, koska vasta se ratkaisee. */
 const KAIKKI_MIN = 8, KAIKKI_S = 3;
 function kaikkiVastanneet(el) {
   if (S.round < 1 || el < KAIKKI_MIN + streamDelay() || S.R.gates && V.gatePh < 2) return false;
-  const mukana = [...S.players.values()].filter(p => !p.miss);
+  const mukana = [...S.players.values()].filter(p => p.miss < 2); // yhden kierroksen väliin jättänyttä odotetaan, koska väliin jäämisestä saa vielä huikan
   return mukana.length > 1 && mukana.every(p => S.ans.has(p.user));
 }
 function tick(now) { // kutsutaan joka ruudulla pelin aikana
@@ -277,7 +278,7 @@ function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (!S.kaikkiT && left > KAIKKI_S && kaikkiVastanneet(el)) { S.kaikkiT = el; flash('✅ Kaikki ovat vastanneet!', 'cy', KAIKKI_S * 1000 / SP); }
   if (S.kaikkiT && el >= S.kaikkiT + KAIKKI_S) { setRing(0); $('ring').classList.add('off'); return closeVotes(); } // myöhästyneitä ei ole, joten viivettä ei odoteta
   if (left <= 0) { // aika loppui: odotetaan vielä striimin viiveen verran myöhässä tulevia vastauksia
-    const d = streamDelay(); if (!d) return closeVotes();
+    const d = JomaPisteet.vara(streamDelay()); if (!d) return closeVotes();
     S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
   }
 }

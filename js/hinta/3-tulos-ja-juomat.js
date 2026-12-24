@@ -4,10 +4,10 @@
 /* ---------- tulos: pisteet ja huikat ---------- */
 function verdict() {
   S.phase = 'result'; S.rv = performance.now(); const I = S.item, c = I.correct, A = [...S.ans.values()], d = streamDelay(), rows = [];
-  for (const a of A) a.te = Math.max(0, a.t - (a.host ? 0 : d)); // striimin viive hyvitetään vain katsojille: juontaja näkee tuotteen heti
-  const right = A.filter(a => a.pick === c).sort((a, b) => a.te - b.te || a.t - b.t);
+  const right = A.filter(a => a.pick === c); for (const a of A) a.te = JomaPisteet.aika(a.t, a.host, d);
+  right.sort((a, b) => a.te - b.te || a.t - b.t);
   for (const a of A) {
-    const p = S.players.get(a.user), ok = a.pick === c, te = a.te, pts = ok ? 100 + Math.round(200 * clamp(1 - te / TIME, 0, 1)) : 0;
+    const p = S.players.get(a.user), ok = a.pick === c, te = a.te, pts = ok ? JomaPisteet.laske({ t: a.t, host: a.host, viive: d, ikkuna: TIME, perus: 200, lisa: 100 }) : 0;
     a.pts = pts; p.pts += pts;
     if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); p.fastest = Math.min(p.fastest, te); } else { p.bad++; p.streak = 0; }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0 });

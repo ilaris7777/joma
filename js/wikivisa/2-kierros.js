@@ -29,7 +29,7 @@ function afmt(q) {
   const raja = q.kind !== 'year' ? '' : q.num ? rajaNum(q) : `yli ${q.tol} vuotta`;
   const [ex, how] = q.kind === 'year' && q.num ? [q.unit === 'milj.' ? '5,5' : '1500', `Luku ${q.unit === 'milj.' ? 'miljoonina' : 'numeroina' + (q.unit ? ' (' + esc(q.unit) + ')' : '')}. Lähin voittaa, ${raja} pieleen mennyt juo.`]
     : q.kind === 'year' ? ['1987', `Vuosiluku. Lähin voittaa, ${raja} pieleen mennyt juo.`]
-    : q.kind === 'order' ? ['bdac', 'Vanhin ensin. Kaksi oikeaa paikkaa pelastaa.']
+    : q.kind === 'order' ? ['bdac', 'Vanhin ensin. Neljä kuudesta parista oikein päin pelastaa.']
     : ['Suomi', 'Kirjoita artikkelin nimi. Saat arvata monta kertaa.'];
   return `<div class="af-h">Vastaa chattiin</div><div class="af-ex"><i>esim.</i><code>${ex}</code></div><div class="af-t">${how}</div>`;
 }
@@ -66,7 +66,7 @@ async function loadQuestion() {
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
   const P = S.seur?.avain === S.qi + '|' + S.playGenre ? S.seur : valmistele(S.qi), sp = P.sp;
   S.vanhat?.forEach(JomaLataa.vapauta); S.vanhat = S.nyk?.recs; S.nyk = P; S.seur = null; // edellisen kysymyksen kuvat voivat näkyä vielä taustalla
-  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.firstOk = null; S.hostOk = null; S.hostFirst = false; S.hostGuess = 0; S.jno = 0; S.readAt = 0; S.race = null; S.voteStart = 0;
+  S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.hostOk = null; S.hostGuess = 0; S.jno = 0; S.readAt = 0; S.race = null; S.voteStart = 0;
   S.sabo = null; let q = P.q; if (q) saboJako(q, true); drawBank();
   if (!q) { toast('Kysymyksiä ei saatu luotua'); return end(); }
   const final = S.qi + 1 === S.total;
@@ -129,7 +129,7 @@ function vote() {
   clearInterval(S.vIv); const iv = S.vIv = setInterval(() => { left--; vt();
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', null, 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
-    later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, streamDelay() * 1000);
+    later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, JomaPisteet.vara(streamDelay()) * 1000);
   }, 1000);
 }
 const hostOhje = q => 'Juontaja: vastaa chattiin kuten muut' + (q.kind === 'abc' ? ` (tai näppäimet 1–${q.opts.length})` : '');
@@ -142,7 +142,8 @@ function hostLock(i) {
 function hostChat(raw) {
   const q = S.q, t = raw.trim(), lt = t.toLowerCase();
   if (!q) return JNO('juontaja: ei kysymystä käynnissä (' + (S.phase || '–') + ')');
-  if (!['read', 'vote', 'grace'].includes(S.phase)) return JNO('juontaja: ei vastausaikaa nyt (' + S.phase + ')');
+  if (S.phase === 'grace') return JNO('juontajan aika loppui (viivevara on vain katsojille)');
+  if (!['read', 'vote'].includes(S.phase)) return JNO('juontaja: ei vastausaikaa nyt (' + S.phase + ')');
   if (S.host !== null && q.kind !== 'free') return JNO('juontaja on jo vastannut tähän kysymykseen');
   if (rushOver()) return JNO('juontaja: KIIRE-sabotaasi, 6 s aika loppui');
   const now = S.phase === 'read' || !S.voteStart || S.voteStart < S.readAt ? 0 : (performance.now() - S.voteStart) / 1000;
@@ -157,7 +158,7 @@ function hostChat(raw) {
   if (q.kind === 'free') {
     if (S.hostOk) return JNO('juontaja arvasi jo oikein');
     if (!arvausOsuu(t, q.alts) && !onVeikkaus(t)) return JNO('juontaja: juttelua, ei arvaus');
-    if (arvausOsuu(t, q.alts)) { S.hostOk = true; S.hostFirst = !S.firstOk; /* todellinen järjestys: aiemmin oikein vastannut katsoja voittaa */ lock(1, `Juontaja arvasi oikein (${sek(now)} s)`); return; }
+    if (arvausOsuu(t, q.alts)) { S.hostOk = true; lock(1, `Juontaja arvasi oikein (${sek(now)} s)`); return; }
     S.hostGuess = (S.hostGuess || 0) + 1; if (S.host === null) $('lock').textContent = `Juontajan arvaus ${S.hostGuess}: ”${t.slice(0, 30)}” ei osunut, arvaa uudelleen`;
     return JOK('JUONTAJAN arvaus kirjattu, ei osunut');
   }
@@ -172,7 +173,8 @@ function hostYearKey(k) { // vuosilukuarvaus: numerot, askelpalautin ja Enter
   else return false;
   $('lock').textContent = `Juontajan ${S.q.num ? 'luku' : 'vuosi'}: ` + ('•'.repeat(S.hostY.length) || '_') + ' · Enter lukitsee'; return true;
 }
-const pts = t => S.q?.special === 'kuka' ? 100 + Math.round(100 * Math.max(0, 1 - t / S.voteS)) : 100 + Math.round(50 * Math.max(0, 1 - t / (S.voteS || VOTE_BASE())));
+const omaAika = (t, host) => JomaPisteet.aika(t, host, streamDelay()); // vastaajan oma kello: viive vähennetään vain katsojilta
+const pts = (t, host) => JomaPisteet.laske({ t, host, viive: streamDelay(), ikkuna: S.voteS || VOTE_BASE(), perus: 100, lisa: 50 }); // jokaisessa kierrostyypissä enintään 150
 const PIC = { 'Kysymys': 'wiki', 'Erikoiskierros': 'star', 'Valmistaudu': 'i-timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'i-timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'check' };
 function setP(label, head, sub) {
   if (label != null) $('plabel').innerHTML = label ? `${ic(PIC[label] || 'wave')}${esc(label)}` : '';
