@@ -14,7 +14,7 @@ let curTheme = '';
 let sceneWant = ''; // nopeasti vaihdettaessa hitaammin latautunut vanha kuva ei saa jäädä taustaksi
 function setScene(g) { const src = img(g); sceneWant = src; applyTheme(g); preload(src).then(() => { if (sceneWant === src) document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`); }); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
-let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
+let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, LONG_STOP = 120, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa: vaihtoehdot näkyvät OPEN_AT s kuuntelun jälkeen.
 // Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
 // Ilari 2026-12-19: kaikki neljä vaihtoehtoa tulevat yhtä aikaa ja teksti paljastuu hiljalleen vasemmalta oikealle (REVEAL_S).
@@ -36,7 +36,7 @@ const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaS
 const disp = s => s.n ? s.n : s.a.split(' ft. ')[0] + ' – ' + s.t;
 
 const S = { channel: '', genre: '', total: 10, qi: -1, queue: [], song: null, opts: [], correct: 0, phase: 'setup',
-  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
+  votes: new Map(), voteStart: 0, host: null, hostT: 0, listened: 0, stopAt: AUTO_STOP, lastCt: 0, durOk: false, game: {}, kip: new Map(), gvotes: null, gopts: [], drinkers: null, timers: [] };
 S.picks = new Map(); S.said = new Set(); S.qUsed = new Set(); S.answers = [];
 
 /* ---------- tilastot ---------- */
@@ -172,9 +172,9 @@ setInterval(() => {
   const canStop = S.listened >= MIN_LISTEN;
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
-  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>STOP ' + Math.max(0, Math.ceil(AUTO_STOP - S.listened)) + ' s';
+  if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>' + (S.stopAt === Infinity ? 'loppuun asti' : 'STOP ' + Math.max(0, Math.ceil(S.stopAt - S.listened)) + ' s');
   if (!S.shown && S.listened >= OPEN_AT) showOpts();
-  if (S.listened >= AUTO_STOP) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
+  if (S.listened >= S.stopAt) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);
 function skip() {
   if (S.phase !== 'listen' || $('skipBtn').disabled) return;
@@ -183,6 +183,17 @@ function skip() {
   if (nt > ct) { player.seekTo(nt, true); S.lastCt = nt; }
 }
 $('skipBtn').onclick = skip;
+// Soita pidempään (Ilari 2026-12-24): 1. painallus siirtää itsestään tulevan STOPin 2 minuuttiin, 2. painallus soittaa biisin loppuun.
+// STOP-nappi toimii koko ajan ja vie seuraavaan vaiheeseen.
+function drawLong() {
+  $('longBtn').classList.toggle('hidden', S.phase !== 'listen' || S.stopAt === Infinity);
+  $('longLbl').textContent = S.stopAt === AUTO_STOP ? 'Soita 2 min' : 'Soita loppuun';
+}
+function longer() {
+  if (S.phase !== 'listen' || S.stopAt === Infinity) return;
+  S.stopAt = S.stopAt === AUTO_STOP ? LONG_STOP : Infinity; drawLong(); $('longBtn').blur(); // välilyönti jää STOPille
+}
+$('longBtn').onclick = longer;
 
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)

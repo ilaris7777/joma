@@ -37,7 +37,7 @@ function loadSong() {
   cancelWait(); clearLater();
   const s = S.queue.shift(); if (!s) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
-  S.ask = null; S.song = s; S.phase = 'intro'; setScene(S.playGenre === MIX ? s.g : S.playGenre); S.listened = 0; S.lastCt = 0; S.durOk = false; S.votes = new Map(); S.host = null;
+  S.ask = null; S.song = s; S.phase = 'intro'; drawLong(); setScene(S.playGenre === MIX ? s.g : S.playGenre); S.listened = 0; S.lastCt = 0; S.durOk = false; S.votes = new Map(); S.host = null;
   const right = isArt() ? mainA(s.a) : disp(s); const opts = shuffle([right, ...(isFilm(s) ? filmDecoys(s) : isArt() ? artistDecoys(s) : pickDecoys(s))]); S.opts = opts; S.correct = opts.indexOf(right); S.shown = 0; S.voteStart = null; S.hostT = null;
   const d = db(); const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.played = [...new Set([...c.played, s.id])].slice(-3000); dbSave(d);
   const final = S.qi + 1 === S.total;
@@ -60,7 +60,7 @@ function countdown() {
   const show = () => { showOv('count', `<div class="num" key="${n}">${n}</div><div class="sub">Kuuntele tarkkaan</div>`); };
   show();
   clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { if (S.phase !== 'countdown') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); hideOv();
-    S.phase = 'listen'; S.lastCt = 0; S.listened = 0;
+    S.phase = 'listen'; S.lastCt = 0; S.listened = 0; S.stopAt = AUTO_STOP; drawLong();
     try { player.setVolume(0); player.unMute?.(); player.seekTo(0, true); player.playVideo(); } catch {}
     fade(0, 100, 1.5); $('skipBtn').classList.remove('invis'); }, 1000);
 }
@@ -76,7 +76,7 @@ function showOpts() { // kaikki vaihtoehdot näkyviin yhtä aikaa; tästä alkaa
 function stop(ended) {
   if (S.phase !== 'listen') return;
   if (!ended && S.listened < MIN_LISTEN) return;
-  S.phase = 'fade'; $('stopBtn').classList.add('hidden'); $('skipBtn').classList.add('invis'); $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
+  S.phase = 'fade'; drawLong(); $('stopBtn').classList.add('hidden'); $('skipBtn').classList.add('invis'); $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
   $('heard').innerHTML = fmt(S.listened) + '<br>kuunneltu'; // ei jää vanhaa "STOP itsestään" -laskuria
   setP('Stop', 'Musiikki hiljenee taustalle…', ''); $('vinyl').classList.remove('spin');
   const after = () => { if (S.phase === 'fade') vote(); }; // vaihtoehdot ja aika alkavat heti häivytyksen jälkeen
