@@ -150,3 +150,12 @@
 }
 /* Genret-napin teksti ei kosketa reunaa */
 #side #quitBtn{padding:6px 12px}
+/* YouTuben mainos (Mainos, 1-alku.js): soitin näkyy ja sitä voi klikata, jotta Ohita-nappi toimii. Mainoksen loputtua soitin katoaa heti
+   ilman häivytystä, ettei biisin video tai nimi vilahda. */
+#ytBox{transition:none}
+#media.vid #ytBox:not(.tv){transition:opacity .8s}
+#ytBox.ad iframe{pointer-events:auto}
+#ytBox.mainos{opacity:1;z-index:3}
+#ytBox.mainos.keski{position:fixed;z-index:26;top:auto;right:auto;bottom:140px;left:50%;transform:translateX(-50%);width:min(92vw,max(356px,(100vh - 470px)*16/9),960px)}
+#ov.mainos{justify-content:flex-start}
+#ov.mainos :is(.hp,.tip,.num),#ov.count.mainos>*{display:none}

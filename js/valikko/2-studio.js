@@ -38,7 +38,10 @@ const Studio = (() => {
     if (!rb.classList.contains('sure')) { rb.classList.add('sure'); rb.textContent = 'Varmasti? Klikkaa uudelleen'; clearTimeout(rbT); rbT = setTimeout(() => { rb.classList.remove('sure'); rb.textContent = 'Nollaa illan tilastot'; }, 3500); return; }
     clearTimeout(rbT); rb.classList.remove('sure'); rb.textContent = 'Illan tilastot nollattu'; Halli.resetNight(); rbT = setTimeout(() => { rb.textContent = 'Nollaa illan tilastot'; }, 2500);
   };
-  return { toggle, markStream, open: () => !el.hidden };
+  /* itsestään avautunut Studio väistyy, kun chat on yhdistetty: kortit, Pelaa-nappi ja näppäimet 1–7 ovat heti käytössä */
+  let itse = false;
+  function valmis() { if (!itse) return; itse = false; setTimeout(() => { if (!document.activeElement?.closest?.('.jomaTilit')) toggle(false); }, 900); }
+  return { toggle, markStream, valmis, avaaItse() { itse = true; toggle(true); }, open: () => !el.hidden };
 })();
 
 /* ---------- chat: yhteys, LIVE-rivi, tervehdykset, !juoma ---------- */
@@ -55,7 +58,7 @@ const Chat = (() => {
   }
   function state(text, mode) { // mode: 'on' | 'wait' | ''
     const l = $('live'); l.classList.toggle('on', mode === 'on'); l.classList.toggle('wait', mode === 'wait');
-    $('lvState').textContent = text;
+    $('lvState').textContent = text; Votes.kehote();
   }
   function avatar() {
     document.querySelector('.lv-av')?.remove();
@@ -77,7 +80,7 @@ const Chat = (() => {
         tila = [text, ok]; naytaTila();
         if (ok) state('Live', 'on'); else if (Object.values(JomaChat.accounts(c)).some(Boolean)) state('Yhdistetään', 'wait'); else state('Ei yhdistetty', ''); // yhteys poikki: LIVE ei saa jäädä palamaan
       },
-      joined: () => { state('Live', 'on'); line(`Chat yhdistetty: <b>#${esc(c)}</b>. Areena on auki.`, 'sys'); },
+      joined: () => { state('Live', 'on'); Studio.valmis(); line(`Chat yhdistetty: <b>#${esc(c)}</b>. Areena on auki.`, 'sys'); },
       phase: () => 'lobby'
     });
     Halli.draw(c);
@@ -136,22 +139,27 @@ const Votes = (() => {
     return i;
   }
   function count() { const n = cards.map(() => 0); votes.forEach(i => n[i]++); return n; }
-  function leader() { if (!on || !votes.size) return null; const n = count(), m = Math.max(...n); return m ? n.indexOf(m) : null; }
+  function leaders() { if (!on || !votes.size) return []; const n = count(), m = Math.max(...n); return cards.map((_, i) => i).filter(i => m && n[i] === m); }
+  const leader = () => leaders()[0] ?? null;
+  function start() { const l = leaders(); if (!l.length) return; const w = l[Math.floor(Math.random() * l.length)]; Areena.select(w); Areena.go(w); } // tasatilanteessa peli arvotaan johtavista
+  function kehote() { document.querySelector('.pick').textContent = on && document.getElementById('live').classList.contains('on') ? `Chat: äänestä peli 1–${cards.length}` : 'Valitse pelimuoto'; }
   function draw() {
-    const n = count(), tot = votes.size, w = leader();
+    const n = count(), tot = votes.size, l = leaders(), w = l[0];
     deck.classList.toggle('voting', on && tot > 0);
-    cards.forEach((c, i) => { c.querySelector('.votes b').textContent = n[i]; c.querySelector('.votes i').style.setProperty('--p', tot ? Math.round(n[i] / tot * 100) + '%' : '0%'); c.classList.toggle('lead', w === i); });
+    cards.forEach((c, i) => { c.querySelector('.votes b').textContent = n[i]; c.querySelector('.votes i').style.setProperty('--p', tot ? Math.round(n[i] / tot * 100) + '%' : '0%'); c.classList.toggle('lead', l.includes(i)); });
     btn.hidden = w == null;
-    if (w != null) { btn.style.setProperty('--vc', cards[w].style.getPropertyValue('--a')); btn.querySelector('b').textContent = cards[w].querySelector('h2').textContent + ' · ' + n[w] + (n[w] === 1 ? ' ääni' : ' ääntä'); btn.parentNode.style.setProperty('--vgw', btn.offsetWidth + 'px'); }
+    if (w != null) { btn.style.setProperty('--vc', cards[w].style.getPropertyValue('--a')); const nimi = i => cards[i].querySelector('h2').textContent;
+      btn.querySelector('small').textContent = l.length > 1 ? 'Tasan · arvotaan' : 'Chatin valinta';
+      btn.querySelector('b').textContent = l.length > 2 ? l.length + ' peliä' : l.length > 1 ? l.map(nimi).join(' / ') : nimi(w) + ' · ' + n[w] + (n[w] === 1 ? ' ääni' : ' ääntä'); btn.parentNode.style.setProperty('--vgw', btn.offsetWidth + 'px'); }
   }
   btn.innerHTML = '<span><small>Chatin valinta</small><b></b></span><kbd>V</kbd>';
-  btn.onclick = () => { const w = leader(); if (w != null) { Areena.select(w); Areena.go(w); } };
-  return { chat, leader, reset() { votes.clear(); draw(); }, enable(v) { on = v; if (!v) votes.clear(); draw(); } };
+  btn.onclick = start;
+  return { chat, leader, start, kehote, reset() { votes.clear(); draw(); }, enable(v) { on = v; if (!v) votes.clear(); draw(); kehote(); } };
 })();
 
 /* käynnistys: muistettu kanava yhdistetään heti, muuten Studio auki */
 /* DOMContentLoaded: 3-halli.js voi olla vielä latautumatta, kun tämä tiedosto ajetaan (setTimeout 0 ehti ennen sitä → Halli is not defined) */
 ((f) => document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', f) : setTimeout(f, 0))(() => {
   const c = JomaNav.channel();
-  if (c) Chat.connect(c); else { Studio.toggle(true); Halli.draw(''); }
+  if (c) Chat.connect(c); else { Studio.avaaItse(); Halli.draw(''); }
 });

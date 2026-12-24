@@ -471,7 +471,7 @@ setInterval(() => { // JOUHEVA: tulosnäkymä jatkuu kaavioon itsestään, kun j
   if (!L.length) return arm(k, jatko(), 8000);
   if (!S.drinkStart) return;
   if (L.every(d => d.done)) return arm(k + 'ok', jatko(), 4000);
-  if (performance.now() - S.drinkStart > 45000) arm(k + 't', jatko(), 4000);
+  if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000) arm(k + 't', jatko(), JomaBaari.jatko());
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;

@@ -178,7 +178,7 @@
       <h2 style="font-size:clamp(30px,4.6vw,66px)">${head}</h2>
       <div class="btns"><button data-a="close">Jatka peliä</button></div></div>`;
     setTimeout(() => ov.querySelector('button[data-a=close]')?.focus(), 50);
-    clearTimeout(S.timer); S.timer = setTimeout(() => act('close'), 45000);
+    clearTimeout(S.timer); S.timer = setTimeout(() => act('close'), 23000);
     try { window.dispatchEvent(new CustomEvent('joma:kaksintaistelu', { detail: { haastaja: d.u, nimi: d.name, juontajaJuo: hostLoses, haastajaJuo: chalLoses } })); } catch {}
   }
 

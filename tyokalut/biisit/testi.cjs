@@ -3,7 +3,7 @@
 // 2) kysymykset pelin omalla koodilla: 4 eri vaihtoehtoa, vain yksi oikea, oikean paikka tasainen, vieraat genret pois
 // Virheilmoituksissa on vastauksia: älä näytä tulostetta pelaajille.
 const fs = require('fs'), path = require('path'), vm = require('vm'), { sivu, ROOT } = require('../lataa.cjs');
-sivu('biisivisa.html', /data\/(biisit|esittajat|genretieto)/);
+sivu('biisivisa.html', /data\/(biisit|esittajat|artistialiakset|genretieto)/);
 const sek = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 Object.assign(globalThis, { SONGS: BIISIT, S: {}, BAD: new Set(), $: () => ({ classList: { toggle() {} } }), window: globalThis, shuffle: sek, rnd: a => a[Math.floor(Math.random() * a.length)] });
 const lue = f => fs.readFileSync(path.join(ROOT, 'js/biisivisa', f), 'utf8'), f4 = lue('4-tilastot-ja-visut.js');
@@ -33,7 +33,8 @@ for (const s of BIISIT) {
   const v = suo + '|' + s.id; if (video.has(v)) bad('sama video kahdesti', nimi(s)); video.set(v, s);
 }
 for (const l of avain.values()) for (let i = 0; i < l.length; i++) for (let j = 0; j < i; j++) if (K.onSong(mainRaw(l[i].a), new Set([K.aKey(mainRaw(l[j].a))]))) bad('sama biisi kahdesti', nimi(l[i]), nimi(l[j]));
-for (const e in ESITTAJAT) for (const z of [e, ...ESITTAJAT[e]]) if (KIELTO.test(z)) bad('kielletty sana', z, 'esittäjät: ' + e);
+const NAHTY = new Set(Object.entries(ESITTAJAT).flatMap(([e, l]) => [e, ...l.map(i => ESITTAJA_NIMET[i])]));
+for (const z of NAHTY) if (KIELTO.test(z)) bad('kielletty sana', z, 'esittäjät');
 for (const g in GENRE_TUNNUS) { const [a, t] = GENRE_TUNNUS[g]; if (!BIISIT.some(s => s.g === g && K.nz(mainRaw(s.a)) === K.nz(a) && K.nz(s.t) === K.nz(t))) bad('genrenäyte puuttuu', g, t); }
 
 // --- kysymykset ---

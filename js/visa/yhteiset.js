@@ -138,32 +138,33 @@ function barPreview() { // asetuksista: näytä baari esimerkkipelaajilla, ei va
   }
   Bar.show(people, { preview: true, round: Math.floor(Math.random() * 70), info: `${people.length} pelaajaa · esikatselu · nuolet vaihtavat pöytää, Esc sulkee` });
 }
-// varoitusaika (Wiki-visa 10 s, Biisivisa DRINK_WARN_S = 5 s, Ilari 2026-12-19): juoma käteen, numero sykkii soivan biisin tahtiin
+// 5 s valmistautuminen ja 10 s juoma-aika, myös finaalissa (Ilari 2026-12-24): juoma käteen, numero sykkii soivan biisin tahtiin
+const JUO_VALMIS = 5, JUO_AIKA = 10;
 function drinkWarn() {
   if (S.phase !== 'drinkers') return; S.phase = 'drinkwarn'; Bar.group(); S.dkN = 0;
   bestPart();
   $('bonusArea').innerHTML = '';
   $('pubTimer').classList.remove('hidden'); $('pubTimer').classList.add('wtime'); $('pub').classList.add('timing'); $('ptLbl').textContent = 'Juoma käteen';
   $('pubInfo').innerHTML = 'Juominen alkaa kohta · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>'; Bar.done(true);
-  const W = typeof DRINK_WARN_S !== 'undefined' ? DRINK_WARN_S : 10;
+  const W = JUO_VALMIS;
   let n = W; const show = () => { if (S.phase !== 'drinkwarn') return; $('dtNum').textContent = n; $('dtBar').style.width = n * 100 / W + '%'; };
   show();
-  const iv = setInterval(() => { if (S.phase !== 'drinkwarn') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); $('pubTimer').classList.remove('wtime'); drinkTimer(S.drinkers.final ? 30 : 20, () => wait(Math.max(10, streamDelay() + 2), () => next(), nextLbl())); /* myöhässä olevat ratkeavat vasta viiveen päästä */ }, 1000);
+  const iv = setInterval(() => { if (S.phase !== 'drinkwarn') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); $('pubTimer').classList.remove('wtime'); drinkTimer(JUO_AIKA, () => wait(6, () => next(), nextLbl())); }, 1000);
   S.timers.push(iv);
 }
 function drinkTimer(sec, done) {
   S.phase = 'drinking'; S.judged = false; bots('drink');
   const t0 = performance.now(); S.dk.forEach((_, u) => S.dkAt.set(u, t0));
   $('ptLbl').textContent = 'Juokaa!'; $('pubInfo').innerHTML = 'Kirjoita chattiin <b>!juotu</b>, kun lasi on tyhjä';
-  let shown = '';
+  let shown = '', ohi = false; const viive = Math.max(2, streamDelay()); // katsojat näkevät merkin viiveellä: kuittaukset ehtivät sen verran ajan jälkeen myöhästymättä
   const iv = setInterval(() => {
     const el = performance.now() - t0, left = Math.max(0, Math.ceil(sec - el / 1000));
     if (S.phase !== 'drinking') return clearInterval(iv);
     if (String(left) !== shown) { shown = String(left); $('dtNum').textContent = left || '0'; }
     const lv = Math.max(0, 1 - el / (sec * 1000)); setLvl(lv); $('dtBar').style.width = lv * 100 + '%';
-    if (el >= sec * 1000) { clearInterval(iv); S.phase = 'drinkdone'; partOut(); $('ptLbl').textContent = 'Aika loppui!';
-      // näkyvä kello loppuu nyt, mutta katsoja näkee sen vasta striimiviiveen päästä: myöhässä on vasta, kun sekin on kulunut
-      if (allDrunk()) judge(); else { $('pubInfo').textContent = 'Viimeiset kuittaukset ehtivät vielä'; drawRank(); later(judge, streamDelay() * 1000); }
+    const kaikki = S.dk.size && allDrunk();
+    if (el >= sec * 1000 && !ohi) { ohi = true; partOut(); $('ptLbl').textContent = 'Aika loppui!'; if (!kaikki) { $('pubInfo').textContent = 'Viimeiset kuittaukset…'; drawRank(); } }
+    if (kaikki || el >= (sec + viive) * 1000) { clearInterval(iv); S.phase = 'drinkdone'; if (!ohi) partOut(); $('ptLbl').textContent = kaikki ? 'Kippis!' : 'Aika loppui!'; judge();
       done(); }
   }, 100);
   S.timers.push(iv);
