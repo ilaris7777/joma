@@ -49,13 +49,14 @@ function factHtml(q, sum) {
 }
 /* Nimilaput eivät saa valua juontajan palkin alle: ylimenevät piiloon ja "+N muuta" tilalle. Lasketaan aina alusta, joten saa kutsua kun asettelu muuttuu.
    Piilotetulta lapulta otetaan data-u pois, ettei baaripöydän siirtymä lähde näkymättömästä paikasta. */
-function puraTiivistys(box) { box.querySelector('.chip.more')?.remove(); box.querySelectorAll('.chip[data-pu]').forEach(c => { c.style.display = ''; c.dataset.u = c.dataset.pu; delete c.dataset.pu; }); }
+function puraTiivistys(box) { const m = box.querySelector('.chip.more'); if (m?.dataset.n) box.dataset.yli = m.dataset.n; m?.remove(); /* addChip on jättänyt nimiä kokonaan pois: määrä talteen */ box.querySelectorAll('.chip[data-pu]').forEach(c => { c.style.display = ''; c.dataset.u = c.dataset.pu; delete c.dataset.pu; }); }
 function tiivista(...boxit) {
   for (const box of boxit) {
     if (!box) continue; puraTiivistys(box);
     const raja = Math.min($('host').getBoundingClientRect().top - 8, innerHeight - 150), y0 = box.getBoundingClientRect().top - box.offsetTop, C = [...box.querySelectorAll('.chip')], mahtuu = c => y0 + c.offsetTop + c.offsetHeight <= raja; // offsetTop: tuloanimaation siirto ei sotke
-    if (!C.length || mahtuu(C[C.length - 1])) continue;
-    const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = 0;
+    yli = +box.dataset.yli || 0;
+    if (!C.length || (!yli && mahtuu(C[C.length - 1]))) continue;
+    const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = yli; if (yli) { m.textContent = `+${yli} muuta`; if (mahtuu(m)) continue; }
     while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} muuta`; if (mahtuu(m)) break; }
     if (!C.length) m.remove(); // yksikään nimi ei mahdu: pelkkä "+50 muuta" ei kerro mitään
   }
