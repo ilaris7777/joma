@@ -58,8 +58,8 @@ function loadSong() {
 function countdown() {
   S.phase = 'countdown'; let n = 3;
   const show = () => { showOv('count', `<div class="num" key="${n}">${n}</div><div class="sub">Kuuntele tarkkaan</div>`); };
-  show();
-  clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { if (S.phase !== 'countdown') return clearInterval(iv); n--; if (n > 0) return show(); clearInterval(iv); hideOv();
+  if (Mainos.on()) $('idleBtn').textContent = 'Mainos…'; else show();
+  clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { if (S.phase !== 'countdown') return clearInterval(iv); if (Mainos.on()) { n = 4; $('idleBtn').textContent = 'Mainos…'; return; } /* mainos loppuun, sitten 3-2-1 */ n--; $('idleBtn').textContent = 'Odota…'; if (n > 0) return show(); clearInterval(iv); hideOv();
     S.phase = 'listen'; S.lastCt = 0; S.listened = 0; S.stopAt = AUTO_STOP; drawLong();
     try { player.setVolume(0); player.unMute?.(); player.seekTo(0, true); player.playVideo(); } catch {}
     fade(0, 100, 1.5); $('skipBtn').classList.remove('invis'); }, 1000);

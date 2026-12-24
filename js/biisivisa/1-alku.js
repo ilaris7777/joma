@@ -136,9 +136,31 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
     events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
-      onStateChange: e => { if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
+      onStateChange: e => { Mainos.tila(); if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
       onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
 }
+/* Mainokset (Ilari 2026-12-24): YouTube voi näyttää mainoksen aina, kun uusi video ladataan. Mainoksen aikana soittimen tila on -1 ja
+   getCurrentTime() etenee (mainoksen aika); jumissa oleva video on myös -1, mutta aika seisoo. Mitattu oikealla soittimella.
+   Mainosta ei peitetä eikä ohiteta pelin toimesta: se näytetään, jotta juontaja voi painaa YouTuben omaa Ohita-nappia, ja lähtölaskenta
+   odottaa sen loppuun. Biisiä ei vaihdeta mainoksen takia, koska uusi lataus voi tuoda uuden mainoksen. */
+const Mainos = (() => {
+  let on = false, ct = 0, id = '', liike = 0, nousut = 0; // liike = milloin mainoksen aika viimeksi eteni
+  function tila() {
+    if (!player?.getPlayerState) return;
+    const now = performance.now(), t = player.getCurrentTime() || 0, v = S.song?.id || '';
+    if (player.getPlayerState() !== -1 || v !== id) { id = v; ct = t; nousut = 0; return aseta(false); }
+    if (t > ct) { nousut++; liike = now; } ct = t;
+    if (nousut >= 2) aseta(now - liike < 8000); // jos aika seisoo 8 s, kyse on jumista: jumivahti hoitaa
+  }
+  function aseta(x) {
+    const b = $('ytBox'), piilossa = !$('media').classList.contains('vid'), ov = $('ov');
+    on = x; b.classList.toggle('ad', x);
+    b.classList.toggle('mainos', x && piilossa); ov.classList.toggle('mainos', x && piilossa);
+    b.classList.toggle('keski', x && piilossa && !ov.classList.contains('hidden'));
+  }
+  setInterval(tila, 100);
+  return { tila, on: () => on };
+})();
 const BAD_KEY = 'biisivisa_rikki', BAD = new Set((() => { try { return JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); } catch { return []; } })());
 function markBad(id) { BAD.add(id); try { localStorage.setItem(BAD_KEY, JSON.stringify([...BAD].slice(-400))); } catch {}
 }
@@ -146,7 +168,7 @@ function markBad(id) { BAD.add(id); try { localStorage.setItem(BAD_KEY, JSON.str
    ennen vaihtoehtoja vaihdetaan biisi, vaihtoehtojen jälkeen siirrytään vastausaikaan. */
 let jumi = {};
 setInterval(() => {
-  if (S.phase !== 'listen') { jumi = {}; return; }
+  if (S.phase !== 'listen' || Mainos.on()) { jumi = {}; return; }
   const now = performance.now();
   if (jumi.s !== S.song || S.listened > jumi.l + .1) { jumi = { s: S.song, l: S.listened, t: now }; return; }
   if (now - jumi.t > 8000 && !jumi.y) { jumi.y = true; try { player.playVideo(); } catch {} }
@@ -159,6 +181,7 @@ function fade(from, to, secs, done) {
 }
 setInterval(() => {
   if (S.phase !== 'listen' || !player?.getCurrentTime) return;
+  if (Mainos.on()) { S.lastCt = Infinity; $('skipBtn').disabled = true; $('vinyl').classList.remove('spin'); $('idleBtn').textContent = 'Mainos…'; return; } // kuunteluaika ei käy
   const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
   if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
   S.lastCt = ct;
