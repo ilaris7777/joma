@@ -19,6 +19,7 @@ let VOTE_S = 5; const MIN_LISTEN = 30, AUTO_STOP = 60, LONG_STOP = 120, FADE_S =
 // Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
 // Ilari 2026-12-19: kaikki neljä vaihtoehtoa tulevat yhtä aikaa ja teksti paljastuu hiljalleen vasemmalta oikealle (REVEAL_S).
 const OPEN_AT = 5, REVEAL_S = JomaVaihto.KESTO, SPEED_MAX = 200, SPEED_S = 45;
+const INTRO_LISA = 5; // s: intro odottaa enintään näin kauan lisää, jos biisi ei ole vielä alkanut soida
 const DRINK_WARN_S = 5; // juomiseen valmistautuminen (Ilari 2026-12-19)
 let MODE = (() => { try { return localStorage.getItem('joma_bv_moodi') === 'esittaja' ? 'esittaja' : 'biisi'; } catch { return 'biisi'; } })();
 const isArt = () => MODE === 'esittaja' && !S.song?.n; // elokuvagenressä arvataan aina teosta (8-elokuvat.js)
@@ -69,7 +70,7 @@ $('fsBtn').onclick = () => { try { document.fullscreenElement ? document.exitFul
 function drawMode() { document.querySelectorAll('#modePick button').forEach(b => b.classList.toggle('on', b.dataset.m === MODE)); }
 document.querySelectorAll('#modePick button').forEach(b => b.addEventListener('click', () => { MODE = b.dataset.m; try { localStorage.setItem('joma_bv_moodi', MODE); } catch {} drawMode(); }));
 drawMode();
-function setSum() { $('setSum').textContent = `${$('count').value}\u00a0kysymystä · ${$('voteS').value}\u00a0s vastausaika · viive\u00a0${$('delay').value}\u00a0s${PREFS.bar ? '' : ' · ei\u00a0baaria'}`; } // sitovat välilyönnit: "8 s" ei katkea kahdelle riville
+function setSum() { $('setSum').textContent = `${$('count').value}\u00a0biisiä · ${$('voteS').value}\u00a0s · viive\u00a0${$('delay').value}\u00a0s${PREFS.bar ? '' : ' · ei\u00a0baaria'}`; } // sitovat välilyönnit: "8 s" ei katkea kahdelle riville
 ['count', 'delay', 'voteS'].forEach(id => $(id).addEventListener('change', setSum));
 const PF = { pBar: 'bar', pOwn: 'own', pTAuto: 'tAuto', pTSecs: 'tSecs', pTMax: 'tMax', pRot: 'rot', pSoft: 'soft' };
 for (const [id, k] of Object.entries(PF)) { const el = $(id); if (el.type === 'checkbox') el.checked = !!PREFS[k]; else el.value = String(PREFS[k]);
@@ -108,10 +109,10 @@ function onChat(user, name, text, uid) {
   }
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
-  if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('genreäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt genreä'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('genreääni ' + m[1]); }
+  if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\p{L}\p{N}'’-])/u); if (!m) return JNO('genreäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt genreä'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('genreääni ' + m[1]); }
   if (!canVote()) return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'countdown', 'intro'].includes(S.phase) ? ': vaihtoehdot eivät ole vielä näkyvissä' : ''));
-  const m = t.match(/^!?([abcd1234])(?![\w])/); if (!m) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
-  const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i >= (S.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole');
+  const i = JomaChat.kirjain(raw); if (i < 0) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
+  if (i >= (S.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole');
   if (i >= S.shown) return JNO('vaihtoehto ' + 'ABCD'[i] + ' ei ole vielä näkyvissä');
   S.votes.set(user, { name, i, t: (performance.now() - S.voteStart) / 1000, id: uid || user });
   drawVoters(); JOK('vastaus ' + 'ABCD'[i]);
@@ -135,12 +136,42 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   await ytApi;
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
-    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
+    events: { onReady: e => { JomaVol.wrapYT(e.target); if (S.phase === 'setup') { e.target.stopVideo(); return; } /* peli lopetettiin ennen kuin soitin oli valmis */ e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
       onStateChange: e => { if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
-      onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
+      onError: e => { if (S.song && ['listen', 'countdown', 'intro'].includes(S.phase)) vaihdaBiisi('Kappale ei toimi, vaihdetaan toiseen', e?.data); } } });
 }
-const BAD_KEY = 'biisivisa_rikki', BAD = new Set((() => { try { return JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); } catch { return []; } })());
-function markBad(id) { BAD.add(id); try { localStorage.setItem(BAD_KEY, JSON.stringify([...BAD].slice(-400))); } catch {}
+/* Rikkinäiset biisit. Pysyvästi muistetaan vain videot, jotka YouTube ilmoittaa poistetuiksi tai upotuskielletyiksi (100, 101, 150);
+   muut virheet koskevat vain tätä istuntoa. Vanha lista (biisivisa_rikki) hylätään: siihen on voinut kertyä YouTube-häiriön takia kokonaisia genrejä. */
+const BAD_KEY = 'biisivisa_rikki2', PYSYVA_VIRHE = [100, 101, 150];
+const badMuisti = new Set((() => { try { localStorage.removeItem('biisivisa_rikki'); const v = JSON.parse(localStorage.getItem(BAD_KEY) || '[]'); return Array.isArray(v) ? v : []; } catch { return []; } })());
+const BAD = new Set(badMuisti);
+const badTalleta = () => { try { localStorage.setItem(BAD_KEY, JSON.stringify([...badMuisti].slice(-400))); } catch {} };
+function markBad(id, koodi) { BAD.add(id); if (PYSYVA_VIRHE.includes(koodi)) { badMuisti.add(id); badTalleta(); } }
+function vapauta(biisit) { biisit.forEach(s => { BAD.delete(s.id); badMuisti.delete(s.id); }); badTalleta(); }
+// Genre ei saa koskaan tyhjentyä merkintöjen takia: jos yli puolet siitä on merkitty, syy on YouTubessa eikä biiseissä.
+function elvyta(lista) { if (lista.filter(s => !BAD.has(s.id)).length < Math.max(S.total, lista.length / 2)) vapauta(lista); }
+/* Biisi ei soi: vaihdetaan toiseen. VIRHE_MAX virhettä peräkkäin tarkoittaa häiriötä: merkinnät perutaan ja odotetaan, eikä genreä polteta loppuun.
+   Häiriön jälkeen yksikin virhe palaa odotukseen, kunnes jokin biisi soi. */
+const VIRHE_MAX = 5, HAIRIO_S = 15, HAIRIO_MAX = 12;
+let virheet = [], hairiot = 0;
+function vaihdaBiisi(teksti, koodi) { // koodi = YouTuben virhekoodi; ilman koodia biisi vain jumittui, eikä sitä merkitä
+  clearInterval(S.cdIv); clearInterval(fadeIv);
+  if (koodi) markBad(S.song.id, koodi);
+  virheet.push(S.song);
+  if (!hairiot && virheet.length < VIRHE_MAX && S.queue.length) { toast(teksti); return loadSong(); }
+  vapauta(virheet); S.queue.push(...virheet); virheet = [];
+  cancelWait(); clearLater(); try { player.pauseVideo(); } catch {}
+  if (++hairiot > HAIRIO_MAX) { hairiot = 0; toast('YouTube ei soita, peli päättyi'); if (S.qi < 1) return newGame(); S.qi--; return end(); }
+  S.phase = 'hairio'; drawLong(); $('toast').classList.add('hidden'); // edellinen "vaihdetaan toiseen" pois
+  showOv('intro', '<h2>YouTube ei soita</h2><div class="sub">Yritetään uudelleen…</div><button type="button" id="hairioLopeta">Lopeta peli</button>');
+  $('hairioLopeta').onclick = newGame;
+  wait(HAIRIO_S, loadSong, 'Yritä uudelleen');
+}
+const soiko = () => player?.getPlayerState?.() === 1 && (player.getVideoData?.().video_id ?? S.song?.id) === S.song?.id; // juuri tämän kysymyksen biisi soi
+function liianLyhyt() { // kerran biisiä kohti; jo introssa, kun biisi soi mykistettynä
+  if (S.durOk) return false;
+  const dur = player.getDuration() || 0; if (!(dur > 0) || (S.phase !== 'listen' && !soiko())) return false;
+  S.durOk = true; return dur < (S.song?.n ? 58 : 120); // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
 }
 /* Jumivahti (Ilari 2026-12-22): jos YouTube jää lataamaan eikä biisi etene, soittoa yritetään ensin uudelleen (8 s) ja sitten peli jatkuu itse (20 s):
    ennen vaihtoehtoja vaihdetaan biisi, vaihtoehtojen jälkeen siirrytään vastausaikaan. */
@@ -148,9 +179,9 @@ let jumi = {};
 setInterval(() => {
   if (S.phase !== 'listen') { jumi = {}; return; }
   const now = performance.now();
-  if (jumi.s !== S.song || S.listened > jumi.l + .1) { jumi = { s: S.song, l: S.listened, t: now }; return; }
+  if (jumi.s !== S.song || S.listened > jumi.l + .1) { jumi = { s: S.song, l: S.listened, t: now - (jumi.s !== S.song ? S.odotti * 1000 : 0) }; return; } // introssa odotettu aika lasketaan mukaan
   if (now - jumi.t > 8000 && !jumi.y) { jumi.y = true; try { player.playVideo(); } catch {} }
-  if (now - jumi.t > 20000) { jumi = {}; if (S.shown) return stop(true); clearInterval(fadeIv); toast('Biisi ei lataudu, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); }
+  if (now - jumi.t > 20000) { jumi = {}; if (S.shown) return stop(true); vaihdaBiisi('Biisi ei lataudu, vaihdetaan toiseen'); }
 }, 500);
 let fadeIv;
 function fade(from, to, secs, done) {
@@ -158,11 +189,13 @@ function fade(from, to, secs, done) {
   fadeIv = setInterval(() => { k++; player?.setVolume?.(Math.round(from + (to - from) * k / steps)); if (k >= steps) { clearInterval(fadeIv); done && done(); } }, 50);
 }
 setInterval(() => {
-  if (S.phase !== 'listen' || !player?.getCurrentTime) return;
+  if (!['intro', 'countdown', 'listen'].includes(S.phase) || !player?.getCurrentTime) return;
+  if (liianLyhyt()) { toast('Kappale on liian lyhyt, vaihdetaan'); return loadSong(); }
+  if (S.phase !== 'listen') return;
   const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
   if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
   S.lastCt = ct;
-  if (!S.durOk && dur > 0) { S.durOk = true; if (dur < (S.song?.n ? 58 : 120)) { toast('Kappale on liian lyhyt, vaihdetaan'); return loadSong(); } } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
+  if (S.listened > 1) { virheet = []; hairiot = 0; } // YouTube soittaa taas
   const rg = Math.min(1, S.listened / MIN_LISTEN); $('ring').style.setProperty('--ring', rg.toFixed(3)); $('ring').classList.toggle('ready', rg >= 1);
   $('heard').innerHTML = fmt(S.listened) + '<br>' + (rg >= 1 ? 'STOP valmis' : 'kuunneltu');
   $('pos').textContent = dur ? fmt(ct) + ' / ' + fmt(dur) : '';
@@ -198,7 +231,7 @@ $('longBtn').onclick = longer;
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
-setInterval(() => { if (!A.fn || A.paused) return; if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
+setInterval(() => { if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
 function drawAuto() {
   const on = !!A.fn;
   $('autoBox').classList.toggle('hidden', !on);
@@ -214,10 +247,13 @@ function drawAuto() {
 }
 $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
-// vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
+// !valitus-kaksintaistelu ei keskeytä kierrosta: se odottaa seuraavaa taukoa (paljastuksen jälkeen, tilannetaulu, juomisen jälkeen, loppuruutu)
+if (window.JomaDuel) JomaDuel.esta = () => ['gvote', 'intro', 'countdown', 'listen', 'fade', 'vote', 'grace', 'counting', 'drinkers', 'drinkwarn', 'drinking', 'out'].includes(S.phase) || S.phase === 'reveal' && !A.fn;
+// vastausaika, biisien määrä ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
 (() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
   // Ilari 2026-12-19: vastata voi jo biisin aikana, joten STOPin jälkeinen "Tunnistitko biisin?" -vaihe on lyhyt: oletus 5 s (2026-12-23, ennen 15 s)
-  lyhennaAika('joma_aika_biisivisa2', 'joma_aika_biisivisa3'); ld('voteS', 'joma_aika_biisivisa3'); ld('delay', 'joma_viive');
+  lyhennaAika('joma_aika_biisivisa2', 'joma_aika_biisivisa3'); ld('voteS', 'joma_aika_biisivisa3'); ld('delay', 'joma_viive'); ld('count', 'joma_bv_maara');
+  $('count').addEventListener('change', () => { try { localStorage.setItem('joma_bv_maara', $('count').value); } catch {} });
   $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_biisivisa3', $('voteS').value); } catch {} });
   $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
   if (typeof setSum === 'function') setSum(); })();

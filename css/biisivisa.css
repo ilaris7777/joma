@@ -140,3 +140,13 @@
 #settings .pnirmo input[type=range]{min-height:0;height:6px;padding:0;border:0;border-radius:6px;width:min(220px,50%)}
 /* genren numero näkyy myös kirkkaan vihreää 303-taustaa vasten */
 #poster .glabel .kick{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85)}
+/* Juomavinkki logon alle, ei sen päälle */
+@media (min-width:901px){html.jbar-pad #picks[data-at=game]{top:calc(var(--jbh,0px) + 72px)}}
+/* Kaksirivisten vaihtoehtojen alla vastanneiden nimet leikkautuvat ennen juontajan palkkia, eivät mene sen alle */
+@media (min-width:901px) and (min-height:640px){
+  html.jbar-pad body:not(.testing) #side{padding-bottom:122px}
+  html.jbar-pad body:not(.testing) .pmid{flex:1 1 0;min-height:0;clip-path:inset(-14px -20px 0)}
+  html.jbar-pad body:not(.testing) .pmid>*{flex-shrink:0}
+}
+/* Genret-napin teksti ei kosketa reunaa */
+#side #quitBtn{padding:6px 12px}
