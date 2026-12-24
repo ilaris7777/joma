@@ -31,7 +31,7 @@ const ROOT = path.join(__dirname, '..', '..'), KUVA = fs.readFileSync(path.join(
   x = await paljasta();
   lahella(x.r.Reilu.pts, 5000 + nop(4) + 500, 'ensimmäinen + putki 2'); lahella(x.r.Samaan.pts, 5000 + nop(5.5), 'samaan aikaan (1,5 s)');
   lahella(x.r.Kopio.pts, 5000 + nop(10) * .5 ** 2 + 500, 'kopioija 6 s myöhemmin'); lahella(x.r.Hutilyonti.pts, 5000 + nop(12) * .5 ** 3 - 1000, 'kaksi väärää −1000');
-  assert.equal(x.p.Juttu.wrong, 0); assert.equal(x.p.Hutilyonti.wrong, 2); console.log('ok juttelu ei vähennä, väärät lasketaan');
+  assert.equal(x.p.Juttu, undefined); assert.equal(x.p.Hutilyonti.wrong, 2); console.log('ok juttelu ei ole arvaus, väärät lasketaan');
   await pg.waitForTimeout(900); await pg.screenshot({ path: '/tmp/zp_paljastus.png' });
   // 3: ruutu on täsmälleen sama, arvasipa oikein vai väärin; kello ei lyhene; myöhemmin saapunut katsoja voi olla nopein
   await seuraava(); await kuva(2);
