@@ -45,12 +45,12 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
 
   // vastanneiden lista: uusin ensin, juontaja kärjessä, ei puolikkaita rivejä, vanhoja ei piirretä uudelleen
   await p.kunnes('S.shown'); await p.evaluate(() => { for (let i = 0; i < 4; i++) onChat('v' + i, 'Vastaaja' + i, 'a', ''); hostLock(0); });
-  const lista = () => p.evaluate(() => [...document.querySelector('#voters').children].map(e => e.textContent));
+  const lista = async () => { await p.clock.runFor(150); /* lista piirretään enintään 16 kertaa sekunnissa */ return p.evaluate(() => [...document.querySelector('#voters').children].map(e => e.textContent)); };
   check('uusin ensin, juontaja kärjessä', (await lista()).join() === 'ilaris (juontaja),Vastaaja3,Vastaaja2,Vastaaja1,Vastaaja0', await lista());
   await p.evaluate(() => { window.__e = document.querySelector('#voters').lastElementChild; onChat('v4', 'Vastaaja4', 'b', ''); });
   check('uusi nimi lisätään, muut pysyvät', (await lista())[1] === 'Vastaaja4' && await p.evaluate(() => __e.isConnected));
   await p.evaluate(() => { for (let i = 5; i < 60; i++) onChat('v' + i, 'Vastaaja_pitkä_' + i, 'b', ''); });
-  check('täysi lista: vain kokonaiset rivit', await p.evaluate(() => { const v = document.querySelector('#voters'); return v.scrollHeight <= v.clientHeight + 1 && v.children[1].textContent === 'Vastaaja_pitkä_59' && v.children.length >= 4 && document.querySelector('#vcount').textContent === '61 vastannut'; }), await lista());
+  await p.clock.runFor(150); check('täysi lista: vain kokonaiset rivit', await p.evaluate(() => { const v = document.querySelector('#voters'); return v.scrollHeight <= v.clientHeight + 1 && v.children[1].textContent === 'Vastaaja_pitkä_59' && v.children.length >= 4 && document.querySelector('#vcount').textContent === '61 vastannut'; }), await lista());
   check('syke ei koske juurielementtiä', await p.evaluate(() => { const r = document.documentElement.style; return !r.getPropertyValue('--beat') && !r.getPropertyValue('--pulse') && document.querySelector('#discIn').style.getPropertyValue('--beat') !== ''; }));
   check('ei JS-virheitä', !errs.length, errs.join(' | '));
   await b.close(); srv.close(); console.log(`${ok} ok, ${fail} virhettä`); process.exit(fail ? 1 : 0);
