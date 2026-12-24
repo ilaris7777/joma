@@ -38,7 +38,9 @@ const ZMatch = (() => {
 
   const tayte = x => FILL.has(x) || TARKKA && FILL2.has(x); // Humalazoomissa vain vanhat täytesanat ja vain viestin alusta
   // täytesanat pois alusta ja lopusta: "mä veikkaan että se on kissa lol" → kissa. Yksi sana jää aina.
-  function ydin(s) { const w = words(s); while (w.length > 1 && tayte(w[0])) w.shift(); while (TARKKA && w.length > 1 && tayte(w[w.length - 1])) w.pop(); return w; }
+  function ydin(s) { const w = words(s); while (w.length > 1 && tayte(w[0])) w.shift(); while (TARKKA && w.length > 1 && tayte(w[w.length - 1])) w.pop();
+    for (let p = 1; p <= w.length / 2; p++) if (w.length % p === 0 && w.every((x, i) => x === w[i % p])) return w.slice(0, p); // sama nimi toistettuna: "boeing 747 boeing 747"
+    return w; }
 
   // vain koko viestinä kelpaavat yleisnimet: "kallion kirkko" tai "formula e" ei saa osua näihin
   const KOKO = new Set(['tuomiokirkko', 'rautatieasema', 'paarautatieasema', 'junaasema', 'formula', 'pyramidi', 'pyramidit']);
@@ -91,7 +93,7 @@ const ZMatch = (() => {
           if (nrot(c) !== nrot(a)) continue;
           if (d && (SANAT.has(c) || vieras(c))) continue;
           if (d && aw > 1 && p.length === aw && !p.every((x, i) => sanaOk(norm(x), norm(as[i]), item.cat === 'julkkikset'))) continue;
-          if (win && item.cat === 'julkkikset' && !etunimiOk(w.slice(0, win[0]), item)) continue;
+          if (win && item.cat === 'julkkikset' && a !== norm(item.alts[0]) && !etunimiOk(w.slice(0, win[0]), item)) continue;
         }
         best = { ok: true, d, alt, win, why: d ? d + ' kirjoitusvirhe' + (d > 1 ? 'ttä' : '') + ' sallittu' : 'täsmälleen' };
       }
@@ -124,6 +126,7 @@ const ZMatch = (() => {
     if (!w.length) return false;
     if (/^(?:moi+|moikka|moro|morjens?|morjes|terve|tere|hei+|heippa|iltaa|huomenta|tsau)$/i.test(w[0]) && w.length > 1 && !tunnettu(norm(ydin(w.slice(1).join(' ')).join('')))) return false; // "moi ilari"
     const k = norm(w.join('')); if (tunnettu(k) || tunnettu(norm(s))) return true; // "x", "hm" ja "hai" ovat arvauksia vain, kun aiheessa on sen niminen kohde
+    for (const n of [3, 4]) for (let i = 0; w.length <= n + 2 && i + n <= w.length; i++) if (tunnettu(norm(w.slice(i, i + n).join('')))) return true; // pitkä nimi ja huudahdus: "Empire State Building lets go"
     if (k.length < 2 || /^\d+$/.test(k) || /^(?:(?:ha|he|hi|ja){2,}h?|x+d+|lo+l+)$/.test(k) || w.length > (words(s).length > 6 ? 3 : 4)) return false;
     return !w.every(x => { const n = norm(x); return tayte(x) || PUHE.has(n); });
   }

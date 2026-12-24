@@ -27,7 +27,7 @@ ZMatch.setAll(ITEMS);
 const NAMES = new Set(ITEMS.filter(it => !it.oma).flatMap(it => it.alts.map(ZMatch.norm)));
 // arkisanat: jutustelua, jota ei tulkita kirjoitusvirheeksi (koira ≠ Kobra) eikä lukita vääräksi vastaukseksi, ellei sana kuulu kuvan aiheeseen
 const PUHE = new Set(('koira kala kivi kukka lintu äiti isä afrikka eurooppa aasia missä mitä mikä kuka miksi milloin kone auto talo puu kuusi maa kuu hai made visa raita sika kana suomi veri kissa omena ' +
-  'yksi kaksi kolme neljä viisi seitsemän kahdeksan yhdeksän kymmenen sata kiitos moikka moro hyvä huono hieno paska vittu saatana perkele jumalauta helvetti kippis juoma kalja olut viina viini kahvi maito humala känni ' +
+  'sama samoin yksi kaksi kolme neljä viisi seitsemän kahdeksan yhdeksän kymmenen sata kiitos moikka moro hyvä huono hieno paska vittu saatana perkele jumalauta helvetti kippis juoma kalja olut viina viini kahvi maito humala känni ' +
   'naama silmä nenä käsi jalka karva marja hedelmä sieni lippu taulu maalaus peli puhelin pallo lasi pullo ruoka leipä musta punainen valkoinen sininen vihreä keltainen kello koulu sauna mummo poika tyttö nainen mies').split(' ').map(ZMatch.norm));
 const REVEAL = .4, CD = 5; // vaihtoehdot tulevat näkyviin (osuus ajasta), laskuri seuraavaan kuvaan
 let TIME = 25, COUNT = 10, LEVEL = 2;
@@ -87,13 +87,17 @@ function nextBtn(label, auto) {
   b.classList.remove('hidden'); b.firstElementChild.textContent = label;
   if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(autoEteen, auto / SP); }
 }
-function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoEteen, 1000); return; } advance(); } // !valitus-kaksintaistelun ajan peli odottaa
+function autoEteen() { // !valitus-kaksintaistelun ajan peli odottaa; sen jälkeen uusi 5 s laskuri, ettei kuva ala yllättäen
+  if (window.JomaDuel?.auki?.()) { S.odotti = true; autoT = setTimeout(autoEteen, 1000); return; }
+  if (S.odotti) { S.odotti = false; if (S.phase === 'reveal' && S.tauko) { countdown(); return nextBtn('Seuraava kuva', CD * 1000); } }
+  advance();
+}
 function toast(html, ms = 3000) { $('toast').classList.toggle('peli', !$('play').classList.contains('hidden')); const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 2200) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms / SP); }
 function flashPois() { clearTimeout(flash.t); $('flash').className = ''; }
 function setRing(left, total) {
   const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const n = String(Math.max(0, Math.ceil(left))), sp = el.querySelector('span'); if (sp.textContent !== n) sp.textContent = n; /* sama teksti uudelleen = turha asettelu joka ruudulla */ el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- asetukset (muistetaan) ---------- */
@@ -152,20 +156,20 @@ function kippis(user, name) {
 /* Pisteet (yhteinen sääntö: js/yhteiset/pisteet.js): oikea 12 000 + nopeus 0–8 000. Nimi täydet, ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplat.
    Nimi näkyy chatissa: ensimmäisen oikean nimen jälkeen nopeuslisä pienenee enintään puoleen. */
 const points = (te, k = 1) => 12000 + Math.round(8000 * JomaPisteet.nopeus(te, TIME) * k);
-const TAYTE = /^(?:vastaus|vastaan|onko|on|se|tää|toi|veikkaan|veikkaus|arvaan|arvaus|sanon|laitan|otan|taitaa|olla|olisko|ois|no|eli|varmaan|ehkä|ehka)[\s:,]+/i;
-function ilmanTaytetta(raw) { let t = raw.trim(), e; do { e = t; t = t.replace(TAYTE, ''); } while (t !== e); return t; }
-// kirjain: a, A), a?, !a, aaa, "a varmaan", "vastaus a", 1–4 yksinään. "a vai b" ei ole vastaus.
+const TAYTE = /^(?:mä|mää|minä|että|joku|oisko|oiskohan|oliskohan|vastaus|vastaan|onko|on|se|tää|toi|veikkaan|veikkaus|arvaan|arvaus|sanon|laitan|otan|taitaa|olla|olisko|ois|no|eli|varmaan|ehkä|ehka)[\s:,]+/i;
+function ilmanTaytetta(raw) { let t = raw.trim(), e; do { e = t; t = t.replace(TAYTE, '').replace(/\s+kappa$/i, ''); } while (t !== e); return t; }
+// kirjain: a, A), a?, !a, aaa, "a varmaan", "vastaus a", 1–8 yksinään. "D:" ja "C-kasetti" eivät ole kirjaimia. "a vai b" ei ole vastaus.
 function kirjain(raw) {
-  const t = ilmanTaytetta(raw.replace(/^!/, '')), n = t.match(/^\(?([1-4])[\s.):!?]*$/); if (n) return +n[1] - 1;
-  const m = t.match(/^\(?([a-d])\1*(?![a-zåäö0-9])(.*)$/i); if (!m || (m[2].match(/(?<![a-zåäö0-9])[a-d](?![a-zåäö0-9])/gi) || []).some(x => x.toLowerCase() !== m[1].toLowerCase()) || ZMatch.words(m[2]).length > 3) return -1;
+  const t = ilmanTaytetta(raw.replace(/^!/, '')), n = t.match(/^\(?([1-8])[\s.):!?]*$/); if (n) return (+n[1] - 1) % 4; // 5–8 kuten muissa peleissä
+  const m = t.match(/^\(?([a-d])\1*(?![a-zåäö0-9'’´`:-])(.*)$/i); if (!m || (m[2].match(/(?<![a-zåäö0-9])[a-d](?![a-zåäö0-9])/gi) || []).some(x => x.toLowerCase() !== m[1].toLowerCase()) || ZMatch.words(m[2]).length > 3) return -1;
   return 'abcd'.indexOf(m[1].toLowerCase());
 }
 const lahella = (n, nimi) => { const b = ZMatch.norm(nimi), max = ZMatch.allow(b.length); return n === b || ZMatch.dist(n, b, max) <= max; };
 // oikea nimi: ZMatch, mutta arkisanasta tai pitkästä jutustelusta ei tehdä kirjoitusvirhettä
 function oikeaNimi(raw) {
-  const r = ZMatch.check(raw, S.item, S.item.i); if (!r.ok) return false;
+  const r = [raw, ilmanTaytetta(raw)].map(x => ZMatch.check(x, S.item, S.item.i)).find(x => x.ok); if (!r) return false; // "olisko karhu": täytesana ei ole lisko, eikä Kappa-emote kärppä
   const pitka = ZMatch.words(ilmanTaytetta(raw)).length > 2, n = ZMatch.norm(ilmanTaytetta(raw));
-  if (r.d > 0 && (PUHE.has(n) || r.win && pitka)) return false;
+  if (r.d > 0 && (PUHE.has(n) || r.win && (pitka || ZMatch.words(raw).some(x => PUHE.has(ZMatch.norm(x)) && lahella(ZMatch.norm(x), r.alt))))) return false;
   if (r.win && pitka && PUHE.has(ZMatch.norm(r.alt))) return false;
   if (r.d > 0 && S.item.cat === 'liput') { // "irakin lippu" ei ole Iran: yhtä lähellä toista maata
     const x = ZMatch.norm(ilmanTaytetta(raw).replace(/\s*lippu\S*\s*$/i, '')), oma = Math.min(...S.item.alts.map(a => ZMatch.dist(x, ZMatch.norm(a), 5)));
@@ -302,7 +306,7 @@ function nextRound() {
 }
 function kuvaValmis() { const it = S.plan[S.round]; naytaKierros(it); $('loading').classList.add('hidden'); beginPlay(K.hae(it)); }
 function naytaKierros(it) {
-  S.item = it; S.ans = new Map(); S.kip = new Set(); S.shown = 0;
+  S.item = it; S.ans = new Map(); S.kip = new Set(); S.shown = 0; S.tauko = false;
   if (it) Object.assign(S, makeOpts(it));
   const last = S.round === S.plan.length - 1;
   $('roundTag').textContent = `Kuva ${S.round + 1}/${S.plan.length}`;
@@ -342,10 +346,10 @@ function tick(el) {
   if (!S.shown && el >= TIME * REVEAL) showOpts();
   if (left <= 0) aikaLoppui();
 }
-function aikaLoppui() { // katsojia odotetaan striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
+function aikaLoppui(kesken) { // katsojia odotetaan striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
   const d = JomaPisteet.vara(streamDelay()); setRing(0, TIME); $('ring').classList.add('off');
   if (!d) return reveal();
-  S.phase = 'grace'; flash('Aika loppui! Viimeiset vastaukset…', 'warn', d * 1000); later(reveal, d * 1000);
+  S.phase = 'grace'; flash(kesken ? 'Viimeiset vastaukset…' : 'Aika loppui! Viimeiset vastaukset…', 'warn', d * 1000); later(reveal, d * 1000);
 }
 function showOpts(kesto) { // kaikki vaihtoehdot yhtä aikaa, tekstit paljastuvat hitaasti (JomaVaihto)
   if (S.shown) return; S.shown = 4;
@@ -392,7 +396,7 @@ function reveal() {
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
   const last = S.round >= S.plan.length - 1;
   nextBtn(D.length ? 'Juomapöytään' : last ? 'Tulostaulu' : 'Seuraava kuva', D.length ? 7000 : 5200);
-  if (!D.length && !last) countdown();
+  if (!D.length && !last) { S.tauko = true; countdown(); }
 }
 function countdown() {
   const el = $('cd'); el.classList.remove('hidden');
@@ -419,7 +423,7 @@ function toBar() {
   later(() => { if (S.phase === 'bar' && S.barTok === tok) count(); }, 30000); // varmistus: juominen alkaa, vaikka pöydän esittely jäisi kesken
   const count = () => alkoi || (alkoi = true) && steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const n = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if ($('clock').textContent !== n) $('clock').textContent = n; requestAnimationFrame(clock); }
 setInterval(() => {
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
@@ -443,7 +447,7 @@ function drank(user) {
 }
 function fromBar() {
   if (S.round >= S.plan.length - 1) return toEnd();
-  S.phase = 'reveal'; show('play'); fx.still(); nextBtn('Seuraava kuva', CD * 1000); countdown();
+  S.phase = 'reveal'; S.tauko = true; show('play'); fx.still(); nextBtn('Seuraava kuva', CD * 1000); countdown();
 }
 
 /* ---------- loppu ---------- */
@@ -476,7 +480,7 @@ function advance() {
     case 'pick': toLobby(); break;
     case 'lobby': startGame(); break;
     case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break;
-    case 'play': clearTimers(); aikaLoppui(); break;
+    case 'play': clearTimers(); aikaLoppui(true); break;
     case 'grace': clearTimers(); reveal(); break;
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;
@@ -502,7 +506,7 @@ addEventListener('keydown', e => {
   if (S.phase === 'lobby' && e.key === 'Escape') return toPick();
   if (S.phase === 'lobby' && /^[123]$/.test(e.key)) { LEVEL = +e.key; sv('humalazoom_taso', LEVEL); applySet(); demo(); }
 });
-if (window.JomaDuel) JomaDuel.esta = () => ['load', 'play', 'grace'].includes(S.phase) || S.phase === 'reveal' && performance.now() - S.rv < 4000 / SP; // kaksintaistelu ei peitä käynnissä olevaa kuvaa
+if (window.JomaDuel) JomaDuel.esta = () => ['load', 'play', 'grace'].includes(S.phase) || S.phase === 'reveal' && performance.now() - S.rv < 4000 / SP || S.phase === 'bar' && !(S.drinkStart && S.drinkers.every(d => d.done)); // kaksintaistelu ei peitä käynnissä olevaa kuvaa eikä juomista
 if (TEST) window.HZ = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, fx, advance, paina, kirjain, oikeaNimi, vaaraNimi, makePlan, toEnd, connect, ITEMS, makeOpts, urls };
 if (window.JomaNav) {
   JomaNav.busy = () => !['connect', 'pick', 'lobby', 'end'].includes(S.phase);
