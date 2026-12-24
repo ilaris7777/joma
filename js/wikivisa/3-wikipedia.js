@@ -86,7 +86,7 @@ function results() {
   const rows = [], wrong = [];
   S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
   const hostOk = S.host === S.correct;
-  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT) : 0, d: hostOk ? 0 : mult, a: 1, c: hostOk ? 1 : 0 });
+  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
   let bonus = null;
   if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
   record(rows); bank(rows);
@@ -95,17 +95,19 @@ function results() {
 }
 function resultsYear() {
   const q = S.q, final = S.qi + 1 === S.total, mult = mul(final), rows = [], wrong = [];
-  let best = Infinity; S.votes.forEach(v => { best = Math.min(best, Math.abs(v.y - q.y)); });
+  // tarkkuus: täsmälleen 130, rajalla noin 100, siitä tasaisesti nollaan kolminkertaisella rajalla; lähin (myös juontaja) +20
+  const hd = S.host === null ? Infinity : Math.abs(S.host - q.y);
+  const tark = d => { const p = d <= q.tol ? 100 + Math.round(30 * (1 - d / (q.tol + 1))) : Math.round(100 * Math.max(0, 1 - (d - q.tol) / (2 * q.tol + 1))); return p && p + (d === best ? 20 : 0); };
+  let best = hd; S.votes.forEach(v => { best = Math.min(best, Math.abs(v.y - q.y)); });
   let within = 0;
   S.votes.forEach((v, u) => { const d = Math.abs(v.y - q.y), ok = d <= q.tol; if (ok) within++;
-    rows.push({ name: v.name, p: (ok ? 100 + Math.round(50 * (1 - d / (q.tol + 1))) : 0) + (d === best ? 50 : 0), d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
-  const hd = S.host === null ? Infinity : Math.abs(S.host - q.y);
+    rows.push({ name: v.name, p: tark(d), d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
   const hostOk = S.host !== null && (S.yAvg != null ? hd <= Math.abs(S.yAvg - q.y) : hd <= q.tol);
-  rows.push({ name: hostName(), p: hd <= q.tol ? 100 + Math.round(50 * (1 - hd / (q.tol + 1))) : 0, d: hostOk ? 0 : mult, a: 1, c: hd <= q.tol ? 1 : 0 });
+  rows.push({ name: hostName(), p: tark(hd), d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hd <= q.tol ? 1 : 0 });
   let bonus = null;
   if (hostOk && hd <= q.tol && S.votes.size > 0 && within / S.votes.size < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
   record(rows); bank(rows);
-  const winners = [...S.votes.values()].filter(v => Math.abs(v.y - q.y) === best).map(v => v.name);
+  const winners = [...S.votes.values()].filter(v => Math.abs(v.y - q.y) === best).map(v => v.name); if (hd === best && hd < Infinity) winners.unshift(hostName());
   S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
   return { hostOk, winners, best, within, hd };
 }

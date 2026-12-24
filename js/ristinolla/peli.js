@@ -63,6 +63,8 @@ function recordKip(name, f) {
   const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
   return rec;
 }
+const onJuontaja = u => !!S.channel && u === S.channel, viiveVara = () => JomaPisteet.vara(JomaPisteet.viive()); // katsoja näkee ruudun viiveellä: vuoro ja veikkaus odottavat sen verran, juontajan aika loppuu ajastimeen
+function kirjaaLp(name, lp) { const d = db(); window.JomaKausi?.lisaa(chanDb(d), GAME_ID, [{ name, lp }]); dbSave(d); }
 function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.games[GAME_ID].wins ??= {}; w[name] = (w[name] || 0) + 1; window.JomaKausi?.lisaa(c, GAME_ID, [{ name, lp: 10 }]); dbSave(d); }
 
 /* ---------- näkymät ---------- */
@@ -120,6 +122,7 @@ function onChat(user, name, text, uid) {
     if (!m || !S.cur) return JNO('veikkauksessa vain numero');
     const pick = S.betPair.indexOf(+m[1]); if (pick < 0) return JNO('numero ' + m[1] + ' ei ole tämän ottelun veikkausnumero (' + S.betPair.join('/') + ')');
     if (user === S.cur.a || user === S.cur.b) return JNO('ottelija ei veikkaa omaa otteluaan'); // ottelijat eivät veikkaa omaa otteluaan
+    if (onJuontaja(user) && performance.now() > S.betEnd) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
     S.bets.set(user, { name, pick }); drawBets(); return JOK('veikkaus ' + m[1]);
   }
   if (S.phase === 'play') {
@@ -229,8 +232,8 @@ function drawBets() {
 }
 function betTick() {
   if (S.phase !== 'bet') return;
-  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), left, betSec());
-  if (left <= 0) return closeBets();
+  const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), Math.max(0, left), betSec());
+  if (left <= -viiveVara()) return closeBets();
   requestAnimationFrame(betTick);
 }
 function warn(id, why) {
@@ -286,8 +289,11 @@ function beginTurn() {
 function turnTick(tid) {
   if (S.phase !== 'play' || tid !== S.turnId || S.line) return;
   const left = (S.turnEnd - performance.now()) / 1000, el = (S.turn ? $('pcO') : $('pcX')).querySelector('.ring');
-  setRing(el, left, turnSec());
-  if (left <= 0) return timeout();
+  setRing(el, Math.max(0, left), turnSec());
+  if (left <= 0) {
+    if (left <= -(onJuontaja([S.cur.a, S.cur.b][S.turn]) ? 0 : viiveVara())) return timeout();
+    if (S.viiveId !== tid) { S.viiveId = tid; $('feed').textContent = 'Aika loppui, odotetaan striimin viivettä…'; }
+  }
   requestAnimationFrame(() => turnTick(tid));
 }
 function timeout() {
@@ -332,10 +338,10 @@ function toResult(w, l, how) {
   $('winner').innerHTML = `<small>${final ? 'Turnauksen voittaja' : 'Jatkoon'}</small>${esc(pname(w))}`;
   const rows = [], drinkers = [{ id: l, name: pname(l), why: how === 'pudotus' ? 'putosi' : 'hävisi' }];
   const right = [], wrong = [];
-  S.bets.forEach((b, u) => { const ok = [S.cur.a, S.cur.b][b.pick] === w; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok && $('setBetDrink').checked) drinkers.push({ id: u, name: b.name, why: 'veikkasi väärin' }); });
+  S.bets.forEach((b, u) => { const ok = [S.cur.a, S.cur.b][b.pick] === w; (ok ? right : wrong).push(b.name); const st = S.betStats.get(u) ?? { name: b.name, a: 0, c: 0 }; st.a++; st.c += ok; S.betStats.set(u, st); rows.push({ name: b.name, p: ok ? 1 : 0, d: 0, a: 1, c: ok ? 1 : 0, lp: ok ? 4 : 1 }); if (!ok && $('setBetDrink').checked) drinkers.push({ id: u, name: b.name, why: 'veikkasi väärin' }); });
   const seen = new Set(); S.drinkers = drinkers.filter(d => !seen.has(d.id) && seen.add(d.id)).map(d => ({ ...d, done: false }));
   S.drinkers.forEach(d => { S.drinks[d.name] = (S.drinks[d.name] || 0) + 1; rows.push({ name: d.name, p: 0, d: 1, a: 0 }); });
-  record(rows);
+  record(rows); kirjaaLp(pname(w), 10); if (how !== 'pudotus') kirjaaLp(pname(l), 2);
   if (S.bets.size >= 3 && !right.length) window.JomaKooste?.hetki({ key: 'ylla-' + w, ic: '💥', t: 'Yllätysvoitto', n: pname(w), s: `yksikään ${S.bets.size} veikkaajasta ei uskonut`, w: 70 + S.bets.size });
   if (/arpa/.test(how)) window.JomaKooste?.hetki({ key: 'arpa', ic: '🎲', t: 'Arpa ratkaisi', n: pname(w), s: 'lauta täyttyi, onni suosi', w: 40 });
   $('rWarn').innerHTML = (S.bets.size ? `Oikein veikkasi ${right.length}/${S.bets.size}${right.length ? ': ' + right.slice(0, 12).map(esc).join(', ') + (right.length > 12 ? ` +${right.length - 12} muuta` : '') : ''}. ` : '') + outList();

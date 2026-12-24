@@ -146,7 +146,7 @@
     else if (a === 'close' && S.phase === 'res') { clearTimeout(S.timer); S.phase = ''; S.d = null; ov.classList.remove('on'); drawChip(); }
   }
   function startQ() {
-    const d = S.d; S.phase = 'q'; d.end = now() + ANSWER_S * 1000; drawChip();
+    const d = S.d; S.phase = 'q'; d.t0 = now(); d.end = d.t0 + ANSWER_S * 1000; d.viive = (window.JomaPisteet?.viive() || 0) * 1000; d.vara = (window.JomaPisteet?.vara(d.viive / 1000) || 0) * 1000; drawChip();
     ov.innerHTML = `<div><div class="k">Kaksintaistelu · laske päässä</div>
       <div class="q">${esc(d.q.q)} = ?</div>
       <div class="how">Vastaa chattiin pelkällä numerolla, esim. <code>${fmt(d.q.a > 999 ? 1234 : 123).replace(/\u202f/g, '')}</code> · vain ensimmäinen vastaus lasketaan</div>
@@ -159,7 +159,7 @@
     S.tick = setInterval(() => {
       const left = Math.max(0, d.end - now());
       bar.style.transform = `scaleX(${left / (ANSWER_S * 1000)})`; sec.textContent = Math.ceil(left / 1000);
-      if (!left) finish();
+      if (!left && (d.chal != null || now() >= d.end + d.vara)) finish(); // haastaja näkee laskun viiveellä: häntä odotetaan sen verran
     }, 100);
   }
   function answered(who) { const el = ov.querySelector(who === 'host' ? '#jdPh' : '#jdPc'); if (el) { el.classList.add('ok'); el.querySelector('.s').textContent = '✓ vastasi'; } }
@@ -192,6 +192,7 @@
       const m = t.match(/^-?\d[\d\s.\u202f]*$/);
       if (m) {
         const v = parseInt(t.replace(/[\s.\u202f]/g, ''), 10), k = host ? 'host' : 'chal';
+        if (host ? now() > S.d.end : now() < S.d.t0 + S.d.viive / 2) return true; // juontajan aika loppui, tai numero on lähetetty ennen kuin lasku näkyi haastajalle
         if (Number.isFinite(v) && S.d[k] == null) { S.d[k] = v; answered(k); if (S.d.host != null && S.d.chal != null) setTimeout(finish, 900); }
         return true;
       }

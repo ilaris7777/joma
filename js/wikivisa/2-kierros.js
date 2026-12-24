@@ -30,7 +30,7 @@ function afmt(q) {
   let ex, how;
   if (q.kind === 'year' && q.num) { ex = k('25', '1500'); how = `Pelkkä luku numeroina${q.unit ? ' (' + esc(q.unit) + ')' : ''}. Lähimmät voittavat, kauimpana olleet juovat. Vain ensimmäinen viesti lasketaan.`; }
   else if (q.kind === 'year') { ex = k('1987'); how = 'Pelkkä vuosiluku numeroina, esim. 1987. Ennen ajanlaskun alkua: 500 eaa. Vain ensimmäinen viesti lasketaan.'; }
-  else if (q.kind === 'order') { ex = k('bdac'); how = `Neljä kirjainta peräkkäin järjestyksessä ${esc(q.text.replace(/^Järjestä\s*/i, ''))}. Vähintään 2 oikeaa paikkaa pelastaa.`; }
+  else if (q.kind === 'order') { ex = k('bdac'); how = `Neljä kirjainta peräkkäin järjestyksessä ${esc(q.text.replace(/^Järjestä\s*/i, ''))}. Mitä useampi pari on oikein päin, sitä enemmän pisteitä. 4/6 pelastaa.`; }
   else if (q.kind === 'free') { ex = '<code class="wide">artikkelin nimi</code><i>esim.</i><code class="wide">Suomi</code>'; how = 'Tässä EI ole vaihtoehtoja a–d. Kirjoita chattiin sen Wikipedia-artikkelin nimi, jonka johdantoa luetaan (henkilö, maa, kaupunki, elokuva tai yhtye). Kirjoitusvirheet sallitaan. Saat arvata monta kertaa, nopein oikea voittaa.'; }
   else if (q.kind === 'race') { ex = k('!1', '!2', '!3'); how = 'Äänestä joka askeleella, mihin linkkiin mennään.'; }
   return `<div class="af-h">Vastaa chattiin${q.kind === 'year' || q.kind === 'free' ? ' · ei a–d' : ''}</div><div class="af-ex">${ex}</div><div class="af-t">${how}</div>`;
@@ -132,7 +132,7 @@ function vote() {
   clearInterval(S.vIv); const iv = S.vIv = setInterval(() => { left--; vt();
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', null, 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
-    later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, streamDelay() * 1000);
+    later(() => { Beat.stop(); setP('Laskenta', null, ''); q.kind === 'year' ? showTallyYear() : q.kind === 'order' ? showTallyOrder() : q.kind === 'free' ? showTallyFree() : showTally(); }, JomaPisteet.vara(streamDelay()) * 1000);
   }, 1000);
 }
 function hostLock(i) {
@@ -144,7 +144,8 @@ function hostLock(i) {
 function hostChat(raw) {
   const q = S.q, t = raw.trim(), lt = t.toLowerCase();
   if (!q) return JNO('juontaja: ei kysymystä käynnissä (' + (S.phase || '–') + ')');
-  if (!['read', 'vote', 'grace'].includes(S.phase)) return JNO('juontaja: ei vastausaikaa nyt (' + S.phase + ')');
+  if (S.phase === 'grace') return JNO('juontajan aika loppui (viivevara on vain katsojille)');
+  if (!['read', 'vote'].includes(S.phase)) return JNO('juontaja: ei vastausaikaa nyt (' + S.phase + ')');
   if (S.host !== null && q.kind !== 'free') return JNO('juontaja on jo vastannut tähän kysymykseen');
   if (rushOver()) return JNO('juontaja: KIIRE-sabotaasi, 6 s aika loppui');
   const now = S.phase === 'read' || !S.voteStart || S.voteStart < S.readAt ? 0 : (performance.now() - S.voteStart) / 1000;
@@ -174,7 +175,8 @@ function hostYearKey(k) { // vuosilukuarvaus: numerot, askelpalautin ja Enter
   else return false;
   $('lock').textContent = `Juontajan ${S.q.num ? 'luku' : 'vuosi'}: ` + (S.hostY || '_') + ' · Enter lukitsee'; return true;
 }
-const pts = t => S.q?.special === 'kuka' ? 100 + Math.round(100 * Math.max(0, 1 - t / S.voteS)) : 100 + Math.round(50 * Math.max(0, 1 - t / (S.voteS || VOTE_BASE())));
+const omaAika = (t, host) => JomaPisteet.aika(t, host, streamDelay()); // vastaajan oma kello: viive vähennetään vain katsojilta
+const pts = (t, host) => JomaPisteet.laske({ t, host, viive: streamDelay(), ikkuna: S.voteS || VOTE_BASE(), perus: 100, lisa: 50 }); // jokaisessa kierrostyypissä enintään 150
 const PIC = { 'Kysymys': 'wiki', 'Erikoiskierros': 'star', 'Valmistaudu': 'i-timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'i-timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'check' };
 function setP(label, head, sub) {
   if (label != null) $('plabel').innerHTML = label ? `${ic(PIC[label] || 'wave')}${esc(label)}` : '';

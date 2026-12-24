@@ -93,11 +93,11 @@ function vote() {
   const iv = setInterval(() => { if (S.phase !== 'vote') return clearInterval(iv); left--; vt();
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', 'Viimeiset vastaukset…', 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
-    later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, streamDelay() * 1000);
+    later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, JomaPisteet.vara(streamDelay()) * 1000);
   }, 1000); S.timers.push(iv);
 }
 function hostLock(i) {
-  if (!canVote() || S.host !== null || i >= S.shown) return;
+  if (!canVote() || S.phase === 'grace' || S.host !== null || i >= S.shown) return;
   S.host = i; S.hostT = (performance.now() - S.voteStart) / 1000;
   $('lock').textContent = '✓ Juontajan vastaus lukittu'; $('lock').classList.add('on'); drawVoters();
 }
@@ -105,6 +105,7 @@ function hostLock(i) {
 function hostChat(raw) {
   const m = raw.toLowerCase().match(/^!?([abcd1234])(?![\w])/);
   if (!canVote()) return JNO('juontaja: ei vastausaikaa nyt (' + (S.phase || '–') + ')' + (['listen', 'countdown', 'intro'].includes(S.phase) ? ', vaihtoehdot tulevat ' + OPEN_AT + ' s kohdalla' : ''));
+  if (S.phase === 'grace') return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   if (!m) return JNO('juontaja: ei A–D-vastaus');
   const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1;
   if (S.host !== null) return JNO('juontaja on jo vastannut (' + 'ABCD'[S.host] + ')');
@@ -114,7 +115,8 @@ function hostChat(raw) {
   $('lock').textContent = '✓ Juontajan vastaus lukittu (chat)'; $('lock').classList.add('on'); drawVoters(); JOK('JUONTAJAN vastaus ' + 'ABCD'[i]);
 }
 
-const pts = t => 100 + Math.round(SPEED_MAX * Math.max(0, 1 - Math.max(0, t - streamDelay()) / SPEED_S));
+const omaAika = (t, host) => JomaPisteet.aika(t, host, streamDelay()); // vastaajan oma kello: viive vähennetään vain katsojilta
+const pts = (t, host) => JomaPisteet.laske({ t, host, viive: streamDelay(), ikkuna: SPEED_S, perus: 200, lisa: SPEED_MAX });
 const fmtT = t => (Math.round(t * 10) / 10).toFixed(1).replace('.', ',') + ' s';
 const PIC = { 'Vastaa nyt': 'chat', 'Kuuntele': 'headphones', 'Stop': 'stop', 'Valmistaudu': 'i-timer', 'Äänestys käynnissä': 'chat', 'Striimiviive': 'i-timer', 'Laskenta': 'results', 'Paljastus': 'eye', 'Oikea vastaus': 'music' };
 function setP(label, head, sub) {
@@ -137,7 +139,7 @@ $('quitBtn').onclick = () => {
 function showTally() {
   S.phase = 'counting';
   const cols = S.opts.map(() => []);
-  [...S.votes.entries()].sort((a, b) => a[1].t - b[1].t).forEach(([u, v]) => cols[v.i].push({ u, name: v.name, t: v.t }));
+  [...S.votes.entries()].sort((a, b) => a[1].t - b[1].t).forEach(([u, v]) => cols[v.i].push({ u, name: v.name, t: omaAika(v.t) }));
   if (S.host !== null) cols[S.host].unshift({ u: '__host', name: hostName(), host: 1, t: S.hostT });
   showOv('tally', `<div class="thead"><div><div class="kick">Äänten laskenta</div><h2>Kuka vastasi mitä?</h2><div class="sub" id="tsub">Nimet tulevat yksi kerrallaan…</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols c${S.opts.length}" style="--tc:${S.opts.length}">${S.opts.map((o, i) => `<div class="tcol" data-i="${i}"><div class="th"><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="n">0</span></div><div class="stamp">OIKEIN ✓</div><div class="chips"></div></div>`).join('')}</div>`);
@@ -161,13 +163,13 @@ function results() {
   const rows = [], wrong = [];
   S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
   const hostOk = S.host === S.correct;
-  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT) : 0, d: hostOk ? 0 : mult, a: 1, c: hostOk ? 1 : 0 });
+  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
   let bonus = null;
   if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
   record(rows);
-  const fast = [...S.votes.values()].filter(v => v.i === S.correct).map(v => ({ name: v.name, t: v.t }));
-  if (hostOk && S.hostT != null) fast.push({ name: hostName(), t: S.hostT });
-  fast.sort((a, b) => a.t - b.t); S.fast = fast.slice(0, 3).map(f => ({ ...f, p: pts(f.t) }));
+  const fast = [...S.votes.values()].filter(v => v.i === S.correct).map(v => ({ name: v.name, t: omaAika(v.t), p: pts(v.t) }));
+  if (hostOk && S.hostT != null) fast.push({ name: hostName(), t: S.hostT, p: pts(S.hostT, true) });
+  fast.sort((a, b) => a.t - b.t); S.fast = fast.slice(0, 3);
   S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
   return { counts, n, hostOk };
 }
