@@ -306,7 +306,12 @@ async function landscape(output){
     return ui;
   }
   function syncMute() { if (!ui) return; const m = !!PREFS.nirmoMute; ui.classList.toggle('muted', m); const b = ui.querySelector('.nm-mute'); b.setAttribute('aria-pressed', m); b.title = m ? 'Nirmon ääni on mykistetty – paina palauttaaksesi (M)' : 'Mykistä Nirmo (M)'; b.setAttribute('aria-label', m ? 'Palauta Nirmon ääni' : 'Mykistä Nirmo'); }
-  function mute(m) { PREFS.nirmoMute = !!m; savePrefs(); syncMute(); if (m && cur?.src) { try { cur.src.onended = null; cur.src.stop(); } catch {} cur.src = null; cur.timer = setTimeout(() => finish(epoch), 2500); } const c = $('nMute'); if (c) c.checked = !!m; }
+  // puhe loppuu kesken ilman napsahdusta ja musiikki palaa
+  function vaiti(it) {
+    try { it.src.onended = null; const t = actx.currentTime; gain.gain.setTargetAtTime(0, t, .02); it.src.stop(t + .12); } catch {}
+    it.src = null; JomaVol.vaimenna(false);
+  }
+  function mute(m) { PREFS.nirmoMute = !!m; savePrefs(); syncMute(); if (m && cur?.src) { clearTimeout(cur.timer); vaiti(cur); cur.timer = setTimeout(() => finish(epoch), 2500); } const c = $('nMute'); if (c) c.checked = !!m; }
   function place() {
     if (!ui || ui.hidden) return;
     let side = PREFS.nirmoSide || 'auto';
@@ -398,16 +403,16 @@ async function landscape(output){
     if (!canSpeak() || (it.u && !seatVisible(it.u)) || (TABLE.has(it.cat) && !Bar.visible())) return finish(my);
     it.t0 = performance.now();
     if (buf && actx) {
-      try { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; src.onended = () => finish(my); it.src = src; src.start(); it.timer = setTimeout(() => finish(my), buf.duration * 1000 + 2500); loop(); return; } catch {}
+      try { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.gain.cancelScheduledValues(0); gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; src.onended = () => finish(my); it.src = src; JomaVol.vaimenna(true); src.start(actx.currentTime + .15); /* musiikki ehtii väistyä */ it.timer = setTimeout(() => finish(my), buf.duration * 1000 + 2500); loop(); return; } catch {}
     }
     it.timer = setTimeout(() => finish(my), 1600 + it.text.length * 60);
   }
   function finish(my) {
     if (my !== epoch || !cur) return;
-    clearTimeout(cur.timer); cur = null; hl(null); unbubble(); lastEnd = Date.now(); setTimeout(pump, 1300);
+    clearTimeout(cur.timer); if (cur.src) JomaVol.vaimenna(false); cur = null; hl(null); unbubble(); lastEnd = Date.now(); setTimeout(pump, 1300);
   }
   function halt(clear = true) {
-    epoch++; if (cur) { clearTimeout(cur.timer); try { if (cur.src) { cur.src.onended = null; cur.src.stop(); } } catch {} cur = null; lastEnd = Date.now(); }
+    epoch++; if (cur) { clearTimeout(cur.timer); if (cur.src) vaiti(cur); cur = null; lastEnd = Date.now(); }
     hl(null); unbubble(200); if (clear) queue = [];
   }
 
