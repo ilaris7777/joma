@@ -174,8 +174,8 @@ $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
 // vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
 (() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
-  ld('voteS', 'joma_aika_wikivisa'); ld('delay', 'joma_viive');
-  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_wikivisa', $('voteS').value); } catch {} });
+  lyhennaAika('joma_aika_wikivisa', 'joma_aika_wikivisa2'); ld('voteS', 'joma_aika_wikivisa2'); ld('delay', 'joma_viive');
+  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_wikivisa2', $('voteS').value); } catch {} });
   $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
   if (typeof setSum === 'function') setSum(); })();
 function start() {

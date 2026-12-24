@@ -12,8 +12,8 @@ const Areena = (() => {
 
   /* pelin tallennetut asetukset paneeliin */
   const CFG = {
-    biisivisa: () => [['Vastausaika', ls('joma_aika_biisivisa', '30') + ' s'], ['Tila', ls('joma_bv_moodi') === 'esittaja' ? 'Vain esittäjä' : 'Biisi']],
-    wikivisa: () => { const p = lsj('wikivisa_asetukset'); return [['Vastausaika', ls('joma_aika_wikivisa', '30') + ' s'], ['Vaikeus', ['', 'Helppo', 'Normaali', 'Vaikea'][p.diff || 2] || 'Normaali'], ['Sabotaasi', p.sabo === false ? 'pois' : 'päällä']]; },
+    biisivisa: () => [['Vastausaika', ls('joma_aika_biisivisa3', '5') + ' s'], ['Tila', ls('joma_bv_moodi') === 'esittaja' ? 'Vain esittäjä' : 'Biisi']],
+    wikivisa: () => { const p = lsj('wikivisa_asetukset'); return [['Vastausaika', ls('joma_aika_wikivisa2', '20') + ' s'], ['Vaikeus', ['', 'Helppo', 'Normaali', 'Vaikea'][p.diff || 2] || 'Normaali'], ['Sabotaasi', p.sabo === false ? 'pois' : 'päällä']]; },
     ristinolla: () => { const p = lsj('ristinolla_asetukset'); return [['Siirtoaika', (p.v >= 2 && p.turn || 25) + ' s'], ['Veikkausaika', (p.v >= 2 && p.bet || 25) + ' s']]; },
     labyrintti: () => [['Vastausaika', ls('joma_aika_labyrintti', '25') + ' s'], ['Kierroksia', '15']],
     zoomikuva: () => [['Aikaa', ls('joma_aika_zoomikuva', '40') + ' s'], ['Kuvia', ls('zoomikuva_kuvia', '10')], ['Aihe', { elaimet: 'Eläimet', ruoka: 'Ruoka ja juoma', esineet: 'Esineet', kulkuneuvot: 'Kulkuneuvot', nahtavyydet: 'Nähtävyydet', suomi: 'Suomi', kasvit: 'Kasvit ja sienet', liput: 'Liput', logot: 'Logot', julkkikset: 'Julkkikset' }[ls('zoomikuva_aihe')] || 'Sekoitus']],

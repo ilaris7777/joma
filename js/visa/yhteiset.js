@@ -83,6 +83,13 @@ function go() { if (!A.fn) return false; const f = A.fn; A.fn = null; drawAuto()
 function cancelWait() { A.fn = null; drawAuto(); }
 function togglePause() { if (!A.fn || A.hold) return; A.paused = !A.paused; drawAuto(); }
 const streamDelay = () => +$('delay').value;
+// Ilari 2026-12-23: vastausaika 10 s lyhyemmäksi. Uusi avain; vanhalla avaimella tallennettu oma aika lyhenee kerran saman verran.
+function lyhennaAika(vanha, uusi) {
+  try {
+    const v = +localStorage.getItem(vanha); if (!v || localStorage.getItem(uusi) != null) return;
+    const a = [...$('voteS').options].map(o => +o.value); localStorage.setItem(uusi, Math.max(a[0], ...a.filter(x => x <= v - 10)));
+  } catch {}
+}
 function drawVoters() { // juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
   const h = S.host !== null && S.host !== undefined;
   $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';

@@ -14,7 +14,7 @@ let curTheme = '';
 let sceneWant = ''; // nopeasti vaihdettaessa hitaammin latautunut vanha kuva ei saa jäädä taustaksi
 function setScene(g) { const src = img(g); sceneWant = src; applyTheme(g); preload(src).then(() => { if (sceneWant === src) document.documentElement.style.setProperty('--scene', `url("${absUrl(src)}")`); }); }
 const COMMON = ['Pop','Rock','Hip hop','R&B','EDM','Metal','2000-luvun hitit',"90's dance","80's disco",'Suomi'];
-let VOTE_S = 15; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
+let VOTE_S = 5; const MIN_LISTEN = 30, AUTO_STOP = 60, FADE_S = 5, BG_VOL = 14;
 // NOPEUS (Ilari 2026-12-19): vastaaminen alkaa jo biisin soidessa: vaihtoehdot näkyvät OPEN_AT s kuuntelun jälkeen.
 // Oikeasta vastauksesta 100 p + nopeusbonus (max SPEED_MAX), joka hupenee SPEED_S sekunnissa.
 // Ilari 2026-12-19: kaikki neljä vaihtoehtoa tulevat yhtä aikaa ja teksti paljastuu hiljalleen vasemmalta oikealle (REVEAL_S).
@@ -205,12 +205,12 @@ $('pauseBtn').onclick = togglePause;
 $('nextBtn').onclick = go;
 // vastausaika ja striimin viive muistetaan (viive on yhteinen kaikille peleille)
 (() => { const ld = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
-  // Ilari 2026-12-19: vastata voi jo biisin aikana, joten STOPin jälkeinen "Tunnistitko biisin?" -vaihe on oletuksena 15 s (uusi avain, ettei vanha 30 s jää voimaan)
-  ld('voteS', 'joma_aika_biisivisa2'); ld('delay', 'joma_viive');
-  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_biisivisa2', $('voteS').value); } catch {} });
+  // Ilari 2026-12-19: vastata voi jo biisin aikana, joten STOPin jälkeinen "Tunnistitko biisin?" -vaihe on lyhyt: oletus 5 s (2026-12-23, ennen 15 s)
+  lyhennaAika('joma_aika_biisivisa2', 'joma_aika_biisivisa3'); ld('voteS', 'joma_aika_biisivisa3'); ld('delay', 'joma_viive');
+  $('voteS').addEventListener('change', () => { try { localStorage.setItem('joma_aika_biisivisa3', $('voteS').value); } catch {} });
   $('delay').addEventListener('change', () => { try { localStorage.setItem('joma_viive', $('delay').value); } catch {} });
   if (typeof setSum === 'function') setSum(); })();
-$('voteS').addEventListener('change', () => { VOTE_S = +$("voteS").value || 15; }); VOTE_S = +$("voteS").value || 15;
+$('voteS').addEventListener('change', () => { VOTE_S = +$("voteS").value || 5; }); VOTE_S = +$("voteS").value || 5;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
