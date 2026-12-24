@@ -249,6 +249,7 @@ Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
 - Jos palvelin rajoittaa (429), siihen pidetään 5–40 s tauko. Tauko on yhteinen kaikille samassa selaimessa auki oleville peleille.
 - Wikimedia antaa pienoiskuvia vain leveyksillä 250, 330, 500, 960, 1280, 1920 ja 3840. Muut leveydet palauttavat virheen, joten osoitteet tehdään aina `JomaLataa.wiki(tiedosto, leveys)` -funktiolla.
 - Biisivisa: jos YouTube ei soita 20 sekuntiin, peli vaihtaa biisin itse.
+- Biisivisa: YouTuben mainos näytetään ja sen voi ohittaa YouTuben omalla napilla. Lähtölaskenta ja kuunteluaika odottavat mainoksen loppuun, eikä biisi vaihdu sen takia (`Mainos`, `js/biisivisa/1-alku.js`). Testi: `node tyokalut/yhteiset/mainos_testi.cjs`.
 - Testi: `node tyokalut/yhteiset/lataus_testi.cjs <zoomikuva|nirmopelit|hinta> <ok|hidas|raja|esto|poikki> [pelejä yhtä aikaa]`.
 
 ## Nirmopelit: Humalazoom

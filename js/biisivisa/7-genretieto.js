@@ -4,6 +4,8 @@
 const GenreInfo = (() => {
   const INFO = globalThis.GENRETIETO || {}, SIG = globalThis.GENRE_TUNNUS || {};
   const PREV_VOL = 12, PREV_START = 45;
+  // Jokainen ladattu video voi tuoda mainoksen, joten selailu ei lataa: esikuuntelu alkaa vasta, kun genressä pysytään hetki (Ilari 2026-12-24).
+  const SELAUS_MS = 1500; let viive = 0;
   let yp = null, ready = null, cur = null, off = false;
   const box = document.createElement('div'); box.id = 'gprev'; box.className = 'hidden';
   box.innerHTML = `<div class="gp-vid"><div id="gpYt"></div></div><div class="gp-meta"><small>Genren esimakua</small><b class="gp-t"></b></div>
@@ -24,7 +26,7 @@ const GenreInfo = (() => {
     await ready; if (cur !== s) return;
     try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: st }); } catch {}
   }
-  function stop() { cur = null; box.classList.add('hidden'); try { yp?.stopVideo?.(); } catch {} }
+  function stop() { clearTimeout(viive); cur = null; box.classList.add('hidden'); try { yp?.stopVideo?.(); } catch {} }
   // tietoruutu
   const esc2 = t => esc(String(t));
   const dlg = document.createElement('dialog'); dlg.id = 'ginfo'; dlg.className = 'popup'; document.body.append(dlg);
@@ -74,7 +76,7 @@ const GenreInfo = (() => {
     const d = INFO[g]; ib.classList.toggle('hidden', !d);
     if (d) { ib.querySelector('.gi-short').textContent = d.lyhyt || d.otsikko; ib.querySelector('.gi-more').textContent = 'ⓘ Lisätietoa: ' + d.otsikko; }
     if (!user) return;
-    if (!off && g !== MIX && g !== CHATVOTE) playSig(g); else stop();
+    stop(); if (!off && g !== MIX && g !== CHATVOTE) viive = setTimeout(() => playSig(g), SELAUS_MS);
   }
   onGenre(S.genre, false);
   return { onGenre, stop, openInfo };
