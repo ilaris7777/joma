@@ -213,6 +213,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
 - `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
 - `pisteet.js` – yhteinen pistesääntö (`JomaPisteet`): nopeuslisä, viiveen vähennys, viivevara
+- `vastakkain.js` – chat vastaan juontaja -ottelu (`JomaVastakkain`): piste sille, kumpi osui; tilanne yläpalkissa, häviäjäpuoli juo huikan viimeisellä tauolla
 - `kausi.js` – kausi ja liigataulukko (`JomaKausi`): kuukauden liigapisteet kaikista peleistä, `!sija` ja `!liiga` chatissa. Koko taulukko `liiga.html`
 - `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
 - `vaihtoehdot.js` + `css/vaihtoehdot.css` – vastausvaihtoehdot A–D (`JomaVaihto`), oletus kaikissa peleissä: allekkain oikeassa paneelissa heti kysymyksen alla, kaikki tulevat yhtä aikaa ja tekstit paljastuvat hitaasti (8 s) vasemmalta oikealle. Käytössä Biisivisassa, Wiki-visassa, Hinta oikeassa ja Humalazoomissa
