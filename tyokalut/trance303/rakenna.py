@@ -88,7 +88,7 @@ for s in songs:
         add('yr',o['a'],o['t'])
     s['x']=x[:8]
 # esittäjätilan harhautukset uusille artisteille
-EXA=set(re.findall(r'"([^"]+)": \[',open(ROOT+'data/esittajat.js').read()))
+EXA=set(re.findall(r'"([^"]+)":\[',open(ROOT+'data/esittajat-2.js').read()))
 E2={}
 for s in songs:
     A=main_artist(s['a'])
@@ -108,6 +108,7 @@ for f in glob.glob(ROOT+'data/biisit/biisit-*.js'):
 for i,p in enumerate(parts):
     n=5+i
     open(ROOT+f'data/biisit/biisit-{n}.js','w').write(f'/* Biisivisan biisit, osa {n}: Trance, 303 sekä Hardstyle/Hardcore vuosittain 2000–2026 ({len(p)} biisiä). Lähde: tyokalut/trance303/rakenna.py */\n(globalThis.BIISIT ||= []).push(...'+json.dumps(p,ensure_ascii=False,separators=(',',':'))+');\n')
-open(ROOT+'data/esittajat-2.js','w').write('/* Esittäjämoodin harhautukset uusille artisteille (Trance, 303, Hardstyle, Hardcore): Deezerin samankaltaiset artistit. Lähde: tyokalut/trance303/rakenna.py */\nObject.assign(globalThis.ESITTAJAT ||= {}, '+json.dumps(E2,ensure_ascii=False,separators=(',',':'))+');\n')
+# 2026-12-24 alkaen harhautukset kootaan: E2:n rivit tyokalut/esittajat/all.txt:hen ja node tyokalut/esittajat/rakenna.cjs
+open('/tmp/tr/esittajat-2.js','w').write('/* Esittäjämoodin harhautukset uusille artisteille (Trance, 303, Hardstyle, Hardcore): Deezerin samankaltaiset artistit. Lähde: tyokalut/trance303/rakenna.py */\nObject.assign(globalThis.ESITTAJAT ||= {}, '+json.dumps(E2,ensure_ascii=False,separators=(',',':'))+');\n')
 print(json.dumps(stat)); print('songs',len(out),'files',len(parts),'esittajat',len(E2))
 print(collections.Counter(len(s['x']) for s in out))
