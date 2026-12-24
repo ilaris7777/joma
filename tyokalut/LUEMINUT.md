@@ -13,7 +13,9 @@ Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-
 
 `arkisto/` – vanhat koonti- ja paikkausskriptit (apply_*.py, build.py, template*.html …) ajalta, jolloin pelit olivat yksittäisiä HTML-tiedostoja. Niitä ei enää ajeta.
 
-`trance303/rakenna.py` – Trance- ja 303-genret sekä Hardstyle/Hardcore vuosittain 2000–2026 (top 50 / vuosi, 303 suosituimmasta alkaen): kokoaa keruun tulokset (Deezer-soittolistat → artistien diskografioista julkaisuvuosi → agenttien genretarkistus → YouTube-haku) tiedostoihin `data/biisit/biisit-5..N.js` ja `data/esittajat-2.js`. Uusien tiedostojen script-rivit lisätään `biisivisa.html`:ään. 303:n tietoruudun teksti ja genrejen esikuuntelun tunnusbiisit: `data/genretieto.js`.
+`trance303/rakenna.py` – Trance- ja 303-genret sekä Hardstyle/Hardcore vuosittain 2000–2026 (top 50 / vuosi, 303 suosituimmasta alkaen): kokoaa keruun tulokset (Deezer-soittolistat → artistien diskografioista julkaisuvuosi → agenttien genretarkistus → YouTube-haku) tiedostoihin `data/biisit/biisit-5..N.js` ; uusien artistien harhautukset lisätään `esittajat/all.txt`:hen. Uusien tiedostojen script-rivit lisätään `biisivisa.html`:ään. 303:n tietoruudun teksti ja genrejen esikuuntelun tunnusbiisit: `data/genretieto.js`.
+
+`esittajat/rakenna.cjs` – Vain esittäjä -tilan harhautukset kaikille artisteille → `data/esittajat.js` ja `data/esittajat-2.js`. Lähteet: `all.txt` (valitut harhautukset), `deezer.json` (samankaltaiset artistit ja kuuntelijamäärät, `nimet.cjs` + `hae_deezer.py`), `jasenet.txt` (sama artisti eri nimellä, yhtye ja jäsen), `naisaani.txt`, `pois.txt`. Aja uudelleen, kun biisejä lisätään. Tarkistus kaikille biiseille: `node tyokalut/esittajat/testi.cjs` (esimerkit: `testi.cjs 1 nayta Pop`).
 
 `elokuvat/rakenna.py` – Elokuvat ja Sarjat -genre: kokoaa valinnat (`valitut.json`), luokat (`luokat.py`) ja tunnetuimpien elokuvien listan (`tutut.txt`) tiedostoon `data/biisit/elokuvat.js`. Nimien, vuosien ja sarjakokonaisuuksien korjaukset ovat skriptin alussa. Tarkistus (jono ja harhautukset): `node tyokalut/elokuvat/testi.cjs`.
 
