@@ -49,7 +49,7 @@
     <div class="set">
       <label>Kuvia <select id="setCount"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label>
       <label>Aikaa kuvaa kohden <select id="setTime"><option>20</option><option>30</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select> s</label>
-      <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään ja arvauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
+      <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään katsojilta (ei juontajalta) ja arvauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
     </div>
     <div class="set"><label>Aihe <select id="setCat"></select></label></div>
     <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
@@ -79,14 +79,14 @@
 
 <section id="play" class="stage hidden">
   <div class="phead">
-    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2><div id="rule">Kirjoita nimi chattiin suomeksi. Nopein oikea arvaus saa eniten pisteitä.</div></div>
+    <div class="q"><div class="kick" id="kick"></div><h2 id="question">Mikä kuvassa on?</h2><div id="rule">Kirjoita nimi chattiin suomeksi. Mitä nopeammin, sitä enemmän pisteitä. Väärä arvaus −500.</div></div>
     <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>40</span></div>
   </div>
   <div class="pbody">
     <div id="ph"><img id="zimg" alt=""><div id="zoomTag"></div><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
     <aside>
       <div class="fmt"><h3>Vastaa chattiin</h3><div id="catNow"></div><p>Kirjoita kohteen nimi suomeksi. Pienet kirjoitusvirheet sallitaan. Väärän arvauksen jälkeen 2 s tauko.</p><div id="hintBox" class="hidden"></div></div>
-      <div id="votes"><h3><img src="kuvat/zoomikuva/oikein.webp" alt="" class="vico"><span id="vTitle">Oikein arvanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
+      <div id="votes"><h3><img src="kuvat/zoomikuva/oikein.webp" alt="" class="vico"><span id="vTitle">Arvanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
       <div id="verdict" class="hidden"></div>
     </aside>
   </div>
