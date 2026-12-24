@@ -59,5 +59,5 @@ globalThis.GENRETIETO = {
 };
 // Esikuuntelun tunnusbiisit: [esittäjä, nimi]. Puuttuva = genren suosituin biisi.
 globalThis.GENRE_TUNNUS = {
-  '303': ['Phuture', 'Acid Tracks', 25], 'Trance': ['Tiësto', 'Adagio For Strings'], 'Hardstyle': ['Headhunterz', 'Dragonborn'], 'Hardcore': ['Angerfist', 'Riotstarter'], 'Elokuvat ja Sarjat': ['John Williams', 'Star Wars Main Title', 5]
+  '303': ['Phuture', 'Acid Tracks', 60], 'Trance': ['Tiësto', 'Adagio For Strings'], 'Hardstyle': ['Headhunterz', 'Dragonborn'], 'Hardcore': ['Angerfist', 'Riotstarter'], 'Elokuvat ja Sarjat': ['John Williams', 'Star Wars Main Title', 5]
 };

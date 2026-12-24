@@ -100,7 +100,7 @@ Wildstylez|Headhunterz|Noisecontrollers|Project One|Zatox|~Wild Motherfuckers
 Brennan Heart & Wildstylez|Headhunterz & Wildstylez|Coone & Da Tweekaz|Noisecontrollers & Bass Modulators|Atmozfears|~Brennan Heart
 Sub Zero Project|D-Block & S-te-Fan|Sound Rush|Phuture Noize|Rebelion|~Sub Focus
 Showtek|Noisecontrollers|Zatox|Brennan Heart|Headhunterz|~Showtime
-Coone|Hard Driver|Da Tweekaz|Adaro|Psyko Punkz|~Coon
+Coone|Hard Driver|Da Tweekaz|Adaro|Psyko Punkz
 Paul Elstak|Party Animals|Rotterdam Terror Corps|DJ Paul|Lenny Dee|~Paul Elstar
 Charly Lownoise & Mental Theo|Paul Elstak|Party Animals|Hixxy & Sharkey|DJ Ruffneck|~Charly Highnoise
 Dune|Scooter|Charly Lownoise & Mental Theo|Paul Elstak|Mark 'Oh|~Dune 2
@@ -132,16 +132,16 @@ Kari Tapio|Jamppa Tuominen|Topi Sorsakoski|Kari Tapio & Ville|Danny|~Kari Peitsa
 Katri Helena|Marion Rung|Paula Koivuniemi|Tuula Amberla|Lea Laven|~Kati Helena
 Jari Sillanpää|Jamppa Tuominen|Kari Tapio|Frederik|Charles Plogman|~Jari Sinkkonen
 Paula Koivuniemi|Katri Helena|Marion Rung|Lea Laven|Tuula Amberla|~Paula Vesala
-Frederik|Danny|Jussi Raittinen|Fredi|Kari Tapio|~Fredi
+Frederik|Danny|Jussi Raittinen|Kari Tapio|~Fredi
 Kaija Koo|Jonna Tervomaa|Laura Voutilainen|Anna Eriksson|Arja Koriseva|~Kaija Kärkinen
-Kikka|Laura Voutilainen|Arja Koriseva|Anna Hanski|Kirka|~Kirka
+Kikka|Laura Voutilainen|Arja Koriseva|Anna Hanski|~Kirka
 Arttu Wiskari|Antti Tuisku|Kaija Koo|Juha Tapio|Kuumaa|~Artur Wiskari
 Eppu Normaali|Popeda|Juice Leskinen|Pelle Miljoona|Sleepy Sleepers|~Eppu Superstar
 Dingo|Yö|Kolmas Nainen|Neljä Ruusua|Mamba|~Dingo Ingo
 Popeda|Eppu Normaali|Sleepy Sleepers|Pate Mustajärvi|Hassisen Kone|~Popsi
 Hassisen Kone|Sielun Veljet|Eppu Normaali|Ismo Alanko|Pelle Miljoona|~Hassisen Leka
 Yö|Dingo|Kolmas Nainen|Neljä Ruusua|Mamba|~Yön Ritarit
-Neljä Ruusua|Yö|Dingo|Leevi and the Leavings|Mamba|~Viisi Ruusua
+Neljä Ruusua|Yö|Dingo|Leevi and the Leavings|Mamba
 Leevi and the Leavings|Gösta Sundqvist|Eppu Normaali|Neljä Ruusua|Pave Maijanen|~Leevi and the Lovers
 Sielun Veljet|Hassisen Kone|Ismo Alanko|Kauko Röyhkä|Pelle Miljoona|~Sielunveljet Kuoro
 Kavinsky|College|Lazerhawk|Electric Youth|Mitch Murder|~Kavinsky & Lovefoxxx
@@ -219,7 +219,7 @@ Promo|Tommyknocker|Neophyte|The Stunned Guys|Angerfist|~DJ Promo & Friends
 Outblast|Angerfist|Tha Playah|Evil Activities|Predator|~Outburst
 Bass-D|King Matthew|Tommyknocker|The Stunned Guys|Promo|~Bass-T
 Rotterdam Terror Corps|Paul Elstak|Neophyte|DJ Ruffneck|Party Animals|~Rotterdam Termination Source
-Re-Style|Partyraiser|Angerfist|Tha Playah|Outblast|~Re-Styler
+Re-Style|Partyraiser|Angerfist|Tha Playah|Outblast
 MAD DOG|Angerfist|Dr. Peacock|Tha Playah|Partyraiser|~Mad Dogg
 The Darkraver|DJ Ruffneck|Paul Elstak|Neophyte|DJ Gizmo|~The Dark Raver
 Masters Of Ceremony|Zany|DJ Duro|Chosen Few|Neophyte|~Masters of the Universe
@@ -254,7 +254,7 @@ Altern-8|The Prodigy|N-Joi|Liquid|Shut Up and Dance|~Alternative 8
 Shut Up and Dance|The Prodigy|Altern-8|Liquid|SL2|~Shut Up and Dance Club
 Liquid|Altern-8|SL2|The Prodigy|N-Joi|~Liquid Gold
 N-Joi|Altern-8|Liquid|The Prodigy|Utah Saints|~N-Joy
-Joey Beltram|Human Resource|Frank De Wulf|Marc Acardipane|Jeff Mills|~Joey Negro
+Joey Beltram|Human Resource|Frank De Wulf|Marc Acardipane|Jeff Mills
 Human Resource|Joey Beltram|Frank De Wulf|T99|Rotterdam Termination Source|~Human League
 DJ Bountyhunter|DJ Rob|DJ Ruffneck|DJ Paul Elstak|Party Animals|~Bounty Killer
 DJ Rob|DJ Bountyhunter|DJ Gizmo|Party Animals|Paul Elstak|~DJ Bob
@@ -457,7 +457,7 @@ C+C Music Factory|Black Box|Technotronic|Snap!|Deee-Lite|~KC and the Sunshine Ba
 Sash!|ATB|Alice Deejay|Mauro Picotto|Lasgo|~Sash Dance
 Amber|Alexia|Gala|Sonique|Whigfield|~Amber Mark
 Urban Cookie Collective|M People|Livin' Joy|Rozalla|Nightcrawlers|~Urban Species
-Gigi D'Agostino|Gabry Ponte|Eiffel 65|DJ Lancinhouse|Prezioso|~Gigi Hadid
+Gigi D'Agostino|Gabry Ponte|Eiffel 65|DJ Lancinhouse|Prezioso
 808 State|The Shamen|KLF|Orbital|Altern-8|~909 State
 Adamski|Seal|The Shamen|808 State|Guru Josh|~Adam Ski
 Fun Factory|Real McCoy|La Bouche|Masterboy|E-Rotic|~Fun Fun
@@ -519,7 +519,7 @@ Irwin Goodman|Juice Leskinen|Jope Ruonansuu|Eino Grön|Vesa-Matti Loiri|~Irwin B
 Pate Mustajärvi|Popeda|Kari Tapio|Topi Sorsakoski|Erkki Liikanen|~Pate Mustonen
 Tapani Kansa|Kirka|Frederik|Danny|Kari Tapio|~Tapani Kanssa
 Mamba|Yö|Dingo|Neljä Ruusua|Kolmas Nainen|~Mambo Kings
-Hector|Juice Leskinen|Dave Lindholm|Pave Maijanen|Mikko Kuustonen|~Hektor
+Hector|Juice Leskinen|Dave Lindholm|Pave Maijanen|Mikko Kuustonen
 Samuli Edelmann|Jari Sillanpää|Tommi Läntinen|Mikko Kuustonen|Juha Tapio|~Samuli Edelma
 Edu Kettunen|Kari Tapio|Jamppa Tuominen|Jari Sillanpää|Frederik|~Eetu Kettunen
 Jope Ruonansuu|Irwin Goodman|Vesa-Matti Loiri|Spede Pasanen|Eino Grön|~Jope Ruonaniemi
@@ -543,7 +543,7 @@ Happoradio|Egotrippi|Anssi Kela|Zen Café|Samuli Putro|~Radiopää
 Samuli Putro|Anssi Kela|Happoradio|Juha Tapio|Ultra Bra|~Samuli Putki
 Antti Tuisku|Arttu Wiskari|Juha Tapio|Cheek|Lauri Tähkä|~Antti Tuisku & Tuisku
 Chisu|Jenni Vartiainen|Anna Puu|Maija Vilkkumaa|PMMP|~Chisa
-Erika Vikman|Diandra|Kaija Koo|Arja Koriseva|Antti Tuisku|~Erika Vikström
+Erika Vikman|Diandra|Kaija Koo|Arja Koriseva|Antti Tuisku
 Diandra|Erika Vikman|Kaija Koo|Anna Puu|Jenni Vartiainen|~Diana
 Maija Vilkkumaa|Chisu|Anna Puu|PMMP|Jonna Tervomaa|~Maija Vilkuna
 Pariisin Kevät|Haloo Helsinki!|Egotrippi|Happoradio|Ultra Bra|~Pariisin Syksy
@@ -1007,7 +1007,7 @@ Ollie|Ares|William|Lage|IBE|~Olli
 Olli Lindholm|Yö|Tommi Läntinen|Juha Tapio|Mikko Kuustonen|~Dave Lindholm
 Päivi Paunu|Marion Rung|Katri Helena|Lea Laven|Paula Koivuniemi|~Päivi Painu
 Muska|Katri Helena|Marion Rung|Paula Koivuniemi|Lea Laven|~Muskeli
-Eero Raittinen|Pepe Willberg|Seppo Närhi|Jussi Raittinen|Danny|~Jussi Raittinen
+Eero Raittinen|Pepe Willberg|Seppo Närhi|Danny|~Jussi Raittinen
 Aatulove|Pikku G|Gettomasa|Ares|Robin Packalen|~Aatu Love
 Jessica Uussaari|Jenni Vartiainen|Erin|Laura Närhi|Sanni|~Jessica Wolff
 Arto Sotavalta|Jari Sillanpää|Tommi Läntinen|Kari Tapio|Samuli Edelmann|~Arto Sotala
