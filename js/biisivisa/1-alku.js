@@ -206,8 +206,8 @@ setInterval(() => {
 }, 500);
 let fadeIv;
 function fade(from, to, secs, done) {
-  clearInterval(fadeIv); const steps = Math.max(1, Math.round(secs * 20)); let k = 0;
-  fadeIv = setInterval(() => { k++; player?.setVolume?.(Math.round(from + (to - from) * k / steps)); if (k >= steps) { clearInterval(fadeIv); done && done(); } }, 50);
+  clearInterval(fadeIv); const a = performance.now(); // kellosta, ei askelista: piilossa olevassa välilehdessä selain ajaa ajastimet kerran sekunnissa
+  fadeIv = setInterval(() => { const k = secs > 0 ? Math.min(1, (performance.now() - a) / secs / 1000) : 1; player?.setVolume?.(Math.round(from + (to - from) * k)); if (k >= 1) { clearInterval(fadeIv); done && done(); } }, 50);
 }
 setInterval(() => {
   if (!['intro', 'countdown', 'listen'].includes(S.phase) || !player?.getCurrentTime) return;
@@ -252,10 +252,13 @@ $('longBtn').onclick = longer;
 
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
-const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
-setInterval(() => { if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
+const A = { fn: null, t: 0, left: 0, total: 0, label: '', paused: false, hold: false };
+setInterval(() => { const nyt = performance.now(), dt = (nyt - A.t) / 1000; A.t = nyt; // kulunut aika, ei askelten määrä (piilossa oleva välilehti, kuormittunut kone)
+  if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left - dt <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= dt; if (A.left <= 0) go(); else drawAuto(); }, 100);
+let autoNyt = '';
 function drawAuto() {
-  const on = !!A.fn;
+  const on = !!A.fn; if (on) $('autoBar').style.width = (100 * (1 - A.left / A.total)) + '%';
+  const tila = on ? [A.label, A.hold, A.paused, Math.ceil(A.left)].join('|') : ''; if (tila === autoNyt && on) return; autoNyt = tila; // kymmenen kertaa sekunnissa: tekstit vaihtuvat vain tarvittaessa
   $('autoBox').classList.toggle('hidden', !on);
   $('nextBtn').classList.toggle('hidden', !on);
   if (!on) { $('pauseBtn').classList.add('invis'); return; }
@@ -264,7 +267,6 @@ function drawAuto() {
   $('autoLbl').textContent = !auto ? 'Odottaa juontajaa' : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
   $('autoTrack').classList.toggle('hidden', !auto);
   $('pauseBtn').classList.toggle('invis', !auto);
-  $('autoBar').style.width = (100 * (1 - A.left / A.total)) + '%';
   $('pauseBtn').textContent = A.paused ? 'Jatka ajastinta' : 'Tauko ⏸';
 }
 $('pauseBtn').onclick = togglePause;
@@ -284,7 +286,7 @@ function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
-  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); if (S.genre === CHATVOTE) setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); /* muuten sama ohje on jo ensimmäisen kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
   GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
