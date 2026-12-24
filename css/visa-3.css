@@ -7,9 +7,9 @@
 #bar.lit .pub:before{filter:none}
 .pub-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .pub-fx i{position:absolute;display:block}
-.pub-fx .light{inset:-10%;background:radial-gradient(ellipse 40% 34% at 82% 6%,rgba(255,170,80,.42),transparent 70%),radial-gradient(ellipse 70% 42% at 50% 104%,rgba(255,150,60,.24),transparent 72%);opacity:0;transition:opacity 3s ease .4s;mix-blend-mode:screen}
-#bar.lit .pub-fx .light{opacity:1;animation:flick 8s ease-in-out 3.5s infinite}
-@keyframes flick{0%,100%{opacity:1}44%{opacity:.88}48%{opacity:.97}53%{opacity:.84}60%{opacity:1}}
+.pub-fx .light{inset:-10%;background:radial-gradient(ellipse 40% 34% at 82% 6%,rgba(255,170,80,.42),transparent 70%),radial-gradient(ellipse 70% 42% at 50% 104%,rgba(255,150,60,.24),transparent 72%);opacity:0;transition:opacity 3s ease .4s}
+#bar.lit .pub-fx .light{opacity:1;animation:flick 8s steps(32) 3.5s infinite}
+@keyframes flick{0%{opacity:1;animation-timing-function:steps(35)}43.75%{opacity:.88;animation-timing-function:steps(3)}47.5%{opacity:.97;animation-timing-function:steps(4)}52.5%{opacity:.84;animation-timing-function:steps(6)}60%,100%{opacity:1}} /* askeleet 0,1 s, ks. poyta.css */
 .pub-fx .smoke{width:72%;height:62%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,205,.11),rgba(255,232,205,.045) 55%,transparent);opacity:0;transition:opacity 4s ease;will-change:transform}
 #bar.lit .smoke{opacity:1}
 .smoke.s1{left:-12%;top:20%;animation:drift1 46s ease-in-out infinite alternate}

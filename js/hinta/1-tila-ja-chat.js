@@ -89,8 +89,9 @@ function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoE
 function toast(html, ms = 3000) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 1800) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms); }
 function setRing(left, total = TIME) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  const n = String(Math.max(0, Math.ceil(left))), sp = el.querySelector('span'); if (sp.textContent !== n) sp.textContent = n; /* sama teksti uudelleen = turha asettelu joka ruudulla */ el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, total) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- yhteys ja asetukset ---------- */

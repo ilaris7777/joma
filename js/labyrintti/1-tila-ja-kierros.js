@@ -113,8 +113,9 @@ function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoE
 function toast(html, ms = 3000) { $('toast').classList.toggle('peli', ['intro', 'play', 'grace'].includes(S.phase)); const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 1800) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms); }
 function setRing(left) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, TIME) / TIME);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, TIME) / TIME) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- chat ---------- */
@@ -245,7 +246,7 @@ function nextRound() {
   $('hostPick').classList.add('hidden');
   $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
   $('toast').classList.add('peli'); $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('verdict').classList.add('hidden'); $('ring').classList.add('off'); setRing(TIME);
-  V.R = R; V.th = th; V.hide = true; V.rev = null; V.elim = -1; V.mark = [null, null, null, null]; V.val = ['', '', '', '']; V.fogA = R.fog ? 1 : 0; V.gatePh = 0; V.done = false;
+  V.R = R; V.th = th; V.hide = true; V.piir = 0; V.rev = null; V.elim = -1; V.mark = [null, null, null, null]; V.val = ['', '', '', '']; V.fogA = R.fog ? 1 : 0; V.gatePh = 0; V.done = false;
   V.lights = [0, 1, 2].map(() => ({ wx: .45 + rnd() * .5, wy: .4 + rnd() * .5, px: rnd() * 7, py: rnd() * 7 }));
   (R.gates || []).forEach(g => g.f = g.st[0] ? 1 : 0);
   S.hint = S.lowStreak >= 2 && !R.final; if (S.hint) S.lowStreak = 0;

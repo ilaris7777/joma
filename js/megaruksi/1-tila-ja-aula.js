@@ -157,8 +157,9 @@ function ilmoPaikka(t) { const a = $('tc' + t).parentNode, b = $('tc' + (t ^ 1))
 function toast(html, ms = 3200) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > (S.phase === 'play' ? 3 : 4)) $('toast').firstChild.remove(); }
 function feed(html) { $('feed').innerHTML = html; }
 function setRing(el, left, total) {
-  if (!el) return; const c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, left) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5);
+  if (!el) return; const c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * Math.max(0, left) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5);
 }
 const ringHtml = n => `<div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>${n}</span></div>`;
 

@@ -213,16 +213,16 @@ const TIP_TXT = 'kirjoita chattiin !juoma ja juoman nimi, esim. !juoma lonkero';
 const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Trance': 138, '303': 128, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120, 'Elokuvat ja Sarjat': 108 };
 // taajuusprofiili: [basso, keskiäänet, diskantti]
 const GPROF = { 'Hardstyle': [1.3, .6, .7], 'Hardcore': [1.3, .7, .8], 'Trance': [1.1, .8, 1], '303': [1.2, 1, .8], 'Dubstep': [1.4, .9, .5], 'EDM': [1.1, .7, .8], 'Hip hop': [1.2, .6, .5], 'R&B': [1, .7, .5], 'Metal': [.9, 1.1, .9], 'Heavy': [.8, 1.1, .9], 'Rock': [.8, 1, .8], 'Synthwave': [.9, .8, 1], "80's disco": [.9, .8, 1], "90's dance": [1, .8, .9] };
-const V = { bpm: 120, prof: [1, .8, .8], t0: performance.now(), lvl: 0, bars: new Float32Array(64) };
+const V = { bpm: 120, prof: [1, .8, .8], t0: performance.now(), lvl: 0, ed: 0, bars: new Float32Array(64) };
 function visSong(s) { V.bpm = s.bpm || GBPM[s.g] || 118; V.prof = GPROF[s.g] || [1, .85, .8]; V.t0 = performance.now() + Math.random() * 400; $('vinyl').style.setProperty('--spin', (60 / V.bpm * 8).toFixed(2) + 's'); }
 function visFrame(now) {
-  requestAnimationFrame(visFrame);
+  requestAnimationFrame(visFrame); if (now - V.ed < VIS_MS) return; V.ed = now;
   const playing = player?.getPlayerState?.() === 1;
   const vol = playing ? (player.getVolume?.() ?? 100) / 100 : 0;
   V.lvl += (vol - V.lvl) * .08;
   const beatLen = 60000 / V.bpm, ph = (((now - V.t0) / beatLen) % 1 + 1) % 1, bar4 = ((Math.floor((now - V.t0) / beatLen) % 4) + 4) % 4;
   const kick = Math.exp(-ph * 7) * (bar4 === 0 ? 1.15 : 1), hat = Math.exp(-((ph + .5) % 1) * 14), snare = (bar4 % 2) ? Math.exp(-ph * 9) : 0;
-  if (!syke(kick * V.lvl, playing ? kick : 0)) { TC.a = TC.c1; TC.b = TC.c2; V.bars.fill(0); return; } // levy on peitossa: valmiiksi oikeat värit, kun se tulee taas esiin
+  if (!syke((kick * V.lvl).toFixed(2), (playing ? kick : 0).toFixed(2))) { TC.a = [...TC.c1]; TC.b = [...TC.c2]; return; } // piilossa: teeman värit valmiiksi
   const c = $('vis'); if (!c || c.offsetParent === null) return;
   const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }

@@ -226,7 +226,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit); tyylit `css/biisivisa.css`
 - `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
 
-**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/` (`0-tausta.js` valotehosteet yhdellä kankaalla, 30 ruutua/s, `1-areena.js` kortit ja näppäimet, `2-studio.js` Studio, chat ja pelin äänestys, `3-halli.js` Hall of Fame), tyylit `css/valikko.css` ja `css/valikko-efektit.css`.
+**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/` (`0-tausta.js` valotehosteet yhdellä kankaalla, 20 ruutua/s, `1-areena.js` kortit ja näppäimet, `2-studio.js` Studio, chat ja pelin äänestys, `3-halli.js` Hall of Fame), tyylit `css/valikko.css` ja `css/valikko-efektit.css`.
 
 **Data** (`data/`)
 - `data/artistialiakset.js` – saman tekijän eri nimet (`ARTISTI_ALIAS`): eivät koskaan harhautuksia toisilleen

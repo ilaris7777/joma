@@ -5,20 +5,23 @@
  background:#070707 var(--jp-sali) center top/cover no-repeat}
 .jp-room::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
  background:radial-gradient(ellipse at 50% 11%,#0606099c 2%,transparent 42%),linear-gradient(180deg,#0e111412,transparent 52%,#09070566 80%,#050403c4)}
-/* tausta elää hiljaa: savu ajelehtii, laserit hengittävät himmeinä savun läpi, lamppujen lämmin hehku */
+/* tausta elää hiljaa: savu ajelehtii, laserit hengittävät himmeinä savun läpi, lamppujen lämmin hehku.
+   Ei blur- eikä sekoitustilaa: liukuvärit ovat jo pehmeitä (ero enintään 4/255), ja animoituna ne laskettiin uudelleen joka ruudulla.
+   Hitaat taustaliikkeet askeltavat 10 kertaa sekunnissa samassa tahdissa (steps, keyframet 0,1 s:n monikertoja): askel on alle puoli pikseliä
+   tai pari sävyä eli silmälle tasainen, mutta näytönohjain sekoittaa koko ruudun vain kymmenesosan ajasta (juontajan koneella pyörii myös OBS) */
 .jp-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .jp-fx i{position:absolute;display:block}
-.jp-smoke{width:70%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#d8e6ff14,#c9d6ff08 55%,transparent);filter:blur(6px);will-change:transform}
-.jp-s1{left:-12%;top:4%;animation:jp-drift 46s ease-in-out infinite alternate}
-.jp-s2{right:-18%;top:18%;animation:jp-drift 61s ease-in-out -20s infinite alternate-reverse}
-.jp-s3{left:20%;top:46%;width:80%;opacity:.7;animation:jp-drift 75s ease-in-out -35s infinite alternate}
+.jp-smoke{width:70%;height:55%;border-radius:50%;background:radial-gradient(closest-side,#d8e6ff14,#c9d6ff08 55%,transparent);will-change:transform}
+.jp-s1{left:-12%;top:4%;animation:jp-drift 46s steps(460) infinite alternate}
+.jp-s2{right:-18%;top:18%;animation:jp-drift 61s steps(610) -20s infinite alternate-reverse}
+.jp-s3{left:20%;top:46%;width:80%;opacity:.7;animation:jp-drift 75s steps(750) -35s infinite alternate}
 @keyframes jp-drift{from{transform:translate(0,0) scale(1)}to{transform:translate(9%,-6%) scale(1.18)}}
-.jp-beam{top:-6%;height:62%;width:34%;opacity:.0;mix-blend-mode:screen;filter:blur(10px);animation:jp-beam 9s ease-in-out infinite}
+.jp-beam{top:-6%;height:62%;width:34%;opacity:.0;animation:jp-beam 9s steps(45) infinite}
 .jp-b1{left:14%;background:conic-gradient(from 105deg at 4% 0,transparent 0deg,#36e6ff26 6deg,transparent 15deg);transform-origin:0 0}
 .jp-b2{right:18%;background:conic-gradient(from 200deg at 96% 0,transparent 0deg,#a54dff24 7deg,transparent 15deg);animation-delay:-4.5s}
 @keyframes jp-beam{0%,100%{opacity:.12}50%{opacity:.42}}
-.jp-warm{inset:auto 0 0;height:60%;background:radial-gradient(ellipse 60% 60% at 50% 100%,#ff9a3a1c,transparent 70%);animation:jp-flick 7s ease-in-out infinite}
-@keyframes jp-flick{0%,100%{opacity:.8}45%{opacity:1}52%{opacity:.72}60%{opacity:.95}}
+.jp-warm{inset:auto 0 0;height:60%;background:radial-gradient(ellipse 60% 60% at 50% 100%,#ff9a3a1c,transparent 70%);animation:jp-flick 7s steps(28) infinite}
+@keyframes jp-flick{0%{opacity:.8;animation-timing-function:steps(32)}45.7143%{opacity:1;animation-timing-function:steps(5)}52.8571%{opacity:.72;animation-timing-function:steps(5)}60%{opacity:.95}100%{opacity:.8}}
 /* otsikko */
 .jp-hero{position:absolute;inset:0 8% auto;text-align:center;padding-top:3.4cqh;z-index:2;text-shadow:0 2px 6px #050305,0 6px 22px #000}
 .jp-meta{display:flex;align-items:center;justify-content:center;gap:14px;color:#ffcf80;font-size:clamp(11px,min(1.3cqw,2.1cqh),20px);font-weight:700;letter-spacing:.14em;text-transform:uppercase;white-space:pre}
@@ -93,8 +96,8 @@ button.jp-seat{cursor:pointer}
 @keyframes jp-swap{0%{opacity:0;transform:translateX(-50%) translateY(-16%)}100%{opacity:1}}
 /* kynttilä ja shottirivi päädyissä; kynttilän liekki värisee */
 .jp-lamp,.jp-shots{position:absolute;bottom:calc(var(--deck)*.59);width:calc(var(--margin)*.85);filter:drop-shadow(2px 4px 4px #0e0805bd)}
-.jp-lamp{left:calc(var(--margin)*.23);animation:jp-candle 3.2s ease-in-out infinite}.jp-shots{right:calc(var(--margin)*.22)}
-@keyframes jp-candle{0%,100%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 10px #ff9b3a55) brightness(1)}40%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 16px #ffaa4a88) brightness(1.08)}70%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 8px #ff8a2a44) brightness(.96)}}
+.jp-lamp{left:calc(var(--margin)*.23);animation:jp-candle 3.2s steps(10) infinite}.jp-shots{right:calc(var(--margin)*.22)}
+@keyframes jp-candle{0%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 10px #ff9b3a55) brightness(1);animation-timing-function:steps(13)}40.625%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 16px #ffaa4a88) brightness(1.08);animation-timing-function:steps(9)}68.75%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 8px #ff8a2a44) brightness(.96)}100%{filter:drop-shadow(2px 4px 4px #0e0805bd) drop-shadow(0 0 10px #ff9b3a55) brightness(1)}}
 /* saapuminen: pöytä liukuu, alunen, lasi laskeutuu, kyltti nousee */
 .jp-anim .jp-row{animation:jp-rowin .7s cubic-bezier(.2,.8,.2,1) calc(var(--r,0)*120ms) both}
 .jp-anim .jp-coaster{animation:jp-fade .5s ease calc(250ms + var(--i,0)*90ms) both}

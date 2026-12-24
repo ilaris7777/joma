@@ -83,8 +83,9 @@ function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoE
 function arm(key, label, ms) { if (armed === key) return; nextBtn(label, ms); armed = key; }
 function toast(html, ms = 2600) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 4) $('toast').firstChild.remove(); }
 function setRing(el, left, total) {
-  const c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - Math.max(0, left) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5);
+  const c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * Math.max(0, left) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5);
 }
 
 /* ---------- chat ---------- */
@@ -251,8 +252,8 @@ function drawBets(uusi) { // uusi = juuri veikannut: vain hänen nimensä animoi
   ['A', 'B'].forEach((k, i) => {
     const el = $('v' + k), nimet = ls[i].map(([n, u]) => `<span${u === uusi ? '' : ' style="animation:none"'}>${esc(n)}</span>`);
     $('c' + k).textContent = nimet.length ? kpl(nimet.length, 'ääni', 'ääntä') : '';
-    let pois = 0; el.innerHTML = nimet.join('');
-    while (el.scrollHeight > el.clientHeight + 2 && pois < nimet.length - 1) { pois++; el.innerHTML = `<span style="animation:none">+${pois}</span>` + nimet.slice(pois).join(''); } // ei mahdu: vanhimmat luvuksi, uusin veikkaaja näkee aina nimensä
+    const mahtuu = k => { el.innerHTML = (k ? `<span style="animation:none">+${k}</span>` : '') + nimet.slice(k).join(''); return el.scrollHeight <= el.clientHeight + 2; };
+    if (!mahtuu(0)) { let a = 0, b = nimet.length - 1; while (b - a > 1) { const k = (a + b) >> 1; mahtuu(k) ? b = k : a = k; } if (b) mahtuu(b); } // puolitushaku: isossa ryöpyssä yksi kerrallaan mittaaminen jumitti peliä. Ei mahdu: vanhimmat luvuksi, uusin veikkaaja näkee aina nimensä
   });
   const miss = mustBet().filter(u => !S.bets.has(u));
   $('must').innerHTML = miss.length ? `Turnauksen pelaajat, veikkaus puuttuu: <b>${miss.map(u => esc(pname(u)) + (S.players.get(u).warn ? ` (${S.players.get(u).warn}/3)` : '')).join(', ')}</b><br>Väliin jäänyt veikkaus antaa varoituksen. Kolmas varoitus pudottaa turnauksesta.` : mustBet().length ? 'Kaikki turnauksen pelaajat ovat veikanneet.' : '';
