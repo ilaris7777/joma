@@ -76,14 +76,13 @@ function doMove(k, q, opts = {}) {
     if (q < 0) q = p.q.indexOf(0);
     if (q < 0 || p.q[q]) return feed(`${cname(k)}: valitse vapaa neljännes (a–d).`);
   } else if (p.owner) return feed(`${cname(k)} on jo vallattu.`);
-  snapshot();
   setOwner(p, team + 1, team, q);
-  S.moves++; S.lastMove = { team, pieces: [p.id] };
+  S.moves++; S.lastMove = { team, pieces: [p.id] }; S.vaik = null; viivat(); S.siirrot[team].push({ id: p.id, q });
   flash(p, 'last'); markLast(p);
   feed(`<b>${esc(pname(curPlayer()))}</b>: ${cname(k)}${p.kind === 'split' ? 'abcd'[q] : ''}`);
   capture(p, team, p.kind === 'split' ? p.e[q] : p.e);
-  if (p.portal != null) { const m = S.pieces[p.portal]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); S.lastMove.pieces.push(m.id); flash(m, 'fx'); toast('🌀 Portaali: merkki myös ' + cname(m.cells[0])); capture(m, team, null); } }
-  for (const pp of (S.userPortals || [])) if (pp.team === team && (pp.a === p.id || pp.b === p.id)) { const m = S.pieces[pp.a === p.id ? pp.b : pp.a]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); flash(m, 'fx'); toast('🌀 Oma portaali: merkki myös ' + cname(m.cells[0])); } }
+  if (p.portal != null) { const m = S.pieces[p.portal]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); S.lastMove.pieces.push(m.id); flash(m, 'fx'); vaikutus('Po', p, 'merkki myös ruutuun ' + cname(m.cells[0]), [m]); capture(m, team, null); } }
+  for (const pp of (S.userPortals || [])) if (pp.team === team && (pp.a === p.id || pp.b === p.id)) { const m = S.pieces[pp.a === p.id ? pp.b : pp.a]; if (isEmpty(m)) { setOwner(m, team + 1, team, -1); flash(m, 'fx'); vaikutus('Po', p, 'merkki myös ruutuun ' + cname(m.cells[0]), [m]); } }
   drawAll();
   if (checkWin()) return;
   if (opts.noEnd) return;
@@ -92,31 +91,34 @@ function doMove(k, q, opts = {}) {
 }
 function capture(p, team, code) {
   const T = S.T[team];
-  let xp = 1; if (S.effects.gold > S.turnNo && (!code || FX[code].s === 's')) xp = 2;
+  if (p.aarre) { p.aarre = 0; if (T.lvl < 5) gainXP(team, Math.max(1, LEVELS[T.lvl] - T.xp)); else addItem(team, RARE[rnd(5)]); return vaikutus('aarre', p, T.lvl < 5 ? 'taso ylös' : 'löytyi'); }
+  let xp = 1; if (!code || FX[code].s === 's') xp += (S.effects.gold > S.turnNo ? 1 : 0) + (S.teema?.kulta || 0);
   gainXP(team, xp);
   if (!code) return;
   const fx = FX[code]; T.fam[fx.f]++;
   if (T.fam[fx.f] % 4 === 0) famReward(team, fx.f);
   const dbl = T.cls === 'velho' && T.lvl >= 4 && fx.f === 'v' ? 2 : 1;
   const opp = team ^ 1;
-  const say = s => toast(`<b style="color:var(--${fx.f === 'v' ? 'red' : fx.f === 't' ? 'blue' : 'gold'})">${fx.n}</b>: ${s}`);
+  const ok = (kohteet, txt) => vaikutus(code, p, txt, kohteet), ohi = (txt, n) => lohdutus(team, code, p, txt, n); // ruudusta tapahtuu aina jotain: ohi mennyt antaa XP:tä
+  const merkkia = n => n + ' merkki' + (n > 1 ? 'ä' : '');
   switch (code) {
-    case 'Ko': gainXP(team, 1); say('+1 XP'); break;
-    case 'Ki': p.shield = 1; say('merkki on nyt suojattu'); break;
-    case 'Kr': S.T[opp].short = 1; say('vastustajan seuraavalla vain 8 s'); break;
-    case 'Va': { const n = neighborDir(p, p.d); if (n && isEmpty(n)) { S.reserved.set(n.id, { team, until: S.turnNo + 5 }); say(cname(n.cells[0]) + ' kielletty vastustajalta'); } break; }
-    case 'Kv': { let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && makeRock(n)) c++; else break; } if (c) say(c + ' kivi' + (c > 1 ? 'ä' : '')); break; }
-    case 'To': { let c = 0; for (let i = 0; i < dbl; i++) { if (push(p, team)) c++; } if (c) say('vastustajan merkki tönäistiin'); break; }
-    case 'Is': { if (mirrorBlock(opp)) break; let n = p, c = 0; for (let i = 0; i < dbl; i++) { n = neighborDir(n, p.d); if (n && removeMark(n, team, 'square')) c++; } if (c) { say(c + ' vastustajan merkki' + (c > 1 ? 'ä' : '') + ' poistui'); } break; }
-    case 'Ha': { const n = neighborDir(p, p.d); if (n && n.kind === 'one' && isEmpty(n)) { setOwner(n, team + 1, team, -1); flash(n, 'fx'); say('lisämerkki ' + cname(n.cells[0])); gainXP(team, 1); } break; }
-    case 'Ar': chest(team, false); break;
-    case 'Po': break;
-    case 'Ba': barDrink(team); break;
-    case 'Ku': gainXP(team, 2); addDrink(curPlayer(), 'kirottu ruutu'); say('juo huikka, +2 XP'); break;
-    case 'Rä': { if (mirrorBlock(opp)) break; let c = 0; for (const q of area3(p.cells[0])) if (removeMark(q, team, 'square')) c++; say(c + ' vastustajan merkkiä räjähti'); break; }
-    case 'Kä': { if (mirrorBlock(opp)) break; const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square', 2 - team)), team); if (t2 && convertMark(t2, team, 'square', true)) say(cname(t2.cells[0]) + ' muuttui omaksi'); break; }
-    case 'Li': S.extra = 1; say('lisävuoro!'); break;
-    case 'Ja': { const need = LEVELS[Math.min(T.lvl, 4)] - T.xp; if (T.lvl < 5) gainXP(team, Math.max(1, need)); say('taso ylös!'); break; }
+    case 'Ko': gainXP(team, 1); ok([], '+1 XP lisää'); break;
+    case 'Ki': p.shield = 1; ok([p], 'tämä merkki ei poistu'); break;
+    case 'Kr': S.T[opp].short = 1; ok([], 'vastustajan seuraavalla vain 8 s'); break;
+    case 'Va': { const n = suuntaan(p, q => isEmpty(q) && !S.reserved.get(q.id)); if (!n) { ohi('ei tilaa'); break; } S.reserved.set(n.id, { team, until: S.turnNo + 5 }); ok([n], cname(n.cells[0]) + ' kielletty vastustajalta'); break; }
+    case 'Kv': { const c = []; for (let i = 0; i < dbl; i++) { const n = suuntaan(c[0] || p, vapaa1); if (n && makeRock(n)) c.push(n); else break; } c.length ? ok(c, 'kivi ruutuun ' + c.map(q => cname(q.cells[0])).join(' ja ')) : ohi('ei tilaa'); break; }
+    case 'To': { const c = []; for (let i = 0; i < dbl; i++) { const n = push(p, team); if (!n) break; c.push(n); } c.length ? ok(c, 'vastustaja siirtyi ruutuun ' + cname(c[0].cells[0])) : ohi('ei tönäistävää'); break; }
+    case 'Is': { const l = iskulinja(p, team, dbl); if (l.length && mirrorBlock(opp)) break; const c = l.filter(q => removeMark(q, team, 'square')); c.length ? ok(c, c.map(q => cname(q.cells[0])).join(' ja ') + ' poistui') : ohi('ohi'); break; }
+    case 'Ha': { const n = suuntaan(p, q => vapaa1(q) && !varattu(q, team)); if (n) { setOwner(n, team + 1, team, -1); flash(n, 'fx'); ok([n], 'lisämerkki ' + cname(n.cells[0])); } else ohi('ei tilaa'); break; }
+    case 'Ar': ok([], 'esine valitaan'); chest(team, false); break;
+    case 'Po': if (!isEmpty(S.pieces[p.portal ?? p.id])) ohi('toinen pää on varattu'); break; // merkki parille: doMove
+    case 'Ba': ok([], 'vastustajalle huikka'); barDrink(team); break;
+    case 'Ku': gainXP(team, 2); addDrink(curPlayer(), 'kirottu ruutu'); ok([], 'juo huikka, +2 XP'); break;
+    case 'Rä': { const l = oppMarks(area3(p.cells[0]), team).filter(q => !protectedP(q, 'square', 2 - team)); if (l.length && mirrorBlock(opp)) break; const c = l.filter(q => removeMark(q, team, 'square')); c.length ? ok(c, merkkia(c.length) + ' pois') : ohi('ei osumia', 2); break; }
+    case 'Kä': { const t2 = bestTarget(oppMarks(neighbors(p), team).filter(q => !protectedP(q, 'square', 2 - team)), team); if (t2 && mirrorBlock(opp)) break; t2 && convertMark(t2, team, 'square', true) ? ok([t2], cname(t2.cells[0]) + ' muuttui omaksi') : ohi('ei käännettävää', 2); break; }
+    case 'Li': S.extra = 1; ok([], 'heti uusi siirto'); break;
+    case 'Ja': if (T.lvl < 5) { gainXP(team, Math.max(1, LEVELS[T.lvl] - T.xp)); ok([], 'taso ylös'); } else { addItem(team, RARE[rnd(5)]); ok([], 'harvinainen esine'); } break;
+    default: uusiRuutu(code, p, team, dbl);
   }
 }
 function push(p, team) {
@@ -124,7 +126,7 @@ function push(p, team) {
   for (const q of cands.sort((a, b) => pieceLine(b, 2 - team) - pieceLine(a, 2 - team))) {
     const [px, py] = [p.cells[0] % N, Math.floor(p.cells[0] / N)], [qx, qy] = [q.cells[0] % N, Math.floor(q.cells[0] / N)];
     const t = pieceAt(qx + Math.sign(qx - px), qy + Math.sign(qy - py));
-    if (t && t.kind === 'one' && isEmpty(t)) { if (S.T[team ^ 1].mirror) { mirrorBlock(team ^ 1); return false; } t.owner = q.owner; t.shield = q.shield; q.owner = 0; q.shield = 0; flash(t, 'fx'); return true; }
+    if (t && vapaa1(t)) { if (S.T[team ^ 1].mirror) { mirrorBlock(team ^ 1); return false; } siirraMerkki(q, t); return t; }
   }
   return false;
 }
@@ -151,13 +153,12 @@ function levelUp(team) {
   const T = S.T[team]; toast(`⭐ ${TEAM[team]} nousi tasolle <b>${T.lvl}</b>!`, 4000);
   const av = document.querySelector(`#tc${team} .avatar`); if (av) { av.classList.remove('lv'); void av.offsetWidth; av.classList.add('lv'); }
   if (T.lvl === 2 && !T.cls) { const who = curPlayer(); S.choiceQ.push(() => classVote(team, who)); }
-  if (T.lvl === 3) chest(team, true, 'Taso 3: valitse esine'); // chest() jonottaa valinnan itse (kaksinkertainen jonotus jätti vuoron alkamatta)
+  if (T.lvl === 3) addItem(team, RARE[rnd(5)], 'taso 3'); // palkinnot arvotaan suoraan: valintaikkunat vain luokalle, arkuille ja baaritiskille
   if (T.lvl === 5) toast(`🔥 ${TEAM[team]}: huipentuma käytettävissä! <code>kyky</code>`, 5000);
 }
 function famReward(team, f) {
   if (f === 'o') { addItem(team, (Math.random() < .3 ? RARE : COMMON)[rnd(5)], 'Onni-palkinto'); return; }
-  const [a, b] = FAM_REWARD[f];
-  S.choiceQ.push(() => itemChoice(team, [a, b], (f === 'v' ? 'Voima' : 'Taika') + '-palkinto: valitse esine'));
+  addItem(team, FAM_REWARD[f][rnd(2)], (f === 'v' ? 'Voima' : 'Taika') + '-palkinto');
 }
 function addItem(team, key, why) {
   const T = S.T[team], max = T.lvl >= 4 ? 4 : 3;
@@ -237,31 +238,6 @@ function drawChoice() {
   $('choice').querySelector('.ring').id = 'chRing';
 }
 
-/* ---------- tapahtumat (katsojat äänestävät) ---------- */
-const EVENTS = [
-  { l: 'Meteori', d: 'räjähdys satunnaiseen kohtaan (kaikki merkit)', f: () => { const k = rnd(N * N); for (const q of area3(k)) { if (q.kind !== 'rock' && !protectedP(q, 'event')) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); } } toast('☄️ Meteori iski kohtaan ' + cname(k)); } },
-  { l: 'Arkkusade', d: '3 tyhjää ruutua muuttuu arkuiksi', f: () => { const e = shuffle(S.pieces.filter(p => p.kind === 'one' && isEmpty(p) && p.e !== 'Ar')).slice(0, 3); e.forEach(p => { p.e = 'Ar'; flash(p, 'fx'); }); buildBoard(); toast('🎁 Arkkusade!'); } },
-  { l: 'Sumu', d: 'lauta pimenee 2 vuoroksi, vain viimeisimmän siirron ympäristö näkyy', f: () => { S.fog = S.turnNo + 2; toast('🌫️ Sumu laskeutuu'); } },
-  { l: 'Kultakuume', d: 'pienet ruudut antavat 2 XP:tä 4 vuoron ajan', f: () => { S.effects.gold = S.turnNo + 4; toast('💰 Kultakuume!'); } },
-  { l: 'Vaihtokauppa', d: 'tiimit vaihtavat yhden satunnaisen esineen', f: () => { const [a, b] = S.T; if (a.bag.length && b.bag.length) { const i = rnd(a.bag.length), j = rnd(b.bag.length); [a.bag[i], b.bag[j]] = [b.bag[j], a.bag[i]]; toast('🔄 Vaihtokauppa tehty'); } else toast('🔄 Vaihtokauppa: jommaltakummalta puuttuu esineet'); } },
-  { l: 'Pikakierros', d: 'puolitettu vuoroaika seuraavat 4 vuoroa', f: () => { S.effects.fast = S.turnNo + 4; toast('⏱️ Pikakierros!'); } },
-  { l: 'Rauha', d: 'ei tapahdu mitään', f: () => toast('🕊️ Rauha') }
-];
-function queueEvent() {
-  const ev = shuffle([...EVENTS]).slice(0, 4);
-  S.choiceQ.push(() => openChoice({
-    title: '🎲 Chat päättää: mitä tapahtuu?', sub: 'Katsojat äänestävät, pelaajat eivät.', exclude: [...S.teams[0], ...S.teams[1]], sec: 15,
-    opts: ev.map(e => ({ l: e.l, d: e.d })), def: (i => i < 0 ? undefined : i)(ev.findIndex(e => e.l === 'Rauha')), done: i => { (ev[i] || ev[0]).f(); }
-  }));
-}
-function cheer(user, t) {
-  if (S.phase !== 'play' || inMatch(user)) return;
-  const last = S.cheers.get(user); const slot = Math.floor(S.turnNo / EVENT_EVERY); if (last === slot) return; S.cheers.set(user, slot);
-  const T = S.T[t], behind = T.xp < S.T[t ^ 1].xp; T.cheer += behind ? 2 : 1;
-  if (T.cheer >= 6) { T.cheer = 0; addItem(t, (Math.random() < .3 ? RARE : COMMON)[rnd(5)], 'chatin tsemppi'); }
-  drawTeam(t);
-}
-
 /* ---------- esineiden käyttö ---------- */
 function useItem(T, key, ar) {
   const i = T.bag.indexOf(key); if (i < 0) return feed(`${TEAM[T.t]}: repussa ei ole esinettä ${ITEMS[key].n}.`);
@@ -289,7 +265,7 @@ function useItem(T, key, ar) {
 function moveOwn(team, from, to) {
   const a = P(from), b = P(to); if (!a || !b || a.kind !== 'one' || b.kind !== 'one' || a.owner !== team + 1 || !isEmpty(b)) return false;
   const ax = from % N, ay = Math.floor(from / N), bx = to % N, by = Math.floor(to / N); if (Math.max(Math.abs(ax - bx), Math.abs(ay - by)) !== 1) return false;
-  b.owner = a.owner; b.shield = a.shield; a.owner = 0; a.shield = 0; flash(b, 'fx'); return true;
+  siirraMerkki(a, b); return true;
 }
 function arch(T, ar) {
   if (T.cls !== 'rakentaja' || T.lvl < 4) return feed('Siirto vaatii Rakentajan tason 4 (Arkkitehti).');
@@ -342,9 +318,6 @@ function useAbility(T, ar) {
   if (!free) endTurn();
 }
 
-/* ---------- historia (ajan kelaus käyttää viimeisintä siirtoa) ---------- */
-function snapshot() { /* kevyt: viimeisin siirto tallennetaan S.lastMove:en */ }
-
 /* ---------- piirto ---------- */
 function buildBoard() {
   const b = $('board'); let h = '<div class="lb"></div>';
@@ -360,14 +333,14 @@ function drawBoard() {
     const cls = ['c']; let h = '';
     if (p.kind === 'rock') cls.push('rock');
     else if (p.kind === 'split') {
-      cls.push('split'); h = p.q.map((o, i) => `<div class="q f${FX[p.e[i]].f}${o ? ' o' + o : ''}">${o ? MARK[o - 1] : p.e[i]}</div>`).join('');
+      cls.push('split'); h = p.q.map((o, i) => `<div class="q f${FX[p.e[i]].f}${o ? ' o' + o : ''}">${o ? MARK[o - 1] : kuva(p.e[i])}</div>`).join('');
       const o = ownerCell(k); if (o) cls.push('o' + o);
     } else {
       if (p.kind === 'big') { cls.push('big'); const has = (xx, yy) => xx >= 0 && yy >= 0 && xx < N && yy < N && S.cellP[yy * N + xx] === p.id; if (!has(x, y - 1)) cls.push('bt'); if (!has(x, y + 1)) cls.push('bb'); if (!has(x - 1, y)) cls.push('bl'); if (!has(x + 1, y)) cls.push('br'); }
       const main = p.cells[0] === k || (p.kind === 'big' && p.cells.length === 3 && p.cells[1] === k);
       const showIc = p.kind === 'big' ? (p.cells.length === 3 ? p.cells[1] === k : p.cells[0] === k) : true;
       if (p.owner) { cls.push('o' + p.owner); h = `<div class="mk">${MARK[p.owner - 1]}</div>`; }
-      else if (p.e && showIc) { const fx = FX[p.e]; h = `<div class="ic ${fx.s} f${fx.f}">${p.e}</div>` + (fx.dir ? `<div class="dir" style="color:var(--${fx.f === 'v' ? 'red' : 'blue'})">${ARROW[p.d]}</div>` : ''); }
+      else if (p.e && showIc) { const fx = FX[p.e]; h = `<div class="ic ${fx.s} f${fx.f}">${kuva(p.e)}</div>` + (fx.dir ? `<div class="dir d${p.d} f${fx.f}"></div>` : ''); }
       if (p.shield || (p.shUntil || 0) > S.turnNo) cls.push('sh');
       if (p.e === 'Po' || p.uport) cls.push('portal');
       const r = S.reserved && S.reserved.get(p.id); if (r && r.until > S.turnNo && !p.owner) cls.push('res' + r.team);
@@ -376,6 +349,7 @@ function drawBoard() {
     if (S.line && S.line.includes(k)) cls.push('win');
     if (S.lastMove && S.lastMove.pieces.includes(p.id)) cls.push('last');
     if (vis && vis(x, y)) cls.push('vis');
+    h += ruutuLisa(p, k, cls); el.title = ruutuTitle(p);
     if (el.dataset.f) { cls.push(el.dataset.f); }
     el.className = cls.join(' '); el.innerHTML = h;
   }
@@ -400,12 +374,12 @@ function drawTeam(t) {
     <div class="plrs">${plist}</div>
     <div class="sec">Reppu${T.mirror ? ' · 🪞 peili päällä' : ''}</div><div class="bag">${T.bag.length ? T.bag.map(k => `<span title="${ITEMS[k].d}">${ITEMS[k].n} <code>${ITEMS[k].u}</code></span>`).join('') : '<span class="empty">Tyhjä</span>'}</div>
     <div class="sec">Kyvyt</div><div class="abil">${abil}</div>
-    <div class="sec">Chatin tsemppi <code style="color:var(--gold)">!tsemppaa ${t + 1}</code></div><div class="cheer"><i style="width:${T.cheer / 6 * 100}%"></i></div>`;
+`;
   window.mrArmMark?.(el);
 }
 function drawAll() {
   if (!S.T) return; drawBoard(); drawTeam(0); drawTeam(1);
   const t = curTeam();
   if (!S.ended) $('banner').innerHTML = `Vuorossa <span class="t${t}">${MARK[t]} ${esc(pname(curPlayer()))}</span> (${TEAM[t]})`;
-  $('rules').innerHTML = `Voittoon <b>5 suoraan</b> (vaaka, pysty tai vino) · siirtoja ${S.moves} · tapahtuma ${EVENT_EVERY - S.turnNo % EVENT_EVERY} vuoron päästä`;
+  $('board').classList.toggle('kulta', S.effects.gold > S.turnNo); piirraChatti();
 }

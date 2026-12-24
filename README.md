@@ -227,7 +227,7 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 
 - **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (Biisivisassa 5–90 s, oletus 5 s, koska vastata voi jo biisin aikana ja tämä on STOPin jälkeinen loppuaika; Wiki-visassa 10–90 s, oletus 20 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
 - **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
-- **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
+- **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat kestävät 15–20 s ja chatin äänestys 22 s.
 - **Juomisen kesto (kaikki pelit):** 5 s valmistautuminen ja 10 s juoma-aika. Sen jälkeen peli odottaa vielä striimin viiveen verran viimeisiä kuittauksia, tai jatkaa heti, kun kaikki ovat kuitanneet. Ajat: `JomaBaari.VALMIS` ja `AIKA` (`js/yhteiset/baaripoyta.js`), visoissa `JUO_VALMIS` ja `JUO_AIKA` (`js/visa/yhteiset.js`).
 - **Juomakuittaus:** `!juotu` / `kippis` lasketaan kaikissa peleissä vasta, kun juomisen ajastin on käynnistynyt (ei juojien esittelyn tai lähtölaskennan aikana, eikä alle 2 s ajastimen alusta). Juomisaika mitataan ajastimen alusta.
 - Striimin viive on yhteinen kaikille peleille (`joma_viive`), vastausaika pelikohtainen (`joma_aika_<peli>`).
@@ -262,7 +262,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit), `9-erikoiset.js` (erikoiskierrokset), `10-huikat.js` (kerätyt huikat, juomatauot, putket, ottelu); tyylit `css/biisivisa.css`
 - `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `4b-tauot.js` (huikat, tauot, ottelu), `4c-sabotaasit.js`, `4d-lisakierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`; testi `node tyokalut/wikivisa/sisalto_testi.cjs`
 
-**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/0-tausta.js` (valotehosteet yhdellä kankaalla, 30 ruutua/s), `1-areena.js`, `2-studio.js`, `3-halli.js` sekä `css/valikko.css` ja `css/valikko-efektit.css`.
+**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `4-ruudut.js`, `5-chat-ja-teemat.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/0-tausta.js` (valotehosteet yhdellä kankaalla, 30 ruutua/s), `1-areena.js`, `2-studio.js`, `3-halli.js` sekä `css/valikko.css` ja `css/valikko-efektit.css`.
 
 **Data** (`data/`)
 - `data/biisit/biisit-1…13.js` – Biisivisan biisit harhautuksineen (1–4: alkuperäiset 1 928; 5–13: Trance, 303 sekä Hardstyle/Hardcore vuosittain 2000–2026) (`globalThis.BIISIT`, järjestys säilyy osien välillä)
@@ -287,7 +287,15 @@ Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedost
 
 ## Megaruksi
 
-`megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+`megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa; jos kohdetta ei ole, tiimi saa XP:tä. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 (3 XP) tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+
+- **Vaikutus näkyy:** iso rivi laudan alla (`vaikutus()`), kehys osumaruuduissa ja katkoviiva ruudusta kohteeseen. Kuvakkeet `KUVAKE` (`4-ruudut.js`).
+- **Uudet ruudut:** Magneetti (vetää kaukaisemman oman merkin viereen), Pyörre (viereiset merkit kiertävät myötäpäivään), Siemen (nuolen ruutu kasvaa omaksi 3 vuorossa, ellei vastustaja valtaa sitä) ja Aikapommi (3 vuoron päästä viereiset vastustajat pois).
+- **Chatin tapahtumat:** katsojat äänestävät laudan alla kolmesta tapahtumasta, eikä peli pysähdy. Ensimmäinen äänestys 3. vuoron jälkeen, sitten joka 8. vuoro (`TAPAHTUMAT`). Vaikutus tapahtuu äänestyksen ja viivevaran jälkeen vuorojen välissä.
+- **`!tsemppaa 1/2`:** kerran 4 vuorossa. Täysi mittari antaa tiimille chatin merkin, joka jatkaa kahden suoran kolmeksi. XP:ssä jäljessä olevan tiimin tsemppi lasketaan tuplana.
+- **Matsin teema:** ensimmäinen matsi on Klassikko, sitten kahdeksan teemaa vuorotellen (`TEEMAT`). Lause näkyy veikkauksessa ja matsin alussa.
+- **Aloittaja** vaihtuu joka matsissa. Toisena aloittava saa chatin merkin valmiiksi ja 2 XP:tä.
+- **Testit:** `node tyokalut/megaruksi/sisalto_testi.cjs` ja tasapainosimulaatio `node tyokalut/megaruksi/simu.cjs 600 [teema]` (botit pelaavat oikealla koodilla ilman selainta).
 
 ## Lataukset: peli ei pysähdy
 
