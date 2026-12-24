@@ -42,13 +42,26 @@ const Areena = (() => {
     const c = cards[sel], d = $('deck').getBoundingClientRect(), r = c.getBoundingClientRect();
     const s = $('spot'); s.style.setProperty('--cw', r.width + 'px'); s.style.setProperty('--sx', (r.left - d.left + r.width / 2) + 'px');
   }
+  /* valittu peli haetaan selaimen välimuistiin, kun valinta pysyy hetken paikallaan: peli aukeaa heti Pelaa-napista */
+  const haettu = new Set();
+  async function valmiiksi(c) {
+    const href = c.getAttribute('href'); if (haettu.has(href) || !/^http/.test(location.protocol) || navigator.connection?.saveData) return;
+    haettu.add(href);
+    try {
+      const doc = new DOMParser().parseFromString(await (await fetch(href)).text(), 'text/html');
+      doc.querySelectorAll('script[src],link[rel="stylesheet"]').forEach(e => {
+        const u = e.getAttribute('src') || e.getAttribute('href'); if (/^(https?:)?\/\//.test(u) || haettu.has(u)) return; haettu.add(u);
+        const l = document.createElement('link'); l.rel = 'prefetch'; l.as = e.tagName === 'SCRIPT' ? 'script' : 'style'; l.href = u; document.head.append(l);
+      });
+    } catch {}
+  }
   function select(i, focus) {
     const was = sel; sel = (i + cards.length) % cards.length;
     cards.forEach((c, j) => c.classList.toggle('sel', j === sel));
     const c = cards[sel];
     H.style.setProperty('--a', c.style.getPropertyValue('--a')); H.style.setProperty('--b', c.style.getPropertyValue('--b'));
-    const g = $('bgGame'); g.classList.add('swap'); clearTimeout(select.t);
-    select.t = setTimeout(() => { g.style.setProperty('--gimg', `url("${new URL(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-sumea.webp'), location.href).href}")`); g.classList.remove('swap'); }, 260);
+    clearTimeout(select.t); select.t = setTimeout(() => Tausta.vari(c.querySelector('.poster img').getAttribute('src').replace('.webp', '-sumea.webp')), 160);
+    clearTimeout(select.p); select.p = setTimeout(() => valmiiksi(c), 600);
     panel(c, was !== sel); aim();
     if (focus === true) c.focus({ preventScroll: true });
   }
@@ -70,7 +83,7 @@ const Areena = (() => {
     if (leaving) return; leaving = true;
     try { localStorage.setItem(LAST, c.getAttribute('href')); } catch {}
     c.classList.add('launch'); B.classList.add('leaving');
-    setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 380);
+    setTimeout(() => { location.href = c.getAttribute('href'); }, still ? 0 : 260);
   }
   addEventListener('pageshow', e => { if (e.persisted) { leaving = false; B.classList.remove('leaving'); cards.forEach(c => c.classList.remove('launch')); } });
 
@@ -85,7 +98,7 @@ const Areena = (() => {
     else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { e.preventDefault(); select(sel + 1, true); }
     else if (e.key === 'Enter' && (t === B || t.classList?.contains('card'))) { e.preventDefault(); go(cards[sel]); }
     else if (e.key === 's' || e.key === 'S') { e.preventDefault(); Studio.toggle(); }
-    else if (e.key === 'v' || e.key === 'V') { const w = Votes.leader(); if (w != null) { e.preventDefault(); select(w); go(cards[w]); } }
+    else if (e.key === 'v' || e.key === 'V') { if (Votes.leader() != null) { e.preventDefault(); Votes.start(); } }
   });
   addEventListener('resize', () => aim());
 
