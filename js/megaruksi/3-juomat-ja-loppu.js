@@ -3,12 +3,12 @@
 /* ---------- juomat ---------- */
 function addDrink(u, why) {
   S.matchDrinks.push({ id: u, name: pname(u), why });
-  const pop = $('drinkPop'), dk = JomaBaari.drink(S.juomat.get(u) || ''), own = !!S.juomat.get(u); pop.innerHTML = `${own ? `<img src="baari/${encodeURI(dk.file)}.webp" alt="">` : '🍺 '}<b>${esc(pname(u))}</b> juo huikan${own ? ` (${esc(dk.name)})` : ''}! <small style="font-weight:700;color:var(--mute)">(${esc(why)})</small><br><span class="cd" style="font-size:.6em">Juominen alkaa: <b>3</b></span>`;
-  clearInterval(addDrink.c); let k = 3; addDrink.c = setInterval(() => { const c = pop.querySelector('.cd'); if (!c) return clearInterval(addDrink.c); k--;
-    if (k > 0) { c.innerHTML = `Juominen alkaa: <b>${k}</b>`; } else { c.innerHTML = '<b style="color:var(--gold)">JUO NYT!</b> Kirjoita <code>!juotu</code>, kun lasi on tyhjä'; clearInterval(addDrink.c); } }, 850);
+  const pop = $('drinkPop'), dk = JomaBaari.drink(S.juomat.get(u) || ''), own = !!S.juomat.get(u); pop.innerHTML = `${own ? `<img src="baari/${encodeURI(dk.file)}.webp" alt="">` : '🍺 '}<b>${esc(pname(u))}</b> juo huikan${own ? ` (${esc(dk.name)})` : ''}! <small style="font-weight:700;color:var(--mute)">(${esc(why)})</small><br><span class="cd" style="font-size:.6em">Juominen alkaa: <b>${JomaBaari.VALMIS}</b></span>`;
+  clearInterval(addDrink.c); let k = JomaBaari.VALMIS; addDrink.c = setInterval(() => { const c = pop.querySelector('.cd'); if (!c) return clearInterval(addDrink.c); k--;
+    if (k > 0) { c.innerHTML = `Juominen alkaa: <b>${k}</b>`; } else { c.innerHTML = '<b style="color:var(--gold)">JUO NYT!</b> Kirjoita <code>!juotu</code>, kun lasi on tyhjä'; clearInterval(addDrink.c); } }, 1000);
   pop.classList.remove('hidden'); pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = '';
-  clearTimeout(addDrink.t); addDrink.t = setTimeout(() => pop.classList.add('hidden'), 6500);
-  S.drinkers.push({ id: u, name: pname(u), why, done: false, t0: performance.now() + 2550 }); // juominen alkaa ilmoituksen lähtölaskennan jälkeen
+  clearTimeout(addDrink.t); addDrink.t = setTimeout(() => pop.classList.add('hidden'), JomaBaari.VALMIS * 1000 + 4000);
+  S.drinkers.push({ id: u, name: pname(u), why, done: false, t0: performance.now() + JomaBaari.VALMIS * 1000 }); // juominen alkaa ilmoituksen lähtölaskennan jälkeen
   S.drinks[pname(u)] = (S.drinks[pname(u)] || 0) + 1; record([{ name: pname(u), p: 0, d: 1, a: 0 }]);
 }
 const fastest = { name: '', f: Infinity };
@@ -114,7 +114,7 @@ setInterval(() => { // JOUHEVA: tulos → aula → seuraava matsi etenevät itse
     if (!L.length) return arm(k, 'Seuraava matsi', 8000);
     if (!S.drinkStart) return;
     if (L.every(d => d.done)) return arm(k + 'ok', 'Seuraava matsi', 4000);
-    if (performance.now() - S.drinkStart > 45000) arm(k + 't', 'Seuraava matsi', 4000);
+    if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000) arm(k + 't', 'Seuraava matsi', JomaBaari.jatko());
     return; }
   if (S.phase === 'lobby' && S.matchNo) { const k = 'l' + S.matchNo, ok = S.teams[0].length && S.teams[1].length;
     if (ok) arm(k, 'Seuraava matsi', 15000); else if (armed === k) nextBtn('Seuraava matsi'); }
