@@ -4,7 +4,7 @@
   'use strict';
   const display = text => Array.from(String(text??'').slice(0,240)
     .replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g,' ')
-    .trim().replace(/^!(?:juoma|drink)\s+/i,'').replace(/\s+/g,' ')).slice(0,60).join('');
+    .trim().replace(/^!\s*(?:juoma|drink)[\s:]+/i,'').replace(/\s+/g,' ')).slice(0,60).join('');
   const fold = value => String(value).normalize('NFKD').replace(/\p{M}/gu,'')
     .toLowerCase().replace(/ø/g,'o').replace(/ß/g,'ss').replace(/æ/g,'ae');
   const compact = value => fold(value).replace(/[^a-z0-9]/g,'');

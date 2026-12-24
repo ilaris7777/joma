@@ -46,7 +46,7 @@ const R = {
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi, kun juomisen ajastin on käynyt KIP_EARLY s (ei aikaa, ei ennätystä)
   if (!['drinking', 'drinkdone'].includes(S.phase) || !S.dk) return; const now = performance.now();
   S.dk.forEach((c, u) => { const at = S.dkAt?.get(u); if (!c.pend || c.done || !at || now - at < KIP_EARLY * 1000) return;
-    c.pend = false; c.done = true; c.late = false; c.rank = (S.dkN = (S.dkN || 0) + 1); c.t = null; Bar.repaint(u);
+    c.pend = false; c.done = true; c.late = false; c.t = null; Bar.repaint(u); // ei sijaa: ajalla juoneet ovat aina edellä
     if (u !== '__host') { const w = S.drinkers?.wrong?.find(x => x.u === u), nm = w?.name || u, r = kipRow(u, nm); r.n++; r.streak++; r.maxStreak = Math.max(r.maxStreak, r.streak); recordKip(nm, null); feed(nm, '!juotu', `✓ ${nm}: etuajassa tullut kuittaus merkitty juoduksi`); } });
 }, 400);
 const KIP_EARLY = 2; // s: ajastimen alusta, tätä nopeampi kuittaus on ehditty kirjoittaa ennen kuin juominen alkoi
@@ -74,9 +74,10 @@ function drawEnd(sc, fromLoop) {
   const g = Object.entries(S.game);
   const by = (f, k) => { const c = k ? g.filter(([, v]) => v[k] > 0) : g; return c.length ? c.slice().sort(f)[0][0] : '–'; }; // janoisin vain jos joku joi, tietäjä vain jos joku sai pisteitä
   const thirsty = by((a, b) => b[1].d - a[1].d, 'd'), wise = by((a, b) => b[1].p - a[1].p, 'p'), sober = by((a, b) => a[1].d - b[1].d || b[1].a - a[1].a);
-  const wp = S.game[wise]?.p || 0, td = S.game[thirsty]?.d || 0; // pistenumerot: tietäjän pisteet kultaisina, janoisimman juomat punaisina
+  const wp = S.game[wise]?.p || 0, td = S.game[thirsty]?.d || 0, sd = S.game[sober]?.d ?? 0, onSelvin = sd < td; // kaikki yhtä paljon juoneet: kukaan ei ole selvin
+  // pistenumerot: tietäjän pisteet kultaisina, janoisimman juomat punaisina
   showOv('end', `<img class="trophy" src="kuvat/wiki/pokaali.webp" alt=""><h2 style="font-size:clamp(44px,6.5vw,96px)">Peli päättyi</h2>
-   <div class="titles"><div class="ttl" style="animation-delay:.6s"><small>Illan janoisin</small><div>${esc(thirsty)}</div>${td ? `<div class="ttp">${JomaNum.html(td, { vari: 'punainen', koko: '.8em', efekti: 'litsa', viive: .9 })}<small> juomaa</small></div>` : ''}</div><div class="ttl" style="animation-delay:1.6s"><small>Tietäjä</small><div>${esc(wise)}</div>${wp ? `<div class="ttp">${JomaNum.html(wp, { vari: 'kulta', koko: '.9em', efekti: 'litsa hehku', viive: 1.9 })}<small> pistettä</small></div>` : ''}</div><div class="ttl" style="animation-delay:2.6s"><small>Selvin</small><div>${esc(sober)}</div></div></div>
+   <div class="titles"><div class="ttl" style="animation-delay:.6s"><small>Illan janoisin</small><div>${esc(thirsty)}</div>${td ? `<div class="ttp">${JomaNum.html(td, { vari: 'punainen', koko: '.8em', efekti: 'litsa', viive: .9 })}<small> ${td === 1 ? 'juoma' : 'juomaa'}</small></div>` : ''}</div><div class="ttl" style="animation-delay:1.6s"><small>Tietäjä</small><div>${esc(wise)}</div>${wp ? `<div class="ttp">${JomaNum.html(wp, { vari: 'kulta', koko: '.9em', efekti: 'litsa hehku', viive: 1.9 })}<small> ${wp === 1 ? 'piste' : 'pistettä'}</small></div>` : ''}</div><div class="ttl" style="animation-delay:2.6s"><small>Selvin</small><div>${onSelvin ? esc(sober) : '–'}</div>${onSelvin ? `<div class="ttp">${JomaNum.html(sd, { koko: '.8em', efekti: 'litsa', viive: 2.9 })}<small> ${sd === 1 ? 'juoma' : 'juomaa'}</small></div>` : ''}</div></div>
    ${scopeBtns(sc)}${boardHtml(sc)}`); // Uusi peli: pelin oma toimintonappi oikeassa alakulmassa (ei toista nappia)
   wait(0, newGame, 'Uusi peli', true);
   if (fromLoop) S.phase = 'loop'; else startLoop();

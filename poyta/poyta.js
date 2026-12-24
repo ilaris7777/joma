@@ -192,9 +192,9 @@
       const key = page + ':' + groups.length + ':' + people.length;
       if (key !== lastKey) { lastKey = key; try { opt.onPage?.(tieto()); } catch {} }
     }
-    function fit() { // pitkät nimet pienenevät mahtumaan kokonaan nimikylttiin
+    function fit() { // pitkät nimet pienenevät mahtumaan kokonaan nimikylttiin; juoman nimi vain luettavaan kokoon asti, sitten …
       for (const n of tables.querySelectorAll('.jp-name,.jp-drink')) {
-        if (n.scrollWidth > n.clientWidth + 1) n.style.fontSize = Math.max(9, Math.floor(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth / n.scrollWidth)) + 'px';
+        if (n.scrollWidth > n.clientWidth + 1) n.style.fontSize = Math.max(n.classList.contains('jp-drink') ? 11 : 9, Math.floor(parseFloat(getComputedStyle(n).fontSize) * n.clientWidth / n.scrollWidth)) + 'px';
       }
     }
     function pageOf(gi) {
@@ -258,7 +258,9 @@
       kuittaa(id, done = true) { return this.paivita(id, { done: !!done }); },
       paivita(id, patch = {}) {
         const p = byId.get(String(id)); if (!p) return false;
-        const drinkChange = patch.drink || patch.drinkId != null || patch.drinkName != null && !patch.drink;
+        // sama juoma uudelleen (esim. kuittaus lähettää koko rivin) ei ole vaihto: lasi pysyy paikallaan
+        const same = patch.drinkId != null && String(patch.drinkId) === String(p.drinkId) && (patch.drinkName ?? p.drinkName) === p.drinkName;
+        const drinkChange = !same && (patch.drink || patch.drinkId != null || patch.drinkName != null);
         const was = !!p.done;
         Object.assign(p, patch);
         if (drinkChange && !Array.isArray(patch.drink)) { delete p.drink; Object.assign(p, resolve([p], 0)[0]); byId.set(p.id, p); people = people.map(x => x.id === p.id ? p : x); }
