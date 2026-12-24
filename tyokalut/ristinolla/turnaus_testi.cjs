@@ -43,7 +43,7 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
       for (let i = 0; i < 3; i++) { go('bet'); const m = S.cur; S.order.forEach(u => RN.chat(S.players.get(u).name, String(S.betPair[0]))); go('play'); voita(m.a); v[m.w] = (v[m.w] || 0) + 1; go('result'); napit.push(document.getElementById('next').firstChild.textContent.trim()); __step(700); RN.painallus(); }
       const o = { v, napit, lp: lp(), ph: S.phase, luvut: JomaKooste.data?.luvut }; __step(500); RN.painallus(); o.heti = S.phase; __step(3000); RN.painallus(); o.sitten = S.phase; return o; });
     const lp = Object.fromEntries(Object.entries(r.lp).map(([n, x]) => [n.toLowerCase(), x])), bet = n => (lp[n] || 0) - 10 * (r.v[n] || 0);
-    ok('matsivoitto 10 LP, veikkaus 11 LP', Object.keys(lp).every(n => bet(n) >= 0 && bet(n) % 11 === 0) && Object.values(lp).reduce((a, x) => a + x, 0) === 30 + 11 * 6, r);
+    ok('voitto 10, häviö 2, mestari +10, veikkaukset 1–4 LP', Object.keys(lp).every(n => bet(n) >= 0) && Object.values(lp).reduce((a, x) => a + x, 0) === 3 * 12 + 10 + 4 * 6, r);
     ok('finaalin jälkeen nappi vie lopputuloksiin', r.napit.join() === 'Kaavioon,Kaavioon,Lopputulokset' && r.ph === 'end', r); ok('tuplapainallus ei pyyhi lopputuloksia', r.heti === 'end' && r.sitten === 'lobby', r);
     ok('ei virheitä', !p.errs.length, p.errs); await p.context().close(); }
   { // siirtomuodot, juoma, kuittaus
@@ -76,13 +76,13 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
           if (ph === 'bracket' && [m.a, m.b].some(u => !u || S.players.get(u).out || S.players.get(u).lost)) bad('väärä pari', n);
           if (ph === 'bet' && m !== viime) { viime = m; S.order.concat('k0', 'k1', 'k2').forEach(u => { if (R() >= ohi) RN.chat(u.toUpperCase(), String(S.betPair[+(R() < .5)])); }); if (S.bets.has(m.a) || S.bets.has(m.b)) bad('ottelija veikkasi', n); }
           if (ph === 'play') { if (R() >= uni) { let k = -1; if (R() < .6) for (let x = 0; x < 20; x++) if (!S.board[(S.turn * 2 + 1) * 20 + x]) { k = (S.turn * 2 + 1) * 20 + x; break; } while (k < 0 || S.board[k]) k = Math.floor(R() * 400); RN.chat(vuoro().toUpperCase(), ruutu(k)); if (!S.board[k]) bad('siirto ei mennyt', k); } else __step(26000); }
-          if (ph === 'result') { if (prev !== 'result') { out.otteluita++; const w = m.w, l = m.a === w ? m.b : m.a, ids = S.drinkers.map(d => d.id); odota += 10 + [...S.bets.values()].reduce((a, x) => a + ([m.a, m.b][x.pick] === w ? 11 : 1), 0);
+          if (ph === 'result') { if (prev !== 'result') { out.otteluita++; const w = m.w, l = m.a === w ? m.b : m.a, ids = S.drinkers.map(d => d.id); odota += 10 + (m.how === 'pudotus' ? 0 : 2) + [...S.bets.values()].reduce((a, x) => a + ([m.a, m.b][x.pick] === w ? 4 : 1), 0);
               if (ids[0] !== l || new Set(ids).size !== ids.length) bad('juojat', n); S.bets.forEach((x, u) => { if (([m.a, m.b][x.pick] === w) === ids.includes(u)) bad('veikkaaja', n); }); }
             if (S.drinkStart && R() < .7) S.drinkers.forEach(d => RN.chat(d.id.toUpperCase(), '!juotu')); }
           prev = ph; __step(1000);
         }
         if (S.phase !== 'end') { bad('jumi', [n, nimi, S.phase]); return out; }
-        const f = S.rounds.at(-1)[0], c = f.w && S.players.get(f.w); if (!c || c.out || c.lost) bad('mestari', [n, nimi]); if (!f.how) odota += 10;
+        const f = S.rounds.at(-1)[0], c = f.w && S.players.get(f.w); if (!c || c.out || c.lost) bad('mestari', [n, nimi]); if (f.w) odota += 10;
         if ([...S.players.values()].filter(q => !q.out && !q.lost).length !== 1) bad('jäljellä', [n, nimi]); if ([...S.players.values()].some(q => q.out !== q.warn >= 3)) bad('varoitukset', n);
         const saatu = Object.values(lp()).reduce((a, x) => a + x, 0) - lp0; if (saatu !== odota) bad('liigapisteet', [n, nimi, saatu, odota]);
         out.turnauksia++; __step(3100); RN.painallus();

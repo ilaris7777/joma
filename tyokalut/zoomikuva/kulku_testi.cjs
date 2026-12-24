@@ -38,7 +38,7 @@ const LIPPU = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600">
   await S(() => { ['a1', 'a2'].forEach(u => JomaDuel.chat('ilaris', u, u, '!valitus')); }); const duelli = () => S(() => [JomaDuel.state().phase, JomaDuel.auki()]);
   if (await S(() => JomaDuel.state().phase !== 'later')) await S(() => { for (let i = 3; i < 40; i++) JomaDuel.chat('ilaris', 'a' + i, 'a' + i, '!valitus'); });
   await S(() => { for (let i = 0; i < 24; i++) ZK.chat(i % 4 ? 'katsoja_' + i : 'PitkaNimimerkkiOnTassa' + i, i % 3 ? 'rajapyykki' : 'torni'); ZK.chat('Viimehetki', 'zzz'); ZK.chat('Viimehetki', 'rajapyykki'); });
-  await uni(400); assert.deepEqual(await duelli(), ['later', false]); await pg.keyboard.press(' '); assert.equal(await ph(), 'reveal');
+  await uni(400); assert.deepEqual(await duelli(), ['later', false]); await pg.keyboard.press(' '); if (await ph() === 'grace') { await uni(450); await pg.keyboard.press(' '); } assert.equal(await ph(), 'reveal');
   assert(await S(() => ZK.S.right.some(r => r.name === 'Viimehetki'))); ok('tauolla odottava arvaus ehtii ennen paljastusta');
   await uni(1500); await kuva('paljastus'); assert.deepEqual(await duelli(), ['later', false]); await pg.keyboard.press(' '); assert.equal(await ph(), 'bar'); await uni(1000); assert.deepEqual(await duelli(), ['later', false]);
   await pg.keyboard.press(' '); await uni(600); assert.equal((await duelli())[1], true); await uni(6000); assert.equal(await ph(), 'reveal'); ok('kaksintaistelu juomisen jälkeen, peli odottaa');

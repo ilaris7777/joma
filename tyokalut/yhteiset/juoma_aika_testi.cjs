@@ -30,16 +30,16 @@ let fail = 0; const check = (n, ok, x = '') => { if (!ok) fail++; console.log(ok
       onChat('u2', 'Celia', 'lasi ei ole vielä tyhjä'); o.kielto = S.dk.get('u2').done;
       await uni(1700); o.valmis = valmis; o.heti = late();
       onChat('u3', 'Daavid', 'kippis'); o.viiveella = S.dk.get('u3').late; o.lista = $('rankBox').innerText.replace(/\n/g, ' ');
-      await uni(3200); o.lopuksi = late(); onChat('u4', 'Eetu', '!juotu'); o.lista2 = $('rankBox').innerText.replace(/\n/g, ' ');
+      await uni(3200); o.lopuksi = late(); o.jatkui = valmis; onChat('u4', 'Eetu', '!juotu'); o.lista2 = $('rankBox').innerText.replace(/\n/g, ' ');
       return o;
     });
     check(G + ': Nirmon puhuttelema korostuu', /^u\d/.test(o.hl || ''), o.hl);
     check(G + ': kuittaus ei vaihda lasia', o.vaihto === 0);
     check(G + ': "ei ole vielä tyhjä" ei kuittaa', o.kielto === false);
-    check(G + ': ajan loputtua kukaan ei ole heti myöhässä', o.valmis && o.heti === 0, o.heti);
+    check(G + ': ajan loputtua kukaan ei ole heti myöhässä', !o.valmis && o.heti === 0, [o.valmis, o.heti]);
     check(G + ': viiveen aikana kuitannut ei ole myöhässä', o.viiveella === false);
     check(G + ': etuajassa kuitannut viimeisenä ilman sijaa', /1 Bertta .*2 Daavid .*– Aatu/.test(o.lista), o.lista);
-    check(G + ': viiveen jälkeen muut myöhässä', o.lopuksi === 3, o.lopuksi);
+    check(G + ': viiveen jälkeen muut myöhässä', o.jatkui && o.lopuksi === 3, o.lopuksi);
     check(G + ': myöhäinen kuittaus siirtyy listalle', /3 Eetu/.test(o.lista2) && !/Kuittaamatta:.*Eetu/.test(o.lista2), o.lista2);
     check(G + ': ei JS-virheitä', !errs.length, errs[0]); await ctx.close();
   }

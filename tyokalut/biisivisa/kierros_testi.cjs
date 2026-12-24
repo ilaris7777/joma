@@ -45,7 +45,7 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   check('ei keskeytä paljastusta', !await p.evaluate(() => JomaDuel.auki()));
   check('kaksintaistelu avautuu paljastuksen jälkeen', await p.kunnes('JomaDuel.auki()', 12000) >= 0);
   const f = await p.evaluate(() => S.fast.map(x => [x.name, x.t, x.p]));
-  check('katsoja viive vähennettynä ensin, juontaja ilman vähennystä', f.length === 2 && f[0][0] === 'Katsoja' && f[0][1] === 0 && f[0][2] === 300 && Math.abs(f[1][1] - ht) < .01 && f[1][2] === 100 + Math.round(200 * (1 - ht / 45)), f);
+  check('katsoja viive vähennettynä ensin, juontaja ilman vähennystä', f.length === 2 && f[0][0] === 'Katsoja' && f[0][1] === 0 && f[0][2] === 300 && Math.abs(f[1][1] - ht) < .01 && f[1][2] === 200 + Math.round(100 * Math.min(1, 1 - (ht - 3) / 42)), f);
   await p.run(20000); check('peli odottaa kaksintaistelun ajan', await p.evaluate(() => S.phase === 'reveal' && JomaDuel.auki()));
   await p.evaluate(() => document.querySelector('#jdOv [data-a=later]').click()); await p.run(11000); check('ja jatkuu sen jälkeen', await p.evaluate(() => S.phase === 'drinkers'));
 

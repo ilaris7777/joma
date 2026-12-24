@@ -153,7 +153,7 @@ function drinkWarn() {
   S.timers.push(iv);
 }
 function drinkTimer(sec, done) {
-  S.phase = 'drinking'; S.judged = false; bots('drink');
+  S.phase = 'drinking'; S.judged = S.aikaOhi = false; bots('drink');
   const t0 = performance.now(); S.dk.forEach((_, u) => S.dkAt.set(u, t0));
   $('ptLbl').textContent = 'Juokaa!'; $('pubInfo').innerHTML = 'Kirjoita chattiin <b>!juotu</b>, kun lasi on tyhjä';
   let shown = '', ohi = false; const viive = Math.max(2, streamDelay()); // katsojat näkevät merkin viiveellä: kuittaukset ehtivät sen verran ajan jälkeen myöhästymättä
@@ -163,7 +163,7 @@ function drinkTimer(sec, done) {
     if (String(left) !== shown) { shown = String(left); $('dtNum').textContent = left || '0'; }
     const lv = Math.max(0, 1 - el / (sec * 1000)); setLvl(lv); $('dtBar').style.width = lv * 100 + '%';
     const kaikki = S.dk.size && allDrunk();
-    if (el >= sec * 1000 && !ohi) { ohi = true; partOut(); $('ptLbl').textContent = 'Aika loppui!'; if (!kaikki) { $('pubInfo').textContent = 'Viimeiset kuittaukset…'; drawRank(); } }
+    if (el >= sec * 1000 && !ohi) { ohi = S.aikaOhi = true; partOut(); $('ptLbl').textContent = 'Aika loppui!'; if (!kaikki) { $('pubInfo').textContent = 'Viimeiset kuittaukset…'; drawRank(); } }
     if (kaikki || el >= (sec + viive) * 1000) { clearInterval(iv); S.phase = 'drinkdone'; if (!ohi) partOut(); $('ptLbl').textContent = kaikki ? 'Kippis!' : 'Aika loppui!'; judge();
       done(); }
   }, 100);
@@ -210,7 +210,7 @@ function drinkChat(user, name, text) {
       card.done = true; card.late = false;
       if (['drinking', 'drinkdone'].includes(S.phase)) { const at = S.dkAt?.get(isHost ? '__host' : user); card.rank = (S.dkN = (S.dkN || 0) + 1); card.t = at ? Math.round((performance.now() - at) / 100) / 10 : null; }
       Bar.repaint(isHost ? '__host' : user);
-      if (S.phase === 'drinkdone') { if (!S.judged && allDrunk()) judge(); else drawRank(); }
+      if (S.phase === 'drinkdone' || S.aikaOhi) drawRank(); // aika loppui, viimeiset kuittaukset: lista elää
       if (!isHost) { const [msg, cls] = kipConfirm(user, name, text, wasLate); return feed(name, text.slice(0, 80), msg, cls); }
     }
     feed(name, text.slice(0, 80), pick(R.cheer, name));

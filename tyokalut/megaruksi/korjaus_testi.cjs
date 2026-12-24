@@ -11,7 +11,7 @@ const ROOT = path.join(__dirname, '../..'), TYYPIT = { '.html': 'text/html; char
   await p.goto(osoite + '/megaruksi.html?testi');
   await p.evaluate(() => {
     $('channel').value = 'ilaris'; connect();
-    window.uusi = (e = 'Ko') => { clearTimers(); S.choice = null; S.choiceQ = []; S.ended = false; S.teams = [['aa', 'cc'], ['bb', 'dd']]; ['Aa', 'Bb', 'Cc', 'Dd'].forEach(n => S.names.set(n.toLowerCase(), n)); S.matchNo++; startMatch();
+    window.uusi = (e = 'Ko') => { clearTimers(); S.choice = null; S.choiceQ = []; S.ended = false; S.teams = [['aa', 'cc'], ['bb', 'dd']]; ['Aa', 'Bb', 'Cc', 'Dd'].forEach(n => S.names.set(n.toLowerCase(), n)); S.matchNo += S.matchNo % 2 ? 2 : 1; startMatch(); /* pariton matsi: Ristit aloittaa */
       S.pieces = []; S.cellP = []; for (let k = 0; k < 400; k++) { S.pieces.push({ id: k, kind: 'one', cells: [k], owner: 0, q: [0, 0, 0, 0], e, d: 0, mate: 399 - k }); S.cellP.push(k); } buildBoard(); };
     window.C = s => parseCell(s).k; window.R = s => S.pieces[C(s)]; window.put = (s, o, x = {}) => Object.assign(R(s), { owner: o }, x);
     window.jaettu = (s, q, e = ['Ko', 'Ko', 'Ko', 'Ko']) => Object.assign(R(s), { kind: 'split', q, e, owner: 0 });
@@ -33,7 +33,7 @@ const ROOT = path.join(__dirname, '../..'), TYYPIT = { '.html': 'text/html; char
   await T('neljänneksen kilpi suojaa vain oman merkin', () => { uusi(); jaettu('d5', [0, 2, 0, 0], ['Ki', 'Ko', 'Ko', 'Ko']); say('d5a'); return [protectedP(R('d5'), 'item', 0), protectedP(R('d5'), 'item', 1)]; }, [true, false]);
   await T('muuri ja portaali omilla sanoillaan', () => { uusi(); lv(0, 'rakentaja', 5); put('c4', 2); put('d4', 2); say('muuri c4 d4'); const a = [!!S.T[0].used.ult, S.turnNo]; say('muuri f4 h4'); const b = [S.T[0].used.ult, R('g4').kind, S.turnNo]; uusi(); lv(0, 'rakentaja', 5); say('kyky c4 c5'); return [a, b, S.userPortals.length]; }, [[false, 0], [1, 'rock', 1], 1]);
   await T('täysi lauta: vapaa neljännes jatkaa peliä', () => { uusi(); S.pieces.forEach((q, k) => { q.owner = (Math.floor(k / 2) + Math.floor(k / 20)) % 2 + 1; }); jaettu('j10', [1, 2, 1, 0]); S.line = null; const a = checkWin(); R('j10').q[3] = 2; const b = checkWin(); return [a, b]; }, [false, true]);
-  await T('Kiire = 8 s + striimin viive', () => { uusi('Kr'); localStorage.setItem('joma_viive', '6'); say('a1'); const s = S.turnSec; localStorage.removeItem('joma_viive'); return s; }, 14);
+  await T('Kiire = 8 s, katsojan viive tulee ajan päälle', () => { uusi('Kr'); localStorage.setItem('joma_viive', '6'); say('a1'); const s = S.turnSec; localStorage.removeItem('joma_viive'); return s; }, 8);
   await T('kukaan ei pelaa: matsi keskeytyy, poissaolijat lähtevät', () => { uusi(); S.queue = [['q1'], []]; const juomat = S.drinkers.length; for (let i = 0; i < 5; i++) timeout(); const a = S.phase; timeout(); const r = [a, S.phase, S.teams.flat().length, S.drinkers.length - juomat]; S.queue = [[], []]; return r; }, ['play', 'lobby', 1, 0]);
   await T('siirto nollaa aikakatkaisut', () => { uusi(); for (let i = 0; i < 5; i++) timeout(); say('a1'); timeout(); return [S.phase, S.miss]; }, ['play', 1]);
   await T('Lopeta matsi kahdella painalluksella', () => { uusi(); $('stopMatch').click(); const a = S.phase; $('stopMatch').click(); return [a, S.phase, S.teams.flat().length]; }, ['play', 'lobby', 4]);
