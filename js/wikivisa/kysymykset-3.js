@@ -65,6 +65,7 @@
     ['Missä lihaksessa on ihmisen pisin jänne yhteydessä, akillesjänne?', 'pohkeessa', ['reidessä', 'olkavarressa', 'selässä']], ['Mikä on ihmisen polven kansiluu toiselta nimeltään?', 'polvilumpio', ['polvitaive', 'sääriluu', 'polvinivel']],
   ];
   const KEHO_S = ["Aikuisella ihmisellä on % luuta.", "Ihmisen suurin elin on %.", "Ihmiskehon pisin luu on %.", "Ihmiskehon pienin luu on %.", "Insuliinia tuottaa %.", "Ihmisen suurin sisäelin on %.", "Aikuisella on viisaudenhampaat mukaan lukien % hammasta.", "Ihmisen solussa on normaalisti % kromosomia.", "Kehon suurin lihas on %.", "Kilpirauhanen sijaitsee %.", "Verta suodattavat ja virtsaa tuottavat %.", "Silmän värillinen osa on %.", "Kallon ainoa liikkuva luu on %.", "Ihmisellä on yleensä % kylkiluuparia.", "Ihmisen kaularangassa on % nikamaa.", "Happea kuljettavat veressä %.", "Tasapainosta ja liikkeiden koordinaatiosta vastaavat %.", "Iho muodostaa auringonvalossa %.", "Sappinestettä varastoi %.", "Aikuisessa on verta noin %.", "Luuston ja hampaiden tärkein rakennusaine on %.", "Unta säätelee hormoni %.", "Ihmisen sydämessä on % lokeroa.", "Keuhkorakkulat ovat %.", "Aikuisen tavallinen leposyke on %.", "Ihmisen normaali ruumiinlämpö on %.", "Vasara, alasin ja jalustin ovat %.", "Ihmisen pisin hermo on %.", "Punasolujen yleisluovuttajan veriryhmä on %.", "Vanhoja punasoluja verenkierrosta poistaa %.", "Ihmisen kädessä on ranne mukaan lukien % luuta.", "Kynnet ovat pääosin %.", "Suun ja mahalaukun välinen putki on %.", "Sappea tuottaa %.", "Akillesjänne on yhteydessä lihakseen, joka on %.", "Polven kansiluu on toiselta nimeltään %."];
+  for (const [q, a, v, s] of W.keho2 || []) { KEHO.push([q, a, v]); KEHO_S.push(s || null); } // data/wiki/uusi-keho.js
   add('keho', ['Ihmiskeho'], 4, () => {
     const k = wqRnd(KEHO); const r = three(k[1], k[2]); if (!r) return null;
     return { text: k[0], ...r, ans: k[1], fact: `${k[0]} ${cap(k[1])}.`, wiki: '' };
@@ -181,7 +182,7 @@
   add('hallitsija maa', ['Kuninkaalliset ja presidentit'], 2.5, () => {
     const k = wqRnd(wqTop(W.kuninkaalliset.filter(k => k[3]), 80));
     const r = three(k[3], [...new Set(W.kuninkaalliset.map(x => x[3]).filter(Boolean))].filter(x => x !== k[3])); if (!r) return null;
-    return { text: `Minkä maan hallitsija ${k[2] ? 'oli' : 'on'} ${k[0]}?`, ...r, ans: k[3], fact: `${k[0]} (${ys(k[1])}–${k[2] ? ys(k[2]) : ''}), ${k[3]}.`, q: k[6], wiki: k[0], img2: img(k[5]) };
+    return { text: `Minkä maan hallitsija ${k[2] ? 'oli' : 'on'} ${k[0]}?`, ...r, ans: k[3], fact: `${k[0]} (${k[1] ? ys(k[1]) : ''}–${k[2] ? ys(k[2]) : ''}), ${k[3]}.`, q: k[6], wiki: k[0], img2: img(k[5]) };
   });
   add('hallitsija kuva', ['Kuninkaalliset ja presidentit'], 1.5, () => {
     const k = wqRnd(wqTop(W.kuninkaalliset.filter(k => k[5]), 60));

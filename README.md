@@ -78,9 +78,14 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärin vastanneet juovat samassa baaripöydässä kuin Biisivisassa.
 
 - Faktapankki: maat, kaupungit, Suomen kunnat, vuoret, joet, järvet, meret, tunnetut ihmiset, elokuvat, bändit, euroviisut, urheilu, sodat, hallitsijat, yritykset, alkuaineet, keksinnöt, planeetat ja avaruuslennot, ruoat ja juomat, liput ja vaakunat, kielet, automerkit ja -mallit, video- ja lautapelit, kirjat, eläimet.
-- 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` viiden kysymyksen välein).
+- 26 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat, Suomalainen arki, Pelit ja striimit, Uudet Euroviisut, Suomen historia. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` viiden kysymyksen välein).
 - Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) neljällä vaihtoehdolla.
 - Aina neljä vaihtoehtoa A–D. Harhautukset valitaan oveliksi (samannäköiset nimet, saman alueen ja aikakauden kohteet), vuosikysymyksissä oikean vuoden paikka järjestyksessä arvotaan ja joukossa voi olla numeroiden vaihto (1987 ↔ 1978).
+- Käsin kootut pankit ovat tiedostoissa `data/wiki/uusi-*.js` (lähteet tiedoston alussa) ja niiden kysymystyypit tiedostossa `js/wikivisa/kysymykset-6.js`.
+- Viimeiset 300 kysymystä jäävät selaimen muistiin (`wikivisa_muisti`), joten saman illan pelit eivät toista toisiaan. Jos aihe loppuu kesken, otetaan kauimmin sitten kysytty.
+- Helpolla vaikeudella kysytään vain tunnetuista kohteista: raja on Wikipedian kieliversioiden määrä (`SUOSIO`, `kysymykset-1.js`).
+- Erikoiskierros pysyy valitussa aiheessa silloin, kun aiheesta on siihen sopivaa tietoa.
+- Sisällön testi: `node tyokalut/wikivisa/sisalto_testi.cjs` (yli 20 000 kysymystä, noin 30 s).
 - Jokaisessa kysymyksessä on "Vastaa chattiin" -laatikko, jossa näkyy vastausmuoto esimerkin kanssa.
 - Erikoiskierros joka 3., 4. tai 5. kysymys (asetuksista):
   - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset, kauimpana olleet juovat.

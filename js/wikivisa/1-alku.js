@@ -26,6 +26,11 @@ const THEMES = {
   'Euroviisut': { f: 'euroviisut', a: '#ff5fd2', l: '#5fe3ff', k: '#200a22', s: 'disco', z: 110, i: 'micst', d: 'Euroviisuvoittajat, maat ja Suomen edustajat.' },
   'Kuninkaalliset ja presidentit': { f: 'kuninkaat', a: '#ffcf5a', l: '#b28bff', k: '#1c1408', s: 'soul', z: 110, i: 'crown', d: 'Hallitsijat, kuningashuoneet ja presidentit.' },
   'Suomen kunnat': { f: 'kunnat', a: '#7fc8ff', l: '#b8ff8a', k: '#0a1a2a', s: 'nordic', z: 110, i: 'house', d: 'Kuntien asukasluvut, naapurit ja vaakunat.' },
+  // neljällä uudella aiheella on toistaiseksi lähimmän vanhan aiheen kuva (f)
+  'Suomalainen arki': { f: 'fi', a: '#ffd36b', l: '#8cd6ff', k: '#1d1608', s: 'folk', z: 110, i: 'house', d: 'Sanonnat, ruoat, televisio, merkit ja juhlapäivät.' },
+  'Pelit ja striimit': { f: 'pelit', a: '#a98bff', l: '#7cff6b', k: '#140c2a', s: 'pulse', z: 110, i: 'pad', d: 'Pelien tekijät, hahmot, konsolit ja Twitch.' },
+  'Uudet Euroviisut': { f: 'euroviisut', a: '#6fe7ff', l: '#ff5fd2', k: '#0a1526', s: 'disco', z: 110, i: 'micst', d: 'Vuodesta 2000 alkaen: kappaleet, sijoitukset ja Suomen edustajat.' },
+  'Suomen historia': { f: 'hist', a: '#8cc6ff', l: '#ffc98a', k: '#0d1626', s: 'folk', z: 110, i: 'column', d: 'Rauhat, presidentit, kaupungit ja suurmiehet.' },
   'Chat äänestää': { f: 'vote', a: '#c0a3ff', l: '#57f4f4', k: '#1a102a', s: 'bubble', z: 110, i: 'chat', d: 'Chat valitsee aiheen alussa ja aina tilannekatsauksen jälkeen. Sekalainen on aina vaihtoehtona.' },
 };
 const th = g => THEMES[g] || THEMES['Sekalainen'];
