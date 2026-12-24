@@ -229,8 +229,9 @@ function startReveal() {
 function revealDone() { if (V.done) return; V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === S.R.correct ? 'ok' : 'bad'; verdict(); }
 function revealFrame(c, now) {
   const rv = V.rev; if (!rv) return; const R = S.R, G = R.G, el = (now - rv.t0) * SP, sc = V.sc;
-  for (let k = 0; k < rv.items.length; k++) {
-    const it = rv.items[k]; if (el < it.t0) break;
+  const jono = V.done ? [...rv.items].sort((a, b) => !!a.ok - !!b.ok) : rv.items; // valmiissa ratkaisussa oikea reitti päällimmäiseksi: himmeät reitit eivät katkaise sitä
+  for (let k = 0; k < jono.length; k++) {
+    const it = jono[k]; if (el < it.t0) break;
     const p = clamp((el - it.t0) / it.dur, 0, 1), done = p >= 1, col = OPT[it.i];
     if (rv.cur < k) rv.cur = k;
     const dim = V.done && !it.ok ? .22 : 1;
