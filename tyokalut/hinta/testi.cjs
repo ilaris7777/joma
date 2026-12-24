@@ -3,7 +3,7 @@ const { chromium } = require('playwright');
 (async () => {
   const mode = process.argv[2] || 'mix', b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1600, height: 900 } });
   const errs = []; p.on('pageerror', e => errs.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource|ERR_/.test(m.text())) errs.push(m.text()); });
-  await p.goto('http://localhost:8650/hinta.html?testi&nopea=4&aika=8&viive=0&kanava=testikanava');
+  await p.goto(`http://localhost:${process.env.PORT || 8650}/hinta.html?testi&nopea=4&aika=8&viive=0&kanava=testikanava`);
   await p.evaluate(() => HV.connect());
   await p.evaluate(m => { HV.S.mode = m; }, mode);
   await p.waitForTimeout(300); await p.screenshot({ path: '/tmp/h_lobby.png' });
@@ -26,7 +26,7 @@ const { chromium } = require('playwright');
   await p.waitForTimeout(600); await p.screenshot({ path: '/tmp/h_end.png' });
   const r = await p.evaluate(() => ({ phase: HV.S.phase, round: HV.S.round, hist: HV.S.hist.map(h => h.cat + ':' + h.price), players: [...HV.S.players.values()].map(x => x.name + ' ' + x.pts + ' d' + x.drinks) }));
   // hintavaihtoehtojen tarkistus: oikea sija tasainen, kaikki eri hintoja, nousevassa järjestyksessä
-  const o = await p.evaluate(() => { const cnt = [0, 0, 0, 0]; let bad = 0; for (const c of Object.keys(HV.DATA)) for (const it of HV.DATA[c].slice(0, 300)) { const m = HV.makeOptions(it[1]); cnt[m.correct]++; if (m.opts[m.correct] !== it[1] || m.opts.some((v, i) => i && v <= m.opts[i - 1])) bad++; } return { cnt, bad }; });
+  const o = await p.evaluate(() => { const cnt = [0, 0, 0, 0]; let bad = 0; for (const c of Object.keys(HV.DATA)) for (const it of HV.DATA[c].slice(0, 300)) { const m = HV.makeOptions(it[1], c); cnt[m.correct]++; if (m.opts[m.correct] !== it[1] || m.opts.some((v, i) => i && v <= m.opts[i - 1])) bad++; } return { cnt, bad }; });
   console.log(JSON.stringify(r), JSON.stringify(o), 'errors:', errs.slice(0, 5));
   await b.close();
 })();
