@@ -413,11 +413,11 @@ function toBar() {
   $('barSub').innerHTML = 'Juojat esitellään · juominen alkaa lähtölaskennan jälkeen';
   const tok = S.barTok = (S.barTok || 0) + 1;
   drawSeats(true, () => { if (S.phase !== 'bar' || S.barTok !== tok) return; $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun lasi on tyhjä'; count(); });
-  const steps = ['3', '2', '1', 'KIPPIS!']; let alkoi = false;
+  const steps = JomaBaari.LASKU; let alkoi = false;
   later(() => { if (S.phase === 'bar' && S.barTok === tok) count(); }, 30000); // varmistus: juominen alkaa, vaikka pöydän esittely jäisi kesken
-  const count = () => alkoi || (alkoi = true) && steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === 3) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 850));
+  const count = () => alkoi || (alkoi = true) && steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = fi((performance.now() - S.drinkStart) / 1000) + ' s'; requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
 setInterval(() => {
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
@@ -489,7 +489,7 @@ setInterval(() => {
   const L = S.drinkers || [], k = 'b' + S.barTok, lbl = S.round >= S.plan.length - 1 ? 'Tulostaulu' : 'Seuraava kuva';
   if (!S.drinkStart) return;
   if (L.every(d => d.done)) return arm(k + 'ok', lbl, 4000);
-  if (performance.now() - S.drinkStart > 45000 / SP) arm(k + 't', lbl, 4000);
+  if (performance.now() - S.drinkStart >= JomaBaari.AIKA * 1000 / SP) arm(k + 't', lbl, JomaBaari.jatko()); // aika täynnä: viimeiset kuittaukset ehtivät vielä striimin viiveellä
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;

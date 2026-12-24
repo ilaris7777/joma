@@ -7,6 +7,12 @@
    Juomat valitaan kerran set-kutsussa. Jos kaikki eivät mahdu yhdelle sivulle, sivut kierretään ensin kerran läpi (onShown sen jälkeen)
    ja sitten ne vaihtuvat itsestään juomisen ajan. Selaaminen ja koon muutos eivät kirjaa mitään. */
 (() => {
+  /* Juomisen kesto kaikissa peleissä (Ilari 2026-12-24): 5 s valmistautuminen (5-4-3-2-1-KIPPIS!) ja 10 s juoma-aika.
+     Katsojat näkevät KIPPIS!-merkin striimin viiveellä, joten peli odottaa sen verran viimeisiä !juotu-kuittauksia ennen kuin jatkaa. */
+  const VALMIS = 5, AIKA = 10, LASKU = [...Array(VALMIS)].map((_, i) => String(VALMIS - i)).concat('KIPPIS!');
+  const viive = () => { let v = null; try { v = localStorage.getItem('joma_viive'); } catch {} return v == null || !Number.isFinite(+v) ? 8 : +v; };
+  const jatko = () => Math.max(3, viive()) * 1000; // ms juoma-ajan jälkeen
+  const jaljella = s => s < AIKA ? Math.ceil(AIKA - s) + ' s' : 'Aika!'; // s = sekunteja KIPPIS!-merkistä
   const FALLBACK = ['03-Keskiolut', 'Vaalea lager'];
   function drink(text) { // yksittäisen juoman kuva ja nimi (esim. Megaruksin "juo huikan" -ilmoitukseen)
     const d = window.JomaPoyta ? JomaPoyta.juoma(text) : null;
@@ -51,18 +57,18 @@
       if (!same) { const pg = jp.tieto().page; set(people, { anim: false }); jp.sivulle(pg, true); return; }
       for (const p of people) jp.paivita(String(p.id), { done: !!p.done, f: p.f, n: p.n || 1, why: p.why || '', host: !!p.host });
     }
-    // lähtölaskenta 3–2–1–KIPPIS! pöydän keskellä (ei bare-tilassa: Labyrintilla on oma), sitten cb()
+    // lähtölaskenta 5–4–3–2–1–KIPPIS! pöydän keskellä (ei bare-tilassa: Labyrintilla on oma), sitten cb()
     function countdown(cb, tick) {
       cdT.forEach(clearTimeout); cdT = [];
       let el = jp.el.querySelector('.jp-count'); if (!el) { el = document.createElement('div'); el.className = 'jp-count'; jp.el.append(el); }
-      ['3', '2', '1', 'KIPPIS!'].forEach((t, i) => cdT.push(setTimeout(() => {
+      LASKU.forEach((t, i) => cdT.push(setTimeout(() => {
         el.textContent = t; el.classList.remove('jp-on'); void el.offsetWidth; el.classList.add('jp-on'); tick?.(i);
-        if (i === 3) cb?.();
-      }, i * 850)));
+        if (i === VALMIS) cb?.();
+      }, i * 1000)));
     }
     return { el: jp.el, poyta: jp, set, update, text: t => jp.otsikko(t), countdown,
       stop() { stop(); clearTimeout(shownT); shownCb = null; cdT.forEach(clearTimeout); },
       destroy() { stop(); clearTimeout(shownT); cdT.forEach(clearTimeout); jp.tuhoa(); } };
   }
-  window.JomaBaari = { create, drink };
+  window.JomaBaari = { create, drink, VALMIS, AIKA, LASKU, jatko, jaljella };
 })();
