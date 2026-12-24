@@ -16,7 +16,7 @@
       const m = wqRnd(rows.length ? rows : M.filter(m => m[13])); const [id, , , pool, val, ni, qi, , fmt, gap] = m;
       const p = pickCmp(pool(topic), val, 4, Math.max(2, gap), 1); if (!p) continue;
       const items = p.map(x => x[ni]); const order = p.map((x, i) => [val(x), 'abcd'[i]]).sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
-      return { special: 'jarjesta', text: 'Järjestä vanhimmasta uusimpaan', sub: 'Kirjoita chattiin neljä kirjainta, esim. bdac. Ensimmäinen on vanhin.', items, order, ans: order.toUpperCase(), opts: [], correct: -1,
+      return { special: 'jarjesta', text: ['ihminen', 'hallitsija'].includes(id) ? 'Järjestä syntymävuoden mukaan, vanhin ensin' : 'Järjestä vanhimmasta uusimpaan', sub: 'Kirjoita chattiin neljä kirjainta, esim. bdac. Ensimmäinen on vanhin.', items, order, ans: order.toUpperCase(), opts: [], correct: -1,
         facts: p.slice().sort((a, b) => val(a) - val(b)).map(x => [x[ni], fmt(val(x))]), q: p[0][qi], wiki: p[0][ni] };
     }
     return null;
@@ -28,7 +28,7 @@
     () => { const b = wqRnd(wqTop(W.kirjat, 60)); const o = wqRnd(W.kirjat.filter(x => x[1] !== b[1] && Math.abs(x[2] - b[2]) < 60)); return o && [`Teoksen ${b[0]} kirjoitti ${b[1]}.`, `Teoksen ${b[0]} kirjoitti ${o[1]}.`]; },
     () => { const e = wqRnd(ELS()); const o = wqRnd(W.alkuaineet.slice(0, 60).filter(x => x !== e && x[1][0] === e[1][0])) || wqRnd(W.alkuaineet.slice(0, 60).filter(x => x !== e)); return [`Alkuaineen ${e[0]} kemiallinen merkki on ${e[1]}.`, `Alkuaineen ${e[0]} kemiallinen merkki on ${o[1]}.`]; },
     () => { const b = wqRnd(wqTop(W.bandit, 60).filter(b => b[1] > 1950)); const d = wqRnd([-1, 1]) * (3 + Math.floor(Math.random() * 6)); return [`Yhtye ${b[0]} perustettiin vuonna ${b[1]}.`, `Yhtye ${b[0]} perustettiin vuonna ${b[1] + d}.`]; },
-    () => { const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1 && !nz(v[0]).includes(nz(v[2]).slice(0, 4)))); const o = wqRnd(W.maat.filter(c => c[0] !== v[2] && c[3] > 5e6)); return [`Vuori ${v[0]}, sijaintimaa ${v[2]}.`, `Vuori ${v[0]}, sijaintimaa ${o[0]}.`]; },
+    () => { const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1 && !nz(v[0]).includes(nz(v[2]).slice(0, 4)))); const o = wqRnd(W.maat.filter(c => c[0] !== v[2] && c[3] > 5e6)); return [v[2], o[0]].map(m => `${cap(vuori(v[0]))}, sijaintimaa ${m}.`); },
     () => { const k = wqRnd(wqTop(W.keksinnot, 60)); const o = wqRnd(W.keksinnot.filter(x => x[1] !== k[1])); return [`${cap(k[0])}: keksijä tai löytäjä on ${k[1]}.`, `${cap(k[0])}: keksijä tai löytäjä on ${o[1]}.`]; },
     () => { const p = wqRnd(people(p => p[1] > 1800, 80)); const d = wqRnd(p[1] > 2000 ? [-1] : [-1, 1]) * (4 + Math.floor(Math.random() * 9)); return [`${p[0]} syntyi vuonna ${p[1]}.`, `${p[0]} syntyi vuonna ${p[1] + d}.`]; },
     () => { const e = wqRnd(W.euroviisut); const o = wqRnd(W.euroviisut.filter(x => x[3] !== e[3])); return o && [`Euroviisut ${e[0]}: voittaja ${e[1]}, maa ${e[3]}.`, `Euroviisut ${e[0]}: voittaja ${e[1]}, maa ${o[3]}.`]; },
@@ -62,8 +62,8 @@
   add('lahimmas', ['Sekalainen'], 0, (topic) => {
     const src = [
       () => { const b = wqRnd(wqTop(W.rakennukset.filter(b => b[3] > 20), 50)); return [`Kuinka korkea on ${b[0]} (metreinä)?`, b[3], 'm', b[0], b[7], img(b[4])]; },
-      () => { const v = wqRnd(wqTop(W.vuoret, 50)); return [`Kuinka korkea on ${v[0]} (metreinä)?`, v[1], 'm', v[0], v[5], img(v[4])]; },
-      () => { const j = wqRnd(wqTop(W.joet, 50)); return [`Kuinka pitkä on ${j[0]} (kilometreinä)?`, j[1], 'km', j[0], j[5], img(j[4])]; },
+      () => { const v = wqRnd(wqTop(W.vuoret, 50)); return [`Kuinka korkea on ${vuori(v[0])} (metreinä)?`, v[1], 'm', v[0], v[5], img(v[4])]; },
+      () => { const j = wqRnd(wqTop(W.joet, 50)); return [`Kuinka pitkä on ${joki(j[0])} (kilometreinä)?`, j[1], 'km', j[0], j[5], img(j[4])]; },
       () => { const k = wqRnd(W.kunnat.slice(0, 60)); return [`Paljonko on ${k[6]} asukasluku?`, k[2], 'asukasta', k[0], k[5], '']; },
       () => { const c = wqRnd(maat().filter(c => c[3] > 1e6)); return [`Paljonko on ${c[10]} asukasluku (miljoonina)?`, Math.round(c[3] / 1e5) / 10, 'milj.', c[0], c[9], img(c[5])]; },
       () => { const j = wqRnd(W.jarvet.filter(j => j[6] > 0)); return [`Kuinka syvä on ${j[0]} syvimmästä kohdastaan (metreinä)?`, j[6], 'm', j[0], j[5], img(j[4])]; },
@@ -97,18 +97,21 @@
     const r = three(key, keys, muut); if (!r) return null;
     return { special: 'nimittaja', text: 'Mikä yhdistää nämä kolme?', sub: items.join(' · '), clues: items, ...r, opts: r.opts.map(fmt), ans: fmt(key), fact: `${items.join(', ')}. ${fmt(key)}.`.replace(/(?<!\.)\.\.(?!\.)/g, '.'), wiki: key };
   });
+  // arkinimet ja leffan nimen puolikas ("Pulp Fiction", "Kuninkaan paluu") kelpaavat, jos ne tarkoittavat vain yhtä kohdetta
+  const MAA_MUU = { 'Yhdysvallat': ['USA', 'Amerikan yhdysvallat', 'Amerikka'], 'Iso-Britannia': ['Britannia', 'UK', 'Yhdistynyt kuningaskunta'], 'Alankomaat': ['Hollanti'], 'Myanmar': ['Burma'], 'Eswatini': ['Swazimaa'], 'Yhdistyneet arabiemiirikunnat': ['Arabiemiraatit', 'Arabiemiirikunnat', 'Emiraatit'], 'Pohjois-Makedonia': ['Makedonia'], 'Kongon demokraattinen tasavalta': ['Kongo-Kinshasa'], 'Kongon tasavalta': ['Kongo-Brazzaville'], 'Vatikaani': ['Vatikaanivaltio'], 'Valko-Venäjä': ['Belarus'], 'Kiina': ['Kiinan kansantasavalta'], 'Norsunluurannikko': ['Côte d’Ivoire'], 'Bosnia ja Hertsegovina': ['Bosnia'], 'Tšekki': ['Tšekin tasavalta'] };
+  const elokuvanOsat = n => n.split(/ – |: /).slice(0, 9).filter((o, i, L) => L.length > 1 && nz(o).length >= 4 && W.elokuvat.filter(x => nz(x[0]).includes(nz(o))).length === 1);
   // Arvaa artikkeli: johdanto paljastuu lause kerrallaan (Wikipediasta pelin aikana; ilman verkkoa vihjeet Wikidatasta)
   add('arvaa', ['Sekalainen'], 0, (topic) => {
     const pick = wqRnd([
-      () => { const p = wqRnd(people(p => p[6] && p[8].length, 40)); return p && [p[0], [p[0].split(' ').pop()], [`Henkilö, ${p[2] ? 'eli ' + ys(p[1]) + '–' + ys(p[2]) : 'syntynyt ' + ys(p[1])}`.replace(/\.?$/, '.'), `Kansalaisuus: ${p[6]}.`, `Ammatti: ${p[8].slice(0, 2).join(', ')}${p[7] ? ' (' + p[7] + ')' : ''}.`, cap(p[5] || '')], p[11], img(p[4])]; },
-      () => { const c = wqRnd(maat()); return [c[0], [], [`Valtio maanosassa ${c[2]}.`, `Asukkaita noin ${c[3] < 1e6 ? fmtN(Math.round(c[3] / 1000) * 1000) : fmtN(c[3] / 1e6) + (c[3] < 1.5e6 ? ' miljoona' : ' miljoonaa')}.`, c[6] ? `Valuutta: ${c[6]}.` : '', c[7] ? `Korkein kohta: ${c[7]}.` : '', c[1] ? `Pääkaupunki: ${c[1]}.` : ''], c[9], img(c[5])]; },
-      () => { const f = wqRnd(films()); return [f[0], [], [`Elokuva vuodelta ${f[1]}.`, f[3] ? `Tuotantomaa: ${f[3]}.` : '', f[2]?.length ? `Ohjaaja: ${f[2].join(', ')}.` : ''], f[5], '']; },
+      () => { const p = wqRnd(people(p => p[6] && p[8].length, 40)); return p && [p[0], [p[0].split(' ').pop()], [`Henkilö, ${p[2] ? 'eli ' + ys(p[1]) + '–' + ys(p[2]) : 'syntynyt ' + ys(p[1])}`.replace(/\.?$/, '.'), `Kansalaisuus: ${p[6]}.`, `Ammatti: ${ammattiTxt(p)}.`, cap(p[5] || '')], p[11], img(p[4])]; },
+      () => { const c = wqRnd(maat()); return [c[0], MAA_MUU[c[0]] || [], [`Valtio maanosassa ${c[2]}.`, `Asukkaita noin ${c[3] < 1e6 ? fmtN(Math.round(c[3] / 1000) * 1000) : fmtN(c[3] / 1e6) + (c[3] < 1.5e6 ? ' miljoona' : ' miljoonaa')}.`, c[6] ? `Valuutta: ${c[6]}.` : '', c[7] ? `Korkein kohta: ${c[7]}.` : '', c[1] ? `Pääkaupunki: ${c[1]}.` : ''], c[9], img(c[5])]; },
+      () => { const f = wqRnd(films()); return [f[0], elokuvanOsat(f[0]), [`Elokuva vuodelta ${f[1]}.`, f[3] ? `Tuotantomaa: ${f[3]}.` : '', f[2]?.length ? `Ohjaaja: ${f[2].join(', ')}.` : ''], f[5], '']; },
       () => { const b = wqRnd(wqTop(W.bandit, 60)); return [b[0], [], [b[1] ? `Yhtye, perustettu ${b[1]}.` : 'Yhtye.', b[2] ? `Kotimaa: ${b[2]}.` : '', W.albumit.find(a => a[1] === b[0]) ? `Kuuluisa albumi: ${W.albumit.find(a => a[1] === b[0])[0].replace(/\.$/, '')}.` : ''], b[5], img(b[4])]; },
       () => { const k = wqRnd(wqTop(W.kaupungit, 80)); return [k[0], [], [`Kaupunki, jossa asuu noin ${k[2] < 1e6 ? fmtN(Math.round(k[2] / 1e4) * 1e4) : String(Math.round(k[2] / 1e5) / 10).replace('.', ',') + ' miljoonaa'} ihmistä.`, `Maa: ${k[1]}.`], k[5], img(k[4])]; },
     ])();
     if (!pick) return null;
     const [ans, alts, clues, q, im] = pick;
-    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Wikipedia-artikkelin johdanto paljastuu lause kerrallaan. Ei vaihtoehtoja a–d: kirjoita artikkelin nimi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter((a, i) => a && (!i || a.length >= 3)), clues: clues.filter(c => c && !(nz(ans).length >= 3 && nz(c).includes(nz(ans)))), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
+    return { special: 'arvaa', text: 'Arvaa artikkeli', sub: 'Wikipedia-artikkelin johdanto paljastuu lause kerrallaan. Ei vaihtoehtoja a–d: kirjoita artikkelin nimi chattiin. Jos chat ehtii ennen juontajaa, juontaja juo.', ans, alts: [ans, ...alts].filter((a, i) => a && (!i || (a.length >= 2 && !/^(?:[IVXL]+|Jr\.)$/.test(a)))), clues: clues.filter(c => c && !(nz(ans).length >= 3 && nz(c).includes(nz(ans)))), opts: [], correct: -1, q, wiki: ans, img2: im, needIntro: 1 };
   }, 'free');
   // Wiki-kilpajuoksu: peli hoitaa kulun (linkit haetaan Wikipediasta)
   const HUBS = ['Suomi', 'Yhdysvallat', 'Toinen maailmansota', 'Eurooppa', 'Jalkapallo', 'Olympialaiset', 'Kuu', 'Rooman valtakunta', 'Elokuva', 'Rock', 'Kristinusko', 'Japani', 'Napoleon I', 'Internet', 'Aurinko', 'Saksa', 'Ranska', 'Venäjä', 'Kiina', 'Englannin kieli'];

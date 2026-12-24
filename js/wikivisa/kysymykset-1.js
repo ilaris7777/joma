@@ -80,6 +80,8 @@
   const T = []; // kysymystyypit
   const add = (id, topics, w, make, kind = 'abc') => T.push({ id, topics, w, make, kind });
 
+  // "vuori Halti" ja "joki Niger" (Niger on myös maa), mutta ei "vuori Arafat-vuori" eikä "joki Kemijoki"
+  const vuori = n => /vuor|huippu|^mount|^mont|peak/i.test(n) ? n : 'vuori ' + n, joki = n => /joki|river/i.test(n) ? n : 'joki ' + n;
   /* ===== MAANTIEDE ===== */
   const maat = () => wqTop(W.maat, 60);
   add('pääkaupunki', ['Maantiede'], 3, () => {
@@ -99,7 +101,7 @@
   });
   add('valuutta', ['Maantiede'], 1.5, () => {
     const c = wqRnd(maat().filter(c => c[6] && c[6] !== 'euro'));
-    const r = three(c[6], W.maat.filter(x => x[6] && x[6] !== c[6] && (x[2] === c[2] || Math.random() < .3)).map(x => x[6])); if (!r) return null;
+    const r = three(c[6], W.maat.filter(x => x[6] && x[6] !== c[6] && (x[2] === c[2] || Math.random() < .3)).map(x => x[6]), W.maat.map(x => x[6]).filter(v => v && v !== c[6] && (nz(v).endsWith(nz(c[6])) || nz(c[6]).endsWith(nz(v))))); if (!r) return null;
     return { text: `Mikä on ${c[10]} valuutta?`, ...r, ans: c[6], fact: `${c[10]} valuutta on ${c[6]}.`, q: c[9], wiki: c[0] };
   });
   add('korkein kohta', ['Maantiede'], 1, () => {
@@ -140,7 +142,7 @@
     const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1)); // rajavuorista (Everest, Mont Blanc) ei kysytä yhtä maata
     const c = W.maat.find(c => c[0] === v[2]); if (!c) return null;
     const r = three(v[2], W.maat.filter(x => x[2] === c[2] && x[3] > 2e6).map(x => x[0])); if (!r) return null;
-    return { text: `Missä maassa sijaitsee vuori ${v[0]}?`, ...r, ans: v[2], fact: `${v[0]} (${fmtN(v[1])} m) sijaitsee maassa ${v[2]}.`, q: v[5], wiki: v[0], img2: img(v[4]) };
+    return { text: `Missä maassa sijaitsee ${vuori(v[0])}?`, ...r, ans: v[2], fact: `${v[0]} (${fmtN(v[1])} m) sijaitsee maassa ${v[2]}.`, q: v[5], wiki: v[0], img2: img(v[4]) };
   });
   for (const [most, word] of [[1, 'pisin'], [0, 'lyhyin']]) add('joki ' + word, ['Maantiede'], 1, () => {
     const p = compare(wqTop(W.joet, 60), j => j[1], 1.15); if (!p) return null;
@@ -233,10 +235,12 @@
     const r = years(c[1]); if (!r) return null;
     return { text: `Minä vuonna ${c[0]} perustettiin?`, ...r, ans: String(c[1]), y: c[1], fact: `${c[0]} perustettiin vuonna ${c[1]}.`, q: c[3], wiki: c[0] };
   });
+  // kuvauksessa mainittu toinen laji (ampuma- ja maastohiihtäjä) kävisi myös vastaukseksi
+  const muutLajit = p => [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))].filter(l => l !== p[7] && nz(p[5]).includes(nz(l).slice(0, 6)));
   add('suomiurheilija', ['Suomi', 'Urheilu'], 2, () => {
     const p = wqRnd(finP().filter(p => p[7]));
-    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))]); if (!r) return null;
-    return { text: `Mitä urheilulajia ${p[0]} ${p[2] ? 'edusti' : 'edustaa'}?`, ...r, ans: p[7], fact: cap(p[5] || p[7]), q: p[11], wiki: p[0], img2: img(p[4]) };
+    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))], muutLajit(p)); if (!r) return null;
+    return { text: `Mistä urheilulajista ${p[0]} tunnetaan?`, ...r, ans: p[7], fact: cap(p[5] || p[7]), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
 
   /* ===== IHMISET (yleinen) ===== */
@@ -275,8 +279,8 @@
   });
   add('laji', ['Urheilu'], 3, () => {
     const p = wqRnd(people(p => p[7], 60));
-    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))]); if (!r) return null;
-    return { text: `Mitä urheilulajia ${p[0]} ${p[2] ? 'edusti' : 'edustaa'}?`, ...r, ans: p[7], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
+    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))], muutLajit(p)); if (!r) return null;
+    return { text: `Mistä urheilulajista ${p[0]} tunnetaan?`, ...r, ans: p[7], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('kasvot', ['Musiikki', 'Elokuvat', 'Urheilu', 'Historia', 'Kulttuuri'], 1.2, (topic) => {
     const f = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri/.test(o)), Elokuvat: p => p[8].includes('näyttelijä'), Urheilu: p => !!p[7], Historia: p => p[8].includes('poliitikko'), Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|filosofi/.test(o)) }[topic] || (() => true);

@@ -55,25 +55,27 @@
     ['Mikä on kallon ainoa liikkuva luu?', 'alaleukaluu', ['yläleukaluu', 'otsaluu', 'ohimoluu']], ['Kuinka monta kylkiluuparia ihmisellä yleensä on?', '12', ['10', '14', '11']],
     ['Montako nikamaa ihmisen kaularangassa on?', '7', ['5', '12', '9']], ['Mitkä veren solut kuljettavat happea?', 'punasolut', ['valkosolut', 'verihiutaleet', 'plasmasolut']],
     ['Mikä aivojen osa vastaa tasapainosta ja liikkeiden koordinaatiosta?', 'pikkuaivot', ['aivorunko', 'otsalohko', 'aivokurkiainen']], ['Mitä vitamiinia iho muodostaa auringonvalossa?', 'D-vitamiinia', ['C-vitamiinia', 'A-vitamiinia', 'K-vitamiinia']],
-    ['Mikä elin varastoi sappinestettä?', 'sappirakko', ['haima', 'perna', 'mahalaukku']], ['Kuinka paljon verta aikuisessa on noin?', '5 litraa', ['2 litraa', '9 litraa', '12 litraa']],
+    ['Mikä elin varastoi sappinestettä?', 'sappirakko', ['haima', 'perna', 'mahalaukku']], ['Kuinka paljon verta aikuisessa on suunnilleen?', '5 litraa', ['2 litraa', '9 litraa', '12 litraa']],
     ['Mikä kivennäisaine on luuston ja hampaiden tärkein rakennusaine?', 'kalsium', ['rauta', 'natrium', 'kalium']], ['Mikä hormoni säätelee unta?', 'melatoniini', ['adrenaliini', 'insuliini', 'kortisoli']],
     ['Montako lokeroa ihmisen sydämessä on?', '4', ['2', '3', '6']], ['Missä elimessä ovat keuhkorakkulat?', 'keuhkoissa', ['munuaisissa', 'maksassa', 'sydämessä']],
     ['Mikä on aikuisen tavallinen leposyke?', '60–100 lyöntiä minuutissa', ['30–50 lyöntiä minuutissa', '110–150 lyöntiä minuutissa', '160–200 lyöntiä minuutissa']], ['Mikä on ihmisen normaali ruumiinlämpö?', 'noin 37 °C', ['noin 35 °C', 'noin 39 °C', 'noin 33 °C']],
     ['Missä kehon osassa on vasara, alasin ja jalustin?', 'korvassa', ['nenässä', 'kurkussa', 'polvessa']], ['Mikä on pisin hermo?', 'iskiashermo', ['kiertäjähermo', 'näköhermo', 'kasvohermo']],
     ['Mikä veriryhmä on yleisluovuttaja punasoluille?', 'O−', ['AB+', 'A−', 'B+']], ['Mikä elin poistaa vanhoja punasoluja verenkierrosta?', 'perna', ['haima', 'sappirakko', 'kilpirauhanen']],
-    ['Kuinka monta luuta on ihmisen kädessä ranne mukaan lukien?', '27', ['19', '35', '42']], ['Mitä kudosta kynnet ovat pääosin?', 'keratiinia', ['kollageenia', 'kalsiumia', 'rustoa']],
+    ['Kuinka monta luuta on ihmisen kädessä ranne mukaan lukien?', '27', ['19', '35', '42']], ['Mitä ainetta kynnet ovat pääosin?', 'keratiinia', ['kollageenia', 'kalsiumia', 'rustoa']],
     ['Mikä on suun ja mahalaukun välinen putki?', 'ruokatorvi', ['henkitorvi', 'ohutsuoli', 'kurkunpää']], ['Mikä elin tuottaa sappea?', 'maksa', ['sappirakko', 'haima', 'perna']],
-    ['Missä lihaksessa on ihmisen pisin jänne yhteydessä, akillesjänne?', 'pohkeessa', ['reidessä', 'olkavarressa', 'selässä']], ['Mikä on ihmisen polven kansiluu toiselta nimeltään?', 'polvilumpio', ['polvitaive', 'sääriluu', 'polvinivel']],
+    ['Missä sijaitsee lihas, joka kiinnittyy kantaluuhun akillesjänteellä?', 'pohkeessa', ['reidessä', 'olkavarressa', 'selässä']], ['Mikä on polven edessä olevan luun nimi?', 'polvilumpio', ['pohjeluu', 'sääriluu', 'kantaluu']],
   ];
-  const KEHO_S = ["Aikuisella ihmisellä on % luuta.", "Ihmisen suurin elin on %.", "Ihmiskehon pisin luu on %.", "Ihmiskehon pienin luu on %.", "Insuliinia tuottaa %.", "Ihmisen suurin sisäelin on %.", "Aikuisella on viisaudenhampaat mukaan lukien % hammasta.", "Ihmisen solussa on normaalisti % kromosomia.", "Kehon suurin lihas on %.", "Kilpirauhanen sijaitsee %.", "Verta suodattavat ja virtsaa tuottavat %.", "Silmän värillinen osa on %.", "Kallon ainoa liikkuva luu on %.", "Ihmisellä on yleensä % kylkiluuparia.", "Ihmisen kaularangassa on % nikamaa.", "Happea kuljettavat veressä %.", "Tasapainosta ja liikkeiden koordinaatiosta vastaavat %.", "Iho muodostaa auringonvalossa %.", "Sappinestettä varastoi %.", "Aikuisessa on verta noin %.", "Luuston ja hampaiden tärkein rakennusaine on %.", "Unta säätelee hormoni %.", "Ihmisen sydämessä on % lokeroa.", "Keuhkorakkulat ovat %.", "Aikuisen tavallinen leposyke on %.", "Ihmisen normaali ruumiinlämpö on %.", "Vasara, alasin ja jalustin ovat %.", "Ihmisen pisin hermo on %.", "Punasolujen yleisluovuttajan veriryhmä on %.", "Vanhoja punasoluja verenkierrosta poistaa %.", "Ihmisen kädessä on ranne mukaan lukien % luuta.", "Kynnet ovat pääosin %.", "Suun ja mahalaukun välinen putki on %.", "Sappea tuottaa %.", "Akillesjänne on yhteydessä lihakseen, joka on %.", "Polven kansiluu on toiselta nimeltään %."];
+  const KEHO_S = ["Aikuisella ihmisellä on % luuta.", "Ihmisen suurin elin on %.", "Ihmiskehon pisin luu on %.", "Ihmiskehon pienin luu on %.", "Insuliinia tuottaa %.", "Ihmisen suurin sisäelin on %.", "Aikuisella on viisaudenhampaat mukaan lukien % hammasta.", "Ihmisen solussa on normaalisti % kromosomia.", "Kehon suurin lihas on %.", "Kilpirauhanen sijaitsee %.", "Verta suodattavat ja virtsaa tuottavat %.", "Silmän värillinen osa on %.", "Kallon ainoa liikkuva luu on %.", "Ihmisellä on yleensä % kylkiluuparia.", "Ihmisen kaularangassa on % nikamaa.", "Happea kuljettavat veressä %.", "Tasapainosta ja liikkeiden koordinaatiosta vastaavat %.", "Iho muodostaa auringonvalossa %.", "Sappinestettä varastoi %.", "Aikuisessa on verta noin %.", "Luuston ja hampaiden tärkein rakennusaine on %.", "Unta säätelee hormoni %.", "Ihmisen sydämessä on % lokeroa.", "Keuhkorakkulat ovat %.", "Aikuisen tavallinen leposyke on %.", "Ihmisen normaali ruumiinlämpö on %.", "Vasara, alasin ja jalustin ovat %.", "Ihmisen pisin hermo on %.", "Punasolujen yleisluovuttajan veriryhmä on %.", "Vanhoja punasoluja verenkierrosta poistaa %.", "Ihmisen kädessä on ranne mukaan lukien % luuta.", "Kynnet ovat pääosin %.", "Suun ja mahalaukun välinen putki on %.", "Sappea tuottaa %.", "Lihas, joka kiinnittyy kantaluuhun akillesjänteellä, on %.", "Polven edessä oleva luu on %."];
   add('keho', ['Ihmiskeho'], 4, () => {
     const k = wqRnd(KEHO); const r = three(k[1], k[2]); if (!r) return null;
     return { text: k[0], ...r, ans: k[1], fact: `${k[0]} ${cap(k[1])}.`, wiki: '' };
   });
   // Kielet
   const KIELIMAAT = () => new Set(W.maakielet.map(x => x[0])); // vaihtoehtoina vain maat, joiden viralliset kielet tunnetaan
+  // kielen nimi näkyy maan nimessä (Etelä-Korea – korea, Laos – lao)
+  const samaNimi = (l, c) => nz(l).slice(0, 3) === nz(c).slice(0, 3) || nz(c).includes(nz(l).slice(0, 5));
   add('kieli maa', ['Kielet'], 2.5, () => {
-    const pair = wqRnd(W.maakielet.filter(([c, l]) => nz(c).slice(0, 3) !== nz(l).slice(0, 3) && W.maakielet.filter(x => x[1] === l).length <= 3)); if (!pair) return null; // laon kieli ja Laos: nimi paljastaisi
+    const pair = wqRnd(W.maakielet.filter(([c, l]) => !samaNimi(l, c) && W.maakielet.filter(x => x[1] === l).length <= 3)); if (!pair) return null; // laon kieli ja Laos: nimi paljastaisi
     const [c, l] = pair; const cc = W.maat.find(x => x[0] === c);
     const bad = new Set(W.maakielet.filter(x => x[1] === l).map(x => x[0]));
     const r = three(c, W.maat.filter(x => !bad.has(x[0]) && KIELIMAAT().has(x[0]) && (x[2] === cc[2] || Math.random() < .2)).slice(0, 80).map(x => x[0])); if (!r) return null;
@@ -81,12 +83,12 @@
   });
   add('maan kieli', ['Kielet', 'Maantiede'], 2, () => {
     const c = wqRnd(maat()); const own = W.maakielet.filter(x => x[0] === c[0]).map(x => x[1]); if (!own.length || own.length > 2) return null;
-    const ans = own.find(l => nz(l).slice(0, 3) !== nz(c[0]).slice(0, 3)); if (!ans || own.some(l => l !== ans && nz(l).slice(0, 3) === nz(c[0]).slice(0, 3))) return null; // Suomi: suomi ei ole kysymys
+    const ans = own.find(l => !samaNimi(l, c[0])); if (!ans || own.some(l => samaNimi(l, c[0]))) return null; // Suomi: suomi ei ole kysymys
     const r = three(ans, [...new Set(W.maakielet.map(x => x[1]))].filter(l => !own.includes(l) && W.kielet.slice(0, 120).some(k => k[0] === l))); if (!r) return null;
     return { text: `Mikä näistä on ${c[10]} virallinen kieli?`, ...r, ans, fact: `${c[10]} virallinen kieli: ${own.join(', ')}.`, q: c[9], wiki: ans };
   });
   add('kirjoitusjärjestelmä', ['Kielet'], 1.2, () => {
-    const k = wqRnd(wqTop(W.kielet.filter(k => k[3]), 80)); if (!k) return null;
+    const k = wqRnd(wqTop(W.kielet.filter(k => k[3] && !nz(k[3]).includes(nz(k[0]).slice(0, 4))), 80)); if (!k) return null;
     const r = three(k[3], [...new Set(W.kielet.map(x => x[3]).filter(Boolean))].filter(x => x !== k[3])); if (!r) return null;
     return { text: `Millä kirjoituksella ${k[0]} kirjoitetaan?`, ...r, ans: k[3], fact: `${cap(k[0])}: ${k[3]}.`, q: k[5], wiki: k[0] };
   });

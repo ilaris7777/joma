@@ -159,7 +159,8 @@ const Beat = { // taustan visuaalinen syke äänestykseen ja juomiseen, ei ään
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
-setInterval(() => { if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
+let aKello = performance.now(); // todellinen kulunut aika: piilossa oleva välilehti saa ajastimen vain kerran sekunnissa
+setInterval(() => { const n = performance.now(), d = Math.min(2, (n - aKello) / 1000); aKello = n; if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= d; if (A.left <= 0) go(); else drawAuto(); }, 100);
 function drawAuto() {
   const on = !!A.fn;
   $('autoBox').classList.toggle('hidden', !on);

@@ -47,6 +47,7 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
     arvaus: ['Ruotsi', 'ruotsi', 'onko Ruotsi?', 'irak', 'Helsinki', 'Casablanca', 'Taylor Swift', 'Tuntematon Henkilö'].filter(t => !onVeikkaus(t)),
     lauseet: lauseet('Hän syntyi 15. elokuuta 1769 Ajacciossa. Hän kuoli vuonna 1821. Sota käytiin 21. helmikuuta 1808 – 17. syyskuuta 1809 mm. Suomessa. Loppu.'),
     peitto: [peita('U2 on irlantilainen rockyhtye. U2:n laulaja on Bono.', 'U2'), peita('8½ on elokuva.', '8½'), peita('Suomen tasavalta eli Suomi on valtio, suomalaiset asuvat.', 'Suomi'), peita('Kuu on Maan kuuluisa kiertolainen, Kuun pinta.', 'Kuu')],
+    vuoto: introClues('Amerikan yhdysvallat eli Yhdysvallat (USA) on liittovaltio Pohjois-Amerikassa. Yhdysvaltain pääkaupunki on Washington. USA on myös suurvalta maailmassa.', 'Yhdysvallat', ['Yhdysvallat', 'USA']).join(' '),
   }));
   const on = (n, a, e) => check(n, JSON.stringify(a) === JSON.stringify(e), a);
   on('luvut', T.luku, [150000, 150000, 1500000, 150000, 150000, 1500000, 5.5, 1.234, 5.5, 5.5, 8848.86, 8800, 200, 300, null, null, null]);
@@ -61,6 +62,7 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   // --- Arvaa artikkeli: aiemmin oikein vastannut katsoja voittaa juontajan, juttelija ei juo
   await pg.vaihe('read'); check('kaksintaistelu odottaa kysymyksen ajan', await pg.evaluate(() => JomaDuel.esta()));
   await pg.evaluate(() => { onChat('masa', 'Masa', S.q.ans); onChat('jutta', 'Jutta', 'moi kaikki lol'); onChat('vaara', 'Vaara', S.q.ans === 'Ruotsi' ? 'Norja' : 'Ruotsi'); }); await pg.vaihe('vote');
+  check('oikea nimi ei vuoda vihjeisiin', !/yhdysval|USA/i.test(T.vuoto), T.vuoto);
   await pg.keyboard.press('Enter'); await pg.evaluate(() => onChat('juontsu', 'juontsu', S.q.ans)); await pg.odota(() => S.phase === 'reveal' && A.fn);
   const F = await pg.evaluate(() => ({ t: $('tsub').innerText, w: S.drinkers.wrong.map(x => x.name), h: S.drinkers.host }));
   check('chat ehti ennen juontajaa', F.h && /chat ehti ennen/.test(F.t), F); check('vain väärin arvannut juo', String(F.w) === 'Vaara', F.w);
@@ -76,11 +78,18 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
     S.sabo = S.saboNext = null; const qi = S.qi; S.qi = S.total - 2; r.push(osta('tuplaa')); S.qi = S.total - 1; r.push(osta('kiire')); S.qi = qi; r.push(osta('kiire')); return r; });
   on('sabotaasi odottaa sopivaa kysymystä eikä mene hukkaan', SB, [{ tuplaa: 1 }, { piilota: 1, kiire: 1 }, { piilota: 1, kiire: 1 }, null, 20, 20, 17]);
   await pg.context().close();
+  // --- lähimmäs: juontajan näppäimet (5,5 miljoonaa), KIIRE-teksti ja paljastuksen värit
+  pg = await peli(['lahimmas']); await pg.vaihe('intro'); await pg.evaluate(async () => { await S.nyk.valmis; Object.assign(S.nyk.q, { y: 5.6, tol: .84, unit: 'milj.', ans: '5,6 milj.' }); S.sabo = { kiire: 1 }; }); await pg.vaihe('read');
+  const K0 = await pg.evaluate(() => { vote(); return $('lock').textContent; }); check('KIIRE-ohje pysyy äänestyksessä', /KIIRE/.test(K0), K0);
+  await pg.evaluate(() => { S.sabo = null; }); for (const k of ['2', '0', ',', '5', 'Enter']) await pg.keyboard.press(k);
+  await pg.evaluate(() => { onChat('aa', 'Aapo', '9'); onChat('bb', 'Bea', '5600000'); }); check('näppäillyt miljoonat', await pg.evaluate(() => S.host) === 20.5);
+  await pg.vaihe('reveal'); await pg.odota(() => A.fn); const V = await pg.evaluate(() => ({ h: S.drinkers.host, pin: [...document.querySelectorAll('#ypins i[data-u]')].map(e => e.dataset.u + (e.classList.contains('ok') ? '+' : '-')).sort(), w: S.drinkers.wrong.map(x => x.name) }));
+  on('nastan väri = kuka juo', V, { h: true, pin: ['__host-', 'aa-', 'bb+'], w: ['Aapo'] }); await pg.context().close();
   // --- kilpajuoksu: ohjauslinkki maaliin, juontaja kerran taulukossa, lopetus kesken haun
   linkit = t => ({ title: t, links: ['Ohjaus 1a', 'Ohjaus 2a', 'Ohjaus 3a'] }); pg = await peli(['kilpa']); await pg.vaihe('rvote'); const maali = await pg.evaluate(() => S.q.target); linkit = () => ({ title: maali, links: ['Jokin'] });
   await pg.evaluate(() => { onChat('juontsu', 'juontsu', '!1'); onChat('masa', 'Masa', '1'); onChat('mm', 'Minna', '3 min'); }); await pg.vaihe('reveal');
   const K = await pg.evaluate(() => ({ t: $('ov').innerText, g: Object.keys(S.game) })); check('ohjauslinkki vie maaliin', /maalissa/i.test(K.t), K.t); on('juontaja kerran, 3 min ei ole ääni', K.g.sort(), ['Masa', 'juontsu (juontaja)']);
-  linkit = t => ({ title: t, links: ['Aa b', 'Bb c', 'Cc d'] }); await pg.evaluate(() => { cancelWait(); clearLater(); next2(); }); await pg.vaihe('rvote'); viive = 900; await pg.odota(() => S.race.step === 1);
+  linkit = t => ({ title: t, links: ['Aa b', 'Bb c', 'Cc d'] }); await pg.evaluate(() => { cancelWait(); clearLater(); next2(); }); await pg.vaihe('rvote'); viive = 900; await pg.odota(() => S.race.step === 1); check('myöhästynyt ääni ei muuta askeleen tulosta', await pg.evaluate(() => { const n = S.rv.size; onChat('zz', 'Zz', '!1'); return S.rv.size === n; }));
   await pg.click('#quitBtn'); await pg.click('#quitBtn'); await pg.waitForTimeout(1600); check('lopetettu kilpajuoksu ei palaa valikkoon', await pg.evaluate(() => S.phase === 'setup' && !document.querySelector('#ov .rgo') && !A.fn));
   check('ei JS-virheitä', !errs.length, errs);
   await b.close(); srv.close(); console.log(`${ok} ok, ${fail} virhettä`); process.exit(fail ? 1 : 0);

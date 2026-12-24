@@ -25,7 +25,8 @@ const lauseet = t => t.split(/(?<=(?:[^\d\s.]{2}|\d{3})[.!?][”"]?)(?<!(?<!\p{L
 function peita(s, ans) {
   const e = x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), sanat = String(ans).split(/[\s\-–,:]+/).filter(w => w.length >= 3);
   s = s.replace(new RegExp(`(?<![\\p{L}\\p{N}])${e(String(ans))}(?:[:’']?\\p{L}{0,3})(?![\\p{L}\\p{N}])`, sanat.length ? 'giu' : 'gu'), '▇▇▇');
-  for (const w of sanat) { const stem = w.slice(0, Math.max(3, w.length - 2)); s = s.replace(new RegExp((stem.length < 5 ? '(?<![\\p{L}\\p{N}])' : '') + e(stem) + (w.length > 3 ? '\\p{L}*' : '\\p{L}{0,3}(?!\\p{L})'), 'giu'), '▇▇▇'); } // lyhyt vartalo vain sanan alusta
+  for (const w of sanat) { const stem = w.slice(0, Math.max(3, w.length - (w.length > 8 ? 3 : 2))); s = s.replace(new RegExp((stem.length < 5 ? '(?<![\\p{L}\\p{N}])' : '') + (/^uusi$/i.test(w) ? 'uu[sd]' : e(stem)) + // Yhdysvallat – Yhdysvaltain, Uusi- – Uuden-
+    (w.length > 3 ? '\\p{L}*' : '\\p{L}{0,3}(?!\\p{L})'), 'giu'), '▇▇▇'); } // lyhyt vartalo vain sanan alusta
   return s;
 }
 const nakyy = (s, ans) => new RegExp(`(?<![\\p{L}\\p{N}])${String(ans).replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\p{N}])`, 'iu').test(s);
@@ -48,13 +49,14 @@ function factHtml(q, sum) {
 }
 /* Nimilaput eivät saa valua juontajan palkin alle: ylimenevät piiloon ja "+N muuta" tilalle. Lasketaan aina alusta, joten saa kutsua kun asettelu muuttuu.
    Piilotetulta lapulta otetaan data-u pois, ettei baaripöydän siirtymä lähde näkymättömästä paikasta. */
-function puraTiivistys(box) { box.querySelector('.chip.more')?.remove(); box.querySelectorAll('.chip[data-pu]').forEach(c => { c.style.display = ''; c.dataset.u = c.dataset.pu; delete c.dataset.pu; }); }
+function puraTiivistys(box) { const m = box.querySelector('.chip.more'); if (m?.dataset.n) box.dataset.yli = m.dataset.n; m?.remove(); /* addChip on jättänyt nimiä kokonaan pois: määrä talteen */ box.querySelectorAll('.chip[data-pu]').forEach(c => { c.style.display = ''; c.dataset.u = c.dataset.pu; delete c.dataset.pu; }); }
 function tiivista(...boxit) {
   for (const box of boxit) {
     if (!box) continue; puraTiivistys(box);
     const raja = Math.min($('host').getBoundingClientRect().top - 8, innerHeight - 150), y0 = box.getBoundingClientRect().top - box.offsetTop, C = [...box.querySelectorAll('.chip')], mahtuu = c => y0 + c.offsetTop + c.offsetHeight <= raja; // offsetTop: tuloanimaation siirto ei sotke
-    if (!C.length || mahtuu(C[C.length - 1])) continue;
-    const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = 0;
+    yli = +box.dataset.yli || 0;
+    if (!C.length || (!yli && mahtuu(C[C.length - 1]))) continue;
+    const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = yli; if (yli) { m.textContent = `+${yli} muuta`; if (mahtuu(m)) continue; }
     while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} muuta`; if (mahtuu(m)) break; }
     if (!C.length) m.remove(); // yksikään nimi ei mahdu: pelkkä "+50 muuta" ei kerro mitään
   }
@@ -157,10 +159,10 @@ function revealYear() {
   $('tsub').textContent = q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…'; setP('Paljastus', null, q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…');
   later(() => {
     $('ytrue').classList.remove('hidden'); Nirmo.result();
-    document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add(d <= q.tol || (u !== '__host' && d === R.lahin) ? 'ok' : 'bad'); if (d === R.best) el.classList.add('best'); });
+    document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add((u === '__host' ? R.hostOk : d <= q.tol || d === R.lahin) ? 'ok' : 'bad'); /* vihreä = ei juo */ if (d === R.best) el.classList.add('best'); });
     const tops = R.winners.length ? `Lähimpänä: <b>${esc(joinNames(R.winners.slice(0, 4)))}</b> (${R.best ? '±' + yfmt(R.best) : 'täsmälleen oikein!'})` : 'Kukaan ei arvannut.';
     $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${tops} · ${q.num ? rajaNum(q) : `yli ${q.tol} vuotta`} pieleen mennyt juo${S.yAvg != null && S.host !== null ? ` · juontaja ${R.hostOk ? 'voitti chatin mediaanin' : 'hävisi chatin mediaanille'}` : ''}</div>`;
-    $('ychips').innerHTML = [...S.votes.entries()].map(([u, v]) => ({ u, v, d: Math.abs(v.y - q.y) })).sort((a, b) => a.d - b.d).map(x => `<span class="chip ${x.d <= q.tol || x.d === R.best ? 'okc' : ''}" data-u="${esc(x.u)}">${esc(x.v.name)} <small>${yfmt(x.v.y)}</small></span>`).join('');
+    $('ychips').innerHTML = [...S.votes.entries()].map(([u, v]) => ({ u, v, d: Math.abs(v.y - q.y) })).sort((a, b) => a.d - b.d).map(x => `<span class="chip ${x.d <= q.tol || x.d === R.lahin ? 'okc' : ''}" data-u="${esc(x.u)}">${esc(x.v.name)} <small>${yfmt(x.v.y)}</small></span>`).join('');
     tiivista($('ychips'));
     $('opts').innerHTML = `<div class="yearbox right"><span>${q.num ? 'Oikea luku' : 'Oikea vuosi'}</span><b${q.num ? ' class="txt"' : ''}>${esc(q.ans)}</b></div>`;
     setP('Oikea vastaus', q.ans, q.fact || '');
@@ -185,10 +187,13 @@ function showFact() {
   const q = S.q;
   const draw = sum => { S.factHtml = factHtml(q, sum); $('fact').innerHTML = S.factHtml; $('fact').classList.remove('hidden'); ['qpic', 'clues', 'lause'].forEach(id => $(id).classList.add('hidden')); $('disc').classList.add('hidden'); $('cover').classList.remove('img');
     const im = sum?.img || q.img2; if (im) document.documentElement.style.setProperty('--scene', `url("${im}")`);
-    if (S.tvSlot && document.contains(S.tvSlot)) S.tvSlot.innerHTML = S.factHtml; };
+    if (S.tvSlot && document.contains(S.tvSlot)) { S.tvSlot.innerHTML = S.factHtml; mahduta(); } };
   draw(S.sum);
   if (!S.sum) Promise.race([wikiSummary(q), new Promise(r => setTimeout(r, 2500))]).then(s => { if (s && S.q === q) { S.sum = s; draw(s); } });
 }
 function showVideo() {}
-function tvTo(slot) { if (!slot) return; S.tvSlot = slot; slot.innerHTML = S.factHtml || ''; slot.classList.toggle('filled', !!S.factHtml); }
+function tvTo(slot) { if (!slot) return; S.tvSlot = slot; slot.innerHTML = S.factHtml || ''; slot.classList.toggle('filled', !!S.factHtml); mahduta(); }
+// tietokortti ja sen kuva kasvattavat otsikkoa ja työntävät sarakkeita alas: nimet mahdutetaan uudelleen, ettei ne jää juontajan palkin alle
+const mahduta = () => { if (S.phase === 'reveal' && $('ov').classList.contains('tally')) tiivista(...document.querySelectorAll('#ov .chips, #ov .ychips')); };
+document.addEventListener('load', e => { if (e.target.tagName === 'IMG' && e.target.closest('.tvslot')) mahduta(); }, true);
 function tvOff() { S.tvSlot = null; }

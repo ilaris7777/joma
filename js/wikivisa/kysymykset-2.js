@@ -40,10 +40,13 @@
     const r = three(f[2][0], W.elokuvat.filter(x => Math.abs(x[1] - f[1]) <= 15).flatMap(x => x[2]), f[2].concat(muutTekijat(W.elokuvat, f, 2).flat())); if (!r) return null; // myös saman nimisen elokuvan toinen ohjaaja pois
     return { text: `Kuka ohjasi elokuvan ${f[0]} (${f[1]})?`, ...r, ans: f[2][0], fact: `${f[0]} (${f[1]}): ohjaus ${f[2].join(' ja ')}.`, q: f[5], wiki: f[0] };
   });
+  // samanniminen uusi tai vanha versio on olemassa: ohjaaja kertoo, kumpaa kysytään
+  const VERSIOT = new Set(['Titanic', 'Leijonakuningas', 'Dumbo', 'Aladdin', 'Tuhkimo', 'Kaunotar ja hirviö', 'Kaunotar ja Kulkuri', 'Pinocchio', 'Viidakkokirja', 'Mulan', 'Ben-Hur', 'Muumio', 'Dyyni', 'Nosferatu', 'Se', 'King Kong', 'RoboCop', 'West Side Story', 'Prinsessa Ruusunen']);
+  const elokuva = f => f[0] + (VERSIOT.has(f[0]) && f[2][0] ? ` (ohjaus ${f[2][0]})` : '');
   add('elokuva vuosi', ['Elokuvat'], 2, () => {
     const f = wqRnd(films().filter(f => !hasYearIn(f[0], f[1]) && !digits(f[0])));
     const r = years(f[1], 5); if (!r) return null;
-    return { text: `Minä vuonna elokuva ${f[0]} sai ensi-iltansa?`, ...r, ans: String(f[1]), y: f[1], fact: `${f[0]} sai ensi-iltansa vuonna ${f[1]}${f[2][0] ? ', ohjaajana ' + f[2][0] : ''}.`, q: f[5], wiki: f[0] };
+    return { text: `Minä vuonna elokuva ${elokuva(f)} sai ensi-iltansa?`, ...r, ans: String(f[1]), y: f[1], fact: `${f[0]} sai ensi-iltansa vuonna ${f[1]}${f[2][0] ? ', ohjaajana ' + f[2][0] : ''}.`, q: f[5], wiki: f[0] };
   });
   add('vanhin elokuva', ['Elokuvat'], 1.2, () => {
     for (let k = 0; k < 40; k++) {
@@ -71,18 +74,18 @@
     const o = wqRnd(W.olympialaiset.filter(o => o[0] >= [0, 1952, 1920, 1896][DIFF] && W.olympialaiset.filter(x => x[2] === o[2] && x[1] === o[1]).length === 1));
     const same = W.olympialaiset.filter(x => x[1] === o[1] && x !== o).map(x => x[0]);
     const r = three(String(o[0]), shuf(same).filter(y => Math.abs(y - o[0]) <= 16).map(String)); if (!r) return null;
-    const kind = o[1] === 'k' ? 'kesäolympialaiset' : 'talviolympialaiset';
-    return { text: `Minä vuonna pidettiin nämä ${kind}: ${o[2]}?`, ...r, ans: String(o[0]), fact: `${o[2]} isännöi ${kind} vuonna ${o[0]}.`, wiki: o[2] };
+    const kind = o[1] === 'k' ? 'kesäolympialaisia' : 'talviolympialaisia';
+    return { text: `Minä vuonna ${o[2]} isännöi ${kind}?`, ...r, ans: String(o[0]), fact: `${o[2]} isännöi ${kind} vuonna ${o[0]}.`, wiki: o[2] };
   });
   add('jalkapallo mm', ['Urheilu'], 1.5, () => {
     const e = wqRnd(W.jalkapallomm.filter(e => e[0] >= [0, 1970, 1950, 1930][DIFF]));
-    const r = three(e[1], [...new Set(W.jalkapallomm.map(x => x[1]))].concat(['Alankomaat', 'Portugali', 'Belgia', 'Kroatia'])); if (!r) return null;
+    const r = three(e[1], [...new Set(W.jalkapallomm.map(x => x[1]))].concat(['Alankomaat', 'Portugali', 'Belgia', 'Kroatia']).filter(x => x !== (e[0] >= 1950 && e[0] <= 1990 ? 'Saksa' : 'Länsi-Saksa') && !(e[0] < 1994 && x === 'Kroatia'))); if (!r) return null;
     return { text: `Mikä maa voitti jalkapallon miesten MM-kisat vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jalkapallon MM-kisat ${e[0]}${e[2] ? '. Isäntä: ' + e[2] : ''}.`, wiki: 'Jalkapallon maailmanmestaruuskilpailut ' + e[0] };
   });
   add('jääkiekko mm', ['Urheilu', 'Suomi'], 1.5, () => {
     const e = wqRnd(W.jaakiekkomm.filter(e => e[0] >= [0, 1990, 1970, 1920][DIFF]));
-    const r = three(e[1], ['Suomi', 'Ruotsi', 'Kanada', 'Venäjä', 'Tšekki', 'Slovakia', 'Yhdysvallat', 'Neuvostoliitto', 'Sveitsi', 'Saksa'].filter(x => x !== e[1] && !(e[0] > 1991 && x === 'Neuvostoliitto') && !(e[0] < 1992 && x === 'Venäjä'))); if (!r) return null;
-    return { text: `Kuka voitti jääkiekon miesten MM-kullan vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jääkiekon MM-kullan ${e[0]}${e[2] ? '. Kisojen isäntä: ' + e[2] : ''}.`, wiki: 'Jääkiekon maailmanmestaruuskilpailut ' + e[0] };
+    const r = three(e[1], ['Suomi', 'Ruotsi', 'Kanada', 'Yhdysvallat', 'Sveitsi', ...(e[0] > 1992 ? ['Venäjä', 'Tšekki', 'Slovakia', 'Saksa'] : ['Neuvostoliitto', 'Tšekkoslovakia', 'Länsi-Saksa', 'Itä-Saksa'])].filter(x => x !== e[1])); if (!r) return null;
+    return { text: `Mikä maa voitti jääkiekon miesten MM-kullan vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jääkiekon MM-kullan ${e[0]}${e[2] ? '. Kisojen isäntä: ' + e[2] : ''}.`, wiki: 'Jääkiekon maailmanmestaruuskilpailut ' + e[0] };
   });
   add('seuran kaupunki', ['Urheilu'], 2, () => {
     const s = wqRnd(wqTop(W.seurat, 80).filter(s => s[2] && !nz(s[0]).includes(nz(s[2]).slice(0, 4))));
