@@ -148,15 +148,12 @@ html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .p
 .opt:not([style*="--c"]){font-family:var(--fd);font-weight:700;letter-spacing:.015em;
   background:linear-gradient(100deg,rgba(255,255,255,.075),rgba(255,255,255,.015) 55%,rgba(255,255,255,0)),rgba(8,12,22,.84);
   border:1px solid rgba(255,255,255,.14);box-shadow:inset 0 1px 0 rgba(255,255,255,.07),inset 0 -1px 0 rgba(0,0,0,.4),0 10px 30px -18px #000}
-#opts .opt:not([style*="--c"]),.gopts .opt{font-size:clamp(18px,1.6vw,27px)}
+#opts .opt:not([style*="--c"]){font-size:clamp(18px,1.6vw,27px)}
 .opt .l,.tcol .th .l{border-radius:10px 3px 10px 3px!important;corner-shape:bevel;font-family:var(--fd);font-weight:800;font-size:23px;color:#fff;
   background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04))!important;border:1px solid rgba(255,255,255,.24)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .opt .pct,.tcol .pc{font-family:var(--fd);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .opt .fill{background:linear-gradient(90deg,rgba(var(--acc,66,243,255),.16),rgba(var(--acc,66,243,255),.05))!important}
-/* korostus hiiren alla vain genre-/aihevalinnoissa. A–D-vaihtoehdoissa ei: hiiri jää klikatun päälle, ja hehku paljastaisi juontajan vastauksen chatille */
-.gopts .opt:hover:not(.right):not(.wrong){border-color:rgba(var(--acc,66,243,255),.75);
-  box-shadow:inset 4px 0 0 rgb(var(--acc,66,243,255)),inset 0 1px 0 rgba(255,255,255,.1),0 0 26px -8px rgb(var(--acc,66,243,255))}
 .opt.right,.tcol.right{border-color:var(--ok)!important;
   background:linear-gradient(100deg,rgba(46,232,143,.24),rgba(46,232,143,.06) 60%),rgba(6,16,12,.88)!important;
   box-shadow:inset 5px 0 0 var(--ok),inset 0 1px 0 rgba(255,255,255,.18),0 0 0 1px var(--ok),0 0 40px -6px rgba(46,232,143,.55)!important}
@@ -190,7 +187,7 @@ html :is(.chip,.pchip,.chips li,.types span,.rpath span,.honor span,.plr,.ypins 
 html :is(.chip,.pchip){font-size:clamp(14px,1.1vw,18px);line-height:1.2;padding:6px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.08)}
 html .chip.host{background:rgba(var(--acc,80,238,220),.16);box-shadow:inset 3px 0 0 var(--cy),inset 0 1px 0 rgba(255,255,255,.1)}
 html :is(.chip,.pchip) :is(small,.ct){font-family:var(--font);font-weight:600;letter-spacing:0;text-transform:none}
-html :is(#intro .sab,#flash,#sabo,#toast div,#toast,#pimg .src,#nextIn,#catVote .c em,.pcard .tag,.last,#cover .chead .kick,#zoomTag,#catNow,.pub-rank,.pub-tour,.seat .x2,.opt.far::after,#jdChip,.jomaTilit .hd button,#picks>*){border-radius:7px 2px!important;corner-shape:bevel}
+html :is(#intro .sab,#flash,#sabo,#toast div,#toast,#pimg .src,#nextIn,.pcard .tag,.last,#cover .chead .kick,#zoomTag,#catNow,.pub-rank,.pub-tour,.seat .x2,.opt.far::after,#jdChip,.jomaTilit .hd button,#picks>*){border-radius:7px 2px!important;corner-shape:bevel}
 html :is(#flash,#sabo,#toast div,#nextIn,#zoomTag,#catNow,.pcard .tag,.last,.pub-tour,#intro .sab,#jdChip){font-family:var(--fd)!important;font-weight:700;letter-spacing:.05em;text-transform:uppercase;font-style:normal}
 html #voters span{font-size:14px;padding:4px 11px;font-weight:600}
 html #voters .hostv{background:var(--cy);color:#04121a;font-weight:800;box-shadow:inset 0 1px 0 rgba(255,255,255,.45)}

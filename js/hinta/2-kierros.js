@@ -89,7 +89,7 @@ function startCatVote() {
   const a = JomaAani.avaa($('catVote'), {
     otsikko: 'Mistä tuotteet tulevat?', ohje: `Kirjoita chattiin <b>1–${V.length}</b> tai kategorian nimi. 10\u00a0%\u00a0äänistä = 1\u00a0tuote.`,
     vaihdot: V, kesto: 15, viive: streamDelay(), nopeus: SP, elossa: () => S.phase === 'catvote' || S.phase === 'catgrace',
-    jako: n => allocate(n), nauha: (i, t) => t.jako[i] === 1 ? '1 tuote' : t.jako[i] + ' tuotetta', jakoTeksti: t => t.yht ? 'Chat valitsi' : 'Ei ääniä, kaikki tuotteet sekoituksesta',
+    jako: n => allocate(n), nauha: (i, t) => t.jako[i] === 1 ? '1 tuote' : t.jako[i] + ' tuotetta', jakoOtsikko: 'Tuotteet valittu', jakoTeksti: t => t.yht ? 'Chat valitsi' : 'Ei ääniä, kaikki tuotteet sekoituksesta',
     onTila: s => { if (s === 'viive') S.phase = 'catgrace'; if (s === 'peruttu') suljeCatVote(); },
     tulos: t => { S.plan = shuffle(cvOpts().flatMap((k, i) => Array(t.jako[i]).fill(k))); S.phase = 'loading'; varaaTuotteet(); later(nextRound, 4000); } // kuvat latautuvat, kun chat katsoo tulosta
   });

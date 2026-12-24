@@ -179,7 +179,7 @@ window.JomaAani = (() => {
     }
     function loppu() {
       const t = a.t; J.classList.remove('loppu', 'peite'); K.forEach(x => x.k.classList.remove('johtaa', 'arpa', 'ulkona'));
-      if (t.jako) { K.forEach((x, i) => { x.k.classList.add(t.jako[i] ? 'mukana' : 'havisi'); if (t.jako[i] && o.nauha) { x.nauha.textContent = o.nauha(i, t); x.nauha.hidden = false; } }); teksti(o.jakoTeksti?.(t) ?? ''); K.forEach(mahtuuko); return; } // nauha vei tilaa nimiltä
+      if (t.jako) { K.forEach((x, i) => { x.k.classList.add(t.jako[i] ? 'mukana' : 'havisi'); if (t.jako[i] && o.nauha) { x.nauha.textContent = o.nauha(i, t); x.nauha.hidden = false; } }); teksti(o.jakoTeksti?.(t) ?? ''); if (o.jakoOtsikko) h.textContent = o.jakoOtsikko; K.forEach(mahtuuko); return; } // nauha vei tilaa nimiltä
       K.forEach((x, i) => x.k.classList.add(i === t.voittaja ? 'voitti' : 'havisi'));
       keskita(); K[t.voittaja].pros.innerHTML = osuusHtml(t.yht ? Math.round(100 * t.n[t.voittaja] / t.yht) : 0, 'kulta');
       h.textContent = V[t.voittaja].nimi; const eka = [...t.aanet.keys()][0];
