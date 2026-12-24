@@ -222,8 +222,7 @@ function visFrame(now) {
   V.lvl += (vol - V.lvl) * .08;
   const beatLen = 60000 / V.bpm, ph = (((now - V.t0) / beatLen) % 1 + 1) % 1, bar4 = ((Math.floor((now - V.t0) / beatLen) % 4) + 4) % 4;
   const kick = Math.exp(-ph * 7) * (bar4 === 0 ? 1.15 : 1), hat = Math.exp(-((ph + .5) % 1) * 14), snare = (bar4 % 2) ? Math.exp(-ph * 9) : 0;
-  document.documentElement.style.setProperty('--beat', (kick * V.lvl).toFixed(3));
-  document.documentElement.style.setProperty('--pulse', (playing ? kick : 0).toFixed(3));
+  if (!syke(kick * V.lvl, playing ? kick : 0)) { TC.a = TC.c1; TC.b = TC.c2; V.bars.fill(0); return; } // levy on peitossa: valmiiksi oikeat värit, kun se tulee taas esiin
   const c = $('vis'); if (!c || c.offsetParent === null) return;
   const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }

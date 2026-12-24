@@ -21,9 +21,8 @@ function toTable() {
   const people = seatPeople();
   S.dk = new Map(people.map(p => [p.u, { done: false, late: false, bonus: false, said: false }]));
   S.dkAt = new Map(); S.dkFirst = false; S.sayFor = new Map();
-  setLvl(1);
   Bar.show(people, { round: S.qi, final: fin, from, onPage: () => { showSay(); Nirmo.table(); }, info: `${people.length} juo${fin ? ' tuplasti' : ''} · juontaja antaa merkin` });
-  later(hideOv, 650); later(() => tvTo($('barTv')), 1100);
+  later(hideOv, 650); later(() => tvTo($('barTv')), 500);
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
   const ready = () => { later(planSays, 900); const nt = Bar.pages(), tour = nt > 1 ? Math.round((nt - 1) * (Math.max(3, PREFS.tSecs) + .9) + Math.max(3, PREFS.tSecs)) : 0;
     Bar.info(`${people.length} juo${fin ? ' tuplasti' : ''}${nt > 1 ? ` · ${Bar.tables().length} pöytää, kierretään kaikki` : ''} · kun lasi on tyhjä, kirjoita chattiin <b>!juotu</b>`); wait(Math.max(10, tour + 2), drinkWarn, 'Juokaa!'); };
@@ -40,9 +39,9 @@ function bestPart() {
   if (dur) t = Math.max(20, Math.min(t, dur - 40));
   fade(player.getVolume?.() ?? 35, 0, .35, () => {
     try { player.seekTo(t, true); player.playVideo(); } catch {}
-    let k = 0; const iv = setInterval(() => {
-      k++; const ok = player.getPlayerState?.() === 1 && Math.abs((player.getCurrentTime?.() || 0) - t) < 3;
-      if (ok || k > 60) { clearInterval(iv); if (S.song?.id === id && ['drinkwarn', 'drinking'].includes(S.phase)) { V.t0 = performance.now(); fade(0, 100, .6); } }
+    const a = performance.now(); const iv = setInterval(() => {
+      const ok = player.getPlayerState?.() === 1 && Math.abs((player.getCurrentTime?.() || 0) - t) < 3;
+      if (ok || performance.now() - a > 3000) { clearInterval(iv); if (S.song?.id === id && ['drinkwarn', 'drinking'].includes(S.phase)) { V.t0 = performance.now(); fade(0, 100, .6); } }
     }, 50); S.timers.push(iv);
   });
 }

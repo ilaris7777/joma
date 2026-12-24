@@ -79,7 +79,7 @@ const isTest = () => $('testMode').checked;
 const later = (f, ms) => S.timers.push(setTimeout(f, ms));
 const clearLater = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 function wait(sec, fn, label, hold) {
-  A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = !!hold; /* JOUHEVA: aina itsestään */ drawAuto();
+  A.t = performance.now(); A.fn = fn; A.left = A.total = sec; A.label = label; A.hold = !!hold; A.paused = !!hold; /* JOUHEVA: aina itsestään */ drawAuto();
 }
 function go() { if (!A.fn) return false; const f = A.fn; A.fn = null; drawAuto(); f(); return true; }
 function cancelWait() { A.fn = null; drawAuto(); }
@@ -92,11 +92,17 @@ function lyhennaAika(vanha, uusi) {
     const a = [...$('voteS').options].map(o => +o.value); localStorage.setItem(uusi, Math.max(a[0], ...a.filter(x => x <= v - 10)));
   } catch {}
 }
+let VR = {}; // mitä nimilistassa jo on: uusi vastaaja lisätään alkuun, muita ei piirretä uudelleen joka viestistä
 function drawVoters() { // uusin vastaaja ensin, jotta juuri vastannut näkee nimensä; juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
-  const h = S.host !== null && S.host !== undefined;
-  $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';
-  $('voters').innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).reverse().map(v => `<span>${esc(v.name)}</span>`).join('');
-  const vs = $('voters'); while (vs.children.length > 1 && vs.scrollHeight > vs.clientHeight + 1) vs.lastElementChild.remove(); // ei puolikkaita rivejä
+  const h = S.host !== null && S.host !== undefined, vs = $('voters'), n = S.votes.size, w = innerWidth + 'x' + innerHeight;
+  $('vcount').textContent = (n + (h ? 1 : 0)) + ' vastannut';
+  const nimi = v => `<span>${esc(v.name)}</span>`, sama = VR.votes === S.votes && VR.h === h && VR.w === w && vs.childElementCount > 0;
+  if (sama && n === VR.n) return;
+  if (sama && n === VR.n + 1) { const uusi = nimi([...S.votes.values()][n - 1]); h ? vs.firstElementChild.insertAdjacentHTML('afterend', uusi) : vs.insertAdjacentHTML('afterbegin', uusi); }
+  else vs.innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).reverse().map(nimi).join('');
+  VR = { votes: S.votes, n, h, w };
+  const c = [...vs.children], ala = vs.offsetTop + vs.clientTop + vs.clientHeight + 1, y = vs.offsetParent === c[0]?.offsetParent ? ala : vs.clientHeight + 1;
+  const i = c.findIndex((e, k) => k && e.offsetTop + e.offsetHeight > y); if (i > 0) c.slice(i).forEach(e => e.remove()); // ei puolikkaita rivejä; mitat luetaan kerran
 }
 // äänten laskenta: nimet tulevat vaihtoehdoittain yksi kerrallaan
 const colEl = i => document.querySelector(`.tcol[data-i="${i}"]`);
@@ -108,7 +114,20 @@ function addChip(i, html) { // paljon vastaajia: loput nimet tiivistetään "+N 
   let k = 1; box.lastElementChild.remove(); if (box.children.length > 1) { box.lastElementChild.remove(); k++; }
   box.insertAdjacentHTML('beforeend', `<span class="chip more" data-n="${k}">+${k} muuta</span>`);
 }
-function setLvl(l) { document.documentElement.style.setProperty('--lvl', l.toFixed(3)); }
+function setLvl(l) { const r = document.documentElement.style, v = l.toFixed(3); if (r.getPropertyValue('--lvl') !== v) r.setProperty('--lvl', v); }
+/* Biisin syke (--beat, --pulse) annetaan vain sykkiville osille: juurielementissä se laskisi koko sivun tyylit uudelleen joka ruudulla.
+   Palauttaa false, kun levy on peitossa (#ov, baari tai video): silloin sitä ei tarvitse piirtää. */
+const SY = { arvo: {}, alku: 0 };
+function syke(beat, pulse) {
+  const aseta = (id, k, v) => { v = v.toFixed(3); if (SY.arvo[id + k] === v) return; SY.arvo[id + k] = v; $(id)?.style.setProperty(k, v); };
+  const nyt = performance.now(), ov = $('ov').classList, piilo = Bar.visible() || !ov.contains('hidden') && !ov.contains('out') || $('cover').classList.contains('gone');
+  if (!piilo) SY.alku = 0; else SY.alku ||= nyt;
+  const nakyy = !SY.alku || nyt - SY.alku < 1000; // peite häivytetään esiin alle sekunnissa
+  if (nakyy) { aseta('discIn', '--beat', beat); aseta('discIn', '--pulse', pulse); }
+  if ($('opts').querySelector('.revealing')) aseta('opts', '--beat', beat);
+  if ($('pub').classList.contains('timing')) aseta('dtNum', '--pulse', pulse);
+  return nakyy;
+}
 // pöytäjako BiisiSeats.planilla; automaattiset juomat asetusten mukaan (ei toistoa saman pöydän sisällä)
 function planTables(people, n, round, first) {
   if (!first) return BiisiSeats.plan(people, n, 0); // juomat on jo valittu, vain pöytäjako muuttuu
@@ -161,7 +180,7 @@ function drinkTimer(sec, done) {
     const el = performance.now() - t0, left = Math.max(0, Math.ceil(sec - el / 1000));
     if (S.phase !== 'drinking') return clearInterval(iv);
     if (String(left) !== shown) { shown = String(left); $('dtNum').textContent = left || '0'; }
-    const lv = Math.max(0, 1 - el / (sec * 1000)); setLvl(lv); $('dtBar').style.width = lv * 100 + '%';
+    const lv = Math.max(0, 1 - el / (sec * 1000)); $('dtBar').style.width = lv * 100 + '%';
     const kaikki = S.dk.size && allDrunk();
     if (el >= sec * 1000 && !ohi) { ohi = S.aikaOhi = true; partOut(); $('ptLbl').textContent = 'Aika loppui!'; if (!kaikki) { $('pubInfo').textContent = 'Viimeiset kuittaukset…'; drawRank(); } }
     if (kaikki || el >= (sec + viive) * 1000) { clearInterval(iv); S.phase = 'drinkdone'; if (!ohi) partOut(); $('ptLbl').textContent = kaikki ? 'Kippis!' : 'Aika loppui!'; judge();
