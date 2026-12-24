@@ -112,10 +112,19 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - Ilmoittautuminen: kirjoita chattiin `!pelaa1` (`!pois` peruu ennen alkua). Juontaja aloittaa välilyönnillä, kun pelaajia on vähintään kaksi. Kaavio arvotaan, ylimääräiset saavat vapaakierroksen.
 - Kaavio näyttää, kuka pelaa seuraavaksi ja kuka valmistautuu sen jälkeen.
 - Ennen jokaista ottelua chat veikkaa voittajaa (oletus 25 s), sitten ottelu alkaa itsestään. Veikkausnumerot vuorottelevat otteluittain 1/2 ja 3/4, koska Twitch ei päästä samaa viestiä kahdesti peräkkäin. Juomakuittaukseksi käy `!juotu`, `juotu`, `kippis` tai `tyhjä`.
-- Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Siirtoaika oletuksena 25 s.
+- Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Ajat: ks. Shakkikello.
 - Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
-- Asetuksissa siirtoaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
+- Asetuksissa vuoroaika, kokonaisaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
+
+### Shakkikello (Turnaus ja Megaruksi)
+
+`js/yhteiset/kello.js` (`JomaKello`), `css/kello.css`. Juontaja valitsee ajat yhdistämisruudussa ja voi muuttaa niitä aulassa: valmiit napit tai oma aika kirjoittamalla (`25`, `90 s`, `1:30`, `2 min`).
+
+- **Vuoroaika** (suositus 20 s): kun se loppuu, vuoro menee ohi ja pelaaja saa varoituksen.
+- **Kokonaisaika / pelaaja** (suositus Turnaus 3 min, Megaruksi 2 min, tai Ei rajaa): kuluu vain omalla vuorolla. Kun se loppuu, ottelu häviää, Megaruksissa koko tiimi. Yksin tiimissä pelaava saa kaksinkertaisen ajan, vaihtopelaaja täyden.
+- Katsojan kello lähtee vasta viiveen + 2 s jälkeen, juontajan heti. Megaruksin valinnat pysäyttävät kellon, ja Aikapullo antaa 10 s molempiin aikoihin. Jos kukaan ei ole siirtänyt, Megaruksi keskeytyy ilman voittajaa.
+- Testi: `node tyokalut/yhteiset/kello_testi.cjs`.
 
 ## Labyrintti
 
@@ -192,7 +201,7 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 
 - **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (Biisivisassa 5–90 s, oletus 5 s, koska vastata voi jo biisin aikana ja tämä on STOPin jälkeinen loppuaika; Wiki-visassa 10–90 s, oletus 20 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
 - **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
-- **Ristinolla ja Megaruksi:** siirto- ja veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
+- **Ristinolla ja Megaruksi:** vuoroaika ja kokonaisaika (ks. Shakkikello), veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
 - **Juomisen kesto (kaikki pelit):** 5 s valmistautuminen ja 10 s juoma-aika. Sen jälkeen peli odottaa vielä striimin viiveen verran viimeisiä kuittauksia, tai jatkaa heti, kun kaikki ovat kuitanneet. Ajat: `JomaBaari.VALMIS` ja `AIKA` (`js/yhteiset/baaripoyta.js`), visoissa `JUO_VALMIS` ja `JUO_AIKA` (`js/visa/yhteiset.js`).
 - **Juomakuittaus:** `!juotu` / `kippis` lasketaan kaikissa peleissä vasta, kun juomisen ajastin on käynnistynyt (ei juojien esittelyn tai lähtölaskennan aikana, eikä alle 2 s ajastimen alusta). Juomisaika mitataan ajastimen alusta.
 - Striimin viive on yhteinen kaikille peleille (`joma_viive`), vastausaika pelikohtainen (`joma_aika_<peli>`).

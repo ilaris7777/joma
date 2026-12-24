@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="css/ylapalkki.css">
 <link rel="stylesheet" href="css/teema.css">
 <link rel="stylesheet" href="css/areena.css">
+<link rel="stylesheet" href="css/kello.css">
 <script src="js/yhteiset/teema.js"></script>
 <script src="js/yhteiset/valikkonappi.js"></script>
 <script src="js/yhteiset/ylapalkki.js"></script>
@@ -15,6 +16,7 @@
 <script src="js/yhteiset/lataaja.js"></script>
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/pisteet.js"></script>
+<script src="js/yhteiset/kello.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
@@ -49,8 +51,8 @@
     <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
+    <div class="aika" id="aika"></div>
     <div class="set">
-      <label>Siirtoaika <select id="setTurn"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label>Veikkausaika <select id="setBet"><option>10</option><option>15</option><option>20</option><option selected>25</option><option>30</option><option>40</option><option>45</option><option>60</option></select> s</label>
       <label><input type="checkbox" id="setBetDrink" checked> Väärin veikanneet juovat</label>
     </div>
