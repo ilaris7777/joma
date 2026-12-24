@@ -63,7 +63,7 @@
     chip = document.createElement('div'); chip.id = 'jdChip'; chip.setAttribute('role', 'status');
     ov = document.createElement('div'); ov.id = 'jdOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Kaksintaistelu');
     document.body.append(chip, ov);
-    chip.addEventListener('click', () => { if (S.phase === 'later') showReady(); });
+    chip.addEventListener('click', () => { if (S.phase === 'later' && !estetty()) showReady(); });
     ov.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
     addEventListener('keydown', e => {
       if (!ov.classList.contains('on') || e.target.closest?.('input,textarea,select,#jomaLog')) return;
@@ -86,6 +86,7 @@
   const need = () => Math.floor(players() / 2) + 1; // yli 50 %
   function drawChip() {
     if (!chip) mount();
+    if (S.phase === 'later' && S.d.odota) { chip.className = 'on'; chip.innerHTML = `⚔️ <span class="lng">Kaksintaistelu alkaa kohta: </span><b>${esc(S.d.name)}</b> vs juontaja`; return place(); }
     if (S.phase === 'later') { chip.className = 'on wait'; chip.innerHTML = `⚔️ <span class="lng">Kaksintaistelu odottaa: </span><b>${esc(S.d.name)}</b><span class="lng2"> vs juontaja</span> · <span class="lng">klikkaa ja </span>aloita`; return place(); }
     const n = S.comp.size;
     if (S.phase || !n) { chip.className = ''; return place(); }
@@ -114,11 +115,14 @@
     const c = pick(list), q = pick(QS)();
     S.d = { u: c.u, name: c.name, list, p: players(), q, host: null, chal: null };
     S.comp.clear();
-    showReady(true);
+    if (!estetty()) return showReady(true);
+    S.phase = 'later'; S.d.odota = true; drawChip(); // kierros kesken: kaksintaistelu avautuu heti, kun peli sallii sen
   }
+  const estetty = () => { try { return !!window.JomaDuel.esta?.(); } catch { return false; } }; // peli voi asettaa: JomaDuel.esta = () => kierros kesken
+  setInterval(() => { if (S.phase === 'later' && S.d?.odota && !estetty()) showReady(true); }, 300);
   function showReady(roll) {
     if (!ov) mount();
-    S.phase = 'ready'; drawChip();
+    S.phase = 'ready'; S.d.odota = false; drawChip();
     const d = S.d;
     ov.innerHTML = `<div><div class="k">Valitus hyväksytty · ${d.list.length} / ${d.p} pelaajaa valitti</div>
       <h2>Chat haastaa juontajan!</h2>
@@ -200,5 +204,5 @@
   }
   setInterval(() => { if (!S.phase && S.comp.size) drawChip(); else place(); }, 5000);
   addEventListener('resize', () => place());
-  window.JomaDuel = { chat, state: () => S, players, need };
+  window.JomaDuel = { chat, auki: () => !!ov?.classList.contains('on'), state: () => S, players, need };
 })();

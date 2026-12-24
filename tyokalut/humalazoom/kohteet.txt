@@ -1,98 +1,96 @@
 # Humalazoom: kuvapankki. Rivi: aihe|vastaus;muut hyväksytyt nimet|kuva (Commons-tiedosto tai https-osoite)|tarkennus x,y (0–1, tyhjä = automaattinen)|harhautukset;… (tyhjä = saman aiheen lähikohteet)|kysymys (tyhjä = oletus)
 # Lähde: Wikidatan pääkuvat (P18, liput P41) Wikimedia Commonsista 2026-12-22. Aiheet järjestetty niin, että vierekkäiset kohteet sopivat toistensa harhautuksiksi.
 # Ei alastomuutta eikä muuta striimialustoille sopimatonta (Ilari 2026-12-22): sellaiset maalaukset ja kuvat jätetään pois.
-elaimet|Karhu;ruskeakarhu|Kamchatka Brown Bear near Dvuhyurtochnoe on 2015-07-23.jpg|||
+elaimet|Karhu;ruskeakarhu;kontio;mesikämmen|Kamchatka Brown Bear near Dvuhyurtochnoe on 2015-07-23.jpg|||
 elaimet|Susi|Eurasian wolf 2.jpg|||
 elaimet|Ilves|Lynx lynx 2 (Martin Mecnarowski) (cropped).jpg|||
 elaimet|Ahma|Gulo gulo 2.jpg|||
-elaimet|Hirvi;hirvi|A male moose takes a rest in a field during a light rainshower.jpg|||
-elaimet|Poro|Caribou.jpg|||
-elaimet|Valkohäntäpeura|White-tailed deer.jpg|||
-elaimet|Metsäkauris|Reh EO5P1624-2.jpg|||
-elaimet|Kettu|Portrait of a red fox in Rautas fjällurskog (4×3).jpg|||
+elaimet|Hirvi|A male moose takes a rest in a field during a light rainshower.jpg|||
+elaimet|Poro;karibu;peura|Caribou.jpg|||
+elaimet|Valkohäntäpeura;peura;laukonpeura|White-tailed deer.jpg|||
+elaimet|Metsäkauris;kauris|Reh EO5P1624-2.jpg|||
+elaimet|Kettu;punakettu;repo|Portrait of a red fox in Rautas fjällurskog (4×3).jpg|||
 elaimet|Supikoira|Енотовидная собака Гродно (cropped 2).jpg|||
 elaimet|Mäyrä|European badger (Meles meles taxus) Drenthe.jpg|||
 elaimet|Saukko|Otter.png|||
 elaimet|Minkki|American Mink.jpg|||
-elaimet|Kärppä;kärppä|Røyskatt (Mustela erminea erminea), Lista, Norway.jpg|||
+elaimet|Kärppä|Røyskatt (Mustela erminea erminea), Lista, Norway.jpg|||
 elaimet|Näätä|Pine Marten (48173751702).jpg|||
 elaimet|Orava|Squirrel posing.jpg|||
 elaimet|Liito-orava;liito orava|Летяга.jpg|||
-elaimet|Metsäjänis|Lepus timidus in Volgograd Oblast.jpg|||
+elaimet|Metsäjänis;jänis|Lepus timidus in Volgograd Oblast.jpg|||
 elaimet|Siili|Erinaceus europaeus (Linnaeus, 1758).jpg|||
-elaimet|Peltomyyrä|Microtus agrestis 01 by-dpc.jpg|||
+elaimet|Peltomyyrä;myyrä|Microtus agrestis 01 by-dpc.jpg|||
 elaimet|Sopuli|Tunturisopuli Lemmus Lemmus.jpg|||
 elaimet|Majava|Beaver pho34.jpg|||
-elaimet|Saimaannorppa;norppa|Pusa hispida saimensis 304551354.jpg|||
-elaimet|Halli;harmaahylje|Two seals in the water.jpg|||
+elaimet|Saimaannorppa;norppa;hylje|Pusa hispida saimensis 304551354.jpg|||
+elaimet|Halli;harmaahylje;hylje|Two seals in the water.jpg|||
 elaimet|Pohjanlepakko;lepakko|Eptesicus nilssoni.jpg|||
 elaimet|Kontiainen;myyrä;maamyyrä|Talpa europaea MHNT.jpg|||
-elaimet|Varis|Corvus cornix (33515567265).jpg|||
-elaimet|Kuningaskalastaja|Alcedo Atthis.jpg|||
-elaimet|Ahven|Perca fluviatilis 2008 G1.jpg|||
-elaimet|Hauki|Esox Lucius.JPG|||
-elaimet|Lohi|Atlantic salmon fish.jpg|||
-elaimet|Kuha|Sander lucioperca 1.jpg|||
-elaimet|Made|Trüsche Walchensee.jpg|||
-elaimet|Kirjolohi|Female Rainbow Trout in hand.JPG|||
-elaimet|Särki|Blausteinsee Tierwelt 03.jpg|||
-elaimet|Ankerias|Anguilla anguilla Belgium 1.jpg|||
-elaimet|Kyy|Benny Trapp Vipera berus.jpg|||
-elaimet|Rantakäärme|2017.07.17.-17-Tiefer See oder Grubensee-Storkow (Mark)--Ringelnatter.jpg|||
-elaimet|Sisilisko|Lacerta vivipara 1 (Marek Szczepanek).jpg|||
-elaimet|Ruskosammakko|European Common Frog Rana temporaria.jpg|||
-elaimet|Rupikonna|Bufo bufo 2 (2005 07 11).jpg|||
-elaimet|Mehiläinen|(MHNT) Apis mellifera (female) - on viburnum tinus flowers.jpg|||
-elaimet|Ampiainen|Flying Vespula vulgaris.jpg|||
-elaimet|Kimalainen|Bombus terrestris.jpg|||
-elaimet|Kekomuurahainen|Hormiga roja de la madera (Formica rufa), Hartelholz, Múnich, Alemania, 2020-06-28, DD 72-83 FS.jpg|||
-elaimet|Leppäkerttu|BIEDRONA.JPG|||
-elaimet|Sudenkorento|Sympetrum flaveolum - side (aka).jpg|||
-elaimet|Neitoperhonen|Inachis io - Museo Tazzetti 109-2023.jpg|||
-elaimet|Ristihämähäkki|Araneus diadematus, male (37101899151).jpg|||
-elaimet|Punkki|Ixodes ricinus on dry grass.jpg|||
-elaimet|Lehtokotilo|Cepaea nemoralis Paarung-20230314-RM-110511.jpg|||
-elaimet|Jokirapu|Ecrevisse pattes rouges.jpg|||
-elaimet|Lehmä|Cow female black white.jpg|||
+elaimet|Ahven|Perca fluviatilis 2008 G1.jpg||Hauki;Lohi;Kuha;Made;Kirjolohi;Särki|
+elaimet|Hauki|Esox Lucius.JPG||Lohi;Kuha;Made;Kirjolohi;Särki;Ankerias|
+elaimet|Lohi|Atlantic salmon fish.jpg||Kuha;Made;Kirjolohi;Särki;Ankerias;Kampela|
+elaimet|Kuha|Sander lucioperca 1.jpg||Made;Kirjolohi;Särki;Ankerias;Kampela;Ahven|
+elaimet|Made|Trüsche Walchensee.jpg||Kirjolohi;Särki;Ankerias;Kampela;Ahven;Hauki|
+elaimet|Kirjolohi|Female Rainbow Trout in hand.JPG||Särki;Ankerias;Kampela;Ahven;Hauki;Lohi|
+elaimet|Särki|Blausteinsee Tierwelt 03.jpg||Ankerias;Kampela;Ahven;Hauki;Lohi;Kuha|
+elaimet|Ankerias|Anguilla anguilla Belgium 1.jpg||Kampela;Ahven;Hauki;Lohi;Kuha;Made|
+elaimet|Kyy|Benny Trapp Vipera berus.jpg||Rantakäärme;Kobra;Kalkkarokäärme|
+elaimet|Rantakäärme;tarhakäärme|2017.07.17.-17-Tiefer See oder Grubensee-Storkow (Mark)--Ringelnatter.jpg||Kobra;Kalkkarokäärme;Kyy|
+elaimet|Sisilisko;lisko|Lacerta vivipara 1 (Marek Szczepanek).jpg||Iguaani;Gekko;Kameleontti|
+elaimet|Ruskosammakko;sammakko|European Common Frog Rana temporaria.jpg||Rupikonna;Nuolimyrkkysammakko;Lehtisammakko|
+elaimet|Rupikonna;konna|Bufo bufo 2 (2005 07 11).jpg||Nuolimyrkkysammakko;Lehtisammakko;Ruskosammakko|
+elaimet|Mehiläinen;tarhamehiläinen|(MHNT) Apis mellifera (female) - on viburnum tinus flowers.jpg||Ampiainen;Kimalainen;Kekomuurahainen;Leppäkerttu;Sudenkorento|
+elaimet|Ampiainen|Flying Vespula vulgaris.jpg||Kimalainen;Kekomuurahainen;Leppäkerttu;Sudenkorento;Mehiläinen|
+elaimet|Kimalainen|Bombus terrestris.jpg||Kekomuurahainen;Leppäkerttu;Sudenkorento;Mehiläinen;Ampiainen|
+elaimet|Kekomuurahainen;muurahainen|Hormiga roja de la madera (Formica rufa), Hartelholz, Múnich, Alemania, 2020-06-28, DD 72-83 FS.jpg||Leppäkerttu;Sudenkorento;Mehiläinen;Ampiainen;Kimalainen|
+elaimet|Leppäkerttu|BIEDRONA.JPG||Sudenkorento;Mehiläinen;Ampiainen;Kimalainen;Kekomuurahainen|
+elaimet|Sudenkorento;korento|Sympetrum flaveolum - side (aka).jpg||Mehiläinen;Ampiainen;Kimalainen;Kekomuurahainen;Leppäkerttu|
+elaimet|Neitoperhonen;perhonen|Inachis io - Museo Tazzetti 109-2023.jpg||Monarkkiperhonen;Nokkosperhonen;Suruvaippa|
+elaimet|Ristihämähäkki;hämähäkki|Araneus diadematus, male (37101899151).jpg||Tarantella;Punkki;Skorpioni|
+elaimet|Punkki|Ixodes ricinus on dry grass.jpg||Ristihämähäkki;Lude;Kirppu|
+elaimet|Lehtokotilo;kotilo|Cepaea nemoralis Paarung-20230314-RM-110511.jpg|||
+elaimet|Jokirapu|Ecrevisse pattes rouges.jpg||Erakkorapu;Katkarapu;Hummeri|
+elaimet|Lehmä;nauta|Cow female black white.jpg|||
 elaimet|Hevonen|Biandintz eta zaldiak - modified2.jpg|||
 elaimet|Lammas|Yorkshire dales sheep.jpg|||
 elaimet|Vuohi|Billy goat.jpg|||
-elaimet|Sika|Sow with piglet.jpg|||
-elaimet|Kana|Kruppert Cubalaya cropped.JPG|||
-elaimet|Kalkkuna|Male north american turkey supersaturated.jpg|||
-elaimet|Hanhi|Domestic Goose.jpg|||
+elaimet|Sika;possu;porsas|Sow with piglet.jpg|||
+elaimet|Kana;kukko|Kruppert Cubalaya cropped.JPG||Hanhi;Kalkkuna;Fasaani|
+elaimet|Kalkkuna;villikalkkuna|Male north american turkey supersaturated.jpg||Strutsi;Emu;Kasuaari|
+elaimet|Hanhi|Domestic Goose.jpg||Kalkkuna;Fasaani;Kana|
 elaimet|Aasi|Donkey in Clovelly, North Devon, England.jpg|||
 elaimet|Kissa|Cat grooming.jpg|||
-elaimet|Kani|EnglishSpotRabbitChocolate1(cropped).jpg|||
+elaimet|Kani;kaniini|EnglishSpotRabbitChocolate1(cropped).jpg|||
 elaimet|Marsu|Conill porquí gàbia.JPG|||
 elaimet|Hamsteri|Golden hamster front 1.jpg|||
 elaimet|Rotta|Rattus norvegicus 1.jpg|||
 elaimet|Kultakala|Goldfish3.jpg|||
-elaimet|Undulaatti|Budgerigar-male-strzelecki-qld.jpg|||
+elaimet|Undulaatti;papukaija|Budgerigar-male-strzelecki-qld.jpg||Puna-ara;Paratiisilintu;Tukaani|
 elaimet|Villisika|Wildschwein, Nähe Pulverstampftor.jpg|||
 elaimet|Visentti|European bison (Bison bonasus) male Białowieza.jpg|||
 elaimet|Saksanhirvi|Cervus elaphus Luc Viatour 6.jpg|||
 elaimet|Gemssi|064 Wild Chamois Parc régional Chasseral Photo by Giles Laurent.jpg|||
 elaimet|Murmeli|Marmota marmota Alpes2.jpg|||
-elaimet|Kattohaikara|Ciconia ciconia - 01.jpg|||
+elaimet|Kattohaikara|Ciconia ciconia - 01.jpg||Flamingo;Lunni;Keisaripingviini;Tukaani;Pelikaani|
 elaimet|Pullonokkadelfiini;delfiini|Tursiops truncatus 01.jpg|||
-elaimet|Mustekala|Octopus vulgaris2.jpg|||
-elaimet|Meritähti|Asterias rubens.jpg|||
-elaimet|Hummeri|Homarus gammarus - Astice.jpg|||
-elaimet|Meduusa|Aurelia aurita (Cnidaria) Luc Viatour.jpg|||
-elaimet|Miekkavalas;orka|Killerwhales jumping.jpg|||
+elaimet|Mustekala;meritursas;tursas|Octopus vulgaris2.jpg||Merihevonen;Meritähti;Merisiili;Meduusa|
+elaimet|Meritähti|Asterias rubens.jpg||Merisiili;Meduusa;Mustekala;Merihevonen|
+elaimet|Hummeri|Homarus gammarus - Astice.jpg||Jokirapu;Erakkorapu;Katkarapu|
+elaimet|Meduusa|Aurelia aurita (Cnidaria) Luc Viatour.jpg||Mustekala;Merihevonen;Meritähti;Merisiili|
+elaimet|Miekkavalas;orka;valas;tappajavalas|Killerwhales jumping.jpg|||
 elaimet|Mursu|Walrus in the Russian Arctic National Park, Novaya Zemlya 2015-2.jpg|||
 elaimet|Jääkarhu|Polar Bear - Alaska (cropped).jpg|||
 elaimet|Naali|Vulpes lagopus in Iceland (cropped).jpg|||
-elaimet|Lunni|Puffin (Fratercula arctica).jpg|||
-elaimet|Keisaripingviini|Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg|||
+elaimet|Lunni|Puffin (Fratercula arctica).jpg||Keisaripingviini;Tukaani;Pelikaani;Kattohaikara;Flamingo|
+elaimet|Keisaripingviini;pingviini|Aptenodytes forsteri -Snow Hill Island, Antarctica -adults and juvenile-8.jpg||Tukaani;Pelikaani;Kattohaikara;Flamingo;Lunni|
 elaimet|Leijona|PZ lion pride.jpg|||
 elaimet|Leopardi|Male leopard - Mara.jpg|||
 elaimet|Gepardi|TheCheethcat.jpg|||
 elaimet|Seepra|Plains Zebra Equus quagga.jpg|||
 elaimet|Kirahvi|Giraffe Mikumi National Park.jpg|||
 elaimet|Afrikannorsu;norsu;elefantti|African Bush Elephant.jpg|||
-elaimet|Sarvikuono;sarvikuono|White rhinoceros africa.jpg|||
+elaimet|Sarvikuono|White rhinoceros africa.jpg|||
 elaimet|Virtahepo|Portrait Hippopotamus in the water.jpg|||
 elaimet|Gorilla|Gorilla gorilla at the Bronx Zoo 007.jpg|||
 elaimet|Simpanssi|013 Alpha male chimpanzee at Kibale forest National Park Photo by Giles Laurent.jpg|||
@@ -101,87 +99,87 @@ elaimet|Gnuu|Blue wildebeest (Connochaetes taurinus taurinus) female and calf.jp
 elaimet|Kafferipuhveli;puhveli|African Buffalo.JPG|||
 elaimet|Täplähyeena;hyeena|Hiena manchada (Crocuta crocuta), parque nacional Kruger, Sudáfrica, 2018-07-26, DD 22.jpg|||
 elaimet|Surikaatti|Meerkat (Suricata suricatta).jpg|||
-elaimet|Strutsi|North African Ostrich - Masai Ostrich (Struthio camelus massaicus) - Flickr - Lip Kee.jpg|||
+elaimet|Strutsi|North African Ostrich - Masai Ostrich (Struthio camelus massaicus) - Flickr - Lip Kee.jpg||Emu;Kasuaari;Kalkkuna|
 elaimet|Niilinkrokotiili;krokotiili|Crocodylus niloticus6.jpg|||
-elaimet|Kameleontti|Chamaeleo calyptratus 01.jpg|||
-elaimet|Flamingo|Flamant rose Thyna009.jpg|||
+elaimet|Kameleontti|Chamaeleo calyptratus 01.jpg||Iguaani;Gekko;Sisilisko|
+elaimet|Flamingo|Flamant rose Thyna009.jpg||Lunni;Keisaripingviini;Tukaani;Pelikaani;Kattohaikara|
 elaimet|Okapi|Okapi and son.jpg|||
 elaimet|Pahkasika|Nolan warthog (Phacochoerus africanus africanus).jpg|||
 elaimet|Tiikeri|Bengal tiger in Sanjay Dubri Tiger Reserve December 2024 by Tisha Mukherjee 11.jpg|||
-elaimet|Jättiläispanda;panda|Grosser Panda.JPG|||
+elaimet|Jättiläispanda;panda;isopanda|Grosser Panda.JPG|||
 elaimet|Kultapanda;punapanda|RedPanda SingalilaNationalPark DFrame.jpg|||
-elaimet|Orankki|OrangutanP1.jpg|||
-elaimet|Kobra|Cobra hood.jpg|||
-elaimet|Komodonvaraani;varaani|Komodo dragon Varanus komodoensis Ragunan Zoo 2.JPG|||
+elaimet|Orankki;orangutan|OrangutanP1.jpg|||
+elaimet|Kobra;silmälasikäärme|Cobra hood.jpg||Kalkkarokäärme;Kyy;Rantakäärme|
+elaimet|Komodonvaraani;varaani|Komodo dragon Varanus komodoensis Ragunan Zoo 2.JPG||Iguaani;Kameleontti;Niilinkrokotiili|
 elaimet|Riikinkukko|Indian peafowls 1.jpg|||
 elaimet|Jakki|Bos grunniens at Letdar on Annapurna Circuit.jpg|||
-elaimet|Kameli|2011 Trampeltier 1528.JPG|||
+elaimet|Kameli;kaksikyttyräinen kameli|2011 Trampeltier 1528.JPG|||
 elaimet|Lumileopardi|Uncia uncia.jpg|||
 elaimet|Aasiannorsu;norsu;elefantti|Elephas maximus (Bandipur).jpg|||
-elaimet|Tarsieri|Tarsier Hugs Mossy Branch.jpg|||
+elaimet|Tarsieri;kummituseläin|Tarsier Hugs Mossy Branch.jpg|||
 elaimet|Muurahaiskäpy;pangoliini|Eupholidota.jpg|||
-elaimet|Koikarppi|Ojiya Nishikigoi no Sato ac (3).jpg|||
+elaimet|Koikarppi;koi;karppi|Ojiya Nishikigoi no Sato ac (3).jpg|||
 elaimet|Jaguaari|Onça-pintada-PE Encontro das Águas-Thiagomarcelcampi(001).jpg|||
 elaimet|Puuma|Puma - 49044464307.jpg|||
 elaimet|Valkopäämerikotka|Bald Eagle (Haliaeetus leucocephalus) Kachemak Bay, Alaska.jpg|||
 elaimet|Pesukarhu|Raccoon in Central Park (35264).jpg|||
-elaimet|Haisunäätä|Striped skunk.jpg|||
+elaimet|Haisunäätä;skunkki|Striped skunk.jpg|||
 elaimet|Piikkisika|Porcupine NPS11952.jpg|||
 elaimet|Laiskiainen|Bradypus.jpg|||
-elaimet|Muurahaiskarhu|Myresluger2.jpg|||
+elaimet|Muurahaiskarhu;jättiläismuurahaiskarhu|Myresluger2.jpg|||
 elaimet|Vyötiäinen|Nine-banded Armadillo.jpg|||
-elaimet|Tukaani|006 Toco toucan in Encontro das Águas State Park Photo by Giles Laurent.jpg|||
-elaimet|Puna-ara|Ara macao -Puntarenas Province, Costa Rica-8.jpg|||
-elaimet|Kolibri|Female Ruby Throated Hummingbird.jpg|||
+elaimet|Tukaani|006 Toco toucan in Encontro das Águas State Park Photo by Giles Laurent.jpg||Pelikaani;Kattohaikara;Flamingo;Lunni;Keisaripingviini|
+elaimet|Puna-ara;ara;papukaija|Ara macao -Puntarenas Province, Costa Rica-8.jpg||Paratiisilintu;Tukaani;Undulaatti|
+elaimet|Kolibri|Female Ruby Throated Hummingbird.jpg||Kuningaskalastaja;Paratiisilintu;Naurulintu|
 elaimet|Laama|18-08-25-Åland RRK6596a.jpg|||
 elaimet|Kapybara|Capybara (Hydrochoerus hydrochaeris) alpha male.JPG|||
-elaimet|Nuolimyrkkysammakko|Dendrobates azureus qtl1.jpg|||
-elaimet|Kalkkarokäärme;kalkkis|Crotalus atrox USFWS.jpg|||
+elaimet|Nuolimyrkkysammakko;sammakko;sininuolimyrkkysammakko|Dendrobates azureus qtl1.jpg||Lehtisammakko;Ruskosammakko;Rupikonna|
+elaimet|Kalkkarokäärme;kalkkis|Crotalus atrox USFWS.jpg||Kyy;Rantakäärme;Kobra|
 elaimet|Alligaattori|American Alligator.jpg|||
 elaimet|Piraija|Pygocentrus nattereri Natural History Museum University of Pisa.jpg|||
 elaimet|Jättiläiskilpikonna;kilpikonna|Galapagos Geochelone nigra porteri.jpg|||
 elaimet|Merikilpikonna;kilpikonna|Green sea turtle (Chelonia mydas) Moorea.jpg|||
 elaimet|Aksolotli|Ambystoma mexicanum Natural History Museum University of Pisa (cropped).jpg|||
-elaimet|Tarantella;tarantula|Brachypelma smithi 2009 G09.jpg|||
-elaimet|Monarkkiperhonen|Danaus plexippus MHNT.jpg|||
-elaimet|Pelikaani|Brown pelican - natures pics.jpg|||
+elaimet|Tarantella;tarantula;lintuhämähäkki|Brachypelma smithi 2009 G09.jpg||Ristihämähäkki;Skorpioni;Punkki|
+elaimet|Monarkkiperhonen;perhonen;monarkki|Danaus plexippus MHNT.jpg||Neitoperhonen;Nokkosperhonen;Suruvaippa|
+elaimet|Pelikaani|Brown pelican - natures pics.jpg||Kattohaikara;Flamingo;Lunni;Keisaripingviini;Tukaani|
 elaimet|Kenguru|Red kangaroo - melbourne zoo.jpg|||
 elaimet|Koala|Koala climbing tree.jpg|||
 elaimet|Vompatti|Vombatus ursinus -Maria Island National Park.jpg|||
 elaimet|Nokkaeläin|Duck-billed platypus (Ornithorhynchus anatinus) Scottsdale.jpg|||
-elaimet|Kasuaari|Southern Cassowary 7071.jpg|||
-elaimet|Tasmaniantuholainen|Sarcophilus harrisii taranna.jpg|||
-elaimet|Kiivi|Apteryx mantelli -Rotorua, North Island, New Zealand-8a.jpg|||
-elaimet|Naurulintu|Dacelo novaeguineae waterworks.jpg|||
+elaimet|Kasuaari|Southern Cassowary 7071.jpg||Kalkkuna;Strutsi;Emu|
+elaimet|Tasmaniantuholainen;tasmanian piru;pussipiru|Sarcophilus harrisii taranna.jpg|||
+elaimet|Kiivi;kiwi|Apteryx mantelli -Rotorua, North Island, New Zealand-8a.jpg|||
+elaimet|Naurulintu;kookaburra|Dacelo novaeguineae waterworks.jpg||Kolibri;Kuningaskalastaja;Paratiisilintu|
 elaimet|Ryhävalas;valas|Humpback whales in singing position.jpg|||
-elaimet|Sarvivalas;narvalli|Нарвал в российской Арктике.jpg|||
-elaimet|Merihevonen|Hippocampus hippocampus (on Ascophyllum nodosum).jpg|||
+elaimet|Sarvivalas;narvalli;valas|Нарвал в российской Арктике.jpg|||
+elaimet|Merihevonen|Hippocampus hippocampus (on Ascophyllum nodosum).jpg||Meritähti;Merisiili;Meduusa;Mustekala|
 elaimet|Mantarausku;manta;rausku|Manta birostris-Thailand4.jpg|||
 elaimet|Vasarahai;hai|Hammerhead shark.jpg|||
 elaimet|Valkohai;hai|White shark.jpg|||
-elaimet|Merisiili|Paracentrotus lividus profil.JPG|||
+elaimet|Merisiili|Paracentrotus lividus profil.JPG||Meduusa;Mustekala;Merihevonen;Meritähti|
 elaimet|Pallokala|Canthigaster callisterna (Clown toado).jpg|||
 elaimet|Klovnikala|Amphiprion ocellaris (Clown anemonefish) by Nick Hobgood.jpg|||
-elaimet|Erakkorapu|Calliactis and Dardanus 001.JPG|||
-elaimet|Merikrotti|Ceratias holboelli.jpg|||
-elaimet|Kampela|Flundra.jpg|||
+elaimet|Erakkorapu|Calliactis and Dardanus 001.JPG||Katkarapu;Hummeri;Jokirapu|
+elaimet|Krottikala;merikrotti;syvänmeren krottikala|Ceratias holboelli.jpg|||
+elaimet|Kampela|Flundra.jpg||Ahven;Hauki;Lohi;Kuha;Made;Kirjolohi|
 elaimet|Manaatti|Manatee.jpg|||
 elaimet|Tähtikuonomyyrä|Condylura.jpg|||
-elaimet|Aye-aye|Aye-aye (Daubentonia madagascariensis), Tsimbazaza Zoo, Madagascar (3897947810).jpg|||
+elaimet|Aye-aye;sormieläin|Aye-aye (Daubentonia madagascariensis), Tsimbazaza Zoo, Madagascar (3897947810).jpg|||
 elaimet|Saiga|Saiga tatarica, Bokeiorda Reserve, Kazakhstan DIL00119.jpg|||
-elaimet|Kaljumyyrä;kaljurotta|Nacktmull.jpg|||
+elaimet|Kaljumyyrä;kaljurotta;kaljuturilas|Nacktmull.jpg|||
 elaimet|Nenäapina|Proboscis monkey (Nasalis larvatus) male Labuk Bay.jpg|||
 elaimet|Lumiapina;japaninmakaki;makaki|Macaca fuscata fuscata1.jpg|||
 elaimet|Sinijalkasuula;suula|Alcatraz Patiazul.jpg|||
-elaimet|Paratiisilintu|Paradisaea apoda -Bali Bird Park-6.jpg|||
+elaimet|Paratiisilintu|Paradisaea apoda -Bali Bird Park-6.jpg||Naurulintu;Kolibri;Kuningaskalastaja|
 elaimet|Tapiiri|Malayan Tapir.JPG|||
 elaimet|Tuhatjalkainen|Millipede coiled on the ground.jpg|||
-elaimet|Emu|Emu 1 - Tidbinbilla.jpg|||
+elaimet|Emu|Emu 1 - Tidbinbilla.jpg||Kasuaari;Kalkkuna;Strutsi|
 linnut|Laulujoutsen|Cygnus cygnus 070416 IOL.jpg|||
 linnut|Kyhmyjoutsen|Mute Swan Emsworth2.JPG|||
-linnut|Merihanhi|00 3688 Graugans (Anser anser).jpg|||
-linnut|Valkoposkihanhi|Branta leucopsis -standing in a field-8.jpg|||
-linnut|Sinisorsa|Male mallard3.jpg|||
+linnut|Merihanhi;hanhi|00 3688 Graugans (Anser anser).jpg|||
+linnut|Valkoposkihanhi;hanhi|Branta leucopsis -standing in a field-8.jpg|||
+linnut|Sinisorsa;sorsa|Male mallard3.jpg|||
 linnut|Telkkä|Common Goldeneye (Bucephala clangula).jpg|||
 linnut|Haahka|Somateria mollissima male..jpg|||
 linnut|Isokoskelo|Female Mergus merganser americanus at Las Gallinas Wildlife Ponds.jpg|||
@@ -199,7 +197,7 @@ linnut|Varpushaukka|Accipiter nisus Meneer Zjeroen.jpg|||
 linnut|Hiirihaukka|Common Buzzard by caroline legg (cropped).jpg|||
 linnut|Maakotka|Maakotka (Aquila chrysaetos) by Jarkko Järvinen.jpg|||
 linnut|Merikotka|Adult White-tailed Eagle defending prey, Rezerwat Gostynin-Wloclawek, Poland.jpg|||
-linnut|Sääksi|Balbuzard pecheur Lac de Tunis.jpg|||
+linnut|Sääksi;kalasääski|Balbuzard pecheur Lac de Tunis.jpg|||
 linnut|Tuulihaukka|Common kestrel falco tinnunculus.jpg|||
 linnut|Huuhkaja|Hubro (Bubo bubo).JPG|||
 linnut|Lapinpöllö|Strix nebulosa CT.jpg|||
@@ -211,12 +209,12 @@ linnut|Taivaanvuohi|Gallinago gallinago a1.JPG|||
 linnut|Meriharakka|Haematopus ostralegus He.jpg|||
 linnut|Naurulokki|Black-headed Gull - St James's Park, London - Nov 2006.jpg|||
 linnut|Kalalokki|Larus canus Common Gull in Norway.jpg|||
-linnut|Kalatiira|Common tern 2025 07 08 08.jpg|||
+linnut|Kalatiira;tiira|Common tern 2025 07 08 08.jpg|||
 linnut|Käki|Cuculus canorus vogelartinfo chris romeiks CHR0791 cropped.jpg|||
-linnut|Sepelkyyhky|Columba palumbus ssp. palumbus.jpg|||
+linnut|Sepelkyyhky;kyyhky;kyyhkynen|Columba palumbus ssp. palumbus.jpg|||
 linnut|Käpytikka|Дятел большой пёстрый KR 01.jpg|||
 linnut|Palokärki|BlackWoods.jpg|||
-linnut|Haarapääsky|Barn Swallow (95504589).jpeg|||
+linnut|Haarapääsky;pääsky|Barn Swallow (95504589).jpeg|||
 linnut|Kiuru|Alouette des champs Zaghouan001.jpg|||
 linnut|Västäräkki|20180415 015 Winterswijk Witte kwikstaart (40785272624).jpg|||
 linnut|Mustarastas|Female Blackbird.jpg|||
@@ -228,87 +226,89 @@ linnut|Punatulkku|Pyrrhula pyrrhula female 2.jpg|||
 linnut|Urpiainen|Acanthis flammea, Kotka, Finland 2.jpg|||
 linnut|Tikli|Carduelis carduelis (2012).jpg|||
 linnut|Keltasirkku|Emberiza citrinella Oulu Finland 2020-09-14.jpg|||
-linnut|Pulmunen|Plectrophenax nivalis P3130099.jpg|||
-linnut|Talitiainen|Great tit (Parus major), Parc de Woluwé, Brussels (13042792905).jpg|||
-linnut|Sinitiainen|Parus caeruleus1.jpg|||
+linnut|Pulmunen;lumipulmunen|Plectrophenax nivalis P3130099.jpg|||
+linnut|Talitiainen;talitintti|Great tit (Parus major), Parc de Woluwé, Brussels (13042792905).jpg|||
+linnut|Sinitiainen;sinitintti|Parus caeruleus1.jpg|||
 linnut|Hippiäinen|Regulus regulus -Marwell Wildlife, Hampshire, England-8.jpg|||
 linnut|Tilhi|Bohemian waxwing (Bombycilla garrulus), Uitkerke, Belgium (16366736689).jpg|||
 linnut|Kottarainen|Common Starling, Blyth (12598795653).jpg|||
 linnut|Närhi|Garrulus glandarius 1 Luc Viatour.jpg|||
 linnut|Kuukkeli|Siberian Jay Kittila 20100312.jpg|||
 linnut|Harakka|Eurasian magpie 2024 03 03 02.jpg|||
+linnut|Varis|Corvus cornix (33515567265).jpg|||
+linnut|Kuningaskalastaja|Alcedo Atthis.jpg||Paratiisilintu;Naurulintu;Kolibri|
 linnut|Naakka|Dohle (Corvus monedula) d1.jpg|||
 linnut|Korppi|Corvus corax ad berlin 090516.jpg|||
 koirat|Suomenpystykorva;pystykorva|Finnish Spitz 600.jpg|||
 koirat|Suomenlapinkoira;lapinkoira|Finselappenhond louhi-no watermark.jpg|||
-koirat|Lapinporokoira|Lapskvallhund.jpg|||
-koirat|Karjalankarhukoira|Karelski pies na niedźwiedzie sylwetka.JPG|||
-koirat|Suomenajokoira|Nuori-suomenajokoira.jpg|||
+koirat|Lapinporokoira;porokoira|Lapskvallhund.jpg|||
+koirat|Karjalankarhukoira;karhukoira|Karelski pies na niedźwiedzie sylwetka.JPG|||
+koirat|Suomenajokoira;ajokoira|Nuori-suomenajokoira.jpg|||
 koirat|Labradorinnoutaja;labradori;labbis|Yellow Labrador Retriever 2.jpg|||
 koirat|Kultainennoutaja;kultsu;golden|Golden Retriever Dukedestiny01 drvd.jpg|||
 koirat|Saksanpaimenkoira;schäferi;sakemanni|Pastor aleman a.jpg|||
 koirat|Bordercollie|Argentine border collie.jpg|||
 koirat|Siperianhusky;husky|Siberian Husky - Mika.jpg|||
-koirat|Alaskanmalamuutti;malamuutti|Alaskan Malamute.jpg|||
-koirat|Jackrussellinterrieri;jack russell;jakke|Jack Russell Terrier 1.jpg|||
+koirat|Alaskanmalamuutti;malamuutti;malamute|Alaskan Malamute.jpg|||
+koirat|Jackrussellinterrieri;jack russell terrieri;jack russell;jakke;jackrusseli|Jack Russell Terrier 1.jpg|||
 koirat|Chihuahua|Chihuahuas- Holly, Nina, Doralice.jpg|||
 koirat|Mopsi|2.5-year-old fawn male pug.jpg|||
 koirat|Ranskanbulldoggi;ranskis|Французские бульдоги 2013-09-02 11-36.JPG|||
 koirat|Englanninbulldoggi;bulldoggi|Racibórz 2007 082.jpg|||
 koirat|Dobermanni|Dobermann Father-and-son.jpg|||
-koirat|Rottweileri|Rottweiler Moletai May 2014.2.jpg|||
-koirat|Bernhardinkoira;bernhardi|Rey nieve.jpg|||
-koirat|Berninpaimenkoira|Bouviers Bernois Ganjo.jpg|||
+koirat|Rottweileri;rotikka|Rottweiler Moletai May 2014.2.jpg|||
+koirat|Bernhardinkoira;bernhardi;bernhardilainen|Rey nieve.jpg|||
+koirat|Berninpaimenkoira;berni;bernin|Bouviers Bernois Ganjo.jpg|||
 koirat|Dalmatiankoira;dalmatialainen|Dalmatien.jpg|||
-koirat|Mäyräkoira;mäkkäri|MiniDachshund1 wb.jpg|||
+koirat|Mäyräkoira;mäkkäri;mäykky|MiniDachshund1 wb.jpg|||
 koirat|Villakoira;puudeli|Miniature poodle.jpg|||
 koirat|Beagle|MiloSmet.JPG|||
 koirat|Shiba;shiba inu|Shiba inu taiki.jpg|||
 koirat|Saksanseisoja;seisoja|Duitse staande korthaar 10-10-1.jpg|||
-koirat|Whippet|Whippet stacked.jpg|||
+koirat|Whippet;vinttikoira|Whippet stacked.jpg|||
 koirat|Afgaaninvinttikoira;afgaani;vinttikoira|Afghan Hound in Tallinn.JPG|||
 koirat|Bassethound;basset|Basset Hound 600.jpg|||
 koirat|Shetlanninlammaskoira;sheltti|ShetlandShpdogBlue2 wb.jpg|||
 puut|Rauduskoivu;koivu|Betula pendula Finland.jpg|||
-puut|Mänty|Pinus sylvestris Glenmuick.jpg|||
+puut|Mänty;honka;petäjä|Pinus sylvestris Glenmuick.jpg|||
 puut|Kuusi|Kuusk Keila-Paldiski rdt ääres.jpg|||
 puut|Haapa|Ospeholt i Hurdal.JPG|||
-puut|Harmaaleppä|Alnus incana 003.jpg|||
-puut|Tervaleppä|Alnus glutinosa (Schwarzerle).jpg|||
+puut|Harmaaleppä;leppä|Alnus incana 003.jpg|||
+puut|Tervaleppä;leppä|Alnus glutinosa (Schwarzerle).jpg|||
 puut|Pihlaja|Sorbus-aucuparia.JPG|||
-puut|Raita|Salix caprea8.jpg|||
-puut|Vaahtera|Spitz-Ahorn(mbo).jpg|||
+puut|Raita;paju|Salix caprea8.jpg|||
+puut|Vaahtera;metsävaahtera|Spitz-Ahorn(mbo).jpg|||
 puut|Tammi|Paprastasis azuolas.JPG|||
-puut|Lehmus|Tilia cordata, Lipa2009.jpg|||
+puut|Lehmus;metsälehmus;niinipuu|Tilia cordata, Lipa2009.jpg|||
 puut|Jalava|RN Ulmus glabra (alnarp sweden).jpg|||
 puut|Saarni|Fraxinus excelsior 001.jpg|||
 puut|Kataja|Juniperus communis fruits - Keila.jpg|||
 puut|Lehtikuusi|Larix sibirica Urals.jpg|||
 puut|Tuomi|Bird cherry tree 1.jpg|||
 puut|Omenapuu;omena|Tree with red apples in Barkedal 4.jpg|||
-puut|Visakoivu;visa|Grove of Karelian birch trees at Kivach.jpg|||
+puut|Visakoivu;visa;koivu;rauduskoivu|Grove of Karelian birch trees at Kivach.jpg|||
 puut|Pyökki|Grib skov.jpg|||
 puut|Hevoskastanja;kastanja|ND 678.N.59 Hofers Kastanien in Wettringen.jpg|||
-sienet|Kantarelli|Chanterelle Cantharellus cibarius.jpg|||
-sienet|Suppilovahvero|Cantharellus tubaeformis G28.JPG|||
+sienet|Kantarelli;keltavahvero|Chanterelle Cantharellus cibarius.jpg|||
+sienet|Suppilovahvero;suppis|Cantharellus tubaeformis G28.JPG|||
 sienet|Herkkutatti;tatti|(Gemeine Steinpilz) Boletus edulis.jpg|||
-sienet|Punikkitatti|Leccinum versipelle, Kozlarz pomaranczowy.jpg|||
+sienet|Punikkitatti;tatti;koivunpunikkitatti|Leccinum versipelle, Kozlarz pomaranczowy.jpg|||
 sienet|Kärpässieni;punakärpässieni|Amanita muscaria, Kyiv Region, Pushcha-Vodytsia Forestry.jpg|||
 sienet|Valkokärpässieni|Destroying Angel 02.jpg|||
 sienet|Korvasieni|Frühjahrs-Giftlorchel, LSG Seppenser Bach, 2019-04.jpg|||
-sienet|Mustatorvisieni|Craterellus cornucopioides JPG1.jpg|||
-sienet|Haaparousku|Lactarius trivialis 02.jpg|||
-sienet|Kangasrousku|Lact.ruf.jpg|||
+sienet|Mustatorvisieni;torvisieni|Craterellus cornucopioides JPG1.jpg|||
+sienet|Haaparousku;rousku|Lactarius trivialis 02.jpg|||
+sienet|Kangasrousku;rousku|Lact.ruf.jpg|||
 sienet|Lampaankääpä|Schaf-Porling Albatrellus ovinus.jpg|||
 sienet|Mesisieni|Armillaria mellea, Honey Fungus, UK 1.jpg|||
 sienet|Kehnäsieni|Rozites caperata 20100919w.JPG|||
-sienet|Kangastatti|2008-11-05 Suillus variegatus (Sw.) Kuntze 27971.jpg|||
+sienet|Kangastatti;tatti|2008-11-05 Suillus variegatus (Sw.) Kuntze 27971.jpg|||
 sienet|Kantokääpä|Fomitopsis pinicola 109142.jpg|||
-sienet|Pakurikääpä|Inonotus obliquus.jpg|||
-sienet|Tuoksuvalmuska|Matsutake.jpg|||
-sienet|Sirohapero|Russula paludosa T13.jpg|||
+sienet|Pakurikääpä;pakuri|Inonotus obliquus.jpg|||
+sienet|Tuoksuvalmuska;matsutake|Matsutake.jpg|||
+sienet|Isohapero;sirohapero;hapero|Russula paludosa T13.jpg|||
 sienet|Ukonsieni|Macrolepiota-procera.jpg|||
-sienet|Kuusenleppärousku|Lactarius-deterrimus-Fichten-Reizker.jpg|||
+sienet|Kuusenleppärousku;leppärousku;rousku|Lactarius-deterrimus-Fichten-Reizker.jpg|||
 hedelmat|Omena|Honeycrisp.jpg|||
 hedelmat|Päärynä|Pears.jpg|||
 hedelmat|Banaani|Banana on whitebackground.jpg|||
@@ -319,16 +319,16 @@ hedelmat|Greippi|Citrus x paradisi (Macfad.) Pompelino Grapefruit 002.jpg|||
 hedelmat|Mandariini|Mandarin Oranges (Citrus Reticulata).jpg|||
 hedelmat|Ananas|Nanas variegata cheche.jpg|||
 hedelmat|Mango|Mangos - single and halved.jpg|||
-hedelmat|Kiivi|Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg|||
+hedelmat|Kiivi;kiwi;kiivihedelmä|Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg|||
 hedelmat|Granaattiomena|Punica granatum 004.JPG|||
 hedelmat|Persikka|Peaches at Applecrest Farm Orchards - 20108462909.jpg|||
 hedelmat|Nektariini|Nectarines early morning.jpg|||
 hedelmat|Luumu|Fruits Prunus domestica.jpg|||
-hedelmat|Kirsikka|Cherry Stella444.jpg|||
+hedelmat|Kirsikka;imeläkirsikka|Cherry Stella444.jpg|||
 hedelmat|Viinirypäle;rypäle;viinirypäleet|Wine grapes03.jpg|||
 hedelmat|Mansikka;mansikat|Strawberries.JPG|||
-hedelmat|Vadelma|Raspberry - whole (Rubus idaeus).jpg|||
-hedelmat|Mustikka;mustikat|Blueberries (3084735551).jpg|||
+hedelmat|Vadelma;vattu|Raspberry - whole (Rubus idaeus).jpg|||
+hedelmat|Mustikka;mustikat;pensasmustikka|Blueberries (3084735551).jpg|||
 hedelmat|Puolukka|Cowberry.jpg|||
 hedelmat|Karpalo|Cranberry bog.jpg|||
 hedelmat|Lakka;hilla;suomuurain|Hjortron.jpg|||
@@ -337,9 +337,9 @@ hedelmat|Hunajameloni;meloni|Honeydew.jpg|||
 hedelmat|Papaija|Owoce Papaja.jpg|||
 hedelmat|Passionhedelmä;passion|Markisa madu manis seperti kamu.jpg|||
 hedelmat|Lohikäärmehedelmä;pitaya|Dragon fruit (Bangalore, 2025) 02.jpg|||
-hedelmat|Kookos|Coco ou vanio.jpg|||
+hedelmat|Kookos;kookospähkinä|Coco ou vanio.jpg|||
 hedelmat|Avokado|Persea americana fruit 2.JPG|||
-liput|Vatikaani|Flag of Vatican City (2023–present).svg|||Minkä maan lippu?
+liput|Vatikaani;vatikaanivaltio|Flag of Vatican City (2023–present).svg|||Minkä maan lippu?
 liput|Liechtenstein|Flag of Liechtenstein.svg|||Minkä maan lippu?
 liput|Espanja|Flag of Spain.svg|||Minkä maan lippu?
 liput|Belgia|Flag of Belgium.svg|||Minkä maan lippu?
@@ -361,34 +361,34 @@ liput|Portugali|Flag of Portugal (official).svg|||Minkä maan lippu?
 liput|Ranska|Flag of France.svg|||Minkä maan lippu?
 liput|Venäjä|Flag of Russia.svg|||Minkä maan lippu?
 liput|Islanti|Flag of Iceland.svg|||Minkä maan lippu?
-liput|Iso-Britannia;yhdistynyt kuningaskunta;britannia;englanti|Flag of the United Kingdom (3-5).svg|||Minkä maan lippu?
-liput|Valko-Venäjä|Flag of Belarus.svg|||Minkä maan lippu?
+liput|Iso-Britannia;yhdistynyt kuningaskunta;britannia;englanti;uk|Flag of the United Kingdom (3-5).svg|||Minkä maan lippu?
+liput|Valko-Venäjä;belarus|Flag of Belarus.svg|||Minkä maan lippu?
 liput|Saksa|Flag of Germany.svg|||Minkä maan lippu?
-liput|Tšekki;tsekki;tshekki|Flag of the Czech Republic.svg|||Minkä maan lippu?
+liput|Tšekki;tsekki;tshekki;tšekin tasavalta|Flag of the Czech Republic.svg|||Minkä maan lippu?
 liput|Latvia|Flag of Latvia.svg|||Minkä maan lippu?
 liput|Viro|Flag of Estonia.svg|||Minkä maan lippu?
 liput|Ukraina|Flag of Ukraine.svg|||Minkä maan lippu?
 liput|Moldova|Flag of Moldova.svg|||Minkä maan lippu?
-liput|Romania|Flag of Romania.svg|||Minkä maan lippu?
+liput|Romania;tšad|Flag of Romania.svg|||Minkä maan lippu?
 liput|Slovakia|Flag of Slovakia.svg|||Minkä maan lippu?
 liput|Slovenia|Flag of Slovenia.svg|||Minkä maan lippu?
 liput|Bulgaria|Flag of Bulgaria.svg|||Minkä maan lippu?
 liput|Albania|Flag of Albania.svg|||Minkä maan lippu?
 liput|Kroatia|Flag of Croatia.svg|||Minkä maan lippu?
-liput|Pohjois-Makedonia|Flag of North Macedonia.svg|||Minkä maan lippu?
+liput|Pohjois-Makedonia;makedonia|Flag of North Macedonia.svg|||Minkä maan lippu?
 liput|Georgia|Flag of Georgia.svg|||Minkä maan lippu?
 liput|Andorra|Flag of Andorra.svg|||Minkä maan lippu?
 liput|Malta|Flag of Malta.svg|||Minkä maan lippu?
-liput|Bosnia ja Hertsegovina|Flag of Bosnia and Herzegovina.svg|||Minkä maan lippu?
+liput|Bosnia ja Hertsegovina;bosnia|Flag of Bosnia and Herzegovina.svg|||Minkä maan lippu?
 liput|Kypros|Flag of Cyprus.svg|||Minkä maan lippu?
 liput|Kazakstan|Flag of Kazakhstan.svg|||Minkä maan lippu?
 liput|Montenegro|Flag of Montenegro.svg|||Minkä maan lippu?
-liput|Monaco|Flag of Monaco.svg|||Minkä maan lippu?
+liput|Monaco;indonesia|Flag of Monaco.svg|||Minkä maan lippu?
 liput|San Marino|Flag of San Marino.svg|||Minkä maan lippu?
 liput|Tanska|Flag of Denmark.svg|||Minkä maan lippu?
 liput|Alankomaat;hollanti|Flag of the Netherlands.svg|||Minkä maan lippu?
 liput|Kosovo|Flag of Kosovo.svg|||Minkä maan lippu?
-liput|Indonesia|Flag of Indonesia.svg|||Minkä maan lippu?
+liput|Indonesia;monaco|Flag of Indonesia.svg|||Minkä maan lippu?
 liput|Japani|Flag of Japan.svg|||Minkä maan lippu?
 liput|Uzbekistan|Flag of Uzbekistan.svg|||Minkä maan lippu?
 liput|Singapore|Flag of Singapore.svg|||Minkä maan lippu?
@@ -396,7 +396,7 @@ liput|Bahrain|Flag of Bahrain.svg|||Minkä maan lippu?
 liput|Kambodža|Flag of Cambodia.svg|||Minkä maan lippu?
 liput|Intia|Flag of India.svg|||Minkä maan lippu?
 liput|Pohjois-Korea;korea|Flag of North Korea (Naenara Oct 2026).svg|||Minkä maan lippu?
-liput|Itä-Timor|Flag of East Timor.svg|||Minkä maan lippu?
+liput|Itä-Timor;timor|Flag of East Timor.svg|||Minkä maan lippu?
 liput|Armenia|Flag of Armenia.svg|||Minkä maan lippu?
 liput|Mongolia|Flag of Mongolia.svg|||Minkä maan lippu?
 liput|Kiina|Flag of the People's Republic of China.svg|||Minkä maan lippu?
@@ -410,7 +410,7 @@ liput|Kuwait|Flag of Kuwait.svg|||Minkä maan lippu?
 liput|Malediivit|Flag of Maldives.svg|||Minkä maan lippu?
 liput|Oman|Flag of Oman.svg|||Minkä maan lippu?
 liput|Azerbaidžan|Flag of Azerbaijan.svg|||Minkä maan lippu?
-liput|Myanmar|Flag of Myanmar.svg|||Minkä maan lippu?
+liput|Myanmar;burma|Flag of Myanmar.svg|||Minkä maan lippu?
 liput|Malesia|Flag of Malaysia.svg|||Minkä maan lippu?
 liput|Nepal|Flag of Nepal.svg|||Minkä maan lippu?
 liput|Jordania|Flag of Jordan.svg|||Minkä maan lippu?
@@ -422,7 +422,7 @@ liput|Libanon|Flag of Lebanon.svg|||Minkä maan lippu?
 liput|Syyria|Flag of Syria (2025-).svg|||Minkä maan lippu?
 liput|Sri Lanka|Flag of Sri Lanka.svg|||Minkä maan lippu?
 liput|Taiwan|Flag of the Republic of China.svg|||Minkä maan lippu?
-liput|Yhdistyneet arabiemiraatit|Flag of the United Arab Emirates.svg|||Minkä maan lippu?
+liput|Yhdistyneet arabiemiraatit;arabiemiraatit;emiraatit;uae|Flag of the United Arab Emirates.svg|||Minkä maan lippu?
 liput|Turkmenistan|Flag of Turkmenistan.svg|||Minkä maan lippu?
 liput|Thaimaa|Flag of Thailand.svg|||Minkä maan lippu?
 liput|Vietnam|Flag of Vietnam.svg|||Minkä maan lippu?
@@ -435,7 +435,7 @@ liput|Filippiinit|Flag of the Philippines.svg|||Minkä maan lippu?
 liput|Bhutan|Flag of Bhutan.svg|||Minkä maan lippu?
 liput|Etelä-Afrikka|Flag of South Africa.svg|||Minkä maan lippu?
 liput|Algeria|Flag of Algeria.svg|||Minkä maan lippu?
-liput|Tšad|Flag of Chad.svg|||Minkä maan lippu?
+liput|Tšad;romania|Flag of Chad.svg|||Minkä maan lippu?
 liput|Kenia|Flag of Kenya.svg|||Minkä maan lippu?
 liput|Egypti|Flag of Egypt.svg|||Minkä maan lippu?
 liput|Ghana|Flag of Ghana.svg|||Minkä maan lippu?
@@ -456,7 +456,7 @@ liput|Kongon demokraattinen tasavalta;kongo;kongo-kinshasa|Flag of the Democrati
 liput|Burkina Faso|Flag of Burkina Faso.svg|||Minkä maan lippu?
 liput|Päiväntasaajan Guinea|Flag of Equatorial Guinea.svg|||Minkä maan lippu?
 liput|Burundi|Flag of Burundi.svg|||Minkä maan lippu?
-liput|Keski-Afrikan tasavalta|Flag of the Central African Republic.svg|||Minkä maan lippu?
+liput|Keski-Afrikan tasavalta;keski-afrikka|Flag of the Central African Republic.svg|||Minkä maan lippu?
 liput|Botswana|Flag of Botswana.svg|||Minkä maan lippu?
 liput|Gabon|Flag of Gabon.svg|||Minkä maan lippu?
 liput|Madagaskar|Flag of Madagascar.svg|||Minkä maan lippu?
@@ -464,9 +464,9 @@ liput|Guinea|Flag of Guinea.svg|||Minkä maan lippu?
 liput|Eritrea|Flag of Eritrea.svg|||Minkä maan lippu?
 liput|Kamerun|Flag of Cameroon.svg|||Minkä maan lippu?
 liput|Guinea-Bissau|Flag of Guinea-Bissau.svg|||Minkä maan lippu?
-liput|Norsunluurannikko|Flag of Côte d'Ivoire.svg|||Minkä maan lippu?
+liput|Norsunluurannikko;norsunluu|Flag of Côte d'Ivoire.svg|||Minkä maan lippu?
 liput|Liberia|Flag of Liberia.svg|||Minkä maan lippu?
-liput|Kap Verde|Flag of Cape Verde (10-17).svg|||Minkä maan lippu?
+liput|Kap Verde;cabo verde|Flag of Cape Verde (10-17).svg|||Minkä maan lippu?
 liput|Mauritania|Flag of Mauritania.svg|||Minkä maan lippu?
 liput|Mauritius|Flag of Mauritius.svg|||Minkä maan lippu?
 liput|Malawi|Flag of Malawi.svg|||Minkä maan lippu?
@@ -484,7 +484,7 @@ liput|Nigeria|Flag of Nigeria.svg|||Minkä maan lippu?
 liput|Eswatini;swazimaa|Flag of Eswatini.svg|||Minkä maan lippu?
 liput|Senegal|Flag of Senegal.svg|||Minkä maan lippu?
 liput|Sierra Leone|Flag of Sierra Leone.svg|||Minkä maan lippu?
-liput|São Tomé ja Príncipe|Flag of São Tomé and Príncipe.svg|||Minkä maan lippu?
+liput|São Tomé ja Príncipe;são tomé|Flag of São Tomé and Príncipe.svg|||Minkä maan lippu?
 liput|Sudan|Flag of Sudan.svg|||Minkä maan lippu?
 liput|Somalia|Flag of Somalia.svg|||Minkä maan lippu?
 liput|Belize|Flag of Belize.svg|||Minkä maan lippu?
@@ -492,22 +492,22 @@ liput|Barbados|Flag of Barbados.svg|||Minkä maan lippu?
 liput|Kuuba|Flag of Cuba.svg|||Minkä maan lippu?
 liput|Kanada|Flag of Canada (Pantone).svg|||Minkä maan lippu?
 liput|Yhdysvallat;usa;amerikka;jenkkilä|Flag of the United States (DDD-F-416E specifications).svg|||Minkä maan lippu?
-liput|Saint Vincent ja Grenadiinit|Flag of Saint Vincent and the Grenadines.svg|||Minkä maan lippu?
+liput|Saint Vincent ja Grenadiinit;saint vincent;st vincent|Flag of Saint Vincent and the Grenadines.svg|||Minkä maan lippu?
 liput|Meksiko|Flag of Mexico.svg|||Minkä maan lippu?
-liput|Saint Lucia|Flag of Saint Lucia.svg|||Minkä maan lippu?
-liput|Trinidad ja Tobago|Flag of Trinidad and Tobago.svg|||Minkä maan lippu?
+liput|Saint Lucia;st lucia|Flag of Saint Lucia.svg|||Minkä maan lippu?
+liput|Trinidad ja Tobago;trinidad|Flag of Trinidad and Tobago.svg|||Minkä maan lippu?
 liput|Guatemala|Flag of Guatemala.svg|||Minkä maan lippu?
 liput|Jamaika|Flag of Jamaica.svg|||Minkä maan lippu?
-liput|Saint Kitts ja Nevis|Flag of Saint Kitts and Nevis.svg|||Minkä maan lippu?
+liput|Saint Kitts ja Nevis;saint kitts;st kitts|Flag of Saint Kitts and Nevis.svg|||Minkä maan lippu?
 liput|Haiti|Flag of Haiti.svg|||Minkä maan lippu?
 liput|Grenada|Flag of Grenada.svg|||Minkä maan lippu?
 liput|Dominica|Flag of Dominica.svg|||Minkä maan lippu?
-liput|Antigua ja Barbuda|Flag of Antigua and Barbuda.svg|||Minkä maan lippu?
+liput|Antigua ja Barbuda;antigua|Flag of Antigua and Barbuda.svg|||Minkä maan lippu?
 liput|Honduras|Flag of Honduras (1949–2022, 2026–present).svg|||Minkä maan lippu?
-liput|Bahama|Flag of the Bahamas.svg|||Minkä maan lippu?
+liput|Bahama;bahamasaaret|Flag of the Bahamas.svg|||Minkä maan lippu?
 liput|Costa Rica|Flag of Costa Rica.svg|||Minkä maan lippu?
 liput|El Salvador|Flag of El Salvador.svg|||Minkä maan lippu?
-liput|Dominikaaninen tasavalta|Flag of the Dominican Republic.svg|||Minkä maan lippu?
+liput|Dominikaaninen tasavalta;dominikaani|Flag of the Dominican Republic.svg|||Minkä maan lippu?
 liput|Panama|Flag of Panama.svg|||Minkä maan lippu?
 liput|Nicaragua|Flag of Nicaragua.svg|||Minkä maan lippu?
 liput|Chile|Flag of Chile.svg|||Minkä maan lippu?
@@ -527,138 +527,135 @@ liput|Uusi-Seelanti|Flag of New Zealand.svg|||Minkä maan lippu?
 liput|Samoa|Flag of Samoa.svg|||Minkä maan lippu?
 liput|Tonga|Flag of Tonga.svg|||Minkä maan lippu?
 liput|Mikronesia|Flag of the Federated States of Micronesia.svg|||Minkä maan lippu?
-liput|Papua-Uusi-Guinea|Flag of Papua New Guinea.svg|||Minkä maan lippu?
+liput|Papua-Uusi-Guinea;papua|Flag of Papua New Guinea.svg|||Minkä maan lippu?
 liput|Marshallinsaaret|Flag of the Marshall Islands.svg|||Minkä maan lippu?
 liput|Nauru|Flag of Nauru.svg|||Minkä maan lippu?
 liput|Tuvalu|Flag of Tuvalu.svg|||Minkä maan lippu?
 liput|Palau|Flag of Palau.svg|||Minkä maan lippu?
 liput|Salomoninsaaret|Flag of the Solomon Islands.svg|||Minkä maan lippu?
 liput|Vanuatu|Flag of Vanuatu.svg|||Minkä maan lippu?
-liput|Fidži|Flag of Fiji.svg|||Minkä maan lippu?
+liput|Fidži;fiji|Flag of Fiji.svg|||Minkä maan lippu?
 liput|Kiribati|Flag of Kiribati.svg|||Minkä maan lippu?
-maalaukset|Mona Lisa|Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg|||Mikä maalaus?
-maalaukset|Tähtikirkas yö|Van Gogh - Starry Night - Google Art Project.jpg|||Mikä maalaus?
-maalaukset|Yökyöpelit|Nighthawks by Edward Hopper 1942.jpg|||Mikä maalaus?
-maalaukset|Pyhä ehtoollinen|Leonardo da Vinci (1452-1519) - The Last Supper (1495-1498).jpg|||Mikä maalaus?
-maalaukset|Guernica|Mural del "Guernica" de Picasso.jpg|||Mikä maalaus?
-maalaukset|Tyttö ja helmikorvakoru|1665 Girl with a Pearl Earring.jpg|||Mikä maalaus?
-maalaukset|Las Meninas|Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg|||Mikä maalaus?
-maalaukset|Yövartio|La ronda de noche, por Rembrandt van Rijn.jpg|||Mikä maalaus?
-maalaukset|Arnolfinin muotokuva|Van Eyck - Arnolfini Portrait.jpg|||Mikä maalaus?
-maalaukset|Kanagawan suuri aalto|Katsushika Hokusai - The Great Wave off the Coast of Kanagawa LCCN2008660568.jpg|||Mikä maalaus?
-maalaukset|Impressio, nouseva aurinko|Monet - Impression, Sunrise.jpg|||Mikä maalaus?
-maalaukset|Amerikkalainen goottilainen|Grant Wood - American Gothic (1930).jpg|||Mikä maalaus?
-maalaukset|Haavoittunut enkeli|The Wounded Angel - Hugo Simberg.jpg|||Mikä maalaus?
-maalaukset|Huuto|Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg|||Mikä maalaus?
-maalaukset|Metsästäjät lumessa|Pieter Bruegel the Elder - Hunters in the Snow (Winter) - Google Art Project.jpg|||Mikä maalaus?
-maalaukset|Taiteilijan äiti|Whistlers Mother high res.jpg|||Mikä maalaus?
-maalaukset|Suudelma|The Kiss - Gustav Klimt - Google Cultural Institute.jpg|||Mikä maalaus?
-maalaukset|Babelin torni|Pieter Bruegel the Elder - The Tower of Babel (Vienna) - Google Art Project - edited.jpg|||Mikä maalaus?
-maalaukset|Kahvilaterassi yöllä|Van Gogh - Terrace of a Café at Night (Place du Forum) 1888.jpg|||Mikä maalaus?
-maalaukset|Sunnuntai-iltapäivä Grande Jatten saarella|A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg|||Mikä maalaus?
-maalaukset|Toukokuun kolmas 1808|Francisco de Goya y Lucientes - Los fusilamientos del tres de mayo - 1814.jpg|||Mikä maalaus?
-maalaukset|Sammon puolustus|Sammon puolustus.jpg|||Mikä maalaus?
-maalaukset|Ateenan koulu|"The School of Athens" by Raffaello Sanzio da Urbino.jpg|||Mikä maalaus?
-maalaukset|Taistelulaiva Temeraire|Turner, J. M. W. - The Fighting Téméraire tugged to her last Berth to be broken.jpg|||Mikä maalaus?
-maalaukset|Adele Bloch-Bauerin muotokuva I|Gustav Klimt, 1907, Adele Bloch-Bauer I, Neue Galerie New York.jpg|||Mikä maalaus?
-maalaukset|Tuhlaajapojan paluu|Rembrandt Harmensz van Rijn - Return of the Prodigal Son - Google Art Project.jpg|||Mikä maalaus?
-maalaukset|Tanssi Moulin de la Galettessa|Renoir, Pierre-Auguste - Dance at Le Moulin de la Galette, 1876.jpg|||Mikä maalaus?
-maalaukset|Makuuhuone Arlesissa|Vincent van Gogh - De slaapkamer - Google Art Project.jpg|||Mikä maalaus?
-maalaukset|Lumpeet|Claude Monet Seerosen um 1915 Neue Pinakothek-4.jpg|||Mikä maalaus?
-maalaukset|Mies kultakypärässä|Anonymous - The Man with the Golden Helmet - 811A - Gemäldegalerie.jpg|||Mikä maalaus?
-maalaukset|Tähkänpoimijat|Jean-François Millet - Des glaneuses.jpg|||Mikä maalaus?
-avaruus|Maa|Meteosat-12-fci-march-equinox-2025-noon.jpg|||
-avaruus|Mars|Mars - August 30 2021 - Flickr - Kevin M. Gill.png|||
-avaruus|Saturnus|8423 20181 1saturn2016.jpg|||
-avaruus|Merkurius|Mercury in color - Prockter07 centered.jpg|||
-avaruus|Venus|PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped).jpg|||
-avaruus|Jupiter|Jupiter OPAL 2024.png|||
-avaruus|Linnunrata|Artist’s impression of the Milky Way.jpg|||
-avaruus|Uranus|Uranus Voyager2 color calibrated.png|||
-avaruus|Neptunus|Neptune Voyager2 color calibrated.png|||
-avaruus|Pluto|Pluto in True Color - High-Res.jpg|||
-avaruus|Kuu|FullMoon2010.jpg|||
-avaruus|Olympus Mons|Olympus Mons alt.jpg|||
-avaruus|Aurinko|The Sun in white light.jpg|||
-avaruus|Ceres|Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg|||
-avaruus|Andromedan galaksi|M31-Andromede-16-09-2023-Hamois.jpg|||
-avaruus|Hubble-avaruusteleskooppi;hubble|Hubble 2009 close-up.jpg|||
-avaruus|Titan|Titan in true color by Kevin M. Gill.jpg|||
-avaruus|Io|Image of Io from Juno JunoCam from December 2023.png|||
-avaruus|Europa|Europa-moon.jpg|||
-avaruus|Phobos|Phobos colour 2008.jpg|||
-avaruus|Rapusumu|Crab Nebula (new image from 1999-2000 data) (heic2607b).jpg|||
-avaruus|Seulaset|Pleiades large.jpg|||
-avaruus|Orionin kaasusumu|Orion Nebula - Hubble 2006 mosaic 18000.jpg|||
-avaruus|Pyörregalaksi|M51 Hubble Remix.jpg|||
-avaruus|Rengassumu|Ring Nebula.jpg|||
-avaruus|Hevosenpääsumu|Barnard 33.jpg|||
-avaruus|Halleyn komeetta|Lspn comet halley.jpg|||
-avaruus|Kansainvälinen avaruusasema;ISS;avaruusasema|The station pictured from the SpaceX Crew Dragon 5 (cropped).jpg|||
-avaruus|Revontulet|Northern lights in Tromsoe.jpg|||
-avaruus|Voyager 1;voyager|Voyager spacecraft (cropped2).jpg|||
-avaruus|Curiosity-mönkijä;curiosity|Curiosity rover self portrait at John Klein site (PIA16764, cropped).jpg|||
-avaruus|Avaruussukkula|STS120LaunchHiRes-edit1.jpg|||
-avaruus|Saturn V|Saturn V launches.jpg|||
-avaruus|Sputnik 1;sputnik|Sputnik 1 satellite model.png|||
-avaruus|James Webb -avaruusteleskooppi;james webb|JWST spacecraft model 2.png|||
-avaruus|Suuri punainen pilkku|Jupiter - Great Red Spot - PJ7-60 61 62 - Balanced (49803032983).png|||
-avaruus|Kuumoduuli|Apollo 11 Lunar Lander - 5927 NASA.jpg|||
-avaruus|Kuuauto|Apollo15LunarRover.jpg|||
-avaruus|Luomisen pylväät|Sternentstehung im Adlernebel.jpg|||
-avaruus|Tychon kraatteri;tycho|Tycho crater on the Moon.jpg|||
-retro|Korppu|Floppy disk 2009 G1.jpg|||
-retro|Sega Mega Drive|Sega-Genesis-NA-Mk2-Console-Set.png|||
-retro|PlayStation|PSX-Console-wController.jpg|||
-retro|ZX Spectrum|ZXSpectrum48k.jpg|||
-retro|Laskin|Calculadora científica Famaprem CPC-400.jpg|||
-retro|Kirjoituskone|Olivetti Lettera 22 by LjL.jpeg|||
-retro|Rubikin kuutio|Rubiks cube.svg|||
-retro|Commodore 64|Commodore-64-Computer-FL.jpg|||
-retro|Xbox|Xbox-console.jpg|||
-retro|C-kasetti|Side A, TDK D-C60 20041220.jpg|||
-retro|NES|Wikipedia NES PAL.jpg|||
-retro|Super Nintendo|SNES-Mod1-Console-Set.jpg|||
-retro|VHS-kasetti|Videobanden.jpg|||
-retro|Sega Dreamcast|Dreamcast-Console-Set.jpg|||
-retro|Nintendo 64|Nintendo-64-wController-L.jpg|||
-retro|Game Boy|Game-Boy-FL.jpg|||
-retro|View-Master|1980 3D View Master model J with Scooby Doo disks Made in Belgium.jpg|||
-retro|Game Boy Color|Nintendo-Game-Boy-Color-FL.png|||
-retro|Atari 2600|Atari-2600-Four-Switch-Black-Console-01.jpg|||
-retro|Tamagotchi|Tamagotchi 0124 ubt.jpeg|||
-retro|Game & Watch|Game-and-watch-ball.png|||
-retro|Nokia 3310|Nokia 3310 Blue R7309170 (retouch).png|||
-retro|MiniDisc|TDK MiniDisc and Duracell Ultra M3 20070320.jpg|||
-retro|Polaroid-kamera|2023 Aparat Polaroid Land Camera Supercolor 1000 (5).jpg|||
-retro|Amiga 500|Amiga500 system.jpg|||
-retro|Lankapuhelin|Waehlscheibe-kurzwahlnummern.jpg|||
-retro|Jukeboksi|Dscn2823-Wurlitzer-3500-Zodiac-On.jpg|||
-retro|Hakulaite|GSL 28R.png|||
-retro|Boombox|Philips D8444 (1).jpg|||
-retro|Nokia 5110|Nokia 5110.jpg|||
-retro|Discman|Sony Discman D-145 face 20160921a.jpg|||
-retro|Gramofoni|VictorVPhonograph.jpg|||
-mikroskooppi|Suola;suolakide;ruokasuola|Single grain of table salt (electron micrograph).jpg||Sokeripala;Jääkuutio;Noppa|
+maalaukset|Mona Lisa|Mona Lisa, by Leonardo da Vinci, from C2RMF retouched.jpg|||Mikä on maalauksen nimi?
+maalaukset|Tähtikirkas yö;tähtiyö;starry night|Van Gogh - Starry Night - Google Art Project.jpg|||Mikä on maalauksen nimi?
+maalaukset|Yökyöpelit;nighthawks|Nighthawks by Edward Hopper 1942.jpg|||Mikä on maalauksen nimi?
+maalaukset|Pyhä ehtoollinen;viimeinen ehtoollinen;ehtoollinen|Leonardo da Vinci (1452-1519) - The Last Supper (1495-1498).jpg|||Mikä on maalauksen nimi?
+maalaukset|Tyttö ja helmikorvakoru;helmikorvakoru;tyttö helmikorvakorussa|1665 Girl with a Pearl Earring.jpg|||Mikä on maalauksen nimi?
+maalaukset|Las Meninas;hovinaiset|Las Meninas, by Diego Velázquez, from Prado in Google Earth.jpg|||Mikä on maalauksen nimi?
+maalaukset|Yövartio|La ronda de noche, por Rembrandt van Rijn.jpg|||Mikä on maalauksen nimi?
+maalaukset|Arnolfinin muotokuva|Van Eyck - Arnolfini Portrait.jpg|||Mikä on maalauksen nimi?
+maalaukset|Kanagawan suuri aalto;suuri aalto|Katsushika Hokusai - The Great Wave off the Coast of Kanagawa LCCN2008660568.jpg|||Mikä on maalauksen nimi?
+maalaukset|Impressio, nouseva aurinko;impressio;auringonnousu;impressio auringonnousu|Monet - Impression, Sunrise.jpg|||Mikä on maalauksen nimi?
+maalaukset|Amerikkalainen goottilainen;american gothic;amerikkalaista gotiikkaa|Grant Wood - American Gothic (1930).jpg|||Mikä on maalauksen nimi?
+maalaukset|Haavoittunut enkeli|The Wounded Angel - Hugo Simberg.jpg|||Mikä on maalauksen nimi?
+maalaukset|Huuto;the scream|Edvard Munch, 1893, The Scream, oil, tempera and pastel on cardboard, 91 x 73 cm, National Gallery of Norway.jpg|||Mikä on maalauksen nimi?
+maalaukset|Metsästäjät lumessa|Pieter Bruegel the Elder - Hunters in the Snow (Winter) - Google Art Project.jpg|||Mikä on maalauksen nimi?
+maalaukset|Taiteilijan äiti;whistlerin äiti|Whistlers Mother high res.jpg|||Mikä on maalauksen nimi?
+maalaukset|Suudelma|The Kiss - Gustav Klimt - Google Cultural Institute.jpg|||Mikä on maalauksen nimi?
+maalaukset|Babelin torni|Pieter Bruegel the Elder - The Tower of Babel (Vienna) - Google Art Project - edited.jpg|||Mikä on maalauksen nimi?
+maalaukset|Kahvilaterassi yöllä;kahvila yöllä;yökahvila|Van Gogh - Terrace of a Café at Night (Place du Forum) 1888.jpg|||Mikä on maalauksen nimi?
+maalaukset|Sunnuntai-iltapäivä Grande Jatten saarella;grande jatte;la grande jatte;sunnuntai grande jatten saarella|A Sunday on La Grande Jatte, Georges Seurat, 1884.jpg|||Mikä on maalauksen nimi?
+maalaukset|Toukokuun kolmas 1808;toukokuun kolmas;kolmas toukokuuta|Francisco de Goya y Lucientes - Los fusilamientos del tres de mayo - 1814.jpg|||Mikä on maalauksen nimi?
+maalaukset|Taistelulaiva Temeraire;temeraire|Turner, J. M. W. - The Fighting Téméraire tugged to her last Berth to be broken.jpg|||Mikä on maalauksen nimi?
+maalaukset|Adele Bloch-Bauerin muotokuva I;adele bloch-bauer;kultainen adele|Gustav Klimt, 1907, Adele Bloch-Bauer I, Neue Galerie New York.jpg|||Mikä on maalauksen nimi?
+maalaukset|Tuhlaajapojan paluu|Rembrandt Harmensz van Rijn - Return of the Prodigal Son - Google Art Project.jpg|||Mikä on maalauksen nimi?
+maalaukset|Tanssi Moulin de la Galettessa;moulin de la galette|Renoir, Pierre-Auguste - Dance at Le Moulin de la Galette, 1876.jpg|||Mikä on maalauksen nimi?
+maalaukset|Makuuhuone Arlesissa;makuuhuone;van goghin makuuhuone|Vincent van Gogh - De slaapkamer - Google Art Project.jpg|||Mikä on maalauksen nimi?
+maalaukset|Lumpeet|Claude Monet Seerosen um 1915 Neue Pinakothek-4.jpg|||Mikä on maalauksen nimi?
+maalaukset|Mies kultakypärässä|Anonymous - The Man with the Golden Helmet - 811A - Gemäldegalerie.jpg|||Mikä on maalauksen nimi?
+maalaukset|Tähkänpoimijat|Jean-François Millet - Des glaneuses.jpg|||Mikä on maalauksen nimi?
+avaruus|Maa;maapallo|Meteosat-12-fci-march-equinox-2025-noon.jpg||Merkurius;Venus;Mars;Jupiter;Saturnus;Uranus|
+avaruus|Mars|Mars - August 30 2021 - Flickr - Kevin M. Gill.png||Jupiter;Saturnus;Uranus;Neptunus;Pluto;Maa|
+avaruus|Saturnus;saturn|8423 20181 1saturn2016.jpg||Uranus;Neptunus;Pluto;Maa;Merkurius;Venus|
+avaruus|Merkurius|Mercury in color - Prockter07 centered.jpg||Venus;Mars;Jupiter;Saturnus;Uranus;Neptunus|
+avaruus|Venus|PIA23791-Venus-RealAndEnhancedContrastViews-20200608 (cropped).jpg||Mars;Jupiter;Saturnus;Uranus;Neptunus;Pluto|
+avaruus|Jupiter|Jupiter OPAL 2024.png||Saturnus;Uranus;Neptunus;Pluto;Maa;Merkurius|
+avaruus|Linnunrata|Artist’s impression of the Milky Way.jpg||Andromedan galaksi;Pyörregalaksi M51;Sombrerogalaksi|
+avaruus|Uranus|Uranus Voyager2 color calibrated.png||Neptunus;Pluto;Maa;Merkurius;Venus;Mars|
+avaruus|Neptunus|Neptune Voyager2 color calibrated.png||Pluto;Maa;Merkurius;Venus;Mars;Jupiter|
+avaruus|Pluto|Pluto in True Color - High-Res.jpg||Maa;Merkurius;Venus;Mars;Jupiter;Saturnus|
+avaruus|Kuu;täysikuu|FullMoon2010.jpg||Ceres;Titan;Io;Europa;Phobos|
+avaruus|Olympus Mons;mars|Olympus Mons alt.jpg||Tychon kraatteri;Vesuvius;Mauna Loa|
+avaruus|Aurinko|The Sun in white light.jpg||Venus;Titan;Kuu|
+avaruus|Ceres|Ceres - RC3 - Haulani Crater (22381131691) (cropped).jpg||Titan;Io;Europa;Phobos;Kuu|
+avaruus|Andromedan galaksi;andromeda|M31-Andromede-16-09-2023-Hamois.jpg||Pyörregalaksi M51;Sombrerogalaksi;Linnunrata|
+avaruus|Hubble-avaruusteleskooppi;hubble|Hubble 2009 close-up.jpg||Kansainvälinen avaruusasema;Voyager 1;Sputnik 1;James Webb -avaruusteleskooppi|
+avaruus|Titan|Titan in true color by Kevin M. Gill.jpg||Io;Europa;Phobos;Kuu;Ceres|
+avaruus|Io|Image of Io from Juno JunoCam from December 2023.png||Europa;Phobos;Kuu;Ceres;Titan|
+avaruus|Europa|Europa-moon.jpg||Phobos;Kuu;Ceres;Titan;Io|
+avaruus|Phobos|Phobos colour 2008.jpg||Kuu;Ceres;Titan;Io;Europa|
+avaruus|Rapusumu|Crab Nebula (new image from 1999-2000 data) (heic2607b).jpg||Orionin kaasusumu;Rengassumu;Hevosenpääsumu;Luomisen pylväät|
+avaruus|Seulaset;plejadit|Pleiades large.jpg||Otava;Orionin vyö;Linnunrata|
+avaruus|Orionin kaasusumu;orionin sumu;orionin suuri kaasusumu|Orion Nebula - Hubble 2006 mosaic 18000.jpg||Rengassumu;Hevosenpääsumu;Luomisen pylväät;Rapusumu|
+avaruus|Pyörregalaksi M51;pyörregalaksi;m51;messier 51;whirlpool|M51 Hubble Remix.jpg||Sombrerogalaksi;Linnunrata;Andromedan galaksi|
+avaruus|Rengassumu|Ring Nebula.jpg||Hevosenpääsumu;Luomisen pylväät;Rapusumu;Orionin kaasusumu|
+avaruus|Hevosenpääsumu;hevosenpää|Barnard 33.jpg||Luomisen pylväät;Rapusumu;Orionin kaasusumu;Rengassumu|
+avaruus|Halleyn komeetta;halley;komeetta|Lspn comet halley.jpg||Meteori;Linnunrata;Revontulet|
+avaruus|Kansainvälinen avaruusasema;ISS;avaruusasema|The station pictured from the SpaceX Crew Dragon 5 (cropped).jpg||Voyager 1;Sputnik 1;James Webb -avaruusteleskooppi;Hubble-avaruusteleskooppi|
+avaruus|Revontulet|Northern lights in Tromsoe.jpg||Salama;Orionin kaasusumu;Linnunrata|
+avaruus|Voyager 1;voyager|Voyager spacecraft (cropped2).jpg||Sputnik 1;James Webb -avaruusteleskooppi;Hubble-avaruusteleskooppi;Kansainvälinen avaruusasema|
+avaruus|Curiosity-mönkijä;curiosity;mars-mönkijä;mönkijä|Curiosity rover self portrait at John Klein site (PIA16764, cropped).jpg||Kuuauto;Kuumoduuli;Sputnik 1|
+avaruus|Avaruussukkula;sukkula;space shuttle|STS120LaunchHiRes-edit1.jpg||Saturn V;Falcon 9;Sojuz|
+avaruus|Saturn V;saturn 5;saturnus v;kuuraketti|Saturn V launches.jpg||Avaruussukkula;Falcon 9;Ariane 5|
+avaruus|Sputnik 1;sputnik|Sputnik 1 satellite model.png||James Webb -avaruusteleskooppi;Hubble-avaruusteleskooppi;Kansainvälinen avaruusasema;Voyager 1|
+avaruus|James Webb -avaruusteleskooppi;james webb;webb;jwst|JWST spacecraft model 2.png||Hubble-avaruusteleskooppi;Kansainvälinen avaruusasema;Voyager 1;Sputnik 1|
+avaruus|Suuri punainen pilkku;jupiter;punainen pilkku;jupiterin punainen pilkku|Jupiter - Great Red Spot - PJ7-60 61 62 - Balanced (49803032983).png||Hurrikaani;Orionin kaasusumu;Linnunrata|
+avaruus|Kuumoduuli;laskeutumisalus;kuulaskeutuja|Apollo 11 Lunar Lander - 5927 NASA.jpg||Kuuauto;Sputnik 1;Voyager 1|
+avaruus|Kuuauto;kuukulkija;kuumönkijä|Apollo15LunarRover.jpg||Curiosity-mönkijä;Kuumoduuli;Mönkijä Sojourner|
+avaruus|Luomisen pylväät|Sternentstehung im Adlernebel.jpg||Rapusumu;Orionin kaasusumu;Rengassumu;Hevosenpääsumu|
+avaruus|Tychon kraatteri;tycho;kuu;kraatteri|Tycho crater on the Moon.jpg||Olympus Mons;Vesuvius;Mauna Loa|
+retro|Levyke;disketti;korppu;lerppu|Floppy disk 2009 G1.jpg||C-kasetti;VHS-kasetti;MiniDisc;CD-levy|
+retro|Sega Mega Drive;mega drive;megadrive;sega genesis;genesis|Sega-Genesis-NA-Mk2-Console-Set.png||PlayStation;Xbox;NES;Super Nintendo;Sega Dreamcast;Nintendo 64|
+retro|PlayStation;ps1;pleikkari;pleikka;playstation 1;psx|PSX-Console-wController.jpg||Xbox;NES;Super Nintendo;Sega Dreamcast;Nintendo 64;Atari 2600|
+retro|ZX Spectrum|ZXSpectrum48k.jpg||Commodore 64;Amiga 500;MSX;Atari ST|
+retro|Laskin;taskulaskin;funktiolaskin|Calculadora científica Famaprem CPC-400.jpg||Kaukosäädin;Hakulaite;Nokia 3310|
+retro|Kirjoituskone|Olivetti Lettera 22 by LjL.jpeg||Kassakone;Laskukone;Ompelukone|
+retro|Rubikin kuutio;rubik;kuutio|Rubiks cube.svg||Domino;Shakkilauta;Legopalikka|
+retro|Commodore 64;c64;kuusnelonen|Commodore-64-Computer-FL.jpg||Amiga 500;MSX;Atari ST;ZX Spectrum|
+retro|Xbox|Xbox-console.jpg||NES;Super Nintendo;Sega Dreamcast;Nintendo 64;Atari 2600;Sega Mega Drive|
+retro|C-kasetti;kasetti|Side A, TDK D-C60 20041220.jpg||VHS-kasetti;MiniDisc;CD-levy;Levyke|
+retro|NES;nintendo entertainment system;nintendo 8-bit;8-bittinen nintendo;kasibittinen|Wikipedia NES PAL.jpg||Super Nintendo;Sega Dreamcast;Nintendo 64;Atari 2600;Sega Mega Drive;PlayStation|
+retro|Super Nintendo;snes|SNES-Mod1-Console-Set.jpg||Sega Dreamcast;Nintendo 64;Atari 2600;Sega Mega Drive;PlayStation;Xbox|
+retro|VHS-kasetti;vhs;videokasetti|Videobanden.jpg||MiniDisc;CD-levy;Levyke;C-kasetti|
+retro|Sega Dreamcast;dreamcast|Dreamcast-Console-Set.jpg||Nintendo 64;Atari 2600;Sega Mega Drive;PlayStation;Xbox;NES|
+retro|Nintendo 64;n64|Nintendo-64-wController-L.jpg||Atari 2600;Sega Mega Drive;PlayStation;Xbox;NES;Super Nintendo|
+retro|Game Boy|Game-Boy-FL.jpg||Sega Game Gear;Game & Watch;Atari Lynx|
+retro|View-Master|1980 3D View Master model J with Scooby Doo disks Made in Belgium.jpg||Kiikarit;Polaroid-kamera;Kaitafilmikamera|
+retro|Game Boy Color;game boy;gbc|Nintendo-Game-Boy-Color-FL.png||Sega Game Gear;Game & Watch;Atari Lynx|
+retro|Atari 2600;atari|Atari-2600-Four-Switch-Black-Console-01.jpg||Sega Mega Drive;PlayStation;Xbox;NES;Super Nintendo;Sega Dreamcast|
+retro|Tamagotchi|Tamagotchi 0124 ubt.jpeg||Hakulaite;Sekuntikello;Game & Watch|
+retro|Game & Watch;game and watch;elektroniikkapeli|Game-and-watch-ball.png||Game Boy;Tamagotchi;Sega Game Gear|
+retro|Nokia 3310;3310|Nokia 3310 Blue R7309170 (retouch).png||Nokia 5110;Siemens C25;Ericsson T28|
+retro|MiniDisc;minilevy|TDK MiniDisc and Duracell Ultra M3 20070320.jpg||CD-levy;Levyke;C-kasetti;VHS-kasetti|
+retro|Polaroid-kamera;polaroid;pikakamera|2023 Aparat Polaroid Land Camera Supercolor 1000 (5).jpg||View-Master;Kaitafilmikamera;Diaprojektori|
+retro|Amiga 500;amiga|Amiga500 system.jpg||MSX;Atari ST;ZX Spectrum;Commodore 64|
+retro|Lankapuhelin;pöytäpuhelin;pyöröpuhelin;numerolevy|Waehlscheibe-kurzwahlnummern.jpg||Kirjoituskone;Kassakone;Putkiradio|
+retro|Jukeboksi|Dscn2823-Wurlitzer-3500-Zodiac-On.jpg||Flipperi;Hedelmäpeli;Pajatso|
+retro|Hakulaite;piippari|GSL 28R.png||Taskulaskin;Kaukosäädin;Tamagotchi|
+retro|Boombox;mankka;radionauhuri;kasettisoitin;matkaradio|Philips D8444 (1).jpg||Levysoitin;Kelanauhuri;Korvalappustereot|
+retro|Nokia 5110;5110|Nokia 5110.jpg||Nokia 3310;Siemens C25;Ericsson T28|
+retro|Discman;cd-soitin;kannettava cd-soitin|Sony Discman D-145 face 20160921a.jpg||Walkman;Kelanauhuri;MiniDisc-soitin|
+retro|Gramofoni;levysoitin|VictorVPhonograph.jpg||Kelanauhuri;Jukeboksi;Posetiivi|
+mikroskooppi|Suola;suolakide;ruokasuola;suolan kide|Single grain of table salt (electron micrograph).jpg||Sokeripala;Jääkuutio;Noppa|
 mikroskooppi|Sokeri;sokerikide|Sugar crystals under the microscope.jpg||Lasinsirut;Jäälohkareet;Kvartsikide|
 mikroskooppi|Hiekka;hiekanjyvä;hiekanjyvät|Sand under electron microscope.jpg||Kivikkoranta;Meteoriitti;Popcorn|
-mikroskooppi|Lumihiutale|Snowflake 300um LTSEM, 13368.jpg||Tähtianis;Kristallikruunu;Huurre ikkunassa|
+mikroskooppi|Lumihiutale;lumikide;jääkide|Snowflake 300um LTSEM, 13368.jpg||Tähtianis;Kristallikruunu;Huurre ikkunassa|
 mikroskooppi|Siitepöly|Misc pollen.jpg||Merisiilit;Golfpallot;Siilit|
-mikroskooppi|Hius;hiukset|SEM image of a hair by Lola Sõukand.jpg||Puunrunko;Käärme;Köysi|
-mikroskooppi|Lampaanvilla;villa;villakuitu|CSIRO ScienceImage 7129 Lincoln sheep wool fibre.jpg||Kuusen oksa;Köysi;Hius|
+mikroskooppi|Hius;hiukset;hiuskarva|SEM image of a hair by Lola Sõukand.jpg||Puunrunko;Käärme;Köysi|
+mikroskooppi|Lampaanvilla;villa;villakuitu|CSIRO ScienceImage 7129 Lincoln sheep wool fibre.jpg||Kuusen oksa;Köysi;Bambu|
 mikroskooppi|Paperi|Scanning electron image of handmade paper from old denim jeans - 1,000x.jpg||Spagetti;Linnunpesä;Heinäpaali|
 mikroskooppi|Tarranauha;velcro|Velcro photomicrograph.jpg||Kalaverkko;Mustekalan lonkerot;Spagetti|
-mikroskooppi|Kärpäsen silmä;kärpänen|Fly Eye 3D SEM Image without form.jpg||Vadelma;Mustikka;Golfpallo|
-mikroskooppi|Riikinkukon sulka;sulka;höyhen|SEM image of a Peacock wing, slant view 1.JPG||Käärmeen nahka;Kalan suomut;Puun lehti|
+mikroskooppi|Kärpäsen silmä;kärpänen;verkkosilmä|Fly Eye 3D SEM Image without form.jpg||Vadelma;Mustikka;Golfpallo|
+mikroskooppi|Perhosen siipi;perhonen;perhosen suomut;neitoperhosen siipi;neitoperhonen|SEM image of a Peacock wing, slant view 1.JPG||Kattotiilet;Kalan suomut;Linnun höyhen|
 mikroskooppi|Hyttysen suu;hyttynen|Mosquito Mouthparts.jpg||Neula;Miekka;Sähköjohto|
 mikroskooppi|Kirppu|Scanning Electron Micrograph of a Flea.jpg||Hummeri;Jokirapu;Kovakuoriainen|
 mikroskooppi|Muurahainen|Ant SEM.jpg||Ampiainen;Hämähäkki;Robotti|
 mikroskooppi|Karhukainen;vesikarhu;tardigradi|SEM image of Milnesium tardigradum in active state - journal.pone.0045682.g001-2 (white background).png||Toukka;Kaljumyyrä;Merikurkku|
-mikroskooppi|Pölypunkki|CSIRO ScienceImage 11085 A scanning electron micrograph of a female dust mite.jpg||Punkki;Kilpikonna;Hämähäkki|
-mikroskooppi|Lude;luteet|CDC 11739 Cimex lectularius SEM.jpg||Torakka;Punkki;Kilpikonna|
-mikroskooppi|Ripsipunkki;demodex|Demodex folliculorum SEM.jpg||Kastemato;Toukka;Juurimato|
-mikroskooppi|Hiiva;leivinhiiva|Saccharomyces cerevisiae SEM.jpg||Perunat;Kananmunat;Viinirypäleet|
-mikroskooppi|Ilmarako;tomaatin lehti|Tomato leaf stomate 1.jpg||Kahvipapu;Huulet;Simpukka|
+mikroskooppi|Pölypunkki;punkki|CSIRO ScienceImage 11085 A scanning electron micrograph of a female dust mite.jpg||Täi;Kilpikonna;Hämähäkki|
+mikroskooppi|Lude;luteet;lutikka;seinälude|CDC 11739 Cimex lectularius SEM.jpg||Torakka;Punkki;Kilpikonna|
+mikroskooppi|Ripsipunkki;demodex;punkki|Demodex folliculorum SEM.jpg||Kastemato;Toukka;Juurimato|
+mikroskooppi|Hiiva;leivinhiiva;hiivasolu;hiivasolut|Saccharomyces cerevisiae SEM.jpg||Perunat;Kananmunat;Viinirypäleet|
+mikroskooppi|Ilmarako;tomaatin lehti;lehden ilmarako;huulisolu|Tomato leaf stomate 1.jpg||Kahvipapu;Huulet;Simpukka|
 mikroskooppi|Verisolut;veri;punasolut|Red White Blood cells.jpg||Donitsit;Karkkipastillit;Pelikiekot|
 mikroskooppi|Mikrosiru;mikropiiri;siru|Microchip PIC16C74A die.JPG||Kaupunki ilmakuvana;Maissipelto;Labyrintti|
 klassikot|Halavattulaisen punainen;halavattulainen;halavattulaisen|https://cdn.s-cloud.fi/v1/w1200h1200@_q75/assets/dam-id/CrpkHadxaj7AcddfWvlbfD.webp?clientId=5621|.5,.55|Valio rasvaton maito;Pirkka ruokakerma;Oltermanni|

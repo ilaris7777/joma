@@ -4,7 +4,7 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 ## Alkuvalikko
 
-`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla, Labyrintti tai Zoomikuva (näppäimet 1–5). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla, Labyrintti, Zoomikuva, Hinta oikein tai Nirmopelit (näppäimet 1–7). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
 
 **Twitch, Kick ja YouTube:** jokaisen pelin alkuruudussa kirjoitetaan kanavan nimi (pikanapit ilaris, omaquu, nirmo, OfficialPappaPelaa). Sen alla on **Chat-tilit**-laatikko, jossa on kolme ruutua: Twitch, Kick ja YouTube. Peli seuraa kaikkia täytettyjä ruutuja yhtä aikaa; tyhjä ruutu = sieltä ei seurata. Oletuksena Twitch ja Kick = kanavan nimi ja YouTube tyhjä (OfficialPappaPelaalla valmiina `@OfficialPappaPelaa`). Muutokset muistetaan kanavakohtaisesti (`joma_tilit`), "Oletukset" palauttaa ne. Kanavan omistaja tunnistetaan juontajaksi kaikilla kolmella. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`, pikanappien lista `STREAMERS`).
 
@@ -249,3 +249,14 @@ Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
 - Wikimedia antaa pienoiskuvia vain leveyksillä 250, 330, 500, 960, 1280, 1920 ja 3840. Muut leveydet palauttavat virheen, joten osoitteet tehdään aina `JomaLataa.wiki(tiedosto, leveys)` -funktiolla.
 - Biisivisa: jos YouTube ei soita 20 sekuntiin, peli vaihtaa biisin itse.
 - Testi: `node tyokalut/yhteiset/lataus_testi.cjs <zoomikuva|nirmopelit|hinta> <ok|hidas|raja|esto|poikki> [pelejä yhtä aikaa]`.
+
+## Nirmopelit: Humalazoom
+
+`nirmopelit.html`: kuva loitontuu yksityiskohdasta ja heiluu, sumenee ja tuplaantuu kuin humalassa. Taso (Hiprakka, Humala, Kännissä) valitaan aulassa.
+
+- Vastaus: nimi chattiin tai vaihtoehto (`a`, `!a`, `a?`, `vastaus a`, `1`–`4`), kun vaihtoehdot tulevat 40 %:n kohdalla. Vain ensimmäinen vastaus lasketaan.
+- Pisteet: nopeus ratkaisee. Nimi ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplana. Striimin viive vähennetään vain katsojilta, ei juontajalta.
+- Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan.
+- `!valitus`-kaksintaistelu odottaa kuvan loppuun: peli asettaa `JomaDuel.esta`-funktion, ja `JomaDuel.auki()` pysäyttää automaattisen etenemisen.
+- Kuvapankki: `tyokalut/humalazoom/kohteet.txt` → `python3 tyokalut/humalazoom/kohteet.py` → `data/humalazoom/kohteet.js`. Ei alastomuutta (striimialustat).
+- Testit: `node tyokalut/humalazoom/smoke.cjs` ja `node tyokalut/humalazoom/korjaus_testi.cjs`.
