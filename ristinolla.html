@@ -40,8 +40,9 @@
 <section id="connect" class="stage">
   <div class="kick">Pelimuoto 3</div>
   <h1 class="big">Ristinolla</h1>
+  <h2 class="ask-mode" id="modeAsk" aria-live="polite">Valitse pelimuoto</h2>
   <div class="modes" id="modes">
-    <button class="mode sel" data-m="turnaus"><b>Turnaus</b><span>Cup-kaavio, 1 vs 1. Chat veikkaa voittajan.</span></button>
+    <button class="mode" data-m="turnaus"><b>Turnaus</b><span>Cup-kaavio, 1 vs 1. Chat veikkaa voittajan.</span></button>
     <button class="mode" data-m="megaruksi"><b>Megaruksi</b><span>2 vs 2. Erikoisruudut, hahmot ja kyvyt.</span></button>
   </div>
   <div class="card">
@@ -71,7 +72,6 @@
       <table>
         <tr><td><code class="cmd">!pelaa1</code></td><td>Liity turnaukseen. <code>!pois</code> peruu</td></tr>
         <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
         <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
     </div>
@@ -87,9 +87,9 @@
   <div class="kick" id="betRound">Ottelu</div>
   <div class="ask" id="betAsk"></div>
   <div class="vs">
-    <div class="card side x"><div class="num" id="numA">1</div><div class="nm" id="betA"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vA"></div></div>
+    <div class="card side x"><div class="num" id="numA">1</div><div class="nm" id="betA"></div><div class="cnt" id="cA"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vA"></div></div>
     <div class="vsmid">VS<div class="ring" id="betRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
-    <div class="card side o"><div class="num" id="numB">2</div><div class="nm" id="betB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
+    <div class="card side o"><div class="num" id="numB">2</div><div class="nm" id="betB"></div><div class="cnt" id="cB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
   </div>
   <div class="must" id="must"></div>
 </section>
@@ -112,7 +112,7 @@
 
 <section id="end" class="stage hidden">
   <div class="kick">Turnaus on päättynyt</div>
-  <div class="podium"><img src="kuvat/pokaali.webp" alt=""><div class="winner" id="champ"></div></div>
+  <div class="podium"><span class="pok"><img src="kuvat/pokaali.webp" alt=""><svg viewBox="0 0 560 560" aria-hidden="true"><circle cx="286" cy="156" r="66" fill="#0c0c10"/><path d="M238 134l42 44m0-44l-42 44" stroke="#42f3ff"/><circle cx="314" cy="156" r="21" stroke="#ff72be" fill="none"/></svg></span><div class="winner" id="champ"></div></div>
   <div class="endGrid" id="endGrid"></div>
 </section>
 

@@ -1,10 +1,10 @@
 /* JOMA ARENA – päävalikko, osa 0: areenan valotehosteet yhdellä kankaalla.
    Valokeilat, kipinät, savu ja valitun pelin värivalo olivat kahdeksan koko ruudun kokoista screen-kerrosta, jotka näytönohjain
-   sekoitti joka ruudulla. Nyt ne piirretään puolitarkkuudella yhdelle kankaalle 30 kertaa sekunnissa, ja vain kangas sekoitetaan taustaan.
+   sekoitti joka ruudulla. Nyt ne piirretään puolitarkkuudella yhdelle kankaalle 20 kertaa sekunnissa (nopeinkin liike on alle pikselin ruutua kohden), ja vain kangas sekoitetaan taustaan.
    Screen-sekoitus antaa saman tuloksen järjestyksestä riippumatta, joten ulkoasu säilyy. */
 const Tausta = (() => {
-  const cv = document.getElementById('bgFx'), arena = document.querySelector('.bg-arena'), g = cv.getContext('2d');
-  const still = matchMedia('(prefers-reduced-motion:reduce)').matches, FPS = 30, DEG = Math.PI / 180;
+  const cv = document.getElementById('bgFx'), g = cv.getContext('2d');
+  const still = matchMedia('(prefers-reduced-motion:reduce)').matches, FPS = 20, DEG = Math.PI / 180;
   const img = n => { const i = new Image(); i.src = 'kuvat/index/' + n + '.webp'; i.decode().then(() => { i.ok = true; if (still) piirra(0); }, () => {}); return i; };
   const keila = img('14-valokeila'), keila2 = img('14-valokeila-b2'), kip = [img('15-kipinat'), img('15-kipinat-s2')], savu = [img('16-savu'), img('16-savu-m2')];
   // [kuva, vasen reuna, leveys (osuus ruudusta), kesto s, viive s, kulma alussa, lopussa, peitto]
@@ -51,8 +51,7 @@ const Tausta = (() => {
   function ruutu(nyt) {
     requestAnimationFrame(ruutu);
     if (nyt - ed < 1000 / FPS - 4 || document.body.classList.contains('wait')) return; // intro peittää taustan
-    ed = nyt; const t = (nyt - alku) / 1000, e = edes(t, 50); piirra(t);
-    arena.style.transform = `translate3d(${-e}%,${-.6 * e}%,0) scale(${1.02 + .06 * e})`;
+    ed = nyt; piirra((nyt - alku) / 1000);
   }
   koko(); addEventListener('resize', () => { koko(); if (still) piirra(0); });
   if (still) piirra(0); else requestAnimationFrame(ruutu);

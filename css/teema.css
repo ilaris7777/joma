@@ -154,8 +154,8 @@ html :is(.jb-name,.jb-drink,.jb-why,.pub-name,.pub-drink,.seat .plate b,.seat .p
   box-shadow:inset 0 1px 0 rgba(255,255,255,.25),inset 0 -3px 0 rgba(0,0,0,.35);text-shadow:0 1px 0 rgba(0,0,0,.4)}
 .opt .pct,.tcol .pc{font-family:var(--fd);font-weight:700;letter-spacing:.04em;font-variant-numeric:tabular-nums}
 .opt .fill{background:linear-gradient(90deg,rgba(var(--acc,66,243,255),.16),rgba(var(--acc,66,243,255),.05))!important}
-/* juontaja voi klikata hiirellä: korostus kun hiiri on päällä */
-#opts .opt:hover:not(.right):not(.wrong),.gopts .opt:hover:not(.right):not(.wrong){border-color:rgba(var(--acc,66,243,255),.75);
+/* korostus hiiren alla vain genre-/aihevalinnoissa. A–D-vaihtoehdoissa ei: hiiri jää klikatun päälle, ja hehku paljastaisi juontajan vastauksen chatille */
+.gopts .opt:hover:not(.right):not(.wrong){border-color:rgba(var(--acc,66,243,255),.75);
   box-shadow:inset 4px 0 0 rgb(var(--acc,66,243,255)),inset 0 1px 0 rgba(255,255,255,.1),0 0 26px -8px rgb(var(--acc,66,243,255))}
 .opt.right,.tcol.right{border-color:var(--ok)!important;
   background:linear-gradient(100deg,rgba(46,232,143,.24),rgba(46,232,143,.06) 60%),rgba(6,16,12,.88)!important;

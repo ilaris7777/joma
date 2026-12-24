@@ -96,7 +96,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #votes h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 #votes h3 b{color:#fff;font-size:15px;letter-spacing:0}
 #vlist{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}
-#vlist span{padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;animation:pop .3s both}
+#vlist span{padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px}#vlist span.uusi{animation:pop .3s both}
 #vlist span.host{background:rgba(255,201,74,.2);color:var(--gold)}
 .grp{border-radius:12px;border:1px solid var(--line);padding:6px 9px;display:flex;gap:9px;align-items:flex-start;transition:all .4s;opacity:0;transform:translateX(14px)}
 .grp.on{opacity:1;transform:none}
@@ -170,9 +170,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
 #hostPick{margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(255,201,74,.14);border:1px solid rgba(255,201,74,.45);color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
-#hostPick b{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:8px;color:#06101c;font-weight:900}
 #hostPick.pop{animation:pop .3s both}
-#hostPick .o0{background:#42f3ff}#hostPick .o1{background:#ff72be}#hostPick .o2{background:#ffc94a}#hostPick .o3{background:#aa83ff}
 /* juomapöytä = js/yhteiset/baaripoyta.js (bare): täyttää osion, otsikko pysyy päällä */
 #seats{inset:0;bottom:0;padding:0;display:block;pointer-events:none}
 #seats .jp-room{position:absolute;inset:0;min-height:0;--jp-bottom:clamp(54px,9vh,110px)}
@@ -212,13 +210,11 @@ html[data-peli=hinta] #opts{--acc:93,255,176}
 #bigPrice small{display:block;font-size:13px;font-weight:800;letter-spacing:.25em;text-transform:uppercase;color:var(--ok)}
 #bigPrice b{display:block;font-size:clamp(54px,7vw,120px);font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;line-height:1.05;font-variant-numeric:tabular-nums}
 #bigPrice span{display:block;font-size:14px;color:var(--mute);font-weight:700}
-#nextIn{position:absolute;right:14px;top:14px;z-index:6;padding:8px 16px;border-radius:999px;background:rgba(5,8,15,.9);border:1px solid var(--cy);font-weight:900;font-size:18px;color:var(--cy)}
-#nextIn b{font-size:24px;color:#fff;margin-left:6px;font-variant-numeric:tabular-nums}
 #fast{display:flex;flex-direction:column;gap:4px;font-size:14px}
 #fast div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(77,255,160,.1);animation:up .4s both}
 #fast div b{margin-left:auto;color:var(--ok)}
 #fast .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fast small{flex:none;white-space:nowrap}
-#catVote{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:rgba(5,8,15,.985);border-radius:18px}
+#catVote{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:#05080f;border-radius:18px}
 #catVote h2{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:clamp(30px,3.6vw,58px);letter-spacing:.01em}
 #catVote .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(1100px,100%)}
 #catVote .c{border-radius:18px;border:2px solid var(--c);background:var(--panel);padding:18px 14px;text-align:center;transition:all .4s}
@@ -240,7 +236,6 @@ html[data-peli=hinta] #opts{--acc:93,255,176}
 .board.res li.me1{color:var(--gold)}
 @media (max-width:1100px){.cats{grid-template-columns:repeat(2,1fr)}#prod{grid-template-columns:1fr}.boards.four{grid-template-columns:1fr 1fr}}
 #prodWrap #flash{top:auto;bottom:20px}
-#nextIn{position:fixed;right:126px;top:84px}
 #verdict .big{font-size:clamp(19px,1.6vw,27px);white-space:nowrap}
 .board li b{white-space:nowrap}
 .board.prods li{font-size:14px;padding:3px 0;align-items:center}
@@ -257,7 +252,7 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .hico{height:1.05em;vertical-align:-.16em;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .cat .e .ico{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .cat.on .e .ico{animation:bob 1.6s ease-in-out infinite alternate}
-#catVote .c .e .ico{width:clamp(80px,8vw,128px);height:clamp(80px,8vw,128px);object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
+#catVote .c .e .ico{width:min(100%,clamp(80px,8vw,128px));height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
 #pimg .src{display:flex;align-items:center;gap:6px;z-index:2}
 #pimg .src .ico{position:static;width:22px;height:22px;object-fit:contain;animation:none}
 #pimg img.ph{position:static;width:min(60%,280px);max-height:70%;object-fit:contain}
@@ -283,3 +278,7 @@ aside #question{font-size:clamp(26px,2.7vw,54px)}
 #play.closed #rule{display:none}
 @media (max-height:820px){aside{gap:7px}#play.closed .ring{display:none}#fast{gap:2px}#fast div{padding:2px 8px}}
 @media (max-height:820px){#opts .opt .wt{font-size:20px}#verdict{padding:8px 12px;font-size:14px;line-height:1.35}#verdict .big{display:none}#votes{padding:8px 12px;gap:5px}#play.closed #groups{gap:4px!important}#play.closed .grp{padding:2px 8px}#play.closed .grp .L{width:24px;height:24px;font-size:15px}#play.closed .grp .names{min-height:24px}}
+@media (max-height:820px){#play.closed .phead{display:none}#play.closed .opt{min-height:0!important;height:42px!important}} /* tuloksessa tila vastaajille ja nopeimmille */
+#play.closed #hostPick{display:none}
+@media (max-height:1100px){#play.closed #verdict .big{display:none}} /* hinta näkyy jo isolla ja vihreällä rivillä */
+@media (max-width:1500px){#catVote .row.seven .c{padding:12px 3px}#catVote .row.seven .c b{font-size:13px}}

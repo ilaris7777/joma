@@ -1,6 +1,8 @@
 # Trance / 303 / Hardstyle+Hardcore vuosittain (Ilari 2026-12-19): kokoaa keruun tuloksista data/biisit/biisit-5..N.js
 # ja data/esittajat-2.js. Syötteet /tmp/tr (keruu: Deezer-soittolistat -> diskografioiden julkaisuvuodet ->
 # agenttien genretarkistus -> YouTube-haku). Ks. LUEMINUT.md.
+# HUOM: biisit-5..13.js:ää on korjattu käsin tämän ajon jälkeen (väärät videot, tuplat, vuodet, m-kenttä). Uusi ajo hävittää korjaukset:
+# siirrä ne ja aja node tyokalut/biisit/testi.cjs. Hyväksy video vain, kun sekä artisti että nimi ovat otsikossa tai kanavassa.
 import json,re,glob,random,unicodedata,collections,math
 random.seed(303)
 T='/tmp/tr/'; ROOT='/home/user/joma/'
@@ -8,6 +10,9 @@ def norm(s):
     s=unicodedata.normalize('NFKD',str(s)).encode('ascii','ignore').decode().lower(); return re.sub(r'[^a-z0-9]+',' ',s).strip()
 def base(t): return norm(re.sub(r'\s*[\(\[].*?[\)\]]|\s+-\s+.*$','',t))
 def main_artist(a): return re.split(r' ft\. | feat\. | & | x | and |, ',a)[0]
+# vakiintuneet duot: &-merkki kuuluu nimeen, joten vaihtoehdoissa ei saa lukea pelkkä "Above" tai "Blank"
+DUOT={d.split(' & ')[0].lower():d for d in ['Aly & Fila','Above & Beyond','D-Block & S-te-Fan','Super8 & Tab','Kyau & Albert','Blank & Jones','Josh & Wesz','Harris & Ford','DJ Sakin & Friends','XiJaro & Pitch','Svenson & Gielen','Stoneface & Terminal','Agnelli & Nelson','Flamman & Abraxas','Voodoo & Serano','Smith & Pledger','Abyss & Judge','Styles & Breeze','Alex Sonata & TheRio','Gabriel & Dresden','Jam & Spoon','Hemstock & Jennings','Reese & Santonio','Nick & Danny Chatelain','Nalin & Kane','Holden & Thompson','Nico & Tetta']}
+def naytto(a): m=main_artist(a); return DUOT.get(m.lower(),m)
 yt={}
 for f in ['yt.json','yt_b.json']:
     try: yt.update({k:v for k,v in json.load(open(T+f)).items() if 'id' in v})
@@ -70,7 +75,7 @@ for s in songs:
     def add(code,a,t):
         a2,t2=clean(a,t); t2=re.sub(r'\s*[\(\[].*?[\)\]]','',t2).strip(); k=norm(a2)+'|'+base(t2)
         if not t2 or k in seen or base(t2)==B and norm(a2)==norm(A) or len(t2)>48: return
-        seen.add(k); x.append([code,main_artist(a2),t2])
+        seen.add(k); x.append([code,naytto(a2),t2])
     own=[t for t in tops(s['aid']) if base(t)!=B]+[o['t'] for o in byA[norm(A)] if o is not s]
     random.shuffle(own)
     for t in own[:2]: add('sa',A,t)
@@ -91,7 +96,7 @@ for s in songs:
 EXA=set(re.findall(r'"([^"]+)":\[',open(ROOT+'data/esittajat-2.js').read()))
 E2={}
 for s in songs:
-    A=main_artist(s['a'])
+    A=naytto(s['a'])
     if A in EXA or A in E2: continue
     r=[n for n in rel(s['aid']) if norm(n)!=norm(A)][:5]
     if len(r)>=3: E2[A]=r

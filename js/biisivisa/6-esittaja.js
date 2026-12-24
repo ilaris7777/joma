@@ -47,7 +47,7 @@ function artistDecoys(s) {
   const tulossa = (S.queue || []).slice(0, Math.max(0, S.total - S.qi - 1)).map(o => o.a);
   const vuodet = artistDecoys.vuodet ||= SONGS.reduce((m, o) => { if (!o.n && o.y) { const k = mainA(o.a), v = m.get(k); if (v) { v[0] = Math.min(v[0], o.y); v[1] = Math.max(v[1], o.y); } else m.set(k, [o.y, o.y]); } return m; }, new Map());
   const aika = a => { const v = vuodet.get(a); return !v || !s.y ? 1 : Math.exp(-Math.max(0, v[0] - s.y, s.y - v[1]) / 10); };
-  const out = [], ok = a => !kielletyt.some(k => sama(k, a)) && !out.some(o => sama(o, a));
+  const out = [], on = onBy(s), ok = a => !onSong(a, on) && !kielletyt.some(k => sama(k, a)) && !out.some(o => sama(o, a));
   const ota = (ehd, paino) => { while (out.length < 3) { const a = wpick(ehd, x => ok(x) ? paino(x) : 0); if (!a) break; out.push(a); } };
   const vapaa = a => !nahty(a) && !tulossa.some(t => sama(t, a));
   const genre = [...new Set(SONGS.filter(o => !o.n && o.g === s.g && !!o.fi === !!s.fi).map(o => mainA(o.a)))];

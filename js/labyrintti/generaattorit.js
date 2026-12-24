@@ -159,19 +159,18 @@ function genShortest(o) {
 /* ---------- 3. Kilpajuoksu: eri nopeudet, ensimmäinen maalissa voittaa ---------- */
 const SPEEDS = [1, 1.5, 2, 3];
 function genRace(o) {
-  for (let t = 0; t < 30; t++) {
-    const B = base(Object.assign({}, o, { central: rnd() < .4 }));
-    for (let u = 0; u < 400; u++) {
-      const a = pick(B.cand), La = B.T.dist[a], s = [a]; let bad = false;
-      for (let k = 1; k < 4 && !bad; k++) {
-        const c = B.cand.filter(x => { const r = B.T.dist[x] / (La * SPEEDS[k]); return r > .9 && r < 1.3 && !s.includes(x); });
-        if (!c.length) bad = true; else s.push(pick(c));
-      }
-      if (bad || !spread(B.G, s, B.minD * .8)) continue;
-      const time = new Map(s.map((x, k) => [x, B.T.dist[x] / SPEEDS[k]])), sp = new Map(s.map((x, k) => [x, k]));
-      const st = clockwise(B.G, s), T = st.map(x => time.get(x)), ord = range(4).sort((p, q) => T[p] - T[q]), c = ord[0], g = (T[ord[1]] - T[c]) / T[c];
-      if (g < GAP[o.tier][0] * .8 || g > GAP[o.tier][1] || T[ord[3]] > T[c] * 1.5 || T[c] < 10) continue;
-      return round('race', o, B, st, c, { anim: 'race', speeds: st.map(x => sp.get(x)), routes: st.map((x, i) => ({ cells: pathTo(B.T, x), ok: i === c, speed: SPEEDS[sp.get(x)], val: fmt(T[i]) + ' s' })) });
+  // Voittajan nopeus arvotaan ensin ja muut sijoitetaan sen taakse. Jos lähdöt arvottaisiin vapaasti, auto voittaisi noin joka toisen kisan ja karttaa ei tarvitsisi katsoa.
+  const want = ri(4), lo = 1 + GAP[o.tier][0] * .8, hi = 1 + GAP[o.tier][1];
+  for (let t = 0; t < 60; t++) {
+    const B = base(Object.assign({}, o, { central: rnd() < .4 })), aika = (x, k) => B.T.dist[x] / SPEEDS[k], ekat = B.cand.filter(x => aika(x, want) >= 10);
+    if (!ekat.length) continue;
+    for (let u = 0; u < 60; u++) {
+      const s = [], T0 = aika(s[want] = pick(ekat), want), muut = shuffle([0, 1, 2, 3].filter(k => k !== want));
+      if (!muut.every((k, j) => { // toinen tulee tason mukaisen eron päähän, loput enintään puolitoistakertaisessa ajassa
+        const c = B.cand.filter(x => { const r = aika(x, k) / T0; return r > lo && r < (j ? 1.5 : hi) && !s.includes(x); }); if (c.length) s[k] = pick(c); return c.length; })) continue;
+      if (!spread(B.G, s, B.minD * .8)) continue;
+      const st = clockwise(B.G, s), sp = st.map(x => s.indexOf(x)), T = st.map((x, i) => aika(x, sp[i])), c = sp.indexOf(want);
+      return round('race', o, B, st, c, { anim: 'race', speeds: sp, routes: st.map((x, i) => ({ cells: pathTo(B.T, x), ok: i === c, speed: SPEEDS[sp[i]], val: fmt(T[i]) + ' s' })) });
     }
   }
   return null;
@@ -276,7 +275,7 @@ function genKeys(o) {
     const st = seeds.map((sd, z) => { const c = G.edge.filter(x => zone[x] === z).sort((a, b) => Tg.hops[b] - Tg.hops[a]); return c.length ? c[ri(Math.min(3, c.length))] : -1; });
     if (st.some(x => x < 0 || Tg.hops[x] < 9) || !spread(G, st, 2)) continue; // vierekkäiset lähdöt: A–D-merkit menisivät päällekkäin
     const order = clockwise(G, st), zs = order.map(x => zone[x]), c = ri(4);
-    const kinds = o.tier === 0 ? shuffle(['col', 'behind', pick(['col', 'behind'])]) : shuffle(['col', 'behind', 'lock2', 'second']).slice(0, 3);
+    const kinds = o.tier === 0 ? shuffle(['col', 'behind', pick(['col', 'behind'])]) : o.tier === 1 ? shuffle(['col', 'behind', 'lock2', 'second']).slice(0, 3) : shuffle(['lock2', 'second', pick(['lock2', 'second'])]); // vaikein taso: joka reitillä kaksi ovea ja kaksi avainta, ettei ovien laskeminen riitä
     const okKind = o.tier === 0 ? 'ok1' : o.tier === 1 ? pick(['ok1', 'ok2']) : 'ok2';
     const bars = [], icons = [], used = new Set(order), routes = []; let fail = false;
     order.forEach((start, i) => {
@@ -385,19 +384,23 @@ function genWires(o) {
     for (let i = 0; i < N; i++) resv[yTop[i] * cols + colOf(i)] = i;
     const wires = []; let fail = false;
     for (const i of shuffle(range(N))) {
-      const c0 = colOf(i); let best = null, c1 = -1, sock = -1;
-      for (let u = 0; u < 80 && !best; u++) {
+      const c0 = colOf(i), y1 = yTop[i], at = (c, r) => r * cols + c; let best = null, c1 = -1, sock = -1;
+      // pohja = varaukset täysinä ja oma alkuveto merkittynä: sama kaikille yrityksille, joten se tehdään vain kerran
+      const pohja = occ.slice(); for (let q = 0; q < pohja.length; q++) if (resv[q] >= 0) pohja[q] = 3;
+      let alku = occ[at(c0, y1)] === 0; for (let r = 0; r < y1 && alku; r++) { const q = at(c0, r); if (pohja[q] < 2) pohja[q] = pohja[q] ? 3 : 2; else alku = false; }
+      const w = new Uint8Array(pohja.length);
+      for (let u = 0; u < 80 && !best && alku; u++) {
         // ohjattu satunnaiskulku: vuorotellen vaaka- ja pystyveto, jokainen pysähdys vapaaseen ruutuun; lopuksi oman alamutkan kautta pistorasiaan
-        const y1 = yTop[i], w = occ.slice(), at = (c, r) => r * cols + c;
-        const pass = (c, r, hz) => resv[at(c, r)] < 0 && (w[at(c, r)] === 0 || w[at(c, r)] === (hz ? 2 : 1)), stop = (c, r) => resv[at(c, r)] < 0 && w[at(c, r)] === 0;
+        w.set(pohja); const pass = (c, r, hz) => { const v = w[r * cols + c]; return v === 0 || v === (hz ? 2 : 1); }, stop = (c, r) => w[r * cols + c] === 0;
         const mark = (c, r, hz) => { w[at(c, r)] = w[at(c, r)] === 0 ? (hz ? 1 : 2) : 3; };
-        let good = true; for (let r = 0; r < y1 && good; r++) { if (pass(c0, r, false)) mark(c0, r, false); else good = false; }
-        if (!good || w[at(c0, y1)] !== 0) continue; w[at(c0, y1)] = 3;
+        let good = true, vapaa = null, ylin = 0;
+        // vapaa[q] = ylin rivi, jolta langanpään sarakkeesta q pääsee suoraan alas; rows, jos pistorasia ei käy
+        const alas = () => { const v = new Uint8Array(cols).fill(rows); for (const q of ends) { const sI = sockOf.get(q); if (sockUsed[sI] || Math.abs(sI - i) < 2) continue; let b = rows; while (b > 0 && pass(q, b - 1, false)) b--; v[q] = b; } return v; };
         const endings = (x, y, len0) => { // kaikki tavat päättää sarakkeesta x: pystyveto riville yb, vaakaveto vapaan pistorasian sarakkeeseen ja alas
           const out = [];
           for (const dv of [1, -1]) for (let yb = y + dv; yb >= 0 && yb < rows; yb += dv) {
-            if (stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
-              if (ends.has(q) && stop(q, yb)) { const sI = sockOf.get(q); let can = !sockUsed[sI] && Math.abs(sI - i) >= 2 && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN; for (let b = yb + 1; b < rows && can; b++) can = pass(q, b, false); if (can) out.push([yb, q, sI]); }
+            if (yb >= ylin && len0 + Math.abs(yb - y) + cols + rows - yb >= MINLEN && stop(x, yb)) for (const dh of [1, -1]) for (let q = x + dh; q >= 0 && q < cols; q += dh) {
+              if (vapaa[q] <= yb && stop(q, yb) && len0 + Math.abs(yb - y) + Math.abs(q - x) + rows - yb >= MINLEN) out.push([yb, q, sockOf.get(q)]);
               if (!pass(q, yb, true)) break;
             }
             if (!pass(x, yb, false)) break;
@@ -409,7 +412,7 @@ function genWires(o) {
           if (hz) {
             const cands = []; for (const dir of [1, -1]) for (let x = c + dir; x >= 0 && x < cols; x += dir) { if (stop(x, r) && !ends.has(x)) cands.push(x); if (!pass(x, r, true)) break; }
             if (!cands.length) { good = false; break; }
-            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55)) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
+            let endable = []; if (jogs + 2 >= KMIN && (jogs + 2 >= KMAX || rnd() < .55) && (ylin = Math.min(...vapaa = alas())) < rows) for (const x of cands) for (const e of endings(x, r, len + Math.abs(x - c))) endable.push([x, e]);
             const end = endable.length ? pick(endable) : null, far = cands.filter(x => Math.abs(x - c) >= cols / 3), x = end ? end[0] : pick(far.length && rnd() < .5 ? far : cands), dir = Math.sign(x - c);
             for (let q = c + dir; q !== x; q += dir) mark(q, r, true); w[at(x, r)] = 3; len += Math.abs(x - c); c = x; corners.push([c, r]); jogs++; hz = false;
             if (end) { corners.push([c, end[1][0]], [end[1][1], end[1][0]]); c1 = end[1][1]; sock = end[1][2]; fin = true; }

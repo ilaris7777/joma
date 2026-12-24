@@ -32,7 +32,7 @@
 #poster{background:radial-gradient(900px 640px at 70% 30%,rgba(var(--acc),.22),transparent 65%),radial-gradient(700px 600px at 10% 90%,rgba(var(--lig),.16),transparent 70%),linear-gradient(90deg,rgba(5,8,15,.82),rgba(5,8,15,.45) 55%,rgba(5,8,15,.25)),linear-gradient(0deg,rgba(5,8,15,.9),transparent 55%)}
 #poster .bgA,#poster .bgB{display:none}
 #poster.kuva::before{opacity:.07}
-#poster::before{content:"";position:absolute;right:-6%;top:6%;width:min(62%,560px);aspect-ratio:1;background:var(--pi) center/contain no-repeat;opacity:.16;filter:drop-shadow(0 0 30px rgba(var(--acc),.8));animation:float 9s ease-in-out infinite;pointer-events:none}
+#poster::before{content:"";position:absolute;right:-6%;top:6%;width:min(62%,560px);aspect-ratio:1;background:var(--pi) center/contain no-repeat;opacity:.16;filter:drop-shadow(0 0 30px rgba(var(--acc),.8));animation:float 9s ease-in-out infinite; /* 0,5 px:n askeleet: muuten valikko piirtyi kokonaan joka ruudulla */ pointer-events:none}
 .tcard{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:6px;background:radial-gradient(120% 120% at 100% 0%,color-mix(in srgb,var(--ta) 32%,transparent),transparent 60%),linear-gradient(150deg,color-mix(in srgb,var(--tk) 80%,#000),#070b14)!important}
 .tcard::before{background:none!important}
 .tcard>svg{width:clamp(26px,2.4vw,36px);height:clamp(26px,2.4vw,36px);color:var(--ta);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ta) 60%,transparent));position:relative}
@@ -41,7 +41,7 @@
 .gopts .thumb.ticon svg{width:60%;height:60%;color:var(--ta)}
 .iemb{width:clamp(90px,12vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--ta) 30%,#05080f),#05080f 70%);border:2px solid color-mix(in srgb,var(--ta) 60%,transparent);box-shadow:0 0 50px color-mix(in srgb,var(--ta) 45%,transparent);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 .iemb svg{width:55%;height:55%;color:var(--ta)}
-#emblem{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ta,#5fd3ff) 28%,#0b1324),#05080f 75%);border:2px solid color-mix(in srgb,var(--ta,#5fd3ff) 55%,transparent);box-shadow:0 0 calc(20px + var(--beat)*40px) color-mix(in srgb,var(--ta,#5fd3ff) 45%,transparent),inset 0 0 40px rgba(0,0,0,.6);transform:scale(calc(1 + var(--beat)*.035))}
+#emblem{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ta,#5fd3ff) 28%,#0b1324),#05080f 75%);border:2px solid color-mix(in srgb,var(--ta,#5fd3ff) 55%,transparent);box-shadow:0 0 calc(20px + var(--beat)*40px) color-mix(in srgb,var(--ta,#5fd3ff) 45%,transparent),inset 0 0 40px rgba(0,0,0,.6);transform:scale(calc(1 + var(--beat)*.035));will-change:transform}
 #emblem svg{width:48%;height:48%;color:var(--ta,#5fd3ff);filter:drop-shadow(0 0 12px color-mix(in srgb,var(--ta,#5fd3ff) 70%,transparent))}
 #cover .chead .kick{background:rgba(var(--acc),.14);border:1px solid rgba(var(--acc),.45);padding:6px 12px;border-radius:999px}
 #cover .chead .kick:empty{display:none}
@@ -74,9 +74,7 @@
 .yearbox{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px;border-radius:18px;border:2px dashed rgba(var(--acc),.45);background:rgba(var(--acc),.06);animation:pop .5s both}
 .yearbox span{font-weight:800;letter-spacing:.16em;text-transform:uppercase;font-size:13px;color:var(--mute)}
 .yearbox b{font-size:clamp(48px,6vw,88px);font-weight:900;letter-spacing:.06em;color:var(--cy)}
-.yearbox.open{border-style:solid;box-shadow:0 0 30px rgba(var(--acc),.25)}
 .yearbox.right{border:2px solid var(--ok);background:rgba(46,232,143,.12)}.yearbox.right b{color:var(--ok)}
-.yearbox.locked{opacity:.5}
 .yline{position:relative;width:min(1100px,100%);height:190px;margin:10px auto 44px}
 .yaxis{position:absolute;left:0;right:0;bottom:24px;height:4px;border-radius:4px;background:linear-gradient(90deg,rgba(var(--acc),.3),rgba(var(--lig),.6))}
 .yaxis span{position:absolute;top:10px;font-weight:800;color:var(--mute)}.yaxis span:first-child{left:0}.yaxis span:last-child{right:0}
@@ -87,7 +85,7 @@
 .ypins i.ok em{border-color:var(--ok);color:var(--ok)}.ypins i.bad{opacity:.55}.ypins i.bad em{border-color:var(--red);color:#ffb3bf}
 .ypins i.best em{background:var(--ok);color:#04121a;font-size:14px}
 .ytrue{position:absolute;z-index:1;bottom:0;top:-6px;width:4px;margin-left:-2px;background:var(--ok);box-shadow:0 0 24px var(--ok);animation:pop .6s cubic-bezier(.2,1.4,.4,1)}
-.ytrue b{position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:900;color:var(--ok);text-shadow:0 0 20px rgba(46,232,143,.6)}
+.ytrue b{white-space:nowrap;position:absolute;bottom:-38px;left:50%;transform:translateX(-50%);font-size:28px;font-weight:900;color:var(--ok);text-shadow:0 0 20px rgba(46,232,143,.6)}
 .ychips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1100px}
 .ychips .chip small{opacity:.7;margin-left:4px}.ychips .chip.okc{border-color:var(--ok);color:var(--ok)}
 #qbar i.sp{outline:1px solid var(--gold);outline-offset:1px}
@@ -96,7 +94,7 @@
 .tcard.hasimg{background:linear-gradient(180deg,rgba(5,8,15,.15),rgba(5,8,15,.85)),var(--tbg) center/cover!important}
 #connect{background:linear-gradient(90deg,rgba(5,8,15,.94) 0%,rgba(5,8,15,.7) 45%,rgba(5,8,15,.35)),url(../kuvat/wiki/aloitus.webp) center/cover no-repeat,var(--bg)}
 #emblem.img{background:none;border:0;box-shadow:none}
-#emblem img{width:108%;height:108%;object-fit:contain;filter:drop-shadow(0 0 calc(14px + var(--beat)*30px) color-mix(in srgb,var(--ta,#5fd3ff) 55%,transparent))}
+#emblem img{width:108%;height:108%;object-fit:contain;filter:drop-shadow(0 0 calc(14px + var(--beat)*30px) color-mix(in srgb,var(--ta,#5fd3ff) 55%,transparent));will-change:filter}
 .iemb.img{background:none!important;border:0!important;box-shadow:none!important}.iemb img{width:100%;height:100%;object-fit:contain}
 
 /* uudet kierrokset */
@@ -143,7 +141,6 @@
 #afmt .af-h{grid-column:1/-1;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--cy)}
 #afmt .af-ex{display:flex;align-items:center;gap:6px}
 #afmt code{font:900 20px var(--font);color:#05080f;background:var(--cy);padding:3px 12px;border-radius:9px;white-space:nowrap}
-#afmt code.wide{font-size:16px}
 #afmt i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
 #afmt .af-t{font-size:14px;font-weight:600;color:#dfe8f5;line-height:1.35}
 #ov.race{background:rgba(5,8,15,.96)}
@@ -173,3 +170,18 @@
   #settings .pcol{gap:8px;padding-top:12px;padding-bottom:12px}
   #settings .pcol select,#settings .pcol input[type=text]{min-height:38px;padding-top:6px;padding-bottom:6px}
 }
+
+/* paljon arvaajia: janalla vain pisteet, nimi vain lähimmälle, juontajalle ja mediaanille (kaikki nimet ovat lappuina janan alla) */
+.ypins.tiivis i{height:calc(10px + var(--row)*16px)}.ypins.tiivis i.avg{height:98px}.ypins.tiivis i.host{height:70px}
+#ypins i:is(.host,.avg,.best){z-index:3;opacity:1}
+.ypins.tiivis i:not(.host,.avg,.best) em{display:none}
+.ypins.tiivis i::before{content:"";position:absolute;top:-4px;left:-3px;width:8px;height:8px;border-radius:50%;background:#dfe8f5}
+.ypins.tiivis i.ok::before{background:var(--ok)}.ypins.tiivis i.bad::before{background:var(--red)}.ypins.tiivis i.host::before{background:var(--gold)}.ypins.tiivis i.avg::before{display:none}
+.yline{margin-top:34px}.yline:has(.tiivis){height:150px;flex:none}
+#ov .ychips:empty{display:none}.chip.more{animation:none}
+.otally .tvslot .flist{display:none} /* vuodet lukevat jo ruuduissa */
+#ov .valhe,#ov .totuus{font-size:clamp(20px,2vw,28px);font-weight:800;color:var(--red)}#ov .totuus{color:var(--ok)}
+/* Aiheet-nappi juontajan palkissa */
+#host #quitBtn{flex:none;padding:0 16px;border-radius:16px}
+@media(max-width:1500px){#host .hrow kbd{display:none}#nextLbl{white-space:nowrap}}
+body:has(#ov:is(.end,.loop,.mentions)) #quitBtn{display:none}

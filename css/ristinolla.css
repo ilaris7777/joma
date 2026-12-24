@@ -40,6 +40,11 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .mode span{font-size:14px;color:var(--mute);line-height:1.4}
 .mode.sel{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 30px rgba(66,243,255,.25)}
 .mode.soon{opacity:.5;cursor:default}
+.ask-mode{margin:14px 0 0;font:800 clamp(19px,2.6vh,26px)/1.1 var(--fd);text-transform:uppercase;letter-spacing:.04em}
+.ask-mode:has(+.kysy){color:var(--gold)}
+.modes.kysy .mode{animation:kysy .5s ease-in-out 5 alternate both} /* yhdistämistä pyydettiin ilman tilaa: molemmat välähtävät yhtä lailla */
+@keyframes kysy{from{box-shadow:none}to{box-shadow:0 0 0 2px var(--gold),0 0 30px rgba(255,201,74,.4)}}
+@media(max-height:820px){.ask-mode{margin-top:6px}}
 #connect .card{margin-top:16px!important}
 /* aula */
 #lobby{gap:18px}
@@ -81,7 +86,8 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .side.x .num{color:var(--cy);text-shadow:0 0 30px rgba(66,243,255,.6)}.side.o .num{color:var(--pink);text-shadow:0 0 30px rgba(255,114,190,.6)}
 .side .nm{font-size:clamp(24px,3vw,42px);font-family:var(--fd);font-weight:800;font-style:normal;letter-spacing:0;word-break:break-word}
 .side .mk{font-size:14px;color:var(--mute);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
-.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:28vh;overflow:auto}
+.side .vlist{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-height:28vh;overflow:hidden}
+.side .cnt{font:800 clamp(22px,2.4vw,34px)/1 var(--fd);min-height:1em;color:var(--gold)}
 .side .vlist span{padding:4px 10px;border-radius:8px;background:rgba(255,255,255,.07);font-weight:700;font-size:15px;animation:pop .35s both}
 .vsmid{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:42px;color:var(--mute)}
 .ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
@@ -119,8 +125,9 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 #banner{font-size:clamp(18px,2vw,28px);font-weight:900;text-align:center;min-height:1.3em}
 #banner .x{color:var(--cy)}#banner .o{color:var(--pink)}#banner code{color:var(--gold)}
 #boardWrap{--c:calc(min((100vh - 154px - var(--bh, 36px)) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-#boardWrap .lb{display:grid;place-items:center;font-size:calc(var(--c) * .42);font-weight:800;color:var(--mute)}
+#boardWrap .lb{display:grid;place-items:center;font-size:calc(var(--c) * .6);line-height:1;font-weight:800;color:#d7e1f2}
 #boardWrap .c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c) * .78);line-height:1}
+#boardWrap .c.v5{border-right-color:rgba(255,255,255,.22)}#boardWrap .c.h5{border-bottom-color:rgba(255,255,255,.22)} /* joka viides viiva: ruudun löytää nopeammin */
 #boardWrap .c.X{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
 #boardWrap .c.O{color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
 #boardWrap .c.O{font-size:calc(var(--c) * .5)} /* ◯ on fonteissa n. 1,4 em korkea: muuten ympyrä vuotaa ruudun yli */
@@ -147,14 +154,17 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .warns b{color:var(--gold)}.warns .out{color:var(--bad);font-weight:900}
 #toast{position:fixed;left:20px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 #toast div{padding:10px 18px;border-radius:12px;background:rgba(10,14,26,.92);border:1px solid var(--line);font-weight:800;font-size:17px;animation:pop .4s both;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#play:not(.hidden)~#toast{max-width:max(230px,calc(50vw - (100vh - 190px) / 2 - 36px))} /* ilmoitukset eivät yllä laudan rivinumeroihin */
 /* loppu */
 #end{gap:16px}
 .podium{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
-.podium img{width:clamp(110px,14vw,180px);filter:drop-shadow(0 16px 40px rgba(255,201,74,.4));animation:bob 3s ease-in-out infinite alternate}
+.podium .pok{position:relative;display:block;width:clamp(110px,14vw,180px);filter:drop-shadow(0 16px 40px rgba(255,201,74,.4));animation:bob 3s ease-in-out infinite alternate}
 @keyframes bob{to{transform:translateY(-8px) rotate(-3deg)}}
+.pok img,.pok svg{display:block;width:100%}.pok svg{position:absolute;inset:0;stroke-width:13;stroke-linecap:round} /* ✕◯ Biisivisan nuotin päälle */
 .endGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;width:min(1200px,100%)}
 .endGrid .card{padding:18px;min-height:0}
 .endGrid h3{margin:0 0 10px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--cy)}
+.endGrid li{overflow-wrap:anywhere}
 .endGrid ol{margin:0;padding-left:22px;font-size:17px;line-height:1.6}
 .endGrid li b{color:var(--gold)}
 .endGrid .empty{color:var(--mute);font-size:14px}

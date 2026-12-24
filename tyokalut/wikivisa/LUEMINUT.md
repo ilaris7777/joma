@@ -16,3 +16,15 @@ Polut viittaavat rakennusympäristöön (/tmp/wv, /tmp/wvs).
 ## Moduulit (2026-12-19)
 
 Peli ei enää rakennu `wikivisa.py`:llä. Kysymysgeneraattori on tiedostoissa `js/wikivisa/kysymykset-1…5.js`, pelin kulku `js/wikivisa/1…7-*.js`, faktapankki `data/wiki/wiki-1…10.js` ja tyylit `css/visa-*.css` + `css/wikivisa.css`. Vanhat lähteet (`wiki_q.js`, `wiki_game.js`, `wiki.css`, `wikivisa.py`) ovat kansiossa `../arkisto/wikivisa/`.
+
+## Faktapankin uusi haku (2026-12-24)
+
+Korvaa vanhat `queries*.py`, `sq.py`, `fetch*.py`, `compact*.py` ja `enrich2.py` -skriptit. Vanha `wiki.json` jää: siitä luetaan rivien Q-tunnuksia.
+
+1. `python3 hae.py`: kaikki suomenkielisen Wikipedian kohteet, joilla on vähintään 40 kieliversiota, ja niiden luokat alaluokkineen. Vastaukset jäävät kansioon /tmp/wikidata/raw, joten uusintahaku on nopea.
+2. `python3 kokoa.py`: maat, kunnat, luonto, ihmiset, elokuvat, yhtyeet, seurat, tapahtumat ja johtajat. Mitat luetaan normalisoituina (SI-yksiköt), nimi järjestyksessä fi, mul, en.
+3. `python3 kokoa2.py`: loput pankit ja tiedostot `data/wiki/wiki-1…10.js`.
+4. `node datatesti.cjs [määrä] [--nayte 200]`: mahdottomat arvot, puuttuvat tunnetut nimet, kaksi oikeaa vastausta, toistuvat ja paljastuvat vastaukset. Aja aina haun jälkeen; virheestä paluuarvo 1.
+
+Käsin tehdyt tiedot menevät aina haetun edelle: `kasin_maat.py`, `kasin_muut.py` (Euroviisut, kisat, keksinnöt, ruoat, hallitsijat), `kasin_listat.py` (kirjat, yritykset, rakennukset) ja `korjaukset.py` (yksittäiset korjaukset ja poistot). Korjaa virhe niihin, ei tiedostoihin `data/wiki/`.
+Vuodet eaa. ovat pankissa sellaisinaan: -490 = 490 eaa.

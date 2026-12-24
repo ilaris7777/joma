@@ -83,17 +83,16 @@ const TIP_TXT = 'kirjoita chattiin !juoma ja juoman nimi, esim. !juoma lonkero';
 const GBPM = { 'Pop': 115, 'Rock': 120, 'Hip hop': 92, 'R&B': 96, 'EDM': 128, 'Metal': 120, 'Heavy': 130, '2000-luvun hitit': 112, 'Hardstyle': 150, 'Hardcore': 170, 'Dubstep': 140, "90's dance": 130, 'Suomalainen iskelmä': 112, 'Suomirock 80–90': 124, 'Synthwave': 108, "80's disco": 120 };
 // taajuusprofiili: [basso, keskiäänet, diskantti]
 const GPROF = { 'Hardstyle': [1.3, .6, .7], 'Hardcore': [1.3, .7, .8], 'Dubstep': [1.4, .9, .5], 'EDM': [1.1, .7, .8], 'Hip hop': [1.2, .6, .5], 'R&B': [1, .7, .5], 'Metal': [.9, 1.1, .9], 'Heavy': [.8, 1.1, .9], 'Rock': [.8, 1, .8], 'Synthwave': [.9, .8, 1], "80's disco": [.9, .8, 1], "90's dance": [1, .8, .9] };
-const V = { bpm: 100, prof: [1, .85, .8], t0: performance.now(), lvl: 0, on: 0, bars: new Float32Array(64) };
+const V = { bpm: 100, prof: [1, .85, .8], t0: performance.now(), lvl: 0, on: 0, ed: 0, bars: new Float32Array(64) };
 function visSong() {}
 function visFrame(now) {
-  requestAnimationFrame(visFrame);
+  requestAnimationFrame(visFrame); if (now - V.ed < VIS_MS) return; V.ed = now;
   const playing = V.on > 0;
   const vol = playing ? V.on : .18;
   V.lvl += (vol - V.lvl) * .08;
   const beatLen = 60000 / V.bpm, ph = (((now - V.t0) / beatLen) % 1 + 1) % 1, bar4 = ((Math.floor((now - V.t0) / beatLen) % 4) + 4) % 4;
   const kick = Math.exp(-ph * 7) * (bar4 === 0 ? 1.15 : 1), hat = Math.exp(-((ph + .5) % 1) * 14), snare = (bar4 % 2) ? Math.exp(-ph * 9) : 0;
-  document.documentElement.style.setProperty('--beat', (kick * V.lvl).toFixed(3));
-  document.documentElement.style.setProperty('--pulse', (playing ? kick : 0).toFixed(3));
+  if (!syke((kick * V.lvl).toFixed(2), (playing ? kick : 0).toFixed(2))) { TC.a = [...TC.c1]; TC.b = [...TC.c2]; return; } // piilossa: teeman värit valmiiksi
   const c = $('vis'); if (!c || c.offsetParent === null) return;
   const w = c.clientWidth, h = c.clientHeight, dpr = devicePixelRatio || 1;
   if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }

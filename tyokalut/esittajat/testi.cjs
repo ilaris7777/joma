@@ -1,11 +1,12 @@
 // Esittäjämoodin testi kaikille biiseille: node tyokalut/esittajat/testi.cjs [kierroksia=10]
 // Tarkistaa, ettei sama artisti ole kahdesti kysymyksessä eikä pelissä, ja tulostaa esimerkkejä (node ... 10 näytä Pop).
 const fs = require('fs'), path = require('path'), vm = require('vm'), L = require('../lataa.cjs');
-L.sivu('biisivisa.html', /^data\/(biisit|esittajat)/);
+L.sivu('biisivisa.html', /^data\/(biisit|esittajat|artistialiakset)/);
 globalThis.SONGS = globalThis.BIISIT; globalThis.S = { queue: [], total: 1, qi: 0 };
 globalThis.shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const v = fs.readFileSync(path.join(L.ROOT, 'js/biisivisa/4-tilastot-ja-visut.js'), 'utf8').split('\n');
-vm.runInThisContext(['const mainA =', 'const nz =', 'function wpick('].map(n => v.find(l => l.startsWith(n))).join('\n'));
+const a0 = v.findIndex(l => l.startsWith('const artSplit =')), a1 = v.findIndex(l => l.startsWith('const onSong ='));
+vm.runInThisContext([...['const mainA =', 'const nz =', 'function wpick('].map(n => v.find(l => l.startsWith(n))), ...v.slice(a0, a1 + 1)].join('\n'));
 L.tiedosto('js/biisivisa/6-esittaja.js');
 const { sama, uusiPeli } = JomaEsittaja, artistDecoys = L.arvo('artistDecoys'), artistQueue = L.arvo('artistQueue'), mainA = L.arvo('mainA');
 const songs = SONGS.filter(s => !s.n), N = +process.argv[2] || 10, nayta = process.argv[4];

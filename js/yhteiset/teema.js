@@ -28,14 +28,27 @@
       el.style.fontSize = fs.toFixed(1) + 'px';
     }
   }
-  let queued = false;
-  function all() { queued = false; document.querySelectorAll(SEL).forEach(fit); document.querySelectorAll('input[type=range]').forEach(range); }
-  function soon() { if (!queued) { queued = true; requestAnimationFrame(() => requestAnimationFrame(all)); } }
+  /* Muutoksen jälkeen sovitetaan heti muuttuneet kohdat. Koko sivu käydään läpi enintään VALI ms välein: ajastimet ja palkit muuttavat
+     sivua kymmeniä kertoja sekunnissa, ja silloin koko sivun mittaaminen joka kerta söi turhaan aikaa. */
+  const VALI = 400; let queued = false, viime = -1e9, myohemmin = 0, muutetut = new Set();
+  function all() { viime = performance.now(); muutetut.clear(); clearTimeout(myohemmin); myohemmin = 0; document.querySelectorAll(SEL).forEach(fit); document.querySelectorAll('input[type=range]').forEach(range); }
+  function osa() {
+    queued = false;
+    if (performance.now() - viime >= VALI || muutetut.has(document.body)) return all();
+    for (const t of muutetut) { if (!t.isConnected) continue; for (let e = t.closest(SEL); e; e = e.parentElement?.closest(SEL)) fit(e); t.querySelectorAll(SEL).forEach(fit); }
+    muutetut.clear(); myohemmin ||= setTimeout(all, VALI - (performance.now() - viime));
+  }
+  function soon(ms) {
+    if (Array.isArray(ms)) for (const m of ms) { const t = m.type === 'characterData' ? m.target.parentElement : m.target; if (t) muutetut.add(t); }
+    if (muutetut.size > 400) { muutetut.clear(); viime = -1e9; } // piilotettu välilehti: jono ei kasva, paluussa koko sivu
+    else viime = -1e9;
+    if (!queued) { queued = true; requestAnimationFrame(() => requestAnimationFrame(osa)); }
+  }
   function range(r) { const a = +r.min || 0, b = +r.max || 100, p = ((+r.value - a) / (b - a || 1)) * 100; r.style.setProperty('--p', p + '%'); }
   document.addEventListener('input', e => { if (e.target.type === 'range') range(e.target); }, true);
   window.addEventListener('resize', soon);
   const start = () => {
-    soon(); document.fonts?.ready.then(soon);
+    soon(); document.fonts?.ready.then(() => soon());
     new MutationObserver(soon).observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['class', 'hidden'] });
   };
   if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);

@@ -18,7 +18,7 @@ html{transition:--a .7s,--b .7s}
   width:min(2200px,100%);margin:0 auto;padding:clamp(8px,1.6vh,22px) clamp(14px,2.2vw,56px) clamp(12px,2.2vh,30px)}
 
 /* ---------- yläosa: LIVE | brändi | Hall of Fame ---------- */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,2.4vw,56px)}
+.hero{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:clamp(16px,2.4vw,56px)}
 .brand{display:flex;flex-direction:column;align-items:center;text-align:center}
 .kick{margin:0;display:flex;align-items:center;gap:14px;font-family:var(--fd);font-weight:700;font-size:clamp(12px,1.5vh,17px);letter-spacing:.42em;padding-left:.42em;text-transform:uppercase;color:#cdd8ea}
 .kick i{width:5px;height:5px;transform:rotate(45deg);background:var(--a);box-shadow:0 0 10px var(--a)}
@@ -72,7 +72,7 @@ html{transition:--a .7s,--b .7s}
 .hcard ol{margin:0;padding:0;list-style:none;display:grid;gap:3px}
 .hcard li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:22px;min-width:0}
 .hcard li i{font-style:normal;font-family:var(--fd);font-weight:800;width:14px;color:var(--mute)}
-.hcard li:first-child i{color:var(--gold)}
+.hcard li:first-child i,.hcard li i.y{color:var(--gold)}
 .hcard li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
 .hcard li b{font-family:var(--fd);font-weight:800;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .hcard li img{height:22px;width:auto;flex:none}
@@ -112,14 +112,16 @@ html{transition:--a .7s,--b .7s}
 .card h2:after{content:"";display:block;width:34%;height:3px;margin:.32em auto 0;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.8}
 html .card .key{position:absolute;top:5.5%;right:8%;min-width:1.9em;text-align:center;font-size:calc(var(--h) * .042)!important;padding:.15em .45em!important;background:rgba(5,8,15,.78);border-color:color-mix(in srgb,var(--a) 70%,transparent)!important;color:#fff;box-shadow:0 0 14px -2px var(--a);z-index:2}
 .last{position:absolute;top:5.5%;left:9%;padding:3px 9px;border-radius:7px 2px 7px 2px;font-family:var(--fd);font-weight:700;font-size:max(11px,calc(var(--h) * .03));letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.6);border:1px solid var(--line);color:#dbe4f2}
-.votes{position:absolute;top:14%;left:9%;right:9%;display:flex;align-items:center;gap:8px;opacity:0;transition:opacity .3s}
-.voting .votes{opacity:1}
+/* äänet eivät ole .tilt-elementin sisällä: valitsemattoman kortin tummennus himmentäisi ne. Valitulla kortilla sama nosto ja suurennos kuin julisteella */
+.votes{position:absolute;top:13.5%;left:8%;right:8%;z-index:2;display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:7px 2px;background:rgba(5,8,15,.72);opacity:0;transition:opacity .3s,transform .5s var(--ease);pointer-events:none}
+.card.sel .votes{transform:translateY(calc(-12px - var(--h) * .024)) scale(1.07)}
+.voting .votes{opacity:1}.card.launch .votes{opacity:0}
 .votes i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
 .votes i:after{content:"";position:absolute;inset:0;width:var(--p,0%);background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 12px var(--a);transition:width .5s var(--ease)}
 .votes b{font-family:var(--fd);font-weight:800;font-size:18px;min-width:2ch;text-align:right;text-shadow:0 2px 8px #000}
 .card.lead .votes b{color:var(--gold)}
-.vpop{position:absolute;left:50%;top:20%;z-index:3;transform:translateX(-50%);padding:3px 10px;border-radius:6px 2px 6px 2px;font-weight:800;font-size:13px;white-space:nowrap;background:rgba(5,8,15,.85);border:1px solid var(--a);color:#fff;pointer-events:none;animation:vpop 1.8s ease-out forwards}
-@keyframes vpop{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-22px)}}
+.vpop{position:absolute;left:0;right:0;top:29%;z-index:3;width:fit-content;max-width:92%;margin:0 auto;overflow:hidden;text-overflow:ellipsis;padding:3px 10px;border-radius:6px 2px 6px 2px;font-weight:800;font-size:13px;white-space:nowrap;background:rgba(5,8,15,.85);border:1px solid var(--a);color:#fff;pointer-events:none;animation:vpop 1.8s ease-out forwards}
+@keyframes vpop{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
 .card.launch .tilt{transition:transform .32s cubic-bezier(.5,0,.3,1),filter .32s;--sc:1.18;--ty:-20px;filter:brightness(1.6)}
 
 /* ---------- valitun pelin tietopaneeli (paneelikehys) ---------- */
@@ -177,7 +179,7 @@ html #streamers .stream{padding:6px 14px;font-size:16px;font-weight:700}
 .st-row small{display:block;font-weight:500;font-size:12.5px;color:var(--mute)}
 .st-row select{padding:6px 10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);color:#fff}
 .st-note{margin:6px 0 0;font-size:12.5px;line-height:1.45;color:var(--mute)}
-#stReset{padding:8px 14px;font-size:13px}
+#stReset{padding:8px 14px;font-size:13px}#stReset:disabled{opacity:.4;cursor:default}
 #stReset.sure{background:var(--gold)!important;color:#111!important;border-color:var(--gold)!important}
 
 /* ilmoitukset (!juoma) */

@@ -47,7 +47,7 @@ html.jbar-pad #ov,html.jbar-pad #bar{top:var(--jbh)}
 html.jbar-pad #toast{top:calc(var(--jbh) + 16px)}
 html.jbar-pad #picks{top:calc(var(--jbh) + 14px)}
 html.jbar-pad #gprev{top:calc(var(--jbh) + 92px)}
-html.jbar-on #jdChip{top:calc(var(--jbh) + 7px)}
+html.jbar-on #jdChip{top:calc(var(--jbh) + 7px);white-space:nowrap;max-width:none;width:max-content} /* yhdellä rivillä: rivittyneenä siru oli palkkia korkeampi */
 html.jbar-pad #fsBtn{display:none}
 /* matalat näytöt (esim. 1280×720): vastausvaihtoehdot mahtuvat juontajan palkin yläpuolelle */
 @media (max-height:820px) and (min-width:901px){

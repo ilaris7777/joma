@@ -107,8 +107,8 @@
   box-shadow:0 0 0 2px rgba(var(--acc),calc(.25 + min(var(--beat,0),1.2) * .6)),0 0 calc(30px + min(var(--beat,0),1.2) * 70px) rgba(var(--acc),calc(.18 + min(var(--beat,0),1.2) * .45)),inset 0 0 60px rgba(0,0,0,.6);
   will-change:transform,filter}
 #discIn::after{content:"";position:absolute;left:5%;top:5%;width:90%;height:90%;border-radius:50%;z-index:0;pointer-events:none;
-  border:2px solid rgba(var(--acc),calc(min(var(--beat,0),1.2) * .7));transform:scale(calc(1 + var(--pulse,0) * .06));opacity:calc(.15 + min(var(--beat,0),1.2));
-  box-shadow:0 0 24px rgba(var(--acc),calc(min(var(--beat,0),1.2) * .5))}
+  border:2px solid rgba(var(--acc),.84);box-shadow:0 0 24px rgba(var(--acc),.6);will-change:transform,opacity; /* sama hehku kuin ennen, mutta vain peitto ja koko sykkivät: kehää ei maalata joka ruudulla */
+  transform:scale(calc(1 + var(--pulse,0) * .06));opacity:calc(min(var(--beat,0),1.2) / 1.2 * min(1,.15 + min(var(--beat,0),1.2)))}
 #discIn #vis{z-index:1}#discIn #vinyl{z-index:2}
 
 /* 303: happoinen kuvaotsikko (kuvat/genret/303), numerot pulputtavat ~125 BPM */
@@ -140,6 +140,16 @@
 #settings .pnirmo input[type=range]{min-height:0;height:6px;padding:0;border:0;border-radius:6px;width:min(220px,50%)}
 /* genren numero näkyy myös kirkkaan vihreää 303-taustaa vasten */
 #poster .glabel .kick{text-shadow:0 1px 3px #000,0 0 10px rgba(0,0,0,.85)}
+/* Juomavinkki logon alle, ei sen päälle */
+@media (min-width:901px){html.jbar-pad #picks[data-at=game]{top:calc(var(--jbh,0px) + 72px)}}
+/* Kaksirivisten vaihtoehtojen alla vastanneiden nimet leikkautuvat ennen juontajan palkkia, eivät mene sen alle */
+@media (min-width:901px) and (min-height:640px){
+  html.jbar-pad body:not(.testing) #side{padding-bottom:122px}
+  html.jbar-pad body:not(.testing) .pmid{flex:1 1 0;min-height:0;clip-path:inset(-14px -20px 0)}
+  html.jbar-pad body:not(.testing) .pmid>*{flex-shrink:0}
+}
+/* Genret-napin teksti ei kosketa reunaa */
+#side #quitBtn{padding:6px 12px}
 /* YouTuben mainos (Mainos, 1-alku.js): soitin näkyy ja sitä voi klikata, jotta Ohita-nappi toimii. Mainoksen loputtua soitin katoaa heti
    ilman häivytystä, ettei biisin video tai nimi vilahda. */
 #ytBox{transition:none}

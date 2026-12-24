@@ -15,12 +15,13 @@ const fi = (v, d = 1) => v.toFixed(d).replace('.', ',');
 const CATS = { elaimet: ['Eläimet', '🦁'], ruoka: ['Ruoka ja juoma', '🍕'], esineet: ['Esineet', '🔧'], kulkuneuvot: ['Kulkuneuvot', '🚂'], nahtavyydet: ['Nähtävyydet', '🗼'], suomi: ['Suomi', '🇫🇮'], kasvit: ['Kasvit ja sienet', '🌻'], liput: ['Liput', '🏳️'], logot: ['Logot', '™️'], julkkikset: ['Julkkikset', '⭐'] };
 const ITEMS = (globalThis.ZK_KOHTEET || []).map(([cat, alts, file, w, h, dir], i) => ({ i, cat, alts, name: alts[0], file, w, h, dir, vec: /\.svg$/i.test(file), light: /\.(svg|png)$/i.test(file) || cat === 'logot' || cat === 'liput' }));
 const CATV = ['Juomat', '🍹'], VARA = (globalThis.JOMA_VARA || []).map(([alts, file]) => ({ i: ITEMS.length, cat: 'juomat', alts, name: alts[0], file, w: 560, h: 560, light: true, oma: true })).map((it, k) => (it.i += k, ITEMS.push(it), it)); // varakuvat: eivät kuulu arvontaan
-ZMatch.setAll(ITEMS);
+ZMatch.setAll(ITEMS, globalThis.ZK_HARHAT || { nimet: [], sanat: [] });
 const COOL = 2000, CD = 5; // väärän arvauksen tauko, laskuri seuraavaan kuvaan
 let TIME = 40, COUNT = 10;
 
-const S = {
-  channel: '', phase: 'connect', round: -1, plan: [], players: new Map(), seen: new Map(), timers: [], game: {},
+let vaihe = 'connect', vaiheT = 0; // vaiheT = milloin vaihe vaihtui (tuplapainallus ei saa ohittaa seuraavaa vaihetta)
+const S = { // aihe: null = juontaja ei ole vielä valinnut, '' = Sekoitus
+  channel: '', get phase() { return vaihe; }, set phase(v) { vaihe = v; vaiheT = performance.now(); }, aihe: null, round: -1, plan: [], players: new Map(), seen: new Map(), timers: [], game: {},
   guess: new Map(), right: [], tries: 0, drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, quick: { name: '', t: Infinity, item: '' }
 };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
@@ -28,11 +29,11 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 
 /* ---------- tilastot: juomat yhteiset kaikille peleille, tietäjät pelikohtaiset (juomapelit_v1) ---------- */
 const KEY = 'juomapelit_v1';
-const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.all ??= {}; c.nights ??= {}; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
 function record(rows) { // rows: [{name,p,d,a,c}]
   const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
   for (const r of rows) {
@@ -74,28 +75,39 @@ function nextBtn(label, auto) {
   const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); bar.style.transition = 'none'; bar.style.width = '0';
   if (!label) return b.classList.add('hidden');
   b.classList.remove('hidden'); b.firstElementChild.textContent = label;
-  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(advance, auto / SP); }
+  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(autoEteen, auto / SP); }
+}
+function autoEteen() { // !valitus-kaksintaistelun ajan peli odottaa; sen jälkeen uusi 5 s laskuri, ettei kuva ala yllättäen
+  if (window.JomaDuel?.auki?.()) { S.odotti = true; autoT = setTimeout(autoEteen, 1000); return; }
+  if (S.odotti) { S.odotti = false; if (S.phase === 'reveal' && S.tauko) { countdown(); return nextBtn('Seuraava kuva', CD * 1000); } }
+  advance();
 }
 function toast(html, ms = 3000) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 2200) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms / SP); }
 function setRing(left, total) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, total) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- asetukset (muistetaan) ---------- */
-$('setCat').innerHTML = '<option value="">Sekoitus (kaikki aiheet)</option>' + Object.entries(CATS).map(([k, [n, e]]) => `<option value="${k}">${e} ${n} (${ITEMS.filter(it => it.cat === k).length})</option>`).join('');
+// aihe valitaan aulassa joka sarjaan erikseen: mitään ei ole valittu valmiiksi, eikä kanavan pikanappi ohita valintaa
+$('aiheet').innerHTML = [['', ['Sekoitus', '🎲']], ...Object.entries(CATS)].map(([k, [n, e]]) => `<button class="cat" data-k="${k}"><i>${e}</i>${n}</button>`).join('');
+$('aiheet').onclick = e => { const b = e.target.closest('.cat'); if (b) { b.blur(); valitseAihe(b.dataset.k); } }; // blur: välilyönti kuuluu Aloita peli -napille
+function valitseAihe(k) {
+  S.aihe = k; document.querySelectorAll('#aiheet .cat').forEach(b => b.classList.toggle('on', b.dataset.k === k)); applySet();
+  if (k != null) arvoSarja(); if (S.phase === 'lobby') nextBtn(k == null ? null : 'Aloita peli');
+}
 const ldSel = (id, k) => { try { const v = localStorage.getItem(k); if (v != null && [...$(id).options].some(o => o.value === v)) $(id).value = v; } catch {} };
 const sv = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 function applySet() {
   TIME = TEST && +QS.get('aika') || +$('setTime').value || 40; COUNT = +$('setCount').value || 10;
   document.querySelectorAll('.tSec').forEach(e => e.textContent = TIME); document.querySelectorAll('.nCount').forEach(e => e.textContent = COUNT);
-  const c = $('setCat').value; document.querySelectorAll('.catName').forEach(e => e.textContent = c ? CATS[c][0] : 'Sekoitus');
+  document.querySelectorAll('.catName').forEach(e => e.textContent = S.aihe == null ? '' : ' · ' + (S.aihe ? CATS[S.aihe][0] : 'Sekoitus'));
 }
-ldSel('setTime', 'joma_aika_zoomikuva'); ldSel('setDelay', 'joma_viive'); ldSel('setCount', 'zoomikuva_kuvia'); ldSel('setCat', 'zoomikuva_aihe'); applySet();
+ldSel('setTime', 'joma_aika_zoomikuva'); ldSel('setDelay', 'joma_viive'); ldSel('setCount', 'zoomikuva_kuvia'); applySet();
 $('setTime').onchange = () => { applySet(); sv('joma_aika_zoomikuva', $('setTime').value); };
-$('setCount').onchange = () => { applySet(); sv('zoomikuva_kuvia', $('setCount').value); if (S.phase === 'lobby') arvoSarja(); };
-$('setCat').onchange = () => { applySet(); sv('zoomikuva_aihe', $('setCat').value); if (S.phase === 'lobby') arvoSarja(); };
+$('setCount').onchange = () => { applySet(); sv('zoomikuva_kuvia', $('setCount').value); };
 $('setDelay').onchange = () => sv('joma_viive', $('setDelay').value);
 if (TEST && QS.get('aika')) TIME = +QS.get('aika');
 const streamDelay = () => +$('setDelay').value || 0;
@@ -126,7 +138,7 @@ function onChat(user, name, text, uid) {
   if (!S.seen.has(user)) { S.seen.set(user, name); if (S.phase === 'lobby') drawHere(); }
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
-  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) return drank(user);
+  if (JomaChat.juotu(raw)) return drank(user);
   if (raw.startsWith('!')) return JNO('komento, ei arvaus');
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
   if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
@@ -140,28 +152,39 @@ function onChat(user, name, text, uid) {
    5. Putki: peräkkäiset oikeat kuvat +250, +500, +750, sitten aina +1 000 (lisätään paljastuksessa). */
 const OIKEA = 6000, NOPEUS = 4000, VAARA = 500, PUTKI = 250, PUTKI_MAX = 1000;
 function pisteet(t, host, vaarat) { // t = arvauksen saapumisaika sekunteina kuvan alusta
-  const eka = S.right[0], d = streamDelay(); te = JomaPisteet.rajaa(JomaPisteet.aika(t, host, d), t, host, eka);
+  const eka = S.right[0], d = streamDelay(), te = JomaPisteet.rajaa(JomaPisteet.aika(t, host, d), t, host, eka);
   const nop = Math.round(NOPEUS * JomaPisteet.nopeus(te, TIME) * JomaPisteet.kopio(t, host, d, eka)), miinus = Math.min(OIKEA + nop, VAARA * vaarat);
   return { te, nop, miinus, pts: OIKEA + nop - miinus };
 }
+/* Kesken kuvan mikään ruudulla ei saa kertoa, menikö oikein. Siksi se, onko viesti arvaus, päätetään ennen vertailua oikeaan (ZMatch.arvausko),
+   ja Arvauksia-luku kasvaa jokaisesta arvauksesta: myös jo oikein arvanneen ja tauolla olevan. */
 function guess(user, name, raw) {
-  const now = performance.now(), t = (now - S.t0) / 1000 * SP, host = isHost(user);
+  if (!ZMatch.arvausko(raw, S.item.cat)) return JNO('juttelua, ei arvaus');
+  const now = performance.now(), host = isHost(user);
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, tried: 0, wrong: 0, drinks: 0, best: Infinity, putki: 0, putkiMax: 0, putkiR: -9, host });
-  const p = S.players.get(user); p.name = name;
-  const g = S.guess.get(user) || { n: 0, w: 0, last: -1e9, ok: false };
-  S.guess.set(user, g);
-  if (g.ok) return JNO('arvasi jo oikein');
-  if (now - g.last < COOL / SP) return JNO('jäähy: väärän arvauksen jälkeen 2 s tauko');
-  g.n++; S.tries++;
-  const r = ZMatch.check(raw, S.item, S.item.i);
+  S.players.get(user).name = name;
+  const g = S.guess.get(user) || { n: 0, w: 0, last: -1e9, ok: false, odottaa: null };
+  S.guess.set(user, g); S.tries++;
+  const jaljella = g.last + COOL / SP - now;
+  if (g.ok) JNO('arvasi jo oikein');
+  else if (jaljella > 0) { // tauko estää sarjatulen, mutta ei hukkaa vastausta: viimeisin arvaus tarkistetaan, kun tauko päättyy
+    if (!g.odottaa) later(() => tauolta(user), jaljella * SP);
+    g.odottaa = { raw, name }; JOK('tauolla: tarkistetaan, kun 2 s on kulunut väärästä arvauksesta');
+  } else tarkista(user, name, raw, now);
+  drawGuessers(); // sama näkymä joka tapauksessa: oikea selviää vasta paljastuksessa
+}
+function tauolta(user) { // tauon aikana tullut arvaus, ajaksi tauon päättymishetki
+  const g = S.guess.get(user), o = g?.odottaa; if (!o || g.ok) return; g.odottaa = null; tarkista(user, o.name, o.raw, g.last + COOL / SP);
+}
+function tarkista(user, name, raw, now) {
+  const g = S.guess.get(user), t = (now - S.t0) / 1000 * SP, host = isHost(user), r = ZMatch.check(raw, S.item, S.item.i); g.n++;
   if (!r.ok) {
     g.last = now; const juttelu = ZMatch.words(raw).length > 6; if (!juttelu) g.w++;
-    drawGuessers(); return JNO('väärin: "' + raw.slice(0, 40) + '" (' + r.why + (juttelu ? ', juttelua: ei pistevähennystä)' : ')'));
+    return JNO('väärin: "' + raw.slice(0, 40) + '" (' + r.why + (juttelu ? ', juttelua: ei pistevähennystä)' : ')'));
   }
   g.ok = true; const x = pisteet(t, host, g.w);
   S.right.push({ user, name, t: x.te, at: t, pts: x.pts, nop: x.nop, miinus: x.miinus, putki: 0, host }); JOK((host ? 'JUONTAJA ' : '') + 'oikein +' + x.pts + ' (' + r.why + ')');
   if (x.te < S.quick.t) S.quick = { name, t: x.te, item: S.item.name };
-  drawGuessers(); // näyttää saman kuin väärä arvaus: oikea selviää vasta paljastuksessa
 }
 function drinkCmd(user, name, rest) {
   const now = Date.now(); if (now - (PICK_T.get(user) || 0) < 1500) return; PICK_T.set(user, now);
@@ -174,19 +197,20 @@ function drinkCmd(user, name, rest) {
 
 /* ---------- aula ---------- */
 function toLobby() {
-  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); arvoSarja(); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); valitseAihe(null); $('roundTag').textContent = ''; drawHere();
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen tarkkasilmät</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
 function drawHere() {
   if (!S.seen.size) return;
+  $('here').classList.toggle('tiivis', S.seen.size > 20);
   $('here').innerHTML = [...S.seen].slice(-40).map(([u, n]) => { const p = Picks.find(u); return `<span class="pchip">${esc(n)}${p ? ` <small>${esc(p.d)}</small>` : ''}</span>`; }).join('');
 }
 /* sarja: sama kuva ei toistu ennen kuin muut on nähty (muistissa zoomikuva_nahdyt), Sekoituksessa aiheet vuorottelevat */
 const SEEN_K = 'zoomikuva_nahdyt';
-const seenList = () => { try { return JSON.parse(localStorage.getItem(SEEN_K)) || []; } catch { return []; } };
+const seenList = () => { try { const v = JSON.parse(localStorage.getItem(SEEN_K)); return Array.isArray(v) ? v : []; } catch { return []; } };
 function makePlan(COUNT) {
-  const cat = $('setCat').value, seenArr = seenList(), seen = new Map(seenArr.map((f, i) => [f, i]));
+  const cat = S.aihe, seenArr = seenList(), seen = new Map(seenArr.map((f, i) => [f, i]));
   // näkemättömät ensin satunnaisessa järjestyksessä, sitten jo nähdyt vanhimmasta alkaen: sarjaan tulee aina valittu määrä kuvia
   const pool = c => { const all = ITEMS.filter(it => it.cat === c); return [...shuffle(all.filter(it => !seen.has(it.file))), ...all.filter(it => seen.has(it.file)).sort((x, y) => seen.get(x.file) - seen.get(y.file))]; };
   if (QS.get('kohde')) return QS.get('kohde').split(',').map(n => ITEMS.find(it => ZMatch.norm(it.name) === ZMatch.norm(n))).filter(Boolean);
@@ -202,7 +226,7 @@ function startGame() {
 }
 /* sarja arvotaan ja sen kuvien lataus alkaa jo aulassa; 3 ylimääräistä kuvaa odottaa varalla */
 function arvoSarja() {
-  const k = $('setCat').value + '|' + COUNT; if (S.arvottu === k) return; S.arvottu = k;
+  const k = S.aihe + '|' + COUNT; if (S.arvottu === k) return; S.arvottu = k;
   const a = makePlan(COUNT + 3); S.plan = a.slice(0, COUNT); S.varalla = a.slice(COUNT); K.esilataa(S.plan, 0, S.varalla);
 }
 
@@ -243,7 +267,7 @@ function applyZoom(s) {
   const hw = f.W / 2 / s, hh = f.H / 2 / s; // ei näytetä kuvan ulkopuolta, kun zoomattu
   vx = hw * 2 >= f.w ? f.w / 2 : clamp(vx, hw, f.w - hw); vy = hh * 2 >= f.h ? f.h / 2 : clamp(vy, hh, f.h - hh);
   $('zimg').style.transform = `translate(${f.W / 2 - s * vx}px,${f.H / 2 - s * vy}px) scale(${s})`;
-  $('zoomTag').textContent = s > 1.05 ? '🔍 ×' + fi(s) : '';
+  const zt = $('zoomTag'), zs = s > 1.05 ? '🔍 ×' + fi(s) : ''; if (zt.textContent !== zs) zt.textContent = zs;
 }
 addEventListener('resize', () => { if (S.phase && !['connect', 'lobby', 'end', 'bar'].includes(S.phase)) layout(); });
 
@@ -267,7 +291,7 @@ function naytaKierros(it) {
   $('hintBox').classList.add('hidden'); $('answer').classList.add('hidden'); $('cd').classList.add('hidden'); $('verdict').classList.add('hidden');
   $('vTitle').textContent = 'Arvanneet'; drawGuessers();
   $('ring').classList.add('off'); setRing(TIME, TIME);
-  $('zimg').classList.remove('on'); $('ph').classList.toggle('light', !!it?.light); $('zoomTag').textContent = '';
+  $('zimg').classList.remove('on'); $('ph').classList.toggle('light', !!it?.light); $('ph').classList.toggle('lippu', it?.cat === 'liput'); $('play').classList.remove('paljas'); S.tauko = false; $('zoomTag').textContent = '';
   show('play'); nextBtn(null);
 }
 function beginPlay(rec) {
@@ -289,8 +313,9 @@ function frame(now) {
   } else if (S.phase === 'reveal' && Z.s > 1.001) {
     applyZoom(Math.max(1, Z.s * .9));
   }
-  if (['play', 'grace', 'reveal'].includes(S.phase)) Z.raf = requestAnimationFrame(frame);
+  if (['play', 'grace'].includes(S.phase) || S.phase === 'reveal' && Z.s > 1.001) Z.raf = requestAnimationFrame(frame);
 }
+setInterval(() => { if (S.phase === 'play') tick((performance.now() - S.t0) / 1000 * SP); }, 250); // aika kulkee, vaikka selain ei piirtäisi (toinen välilehti päällä)
 function tick(el) {
   const left = TIME - el;
   setRing(left, TIME);
@@ -298,20 +323,21 @@ function tick(el) {
   if (S.hint < 2 && el >= TIME * .72) { S.hint = 2; hint(); }
   if (left <= 0) aikaLoppui();
 }
-function aikaLoppui() { // arvauksia otetaan vielä striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
+function aikaLoppui(kesken) { // arvauksia otetaan vielä striimin viiveen verran, myös kun juontaja lopettaa kuvan etuajassa
   const d = JomaPisteet.vara(streamDelay()); setRing(0, TIME); $('ring').classList.add('off');
   if (!d) return reveal();
-  S.phase = 'grace'; flash('⏱️ Aika loppui! Viimeiset arvaukset…', 'warn', d * 1000); later(reveal, d * 1000);
+  S.phase = 'grace'; flash(kesken ? 'Viimeiset arvaukset…' : '⏱️ Aika loppui! Viimeiset arvaukset…', 'warn', d * 1000); later(reveal, d * 1000);
 }
 function hint() { // 50 %: kirjainten määrä, 72 %: ensimmäinen kirjain
-  const n = [...S.item.name], mask = n.map((ch, i) => !/[\p{L}\p{N}]/u.test(ch) ? (ch === ' ' ? '\u2003' : ch) : (S.hint >= 2 && (i === 0 || /[\s-]/.test(n[i - 1])) ? ch.toUpperCase() : '_')).join(' '); // välimerkit (-, ', &, .) näkyvät sellaisinaan
-  const b = $('hintBox'); b.innerHTML = `<small>Vihje ${S.hint}/2 · ${S.hint === 1 ? 'kirjaimia' : 'alkukirjaimet'}</small><code>${esc(mask)}</code>`; b.classList.remove('hidden');
+  const osat = S.item.name.split(/\s+|(?<=-)/).map(o => [...o].map((ch, i) => /[\p{L}\p{N}]/u.test(ch) ? (S.hint >= 2 && !i ? ch.toUpperCase() : '_') : ch).join('')); // välimerkit (-, ', &, .) näkyvät sellaisinaan
+  const b = $('hintBox'); b.innerHTML = `<small>Vihje ${S.hint}/2 · ${S.hint === 1 ? 'kirjaimia' : 'alkukirjaimet'}</small><code style="--n:${Math.max(...osat.map(o => o.length))}">${osat.map(o => `<span>${esc(o)}</span>`).join(' ')}</code>`; b.classList.remove('hidden'); // sana ei katkea keskeltä
   b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; flash(S.hint === 1 ? '💡 Vihje: kirjainten määrä' : '💡 Vihje: alkukirjain', 'warn', 2000);
 }
 function drawGuessers() { // kesken kuvan: kuka on arvannut, ei sitä menikö oikein
   $('vCount').textContent = S.guess.size; $('votes').classList.add('kesken'); $('vlist').classList.remove('tiivis');
-  $('vlist').innerHTML = [...S.guess.keys()].map(u => { const p = S.players.get(u); return `<li class="arv${p.host ? ' host' : ''}"><span>${esc(p.name)}</span></li>`; }).join('');
-  $('tries').innerHTML = S.guess.size ? `Arvauksia <b>${S.tries}</b>` : 'Kirjoita arvauksesi chattiin';
+  const uusi = S.guess.size > (drawGuessers.n || 0); drawGuessers.n = S.guess.size; // uusin ylimpänä, jotta jokainen näkee nimensä; vain uusi rivi ponnahtaa
+  $('vlist').innerHTML = [...S.guess.keys()].slice(-24).reverse().map((u, i) => { const p = S.players.get(u); return `<li class="arv${p.host ? ' host' : ''}${uusi && !i ? ' uusi' : ''}"><span>${esc(p.name)}</span></li>`; }).join('');
+  $('tries').innerHTML = S.guess.size ? `Arvauksia <b>${S.tries}</b>` : '';
 }
 function drawRight() { // paljastus: pisteet ja mistä ne tulivat
   $('vCount').textContent = S.right.length; $('tries').textContent = ''; $('votes').classList.remove('kesken');
@@ -322,7 +348,9 @@ function drawRight() { // paljastus: pisteet ja mistä ne tulivat
 
 /* ---------- paljastus: pisteet ja nopein kuvan päällä ---------- */
 function reveal() {
-  S.phase = 'reveal'; S.barDone = false; setRing(0, TIME); $('ring').classList.add('off'); $('hintBox').classList.add('hidden');
+  S.guess.forEach((_, u) => tauolta(u)); // tauolla odottavat ehtivät mukaan
+  clearTimeout(flash.t); $('flash').className = ''; // ohitetun viiveajan teksti ei jää paljastuksen tai seuraavan kuvan päälle
+  S.phase = 'reveal'; $('play').classList.add('paljas'); S.barDone = false; setRing(0, TIME); $('ring').classList.add('off'); $('hintBox').classList.add('hidden');
   const it = S.item, R = S.right.sort((a, b) => a.t - b.t || a.at - b.at), rows = [], D = [];
   for (const [u, g] of S.guess) S.players.get(u).wrong += g.w;
   for (const r of R) { const p = S.players.get(r.user);
@@ -335,9 +363,9 @@ function reveal() {
   }
   for (const d of D) S.players.get(d.user).drinks += d.n;
   record(rows); S.drinkers = D; window.JomaKooste?.kierros(rows, it.name, [...S.players.values()].find(p => p.host)?.name);
-  const f = R[0], muut = R.slice(1).sort((x, y) => y.pts - x.pts), a = $('answer');
+  const f = R[0], a = $('answer');
   a.innerHTML = `<div class="k">${esc((CATS[it.cat] || CATV)[0])} · oikea vastaus</div><div class="a">${esc(it.name)}</div>` +
-    (f ? `<div class="f"><img src="kuvat/zoomikuva/nopein.webp" alt="" class="fico">Nopein: <b>${esc(f.name)}</b> ${fi(f.t, 2)} s · ${JomaNum.html('+' + f.pts, { vari: 'kulta', koko: '1.6em', efekti: 'pomppu hehku', viive: .3 })} pistettä</div><div class="n">Oikein ${R.length} / ${S.guess.size}${R.length > 1 ? ' · ' + muut.slice(0, 5).map(r => `${esc(r.name)} ${JomaNum.html('+' + r.pts, { koko: '1.2em' })}`).join(' · ') + (R.length > 6 ? ' …' : '') : ''}</div>`
+    (f ? `<div class="f"><img src="kuvat/zoomikuva/nopein.webp" alt="" class="fico">Nopein: <b>${esc(f.name)}</b> ${fi(f.t, 2)} s · ${JomaNum.html('+' + f.pts, { vari: 'kulta', koko: '1.6em', efekti: 'pomppu hehku', viive: .3 })} pistettä</div><div class="n">Oikein ${R.length} / ${S.guess.size}</div>`
        : `<div class="f">${S.guess.size ? 'Kukaan ei arvannut oikein!' : 'Kukaan ei arvannut.'}</div>`) +
     (it.oma ? '' : `<div class="cr">Kuva: Wikimedia Commons · ${esc(it.file.replace(/\.[a-z]+$/i, ''))}</div>`);
   a.classList.remove('hidden'); if (f) JomaNum.lenna('+' + f.pts, { el: a }, { vari: 'kulta' }); // nopeimman pisteet lentävät
@@ -378,7 +406,7 @@ function toBar() {
   const steps = JomaBaari.LASKU;
   const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const k = $('clock'), t = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if (k.textContent !== t) k.textContent = t; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
@@ -400,7 +428,7 @@ function drank(user) {
 }
 function fromBar() { // juomapöydän jälkeen: 5 s laskuri paljastetun kuvan päällä, sitten uusi kuva
   if (S.round >= S.plan.length - 1) return toEnd();
-  S.phase = 'reveal'; show('play'); layout(); applyZoom(1); nextBtn('Seuraava kuva', CD * 1000); countdown();
+  S.phase = 'reveal'; S.tauko = true; show('play'); layout(); applyZoom(1); nextBtn('Seuraava kuva', CD * 1000); countdown();
 }
 
 /* ---------- loppu: tulostaulu, erityismaininnat ja kaikkien aikojen listat ---------- */
@@ -410,7 +438,7 @@ function toEnd() {
   const P = [...S.players.values()], N = S.plan.length, top = (f, min = 1) => P.filter(p => f(p) >= min).sort((a, b) => f(b) - f(a))[0];
   const best = top(p => p.pts), drunk = top(p => p.drinks), sharp = top(p => p.ok, 2);
   $('endTitle').textContent = best ? `${best.name} voitti!` : 'Tulostaulu';
-  const aw = [['kuvat/zoomikuva/pokaali.webp', 'Voittaja', best?.name, best && `${best.pts} pistettä · ${best.ok}/${N} oikein`], ['kuvat/zoomikuva/nopein.webp', 'Nopein silmä', S.quick.name, S.quick.name && `${fi(S.quick.t, 2)} s · ${S.quick.item}`], ['⚡', 'Nopein party drinker', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['🍺', 'Eniten juonut', drunk?.name, drunk && `${drunk.drinks} juomaa`], ['kuvat/zoomikuva/oikein.webp', 'Eniten oikein', sharp?.name, sharp && `${sharp.ok}/${N} kuvaa`]]
+  const aw = [['kuvat/zoomikuva/pokaali.webp', 'Voittaja', best?.name, best && `${best.pts} pistettä · ${best.ok}/${N} oikein`], ['kuvat/zoomikuva/nopein.webp', 'Nopein silmä', S.quick.name, S.quick.name && `${fi(S.quick.t, 2)} s · ${S.quick.item}`], ['⚡', 'Nopein juoja', S.fastest.name, S.fastest.name && `${fi(S.fastest.f)} sekuntia`], ['🍺', 'Eniten juonut', drunk?.name, drunk && `${drunk.drinks} ${drunk.drinks === 1 ? 'juoma' : 'juomaa'}`], ['kuvat/zoomikuva/oikein.webp', 'Eniten oikein', sharp?.name, sharp && `${sharp.ok}/${N} kuvaa`]]
     .filter(a => a[2]).slice(0, 4);
   $('awards').innerHTML = aw.length ? aw.map((a, i) => `<div class="card award" style="animation-delay:${i * .15}s"><div class="ic">${a[0].startsWith('kuvat/') ? `<img src="${a[0]}" alt="">` : a[0]}</div><h3>${a[1]}</h3><b>${esc(a[2])}</b><span>${esc(a[3])}</span></div>`).join('') : '<div class="card award" style="grid-column:1/-1"><b>Kukaan ei arvannut tällä kertaa</b></div>';
   const rank = P.filter(p => p.tried).sort((a, b) => b.pts - a.pts || b.ok - a.ok || a.best - b.best).slice(0, 12);
@@ -431,16 +459,18 @@ function toEnd() {
 function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
-    case 'lobby': startGame(); break;
+    case 'lobby': if (S.aihe != null) startGame(); else { const a = $('aiheet'); a.classList.remove('pop'); void a.offsetWidth; a.classList.add('pop'); } break; // ensin aihe
     case 'load': if (S.loadErr) { nextBtn(null); K.yritaUudelleen(S.plan, S.round); } break; // Yritä uudelleen
-    case 'play': clearTimers(); aikaLoppui(); break; // juontaja voi lopettaa kuvan etuajassa
+    case 'play': clearTimers(); aikaLoppui(true); break; // juontaja voi lopettaa kuvan etuajassa
     case 'grace': clearTimers(); reveal(); break;
     case 'reveal': if (S.drinkers.length && $('bar').classList.contains('hidden') && !S.barDone) { S.barDone = true; clearTimers(); toBar(); } else { clearTimers(); S.barDone = false; nextRound(); } break;
     case 'bar': S.barDone = true; clearTimers(); fromBar(); break;
     case 'end': toLobby(); break;
   }
 }
-$('next').onclick = advance;
+// juontajan painallus: juuri vaihtunutta vaihetta ei ohiteta vahingossa
+function paina() { if (performance.now() - vaiheT >= 400) advance(); }
+$('next').onclick = paina;
 let armed = ''; const arm = (k, l, ms) => { if (armed === k) return; nextBtn(l, ms); armed = k; };
 setInterval(() => { // JOUHEVA: juomapöytä jatkuu itsestään, kun kaikki ovat juoneet (tai juoma-aika on täynnä)
   if (S.phase !== 'bar') { armed = ''; return; }
@@ -451,9 +481,11 @@ setInterval(() => { // JOUHEVA: juomapöytä jatkuu itsestään, kun kaikki ovat
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else if (S.phase !== 'load' || S.loadErr) advance(); }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (e.repeat) return; if (S.phase === 'connect') connect(); else if (S.phase !== 'load' || S.loadErr) paina(); }
 });
-if (TEST) window.ZK = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, Z, advance, toEnd, connect, ITEMS, ZMatch, layout };
+// kaksintaistelu ei saa peittää kuvaa, paljastusta eikä juomista: se alkaa juomisen jälkeisen 5 s laskurin aikana, aulassa tai lopussa
+if (window.JomaDuel) JomaDuel.esta = () => ['load', 'play', 'grace', 'bar'].includes(S.phase) || S.phase === 'reveal' && !S.tauko;
+if (TEST) window.ZK = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, Z, advance: () => { if (S.phase === 'lobby' && S.aihe == null) valitseAihe(''); advance(); }, paina, valitseAihe, toEnd, connect, ITEMS, ZMatch, layout };
 if (window.JomaNav) {
   JomaNav.busy = () => !['connect', 'lobby', 'end'].includes(S.phase);
   if (!$('channel').value && !TEST) $('channel').value = JomaNav.channel();

@@ -172,7 +172,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #toast{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:50;display:flex;flex-direction:column;gap:6px;align-items:center;pointer-events:none}
 #toast div{padding:8px 18px;border-radius:999px;background:rgba(5,8,15,.92);border:1px solid var(--cy);font-weight:800;font-size:15px;animation:up .35s both;white-space:nowrap}
 @media (max-width:1100px){.lobbyGrid{grid-template-columns:1fr}.endGrid{grid-template-columns:repeat(2,1fr)}.boards{grid-template-columns:1fr}}
-@media (max-height:820px){#play.closed .fmt{display:none}} /* 1280×720: vastausajan jälkeen ryhmät A–D ja tulos mahtuvat sivupalkkiin */
+#play.closed .fmt{display:none} /* vastausohje vain vastausaikana: sen jälkeen tila on ryhmille A–D ja tulokselle */
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important}}
 
 #hostPick{margin-top:8px;padding:6px 10px;border-radius:10px;background:rgba(255,201,74,.14);border:1px solid rgba(255,201,74,.45);color:var(--gold);font-weight:800;font-size:14px;display:flex;align-items:center;gap:8px}
@@ -183,3 +183,25 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #seats{inset:0;bottom:0;padding:0;display:block;pointer-events:none}
 #seats .jp-room{position:absolute;inset:0;min-height:0;--jp-bottom:clamp(54px,9vh,110px)}
 #bar .barHead,#count,#clock,#feed,#sabo,#allok{z-index:3}
+/* juontaja vastasi: ei kirjainta; vastausohje yhdellä rivillä */
+.fmt p{font-size:14px;color:#d7e1f2;font-weight:600}
+/* ryhmät: lukumäärä kirjaimen vieressä, nimet korkeintaan niin monella rivillä kuin mahtuu (js fitGroups), loput +N */
+.grp .lkm{flex:none;min-width:1.1em;font:800 22px/34px var(--fd);text-align:center}
+.grp .names{gap:4px 8px;flex:1;min-width:0}
+.grp .names span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.grp .names.tiivis span{max-width:calc(100% - 2.2em)}
+.grp .names span.odota{visibility:hidden;animation:none}
+.grp .names em{font-style:normal;font-weight:800;color:var(--gold)}
+.grp.win{order:-1} /* oikea vastaus ylimmäksi */
+/* ilmoitukset pelin aikana sivupalkin alareunaan: ei kysymyksen eikä kartan päälle */
+html #toast.peli{top:auto;left:auto;transform:none;right:clamp(10px,1.4vw,22px);bottom:12px;width:clamp(250px,19vw,340px);align-items:stretch}
+#toast.peli div{white-space:normal;overflow-wrap:anywhere;text-align:center}
+/* aula: nimet ruudun korkeuteen (js drawHere: loput +N) */
+.lobbyGrid{flex:1;grid-template-rows:minmax(0,1fr)}
+.how,.help{max-height:100%}
+.how{overflow:hidden}#here{flex:none}
+.pchip{max-width:100%}.pchip i{font-style:normal}
+.pchip.more{color:var(--gold)}
+@media (max-height:820px){ /* loppuruutu: listat loppuvat ennen Uusi peli -nappia */
+  #end{gap:10px}#end .boards{margin-bottom:62px}.award{padding:8px 14px}.award .ic{font-size:28px}.board{padding:10px 18px}.board h3{margin-bottom:5px}.board li{padding:3px 0;font-size:15px}
+}

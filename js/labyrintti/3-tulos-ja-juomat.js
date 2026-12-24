@@ -2,7 +2,7 @@
 /* Labyrintti: 3-tulos-ja-juomat.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- tulos ja juojat ---------- */
 function verdict() {
-  S.phase = 'verdict'; const R = S.R, c = R.correct, A = [...S.ans.values()], viive = streamDelay(), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  S.phase = 'verdict'; S.vt = S.vaiheT = performance.now(); const R = S.R, c = R.correct, A = [...S.ans.values()], viive = streamDelay(), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
   // siirtyvissä seinissä vasta viimeinen asento ratkaisee, joten nopeus lasketaan siitä
   const alku = R.gates ? TIME * 2 / 3 : 0; for (const a of A) a.te = Math.max(0, JomaPisteet.aika(a.t, a.host, viive) - alku);
   const right = A.filter(a => a.pick === c).sort((a, b) => a.te - b.te || a.t - b.t);
@@ -26,6 +26,7 @@ function verdict() {
   const v = $('verdict'); v.classList.remove('hidden');
   v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.te)} s` : ''}</div>` +
     `<div>${D.length ? `${R.final ? 'Kaksi huikkaa' : 'Huikan'} ${D.length > 1 ? 'keräävät' : 'kerää'} <b>${D.length}</b>` : A.length ? 'Kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonushuikka: ${esc(bonus.name)}</div>` : ''}`;
+  fitGroups();
   nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA
 }
 
@@ -35,8 +36,8 @@ const isBreak = () => BREAKS.includes(S.round) && S.owe.size > 0;
 let pub = null;
 function drawSeats(anim, onShown) {
   pub ??= JomaBaari.create($('seats'), { bare: true });
-  const people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
-    token: '🍺', tokBg: '#7b869c', drink: Picks.find(d.user)?.d || '' }));
+  const picks = Picks.all(), people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
+    token: '🍺', tokBg: '#7b869c', drink: Picks.find(d.user, picks)?.d || '' }));
   if (anim) pub.set(people, { round: S.round, onShown }); else pub.update(people);
 }
 function feed(html, rec) { const d = document.createElement('div'); if (rec) d.className = 'rec'; d.innerHTML = html; $('feed').append(d); while ($('feed').children.length > 5) $('feed').firstChild.remove(); }
@@ -56,7 +57,7 @@ function toBar() {
   const steps = JomaBaari.LASKU;
   const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const k = $('clock'), t = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if (k.textContent !== t) k.textContent = t; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
@@ -95,9 +96,9 @@ function toEnd() {
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('#boards .board')]; /* ei aulan #lobbyTop-listaa (sai muuten kultareunuksen aulaan) */ const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
   window.JomaKooste?.valmis({ kanava: S.channel, // illan kooste -kortti
-    voittaja: best ? { n: best.name, v: `${best.pts} pistettä`, s: `${best.ok}/${S.round + 1} oikein` } : null, top: game.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
+    voittaja: best ? { n: best.name, v: `${best.pts} pistettä`, s: `${best.ok}/${ROUNDS} oikein` } : null, top: game.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
     palkinnot: aw.filter(a => a[1] !== 'Paras suunnistaja').map(a => ({ ic: a[0], t: a[1], n: a[2], s: a[3] })),
-    luvut: [[S.round + 1, 'labyrinttia'], [P.filter(p => p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'huikkaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
+    luvut: [[S.round, 'labyrinttia'], [P.filter(p => p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'huikkaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
 }
 
 /* ---------- juontaja ---------- */
@@ -110,7 +111,9 @@ function advance() {
     case 'end': toLobby(); break;
   }
 }
-$('next').onclick = advance;
+// juontajan painallus: tuplapainallus ei saa ohittaa juuri alkanutta juomataukoa eikä pyyhkiä lopputuloksia
+function painallus() { if (performance.now() - S.vaiheT > (S.phase === 'end' ? 3000 : 600)) advance(); }
+$('next').onclick = painallus;
 let armed = ''; const arm = (k, l, ms) => { if (armed === k) return; nextBtn(l, ms); armed = k; };
 setInterval(() => { // JOUHEVA: juomatauko jatkuu itsestään, kun kaikki ovat juoneet tai aika loppui
   if (S.phase !== 'bar') { armed = ''; return; }
@@ -121,14 +124,14 @@ setInterval(() => { // JOUHEVA: juomatauko jatkuu itsestään, kun kaikki ovat j
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
+  if (S.phase === 'connect' && e.target.closest?.('input,select,button,textarea')) return; // välilyönti muuttaa asetusta tai painaa nappia, ei yhdistä
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else painallus(); return; }
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan omalla nimellä kuten chatista
   if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
-    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(); }
+    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); }
   }
 });
-function hostKey() { const el = $('hostPick'); el.innerHTML = '✓ Juontajan vastaus lukittu'; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES, toBar };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
@@ -149,3 +152,6 @@ if (window.JomaHiiri) {
     return best >= 0 && bd <= V.br * 1.8 ? 'abcd'[best] : null;
   });
 }
+/* !valitus-kaksintaistelu odottaa, kunnes kartta on ratkaistu ja lasit tyhjät (tai juoma-aika ohi); tuloskin ehtii näkyä 4 s */
+if (window.JomaDuel) JomaDuel.esta = () => ['intro', 'play', 'grace', 'tally', 'reveal'].includes(S.phase) || S.phase === 'verdict' && performance.now() - S.vt < 4000 / SP
+  || S.phase === 'bar' && !(S.drinkStart && ((S.drinkers || []).every(d => d.done) || performance.now() - S.drinkStart > JomaBaari.AIKA * 1000 / SP));

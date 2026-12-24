@@ -9,10 +9,10 @@ function fit() {
   const r = $('cvWrap').getBoundingClientRect(); if (!r.width) return;
   DPR = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * DPR), h = Math.round(r.height * DPR);
   if (w === VW && h === VH) return; VW = w; VH = h;
-  for (const c of [cv, V.stat, V.bgc, V.fog]) { c.width = w; c.height = h; }
-  if (V.R) { layout(); paintStatic(); }
+  for (const c of [cv, V.stat, V.bgc, V.fog]) { c.width = w; c.height = h; } V.piir = 0;
+  if (V.R) { layout(); paintStatic(); if (V.rev) V.rev.items.forEach(routePts); }
 }
-addEventListener('resize', fit);
+addEventListener('resize', () => { fit(); fitGroups(); if (S.phase === 'lobby') drawHere(); });
 const mid = p => p[p.length >> 1].length ? (p.length % 2 ? p[p.length >> 1] : [(p[p.length / 2 - 1][0] + p[p.length / 2][0]) / 2, (p[p.length / 2 - 1][1] + p[p.length / 2][1]) / 2]) : p[0];
 function entrance(G, cell) { // lähdön oviaukko: reunasivu, joka osoittaa poispäin keskeltä
   let best = null, bd = -1;
@@ -26,7 +26,8 @@ function layout() {
     const G = R.G, pad = 1.75; V.sc = Math.min(VW / (G.W + 2 * pad), VH / (G.H + 2 * pad)); V.ox = (VW - G.W * V.sc) / 2; V.oy = (VH - G.H * V.sc) / 2;
     V.br = clamp(V.sc * .62, 15 * DPR, 30 * DPR);
     if (R.starts) { V.ent = R.starts.map(c => entrance(G, c)); V.badge = V.ent.map(e => ({ x: X(e.mx + e.nx * .95), y: Y(e.my + e.ny * .95), nx: e.nx, ny: e.ny })); }
-    else { V.ent = []; V.badge = R.goals.map(c => ({ x: X(G.cx[c]), y: Y(G.cy[c]), nx: 0, ny: -1, inCell: true })); V.br = clamp(V.sc * .6, 13 * DPR, 24 * DPR); }
+    else { V.ent = []; V.badge = R.goals.map(c => ({ x: X(G.cx[c]), y: Y(G.cy[c]), nx: 0, ny: -1, inCell: true })); V.br = clamp(V.sc * .56, 13 * DPR, 24 * DPR); }
+    V.chip = R.speeds ? chips(G) : null;
   } else if (R.mode === 'wires') {
     V.sc = Math.min(VW / R.W, VH / R.H); V.ox = (VW - R.W * V.sc) / 2; V.oy = (VH - R.H * V.sc) / 2; V.br = clamp(V.sc * .36, 15 * DPR, 30 * DPR);
     V.badge = [0, 1, 2, 3].map(i => { const w = R.wires.find(w => w.label === i); return { x: X(w.pts[0][0]), y: Y(.5), nx: 0, ny: 1 }; });
@@ -35,6 +36,23 @@ function layout() {
     V.mr = { ref: { x: x0, y: (VH - s1) / 2 + VH * .03, s: s1 }, opt: [0, 1, 2, 3].map(i => ({ x: x0 + s1 + gap * 2.5 + (i % 2) * (s2 + gap), y: y0 + (i >> 1) * (s2 + gap), s: s2 })) };
     V.sc = s2 / 6; V.br = clamp(s2 * .075, 15 * DPR, 30 * DPR); V.badge = V.mr.opt.map(o => ({ x: o.x + o.s * .06, y: o.y + o.s * .06, nx: 1, ny: 1 })); // kulmaan, ettei kirjain peitä reitin päätä (ruudukko alkaa o.s * .16)
   }
+}
+function chips(G) { // kilpajuoksun kulkija ja kerroin kirjaimen viereen: paikka, joka peittää vähiten karttaa ja muita merkkejä ja pysyy ruudulla
+  const r = V.br, w = r * 3.7, h = r * 1.9, out = [], ylim = (a, b) => Math.max(0, a) * Math.max(0, b), W = X(G.W), H = Y(G.H);
+  const paalla = (x, y, l, t, rr, b) => ylim(Math.min(x + w / 2, rr) - Math.max(x - w / 2, l), Math.min(y + h / 2, b) - Math.max(y - h / 2, t));
+  V.badge.forEach((b, i) => {
+    let best = null, bp = Infinity;
+    for (let k = 0; k < 32; k++) {
+      const a = k / 32 * 2 * Math.PI, dx = Math.cos(a), dy = Math.sin(a), d = Math.min((w / 2 + r * 1.12) / Math.max(1e-6, Math.abs(dx)), (h / 2 + r * 1.12) / Math.max(1e-6, Math.abs(dy)));
+      const x = clamp(b.x + dx * d, w / 2 + 3 * DPR, VW - w / 2 - 3 * DPR), y = clamp(b.y + dy * d, h / 2 + 3 * DPR, VH - h / 2 - 3 * DPR); let p = 0;
+      if (G.kind === 'circle') { const px = clamp(X(G.W / 2), x - w / 2, x + w / 2), py = clamp(Y(G.H / 2), y - h / 2, y + h / 2); p += Math.max(0, G.W / 2 * V.sc - Math.hypot(px - X(G.W / 2), py - Y(G.H / 2))) * h; }
+      else p += paalla(x, y, X(0), Y(0), W, H);
+      V.badge.forEach(o => p += 8 * paalla(x, y, o.x - r, o.y - r, o.x + r, o.y + r)); out.forEach(o => p += 8 * paalla(x, y, o.x - w / 2, o.y - h / 2, o.x + w / 2, o.y + h / 2));
+      if (p < bp - 1) { bp = p; best = { x, y }; }
+    }
+    out[i] = best;
+  });
+  return Object.assign(out, { w, h });
 }
 function emoji(c, ch, x, y, size) { c.font = `${Math.round(size)}px ${EMOJI}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(ch, x, y + size * .05); }
 function glyph(c, name, ch, x, y, size) { const im = IMG[name]; c.imageSmoothingQuality = 'high'; if (im) c.drawImage(im, x - size * .6, y - size * .6, size * 1.2, size * 1.2); else { c.fillStyle = '#fff'; emoji(c, ch, x, y, size); } }
@@ -65,7 +83,7 @@ function paintBg(c) {
   c.restore();
 }
 function paintStatic() {
-  if (!V.R || !VW) return;
+  if (!V.R || !VW) return; V.uusi = true;
   const b = V.bgc.getContext('2d'); b.clearRect(0, 0, VW, VH); paintBg(b);
   const c = V.stat.getContext('2d'); c.clearRect(0, 0, VW, VH); c.drawImage(V.bgc, 0, 0);
   if (V.R.mode === 'maze') paintMaze(c); else if (V.R.mode === 'wires') paintWires(c); else paintMirror(c);
@@ -165,12 +183,15 @@ function drawBadge(c, i, now) {
   const live = S.phase === 'play', r = V.br * (live ? 1 + .05 * Math.sin(now / 160 + i) : 1);
   c.beginPath(); c.arc(b.x, b.y, r, 0, 7); c.fillStyle = el ? '#3a4254' : OPT[i]; c.shadowColor = st === 'ok' ? '#4dffa0' : el ? 'transparent' : OPT[i]; c.shadowBlur = st === 'ok' ? r * 1.6 : r * .7; c.fill(); c.shadowBlur = 0;
   c.lineWidth = r * (st ? .2 : .13); c.strokeStyle = st === 'ok' ? '#4dffa0' : st === 'bad' ? '#ff5a6e' : 'rgba(5,8,15,.9)'; c.stroke();
+  if (b.inCell && V.R.render !== 'pipes') { // maaliruudun seinät kirjaimen päälle, jotta aukon suunta näkyy
+    const R = V.R, G = R.G; c.lineCap = 'round'; for (const [col, w] of [['rgba(5,8,15,.9)', .24], [V.th.wall, .12]]) { c.beginPath(); G.sides.forEach((s, k) => { if ((s.a === R.goals[i] || s.b === R.goals[i]) && !R.open[k]) poly(c, s.pts); }); c.strokeStyle = col; c.lineWidth = V.sc * w; c.stroke(); } }
   c.fillStyle = '#06101c'; c.font = `900 ${Math.round(r * 1.22)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(LET[i], b.x, b.y + r * .07);
   if (el) { c.strokeStyle = '#ff5a6e'; c.lineWidth = r * .22; c.lineCap = 'round'; c.beginPath(); c.moveTo(b.x - r, b.y - r); c.lineTo(b.x + r, b.y + r); c.stroke(); }
   if (st) { const x = b.x + r * .85, y = b.y - r * .85, q = r * .52; c.beginPath(); c.arc(x, y, q, 0, 7); c.fillStyle = st === 'ok' ? '#4dffa0' : '#ff5a6e'; c.fill(); c.strokeStyle = '#05080f'; c.lineWidth = q * .22; c.stroke();
     c.strokeStyle = '#05080f'; c.lineWidth = q * .3; c.lineCap = 'round'; c.beginPath(); if (st === 'ok') { c.moveTo(x - q * .45, y); c.lineTo(x - q * .1, y + q * .38); c.lineTo(x + q * .5, y - q * .35); } else { c.moveTo(x - q * .38, y - q * .38); c.lineTo(x + q * .38, y + q * .38); c.moveTo(x + q * .38, y - q * .38); c.lineTo(x - q * .38, y + q * .38); } c.stroke(); }
   const R = V.R;
-  if (R.speeds && !b.inCell) { const k = R.speeds[i], q = r * 1.05, out = (x, y) => Math.max(0, q - x, x - (VW - q)) + Math.max(0, q - y, y - (VH - q)); let x = b.x - b.ny * r * 2.1, y = b.y + b.nx * r * 2.1; const x2 = b.x + b.ny * r * 2.1, y2 = b.y - b.nx * r * 2.1; if (out(x2, y2) < out(x, y)) { x = x2; y = y2; } x = clamp(x, q, VW - q); y = clamp(y, q, VH - q); c.beginPath(); c.arc(x, y, r * .95, 0, 7); c.fillStyle = 'rgba(5,8,15,.85)'; c.fill(); c.strokeStyle = OPT[i]; c.lineWidth = r * .1; c.stroke(); glyph(c, RACEIMG[k], RACER[k], x, y - r * .2, r * .95); c.fillStyle = '#fff'; c.font = `800 ${Math.round(r * .5)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(RACEX[k], x, y + r * .55); }
+  if (R.speeds && V.chip) { const k = R.speeds[i], q = V.chip[i], w = V.chip.w, h = V.chip.h; c.beginPath(); c.roundRect(q.x - w / 2, q.y - h / 2, w, h, h / 2); c.fillStyle = 'rgba(5,8,15,.9)'; c.fill(); c.strokeStyle = OPT[i]; c.lineWidth = V.br * .12; c.stroke();
+    glyph(c, RACEIMG[k], RACER[k], q.x - w * .23, q.y, h * .74); c.fillStyle = '#fff'; c.font = `800 ${Math.round(V.br * 1.12)}px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(RACEX[k], q.x + w * .2, q.y + V.br * .07); }
   if (V.val[i]) { // matka, aika tai saalis badgen viereen
     c.font = `900 ${Math.round(r * .78)}px ${FONT}`; const w = c.measureText(V.val[i]).width + r * .9, h = r * 1.3;
     let x = b.x + (b.inCell ? 0 : (R.mode === 'maze' ? -b.nx : 0) * r * 2.5), y = b.y + (b.inCell ? -r * 2.1 : (R.mode === 'maze' ? -b.ny : 1) * r * 2.5);
@@ -182,29 +203,35 @@ function drawBadge(c, i, now) {
 function cross(c, x, y, s) { c.lineCap = 'round'; for (const [col, w] of [['#05080f', .34], ['#ff5a6e', .2]]) { c.strokeStyle = col; c.lineWidth = s * w; c.beginPath(); c.moveTo(x - s * .4, y - s * .4); c.lineTo(x + s * .4, y + s * .4); c.moveTo(x + s * .4, y - s * .4); c.lineTo(x - s * .4, y + s * .4); c.stroke(); } }
 
 /* ---------- ratkaisun näyttö: jokainen vaihtoehto vuorollaan ---------- */
+function routePts(it) { // reitin pisteet kuvapisteinä; lasketaan uudelleen, jos ikkunan koko muuttuu kesken paljastuksen
+  const R = S.R, G = R.G, r = it.r, skip = it.skip; if (!r) return; let pts;
+  if (R.mode === 'wires') pts = r.pts.map(p => [X(p[0]), Y(p[1])]);
+  else { pts = r.cells.map(c => [X(G.cx[c]), Y(G.cy[c])]); if (R.starts) pts.unshift([V.badge[it.i].x, V.badge[it.i].y]); }
+  const L = [0]; for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + (skip.has(k - 1) ? 0 : Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
+  it.pts = pts; it.L = L;
+}
 function startReveal() {
-  S.phase = 'reveal'; const R = S.R, G = R.G, items = []; let t = 300;
+  S.phase = 'reveal'; const R = S.R, items = []; let t = 300;
   $('vTitle').textContent = 'Ratkaisu';
   if (R.mode === 'mirror') { R.routes.forEach((r, i) => { items.push({ i, t0: t, dur: 750, ok: r.ok }); t += 750 + 400; }); }
   else {
     const maxV = R.anim === 'race' ? Math.max(...R.routes.map(r => parseFloat(r.val.replace(',', '.')))) : 0;
     R.routes.forEach((r, i) => {
-      let pts, skip = new Set();
-      if (R.mode === 'wires') pts = r.pts.map(p => [X(p[0]), Y(p[1])]);
-      else { pts = r.cells.map(c => [X(G.cx[c]), Y(G.cy[c])]); if (R.starts) pts.unshift([V.badge[i].x, V.badge[i].y]); (r.jumps || []).forEach(j => skip.add(j)); }
-      const L = [0]; for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + (skip.has(k - 1) ? 0 : Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-      const units = L[L.length - 1] / V.sc, v = r.val ? parseFloat(r.val.replace(',', '.')) : 0;
+      const it = { i: R.anim === 'hero' ? R.correct : i, r, skip: new Set(r.jumps || []), ok: r.ok, hero: R.anim === 'hero' }; routePts(it);
+      const units = it.L[it.L.length - 1] / V.sc, v = r.val ? parseFloat(r.val.replace(',', '.')) : 0;
       const dur = R.anim === 'race' ? clamp(2100 * v / maxV, 900, 2100) : R.anim === 'hero' ? clamp(units * 26, 2200, 4200) : clamp(units * 24, 850, 1900);
-      items.push({ i: R.anim === 'hero' ? R.correct : i, r, pts, L, skip, t0: t, dur, ok: r.ok, v, hero: R.anim === 'hero' });
+      items.push(Object.assign(it, { t0: t, dur, v }));
       t += dur + 520;
     });
   }
   V.rev = { t0: performance.now(), items, end: t + 200, cur: -1 };
 }
+function revealDone() { if (V.done) return; V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === S.R.correct ? 'ok' : 'bad'; verdict(); }
 function revealFrame(c, now) {
   const rv = V.rev; if (!rv) return; const R = S.R, G = R.G, el = (now - rv.t0) * SP, sc = V.sc;
-  for (let k = 0; k < rv.items.length; k++) {
-    const it = rv.items[k]; if (el < it.t0) break;
+  const jono = V.done ? [...rv.items].sort((a, b) => !!a.ok - !!b.ok) : rv.items; // valmiissa ratkaisussa oikea reitti päällimmäiseksi: himmeät reitit eivät katkaise sitä
+  for (let k = 0; k < jono.length; k++) {
+    const it = jono[k]; if (el < it.t0) break;
     const p = clamp((el - it.t0) / it.dur, 0, 1), done = p >= 1, col = OPT[it.i];
     if (rv.cur < k) rv.cur = k;
     const dim = V.done && !it.ok ? .22 : 1;
@@ -241,10 +268,10 @@ function revealFrame(c, now) {
     if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; } else if (it.hero) { V.mark[it.i] = 'ok'; } }
   }
   if (V.done && R.mode === 'wires') { const s = R.sockets.find(s => s.lit), x = X(s.x), y = Y(R.H - .62), g = c.createRadialGradient(x, y, 0, x, y, sc * 1.6); g.addColorStop(0, 'rgba(255,224,110,.8)'); g.addColorStop(1, 'rgba(255,214,90,0)'); c.fillStyle = g; c.beginPath(); c.arc(x, y, sc * 1.6, 0, 7); c.fill(); glyph(c, 'lamppu', '💡', x, y - sc * .05, sc * .72); }
-  if (el >= rv.end && !V.done) { V.done = true; for (let i = 0; i < 4; i++) V.mark[i] = i === R.correct ? 'ok' : 'bad'; verdict(); }
+  if (el >= rv.end) revealDone();
 }
 function fogFrame(c, now) {
-  if (V.fogA <= 0) return; if (S.phase !== 'play' && S.phase !== 'intro') V.fogA = Math.max(0, V.fogA - .03);
+  if (V.fogA <= 0) return; if (!['intro', 'play', 'grace'].includes(S.phase)) V.fogA = Math.max(0, V.fogA - .03);
   const f = V.fog.getContext('2d'), R = V.R, t = (now - V.t0) / 1000 * SP; f.globalCompositeOperation = 'source-over'; f.clearRect(0, 0, VW, VH);
   f.fillStyle = V.th.light ? '#cfd3da' : '#04060c'; f.fillRect(0, 0, VW, VH); f.globalCompositeOperation = 'destination-out';
   const w = R.mode === 'maze' ? R.G.W * V.sc : VW * .9, h = R.mode === 'maze' ? R.G.H * V.sc : VH * .85, rad = Math.min(w, h) * (R.tier ? .23 : .27);
@@ -298,9 +325,13 @@ function gatesFrame(c) {
   }
 }
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); V.last = now;
   if (!V.R || !VW || $('play').classList.contains('hidden')) return;
+  // 144 Hz:n näytöllä piirretään joka toinen ruutu; kun kartta ei liiku (kierroksen alkukortti, valmis tulos), riittää neljä kertaa sekunnissa
+  if (now - V.piir < (V.hide || S.phase === 'verdict' && now - S.vt > 1500 ? 250 : 12)) return; V.piir = now;
   tick(now);
+  if (S.phase === 'verdict' && now - S.vt > 1500 / SP && !V.uusi) return; // ratkaisu on paikallaan: samaa kuvaa ei piirretä uudelleen (koon muutos ja myöhässä tullut kuva piirtävät, ks. paintStatic)
+  V.uusi = false;
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }
   cx.drawImage(V.stat, 0, 0);
