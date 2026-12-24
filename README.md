@@ -75,26 +75,31 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 
 ## Wiki-visa
 
-Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärin vastanneet juovat samassa baaripöydässä kuin Biisivisassa.
+Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärästä vastauksesta kertyy huikka. Huikat juodaan yhteisillä juomatauoilla samassa baaripöydässä kuin Biisivisassa.
 
 - Faktapankki: maat, kaupungit, Suomen kunnat, vuoret, joet, järvet, meret, tunnetut ihmiset, elokuvat, bändit, euroviisut, urheilu, sodat, hallitsijat, yritykset, alkuaineet, keksinnöt, planeetat ja avaruuslennot, ruoat ja juomat, liput ja vaakunat, kielet, automerkit ja -mallit, video- ja lautapelit, kirjat, eläimet.
-- 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` viiden kysymyksen välein).
+- 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen `!1`/`!2`/`!3` juomataukojen jälkeen).
 - Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) neljällä vaihtoehdolla.
 - Aina neljä vaihtoehtoa A–D. Harhautukset valitaan oveliksi (samannäköiset nimet, saman alueen ja aikakauden kohteet), vuosikysymyksissä oikean vuoden paikka järjestyksessä arvotaan ja joukossa voi olla numeroiden vaihto (1987 ↔ 1978).
 - Jokaisessa kysymyksessä on "Vastaa chattiin" -laatikko, jossa näkyy vastausmuoto esimerkin kanssa.
 - Erikoiskierros joka 3., 4. tai 5. kysymys (asetuksista):
-  - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset, kauimpana olleet juovat.
+  - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset, kauas arvanneet keräävät huikan.
   - **Kuka olen?**: vihjeet paljastuvat vähitellen.
   - **Suosiotaisto**: mikä on tunnetuin maailmalla.
   - **Mihin lause kuuluu?**: lause Wikipedia-artikkelista, nimi peitettynä.
   - **Järjestä** (`bdac`): neljä asiaa oikeaan järjestykseen, vähintään 2 oikeaa paikkaa pelastaa.
   - **Valhe joukossa**: kolme väitettä totta, yksi keksitty.
-  - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle.
+  - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle. Kartta lähenee maanosaan, ja paljastuksessa näkyvät kaikki neljä kaupunkia.
   - **Kuvan zoomaus**: kuva loitontuu vähitellen.
   - **Yhteinen nimittäjä**: mikä yhdistää kolme asiaa.
-  - **Arvaa artikkeli**: Wikipedian johdanto paljastuu lause kerrallaan, chat arvaa nimen vapaasti (kirjoitusvirheet sallitaan).
-  - **Wiki-kilpajuoksu**: chat äänestää `!1`/`!2`/`!3`, mitä linkkiä pitkin edetään kohdeartikkeliin. Jos maaliin ei päästä kuudessa askeleessa, juontaja juo.
-- **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (seuraavassa väärin vastanneet juovat tuplasti), `!piilota` (yksi vaihtoehto piiloon juontajalta) tai `!kiire` (juontajalla 6 s aikaa).
+  - **Arvaa artikkeli**: Wikipedian johdanto paljastuu lause kerrallaan, chat arvaa nimen vapaasti (kirjoitusvirheet sallitaan). Lähelle osuneesta arvauksesta näkyy "Lämpenee" tai "Polttaa" ja arvaajan nimi, ei itse arvausta.
+  - **Wiki-kilpajuoksu**: chat äänestää `!1`/`!2`/`!3`, mitä linkkiä pitkin edetään kohdeartikkeliin. Askelia on viisi. Maaliin pääsystä juontaja kerää huikan, muuten huikan keräävät ne, joiden äänestämä linkki hävisi viimeisellä askeleella.
+  - **Totta vai valhe** (`tvt`): kolme väitettä ja yksi viesti, kaksi oikein pelastaa.
+  - **Aikajana**: mihin väliin neljäs tapaus kuuluu (A–D).
+- **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (juontaja kerää seuraavassa väärästä vastauksesta kaksi huikkaa), `!piilota` (yksi vaihtoehto piiloon juontajalta) `!kiire` (juontajalla 6 s aikaa), `!laske` (juontajan pitää ratkaista lasku ennen vastaamista) tai `!sekoita` (juontajan kirjaimet A–D tarkoittavat eri vaihtoehtoja, avain näkyy ruudulla). Katsojien vastaamiseen sabotaasit eivät vaikuta.
+- **Juomatauot:** 5 kysymyksessä 1, 10:ssä 2, 15:ssä ja 20:ssä 3, viimeinen aina lopussa. Kaksi oikein putkeen vie yhden kerätyn huikan pois. Bonushuikat arvotaan tauolla.
+- **Chat vastaan juontaja:** joka kysymyksestä piste chatille (enemmistö tai yhteinen arvio), juontajalle tai molemmille. Häviäjäpuoli ottaa viimeisellä tauolla yhden lisää.
+- **Eteneminen:** kun kaikki mukana olevat katsojat ja juontaja ovat vastanneet, äänestys sulkeutuu heti (vaihtoehdot ovat silti ehtineet näkyä viiveellä katsoville).
 - Paljastuksessa Wikipedia-kortti: kuva ja suomenkielisen artikkelin alku haetaan suoraan Wikipediasta (vaatii nettiyhteyden, samoin Arvaa artikkeli ja kilpajuoksu).
 - Pisteet: jokaisessa kierrostyypissä enintään 150 (A–D ja vapaa arvaus 100 + nopeus 50, vuosi ja luku tarkkuuden mukaan, järjestys oikein päin olevien parien mukaan, kilpajuoksu äänestettyjen askelten mukaan). Finaalissa juomat tuplana, pistetaulu, erityismaininnat ja yhteiset juomatilastot Biisivisan kanssa.
 
@@ -225,7 +230,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 
 **Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto …) ja yhteinen ulkoasu. Pelin omat osat:
 - `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit); tyylit `css/biisivisa.css`
-- `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
+- `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `4b-tauot.js` (huikat, tauot, ottelu), `4c-sabotaasit.js`, `4d-lisakierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`; testi `node tyokalut/wikivisa/sisalto_testi.cjs`
 
 **Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/0-tausta.js` (valotehosteet yhdellä kankaalla, 30 ruutua/s), `1-areena.js`, `2-studio.js`, `3-halli.js` sekä `css/valikko.css` ja `css/valikko-efektit.css`.
 
