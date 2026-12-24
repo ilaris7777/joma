@@ -142,7 +142,7 @@ function recordWin(name) { const d = db(); const c = chanDb(d); const w = c.game
 
 /* ---------- näkymät ---------- */
 const SECTIONS = ['connect', 'lobby', 'bet', 'play', 'result', 'end'];
-function show(id) { if (id !== 'play') { $('drinkPop').classList.add('hidden'); if ($('toast').parentNode !== document.body) document.body.append($('toast')); } SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('endNight').classList.toggle('hidden', !['lobby', 'result'].includes(id) || !S.matchNo); }
+function show(id) { S.vaiheT = performance.now(); if (id !== 'play') { $('drinkPop').classList.add('hidden'); if ($('toast').parentNode !== document.body) document.body.append($('toast')); } SECTIONS.forEach(s => $(s).classList.toggle('hidden', s !== id)); $('endNight').classList.toggle('hidden', !['lobby', 'result'].includes(id) || !S.matchNo); }
 let autoT = 0, armed = '';
 function nextBtn(label, auto) { // JOUHEVA: auto = ms, jonka jälkeen etenee itsestään (välilyönti heti)
   const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); armed = ''; bar.style.transition = 'none'; bar.style.width = '0';
@@ -204,7 +204,7 @@ function onChat(user, name, text, uid) {
     const n = firstNum(t); if (n == null) return JNO('veikkauksessa vain numero'); if (inMatch(user)) return JNO('pelaaja ei veikkaa omaa matsiaan');
     const i = S.betNums.indexOf(n); if (i < 0) return JNO('numero ' + n + ' ei ole veikkausnumero (' + S.betNums.join('/') + ')');
     if (onJuontaja(user) && performance.now() > S.betEnd) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
-    S.bets.set(user, { name, pick: i }); drawBets(); return JOK('veikkaus ' + n);
+    if (S.bets.get(user)?.pick !== i) { S.bets.delete(user); S.bets.set(user, { name, pick: i }); drawBets(user); } return JOK('veikkaus ' + n);
   }
   if (S.phase === 'play' && !S.choice && !S.ended) {
     if (user !== curPlayer()) return JNO(inMatch(user) ? 'ei ole sinun vuorosi' : 'ei pelaa tätä matsia');
@@ -262,7 +262,7 @@ function drawLobby(anim) {
 
 /* ---------- veikkaus ---------- */
 function toBet() {
-  S.phase = 'bet'; S.matchNo++; S.bets = new Map(); show('bet'); nextBtn(null);
+  S.phase = 'bet'; S.matchNo++; S.bets = new Map(); S.viiveBet = 0; show('bet'); nextBtn(null);
   S.betNums = S.matchNo % 2 ? [1, 2] : [3, 4];
   $('betRound').textContent = 'Matsi ' + S.matchNo;
   $('betAsk').innerHTML = `Kumpi voittaa? Kirjoita chattiin <code>${S.betNums[0]}</code> tai <code>${S.betNums[1]}</code>`;
@@ -271,15 +271,23 @@ function toBet() {
   $('betB').innerHTML = '◯ Nollat<br><small style="font-size:.6em">' + S.teams[1].map(u => esc(pname(u))).join(' & ') + '</small>';
   drawBets(); S.betEnd = performance.now() + betSec() * 1000; betTick(S.matchNo);
 }
-function drawBets() {
-  const v = [[], []]; S.bets.forEach(b => v[b.pick].push(b.name));
-  $('vA').innerHTML = v[0].map(n => `<span>${esc(n)}</span>`).join(''); $('vB').innerHTML = v[1].map(n => `<span>${esc(n)}</span>`).join('');
+function drawBets(uusi) { // uusi = juuri veikannut: vain hänen nimensä animoituu (sama kuin Turnauksessa)
+  const v = [[], []]; S.bets.forEach((b, u) => v[b.pick].push([b.name, u]));
+  ['A', 'B'].forEach((k, i) => {
+    const el = $('v' + k), nimet = v[i].map(([n, u]) => `<span${u === uusi ? '' : ' style="animation:none"'}>${esc(n)}</span>`);
+    let pois = 0; el.innerHTML = nimet.join('');
+    while (el.scrollHeight > el.clientHeight + 2 && pois < nimet.length - 1) { pois++; el.innerHTML = `<span style="animation:none">+${pois}</span>` + nimet.slice(pois).join(''); } // ei mahdu: vanhimmat luvuksi, uusin veikkaaja näkee aina nimensä
+  });
 }
+/* Kellot piirtyvät ruudunpäivityksen tahdissa, mutta selain pysäyttää sen piilossa olevassa ikkunassa: ajastin pitää veikkauksen, vuoron ja valinnan käynnissä. */
+const RAF = {}, kehys = (k, f) => { cancelAnimationFrame(RAF[k]); RAF[k] = requestAnimationFrame(f); };
+setInterval(() => { if (S.phase === 'bet') betTick(S.matchNo); else if (S.phase === 'play' && !S.ended) { if (S.choice) choiceTick(S.choice.id); else turnTick(S.turnId); } }, 500);
 function betTick(m) {
   if (S.phase !== 'bet' || m !== S.matchNo) return;
   const left = (S.betEnd - performance.now()) / 1000; setRing($('betRing'), Math.max(0, left), betSec());
   if (left <= -viiveVara()) return startMatch();
-  requestAnimationFrame(() => betTick(m));
+  if (left <= 0 && S.viiveBet !== m) { S.viiveBet = m; $('betAsk').textContent = 'Aika loppui, odotetaan striimin viivettä…'; }
+  kehys('bet', () => betTick(m));
 }
 
 /* ---------- laudan generointi (säännöt suunnitelmasta) ---------- */
@@ -356,14 +364,14 @@ function beginTurn() {
 }
 function turnTick(id) {
   if (S.phase !== 'play' || id !== S.turnId || S.ended) return;
-  if (S.choice) return requestAnimationFrame(() => turnTick(id));
+  if (S.choice) return kehys('turn', () => turnTick(id));
   const left = (S.turnEnd - performance.now()) / 1000;
   setRing(document.querySelector('#banner .ring'), Math.max(0, left), S.turnSec);
   if (left <= 0) {
     if (left <= -(onJuontaja(curPlayer()) ? 0 : viiveVara())) return timeout();
     if (S.viiveId !== id) { S.viiveId = id; feed('Aika loppui, odotetaan striimin viivettä…'); }
-  }
-  requestAnimationFrame(() => turnTick(id));
+  } else if (S.viiveId === id) { S.viiveId = 0; feed(''); } // Aikapullo viivevaralla: vuoro jatkuu
+  kehys('turn', () => turnTick(id));
 }
 function timeout() {
   const u = curPlayer(); const w = (S.warn.get(u) || 0) + 1; S.warn.set(u, w); S.poissa.add(u); S.miss++;

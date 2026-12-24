@@ -226,8 +226,9 @@ function choiceVote(user, n) {
 function choiceTick(id) {
   const c = S.choice; if (!c || c.id !== id) return;
   const left = (c.end - performance.now()) / 1000; setRing($('chRing'), Math.max(0, left), c.sec);
-  if (left <= -(c.voters?.length && c.voters.every(onJuontaja) ? 0 : viiveVara())) return closeChoice();
-  requestAnimationFrame(() => choiceTick(id));
+  if (left <= -(c.voters?.length && c.voters.every(v => onJuontaja(v) || c.votes.has(v)) ? 0 : viiveVara())) return closeChoice(); // juontajan aika on ohi: jos vain hän puuttuu, ei odoteta
+  if (left <= 0 && !c.viive) { c.viive = true; drawChoice(); setRing($('chRing'), 0, c.sec); }
+  kehys('choice', () => choiceTick(id));
 }
 function closeChoice() {
   const c = S.choice; if (!c) return;
@@ -245,7 +246,7 @@ function runChoices(then) { if (S.ended) return; S.afterChoices = then; while (S
 function drawChoice() {
   const c = S.choice; if (!c) return; const cnt = c.opts.map(() => 0); c.votes.forEach(i => cnt[i]++);
   $('choice').classList.remove('hidden');
-  $('choice').innerHTML = `<h2>${c.title}</h2><div class="sub">${c.sub || ''} Kirjoita numero chattiin.</div>
+  $('choice').innerHTML = `<h2>${c.title}</h2><div class="sub">${c.viive ? 'Aika loppui, odotetaan striimin viivettä…' : (c.sub || '') + ' Kirjoita numero chattiin.'}</div>
     <div class="opts">${c.opts.map((o, i) => `<div class="opt"><div class="n">${c.nums[i]}</div><div class="l">${esc(o.l)}</div><div class="d">${esc(o.d || '')}</div><div class="v">${cnt[i] ? cnt[i] + ' ääni' + (cnt[i] > 1 ? 'ä' : '') : ''}</div></div>`).join('')}</div>${ringHtml(c.sec)}`;
   $('choice').querySelector('.ring').id = 'chRing';
 }
@@ -382,7 +383,8 @@ function drawBoard() {
     if (S.lastMove && S.lastMove.pieces.includes(p.id)) cls.push('last');
     if (vis && vis(x, y)) cls.push('vis');
     if (el.dataset.f) { cls.push(el.dataset.f); }
-    el.className = cls.join(' '); el.innerHTML = h; el.title = p.kind === 'rock' || p.kind === 'split' || p.owner || vis && !vis(x, y) ? '' : selite(p);
+    const cn = cls.join(' '), ti = p.kind === 'rock' || p.kind === 'split' || p.owner || vis && !vis(x, y) ? '' : selite(p); // vain muuttuneet ruudut kirjoitetaan sivulle
+    if (el.className !== cn) el.className = cn; if (el._h !== h) el.innerHTML = el._h = h; if (el._t !== ti) el.title = el._t = ti;
   }
 }
 function flash(p, c) { if (c === 'last') return; for (const k of p.cells) { const el = $('c' + k); if (el) { el.dataset.f = c; setTimeout(() => { delete el.dataset.f; el.classList.remove(c); }, 800); } } }
