@@ -159,19 +159,18 @@ function genShortest(o) {
 /* ---------- 3. Kilpajuoksu: eri nopeudet, ensimmäinen maalissa voittaa ---------- */
 const SPEEDS = [1, 1.5, 2, 3];
 function genRace(o) {
-  for (let t = 0; t < 30; t++) {
-    const B = base(Object.assign({}, o, { central: rnd() < .4 }));
-    for (let u = 0; u < 400; u++) {
-      const a = pick(B.cand), La = B.T.dist[a], s = [a]; let bad = false;
-      for (let k = 1; k < 4 && !bad; k++) {
-        const c = B.cand.filter(x => { const r = B.T.dist[x] / (La * SPEEDS[k]); return r > .9 && r < 1.3 && !s.includes(x); });
-        if (!c.length) bad = true; else s.push(pick(c));
-      }
-      if (bad || !spread(B.G, s, B.minD * .8)) continue;
-      const time = new Map(s.map((x, k) => [x, B.T.dist[x] / SPEEDS[k]])), sp = new Map(s.map((x, k) => [x, k]));
-      const st = clockwise(B.G, s), T = st.map(x => time.get(x)), ord = range(4).sort((p, q) => T[p] - T[q]), c = ord[0], g = (T[ord[1]] - T[c]) / T[c];
-      if (g < GAP[o.tier][0] * .8 || g > GAP[o.tier][1] || T[ord[3]] > T[c] * 1.5 || T[c] < 10) continue;
-      return round('race', o, B, st, c, { anim: 'race', speeds: st.map(x => sp.get(x)), routes: st.map((x, i) => ({ cells: pathTo(B.T, x), ok: i === c, speed: SPEEDS[sp.get(x)], val: fmt(T[i]) + ' s' })) });
+  // Voittajan nopeus arvotaan ensin ja muut sijoitetaan sen taakse. Jos lähdöt arvottaisiin vapaasti, auto voittaisi noin joka toisen kisan ja karttaa ei tarvitsisi katsoa.
+  const want = ri(4), lo = 1 + GAP[o.tier][0] * .8, hi = 1 + GAP[o.tier][1];
+  for (let t = 0; t < 60; t++) {
+    const B = base(Object.assign({}, o, { central: rnd() < .4 })), aika = (x, k) => B.T.dist[x] / SPEEDS[k], ekat = B.cand.filter(x => aika(x, want) >= 10);
+    if (!ekat.length) continue;
+    for (let u = 0; u < 60; u++) {
+      const s = [], T0 = aika(s[want] = pick(ekat), want), muut = shuffle([0, 1, 2, 3].filter(k => k !== want));
+      if (!muut.every((k, j) => { // toinen tulee tason mukaisen eron päähän, loput enintään puolitoistakertaisessa ajassa
+        const c = B.cand.filter(x => { const r = aika(x, k) / T0; return r > lo && r < (j ? 1.5 : hi) && !s.includes(x); }); if (c.length) s[k] = pick(c); return c.length; })) continue;
+      if (!spread(B.G, s, B.minD * .8)) continue;
+      const st = clockwise(B.G, s), sp = st.map(x => s.indexOf(x)), T = st.map((x, i) => aika(x, sp[i])), c = sp.indexOf(want);
+      return round('race', o, B, st, c, { anim: 'race', speeds: sp, routes: st.map((x, i) => ({ cells: pathTo(B.T, x), ok: i === c, speed: SPEEDS[sp[i]], val: fmt(T[i]) + ' s' })) });
     }
   }
   return null;
@@ -276,7 +275,7 @@ function genKeys(o) {
     const st = seeds.map((sd, z) => { const c = G.edge.filter(x => zone[x] === z).sort((a, b) => Tg.hops[b] - Tg.hops[a]); return c.length ? c[ri(Math.min(3, c.length))] : -1; });
     if (st.some(x => x < 0 || Tg.hops[x] < 9) || !spread(G, st, 2)) continue; // vierekkäiset lähdöt: A–D-merkit menisivät päällekkäin
     const order = clockwise(G, st), zs = order.map(x => zone[x]), c = ri(4);
-    const kinds = o.tier === 0 ? shuffle(['col', 'behind', pick(['col', 'behind'])]) : shuffle(['col', 'behind', 'lock2', 'second']).slice(0, 3);
+    const kinds = o.tier === 0 ? shuffle(['col', 'behind', pick(['col', 'behind'])]) : o.tier === 1 ? shuffle(['col', 'behind', 'lock2', 'second']).slice(0, 3) : shuffle(['lock2', 'second', pick(['lock2', 'second'])]); // vaikein taso: joka reitillä kaksi ovea ja kaksi avainta, ettei ovien laskeminen riitä
     const okKind = o.tier === 0 ? 'ok1' : o.tier === 1 ? pick(['ok1', 'ok2']) : 'ok2';
     const bars = [], icons = [], used = new Set(order), routes = []; let fail = false;
     order.forEach((start, i) => {

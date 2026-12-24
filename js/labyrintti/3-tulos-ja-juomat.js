@@ -2,11 +2,12 @@
 /* Labyrintti: 3-tulos-ja-juomat.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- tulos ja juojat ---------- */
 function verdict() {
-  S.phase = 'verdict'; const R = S.R, c = R.correct, A = [...S.ans.values()], right = A.filter(a => a.pick === c), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
+  S.phase = 'verdict'; S.vt = performance.now(); const R = S.R, c = R.correct, A = [...S.ans.values()], right = A.filter(a => a.pick === c), wrong = A.filter(a => a.pick !== c), mul = R.final ? 2 : 1;
   document.querySelectorAll('#groups .grp').forEach(g => { const i = g.dataset.i; g.classList.add(i === String(c) ? 'win' : 'lose'); });
-  const rows = [], D = [];
+  const rows = [], D = [], viive = streamDelay();
   for (const a of A) {
-    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * clamp(1 - a.t / TIME, 0, 1))) * mul : 0;
+    a.s = Math.max(0, a.t - (a.host ? 0 : viive)); // katsoja näkee kartan striimin viiveen verran myöhässä, juontaja heti
+    const p = S.players.get(a.user), ok = a.pick === c, pts = ok ? (100 + Math.round(50 * clamp(1 - a.s / TIME, 0, 1))) * mul : 0;
     p.pts += pts; if (ok) { p.ok++; p.streak++; p.best = Math.max(p.best, p.streak); } else { p.bad++; p.streak = 0; D.push({ user: a.user, name: a.name, pick: a.pick, n: mul, host: a.host, why: 'vastasi ' + LET[a.pick] }); }
     rows.push({ name: a.name, p: pts, d: 0, a: 1, c: ok ? 1 : 0, user: a.user });
   }
@@ -17,10 +18,11 @@ function verdict() {
   for (const d of D) { const r = rows.find(r => r.user === d.user); r.d = d.n; S.players.get(d.user).drinks += d.n; }
   record(rows); S.drinkers = D; window.JomaKooste?.kierros(rows, `${TYPES[R.kind]?.n || 'Labyrintti'} · kierros ${S.round + 1}`, A.find(a => a.host)?.name);
   S.lowStreak = A.length >= 3 && right.length / A.length < .2 ? S.lowStreak + 1 : 0;
-  const fast = right[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
+  const fast = right.slice().sort((a, b) => a.s - b.s || a.t - b.t)[0], ty = R.kind, info = ty === 'shortest' ? ` Matka ${R.routes[c].val}.` : ty === 'race' ? ` Aika ${R.routes[c].val}.` : ty === 'coins' ? ` Saalis ${R.routes[c].val} kpl.` : '';
   const v = $('verdict'); v.classList.remove('hidden');
-  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.t)} s` : ''}</div>` +
+  v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.s)} s` : ''}</div>` +
     `<div>${D.length ? `Juomaan <b>${D.length}</b>${R.final ? ' · tuplat' : ''}` : A.length ? 'Kukaan ei juo!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonusjuoma: ${esc(bonus.name)}</div>` : ''}`;
+  fitGroups();
   nextBtn(D.length ? 'Juomapöytään' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA
 }
 
@@ -29,8 +31,8 @@ function verdict() {
 let pub = null;
 function drawSeats(anim, onShown) {
   pub ??= JomaBaari.create($('seats'), { bare: true });
-  const people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
-    token: d.pick >= 0 ? LET[d.pick] : '⏱', tokBg: d.pick >= 0 ? OPT[d.pick] : '#7b869c', drink: Picks.find(d.user)?.d || '' }));
+  const picks = Picks.all(), people = S.drinkers.map(d => ({ id: d.user, name: d.name, why: d.why, done: d.done, f: d.f, host: d.host, n: d.n,
+    token: d.pick >= 0 ? LET[d.pick] : '⏱', tokBg: d.pick >= 0 ? OPT[d.pick] : '#7b869c', drink: Picks.find(d.user, picks)?.d || '' }));
   if (anim) pub.set(people, { round: S.round, onShown }); else pub.update(people);
 }
 function feed(html, rec) { const d = document.createElement('div'); if (rec) d.className = 'rec'; d.innerHTML = html; $('feed').append(d); while ($('feed').children.length > 5) $('feed').firstChild.remove(); }
@@ -86,9 +88,9 @@ function toEnd() {
   let k = 0; clearInterval(spotT); const B = [...document.querySelectorAll('#boards .board')]; /* ei aulan #lobbyTop-listaa (sai muuten kultareunuksen aulaan) */ const spot = () => B.forEach((b, i) => b.classList.toggle('spot', i === k % B.length)); spot();
   spotT = setInterval(() => { if (S.phase !== 'end') return clearInterval(spotT); k++; spot(); }, 9000); // taustakierto, jos peli jää auki
   window.JomaKooste?.valmis({ kanava: S.channel, // illan kooste -kortti
-    voittaja: best ? { n: best.name, v: `${best.pts} pistettä`, s: `${best.ok}/${S.round + 1} oikein` } : null, top: game.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
+    voittaja: best ? { n: best.name, v: `${best.pts} pistettä`, s: `${best.ok}/${ROUNDS} oikein` } : null, top: game.slice(1, 3).map(p => ({ n: p.name, v: p.pts + ' p' })),
     palkinnot: aw.filter(a => a[1] !== 'Paras suunnistaja').map(a => ({ ic: a[0], t: a[1], n: a[2], s: a[3] })),
-    luvut: [[S.round + 1, 'labyrinttia'], [P.filter(p => p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'juomaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
+    luvut: [[ROUNDS, 'labyrinttia'], [P.filter(p => p.ok || p.bad).length, 'pelaajaa'], [P.reduce((s, p) => s + (p.drinks || 0), 0), 'juomaa'], [S.fastest.name ? fi(S.fastest.f) + ' s' : '', 'nopein kippis']] });
 }
 
 /* ---------- juontaja ---------- */
@@ -112,14 +114,14 @@ setInterval(() => { // JOUHEVA: juomapöytä jatkuu itsestään, kun kaikki ovat
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.altKey || e.ctrlKey || e.metaKey) return;
+  if (S.phase === 'connect' && e.target.closest?.('input,select,button,textarea')) return; // välilyönti muuttaa asetusta tai painaa nappia, ei yhdistä
   if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan omalla nimellä kuten chatista
   if (S.phase === 'play' && !e.repeat && S.channel) {
     const np = /^Numpad([1-8])$/.exec(e.code || ''), k = np ? np[1] : e.key.toLowerCase(), n = /^[1-8]$/.test(k) ? (+k - 1) % 4 : k.length === 1 ? 'abcd'.indexOf(k) : -1;
-    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); hostKey(n); }
+    if (n >= 0) { e.preventDefault(); answer(S.channel, S.seen.get(S.channel) || S.channel, n); }
   }
 });
-function hostKey(n) { const el = $('hostPick'); el.innerHTML = `Juontajan vastaus <b class="o${n}">${LET[n]}</b>`; el.classList.remove('hidden', 'pop'); void el.offsetWidth; el.classList.add('pop'); }
 if (TEST) window.LB = { chat: (u, t, id) => onChat(u.toLowerCase(), u, t, id || ''), S, V, advance, connect, TYPES, THEMES, toBar };
 /* Valikkonappi: kesken olevasta pelistä varmistus, viimeksi käytetty kanava valmiiksi kenttään */
 if (window.JomaNav) {
@@ -140,3 +142,6 @@ if (window.JomaHiiri) {
     return best >= 0 && bd <= V.br * 1.8 ? 'abcd'[best] : null;
   });
 }
+/* !valitus-kaksintaistelu odottaa, kunnes kartta on ratkaistu ja lasit tyhjät (tai juoma-aika ohi); tuloskin ehtii näkyä 4 s */
+if (window.JomaDuel) JomaDuel.esta = () => ['intro', 'play', 'grace', 'tally', 'reveal'].includes(S.phase) || S.phase === 'verdict' && performance.now() - S.vt < 4000 / SP
+  || S.phase === 'bar' && !(S.drinkStart && ((S.drinkers || []).every(d => d.done) || performance.now() - S.drinkStart > 45000 / SP));
