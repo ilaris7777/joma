@@ -176,8 +176,10 @@ setInterval(() => {
 let fadeIv;
 function fade(from, to, secs, done) {
   // kesto kellosta eikä askelista: häivytys valmistuu ajallaan, vaikka selain hidastaisi ajastimia. Neliöllinen käyrä kuulostaa tasaiselta.
-  clearInterval(fadeIv); const t0 = performance.now(), a = Math.sqrt(Math.max(0, from)), b = Math.sqrt(to);
-  fadeIv = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / (secs * 1000)); player?.setVolume?.(Math.round((a + (b - a) * p) ** 2)); if (p >= 1) { clearInterval(fadeIv); done && done(); } }, 50);
+  clearInterval(fadeIv); let t0 = performance.now(); const a = Math.sqrt(Math.max(0, from)), b = Math.sqrt(to);
+  player?.setVolume?.(Math.round(from));
+  const lataa = () => S.phase === 'listen' && S.listened < .3 && player?.getPlayerState?.() !== 1 && !Mainos.on(); // biisi ei vielä soi: nousu odottaa sen alkua
+  fadeIv = setInterval(() => { if (lataa()) { t0 = performance.now(); return; } const p = Math.min(1, (performance.now() - t0) / (secs * 1000)); player?.setVolume?.(Math.round((a + (b - a) * p) ** 2)); if (p >= 1) { clearInterval(fadeIv); done && done(); } }, 50);
 }
 setInterval(() => {
   if (S.phase !== 'listen' || !player?.getCurrentTime) return;
