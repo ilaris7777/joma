@@ -21,7 +21,7 @@ const CATS = {
   steam: { n: 'Steam-pelit', e: '🎮', d: 'Pelien normaalihinnat ilman alennuksia', src: 'Steam', dark: true },
   tori: { n: 'Tori.fi', e: '📦', d: 'Käytettyjä ja kummallisia myynti-ilmoituksia', src: 'Tori.fi' }
 };
-const MODES = { mix: { n: 'Sekoitus', e: '🎲', d: 'Joka tuote eri kategoriasta, kaikkea mahdollista' }, chat: { n: 'Chat äänestää', e: '🗳️', d: 'Chat äänestää alussa, 10 tuotetta jaetaan äänten mukaan' } };
+const MODES = { mix: { n: 'Sekoitus', e: '🎲', d: 'Tuotteita kaikista kategorioista' }, chat: { n: 'Chat äänestää', e: '🗳️', d: 'Chat äänestää alussa, 10 tuotetta jaetaan äänten mukaan' } };
 const DATA = globalThis.HINTA || {};
 const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt="" draggable="false">`;
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
@@ -82,8 +82,9 @@ function nextBtn(label, auto) {
   const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); bar.style.transition = 'none'; bar.style.width = '0';
   if (!label) return b.classList.add('hidden');
   b.classList.remove('hidden'); b.firstElementChild.textContent = label;
-  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(advance, auto / SP); }
+  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(autoEteen, auto / SP); }
 }
+function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoEteen, 1000); return; } advance(); } // !valitus-kaksintaistelun ajan peli odottaa
 function toast(html, ms = 3000) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 1800) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms); }
 function setRing(left, total = TIME) {
@@ -117,13 +118,6 @@ function connect() {
   ws = JomaChat.open(ch, { chat: onChat, status, phase: () => S.phase });
 }
 const isHost = u => !!S.channel && u === S.channel;
-const numBase = () => S.round % 2 ? 5 : 1; // numerot vuorottelevat 1–4 ja 5–8 (Twitch estää saman viestin kahdesti peräkkäin)
-function parseAnswer(raw) {
-  const t = raw.toLowerCase().replace(/^[!\s]+/, '');
-  let m = t.match(/^([a-d])\1*(?![a-zåäö0-9])/); if (m) return 'abcd'.indexOf(m[1]);
-  m = t.match(/^([1-8])(?!\d)/); if (m) { const n = +m[1] - numBase(); return n >= 0 && n < 4 ? n : -1; }
-  return -1;
-}
 
 /* ---------- chat ---------- */
 const PICK_T = new Map();
@@ -133,14 +127,14 @@ function onChat(user, name, text, uid) {
   if (!S.seen.has(user)) { S.seen.set(user, name); if (S.phase === 'lobby') drawHere(); }
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
-  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user); }
+  if (JomaChat.juotu(raw)) return drank(user);
   if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
-  const p = parseAnswer(raw); if (p < 0) return JNO('ei hinta-arvaus A–D');
+  const p = JomaChat.kirjain(raw); /* kirjoitettu hinta ("3,99", "2 euroo") ei ole vastaus */ if (p < 0) return JNO('ei hinta-arvaus A–D');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'hinta ' + LET[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä; viimeisin vastaus ja sen aika jäävät voimaan
-  const first = !S.ans.has(user);
+  if (S.ans.get(user)?.pick === p) return; // sama vastaus uudelleen: ensimmäinen aika pysyy
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - S.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, far: 0, host: isHost(user), fastest: Infinity });
   S.players.get(user).name = name;
@@ -158,7 +152,7 @@ function drinkCmd(user, name, rest) {
 /* ---------- aula ---------- */
 function drawCats() {
   const all = { ...MODES, ...Object.fromEntries(catKeys().map(k => [k, CATS[k]])) };
-  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${ico(k)}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length} tuotetta` : ''}</small></button>`).join('');
+  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${ico(k)}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length.toLocaleString('fi-FI')} tuotetta` : ''}</small></button>`).join('');
   const tot = catKeys().reduce((s, k) => s + DATA[k].length, 0);
   $('catInfo').textContent = `Valikoimassa yhteensä ${tot.toLocaleString('fi-FI')} tuotetta. Hinnat kerätty ${globalThis.HINTA_PVM || 'joulukuussa 2026'}.`;
 }
