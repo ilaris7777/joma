@@ -224,7 +224,8 @@ $('longBtn').onclick = longer;
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
-setInterval(() => { if (!A.fn || A.paused) return; if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= .1; if (A.left <= 0) go(); else drawAuto(); }, 100);
+let ajastinT = performance.now(); // oikea kulunut aika, ei käyntikertoja: ajastin ei jätätä, kun kone on kuormassa tai välilehti piilossa
+setInterval(() => { const n = performance.now(), d = Math.min(2, (n - ajastinT) / 1000); ajastinT = n; if (!A.fn || A.paused) return; if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= d; if (A.left <= 0) go(); else drawAuto(); }, 100);
 function drawAuto() {
   const on = !!A.fn;
   $('autoBox').classList.toggle('hidden', !on);

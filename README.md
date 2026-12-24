@@ -207,7 +207,7 @@ Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. 
 - Biisivisa ja Wiki-visa: asetus "Etene itsestään" on poistettu, eteneminen on aina päällä. Biisivisassa STOP tulee itsestään, kun biisiä on kuunneltu 60 s (juontaja voi painaa STOPia jo 30 s:n jälkeen).
 - Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen (sääntöäänestyksessä viive + 9 s). Veikkaus päättyy etuajassa, kun turnauslaiset ja viimeksi veikanneet ovat veikanneet. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai juoma-ajan jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
 - Megaruksi: tulos siirtyy aulaan samoin, ja aulasta seuraava matsi alkaa 15 s:n jälkeen, kun molemmissa tiimeissä on pelaaja. Illan ensimmäinen matsi aloitetaan napilla.
-- Labyrintti: tulos siirtyy 7 s:n jälkeen aina eteenpäin. Juomatauko on joka viidennen kierroksen jälkeen ja jatkuu itsestään juoma-ajan jälkeen.
+- Labyrintti: tulos siirtyy 5,5 s:n jälkeen (ennen juomataukoa 7 s) aina eteenpäin. Juomatauko on joka viidennen kierroksen jälkeen ja jatkuu itsestään juoma-ajan jälkeen.
 - Napilla aloitetaan edelleen: pelin aloitus, ensimmäinen turnaus- tai matsiaula ja uusi peli lopputulosten jälkeen.
 - Muutokset teki aikanaan `tyokalut/arkisto/yhteiset/apply_jouheva.py`; nyt ne ovat suoraan pelien moduuleissa.
 

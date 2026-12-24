@@ -25,7 +25,7 @@ function toTable() {
   later(hideOv, 650); later(() => tvTo($('barTv')), 1100);
   D.wrong.forEach(w => kipRow(w.u, w.name).owed++);
   const ready = () => { later(planSays, 900); const nt = Bar.pages(), tour = nt > 1 ? Math.round((nt - 1) * (sivuS(nt) + .9) + sivuS(nt)) : 0;
-    wait(Math.max(10, tour + 2), drinkWarn, 'Juokaa!'); };
+    wait(Math.max(6, tour + 1), drinkWarn, 'Juokaa!'); };
   const seated = Bar.settleMs(Bar.current().length);
   if (D.bonus) later(() => roulette(D.wrong.map(w => w.name), D.bonus, () => { const p = Bar.people().find(x => x.u === D.bonusU); if (p) { p.n++; Bar.repaint(p.u); } ready(); }), seated + 300);
   else later(ready, seated);
@@ -63,7 +63,7 @@ setInterval(() => { // etuajassa kuitatut merkitään juoduiksi, kun juomisen aj
 const KIP_EARLY = 2; // s: ajastimen alusta, tätä nopeampi kuittaus on ehditty kirjoittaa ennen kuin juominen alkoi
 function next() {
   clearLater(); tvOff(); Bar.hide();
-  if (S.qi + 1 === puolivali() && S.phase !== 'board') { showBoard('game', true); return wait(15, next2, 'Seuraava biisi'); }
+  if (S.qi + 1 === puolivali() && S.phase !== 'board') { showBoard('game', true); return wait(10, next2, 'Seuraava biisi'); }
   next2();
 }
 function next2() {

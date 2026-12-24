@@ -249,6 +249,12 @@ function kaikkiVastanneet(el) {
   const mukana = [...S.players.values()].filter(p => p.miss < 2); // yhden kierroksen väliin jättänyttä odotetaan, koska väliin jäämisestä saa vielä huikan
   return mukana.length > 1 && mukana.every(p => S.ans.has(p.user));
 }
+function varaValmis() { // viivevaran aikana viimeinenkin mukana oleva katsoja vastasi: ei odoteta tyhjää
+  if (S.phase !== 'grace') return;
+  const m = [...S.players.values()].filter(p => !p.host && p.miss < 2);
+  if (S.round > 0 && m.length && m.every(p => S.ans.has(p.user))) { clearTimers(); return later(closeVotes, 1000); }
+  later(varaValmis, 500);
+}
 function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (S.phase !== 'play') return;
   const el = (now - V.t0) / 1000 * SP, left = TIME - el, R = S.R; setRing(left);
@@ -259,7 +265,7 @@ function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (S.kaikkiT && el >= S.kaikkiT + KAIKKI_S) { setRing(0); $('ring').classList.add('off'); return closeVotes(); } // myöhästyneitä ei ole, joten viivettä ei odoteta
   if (left <= 0) { // aika loppui: odotetaan vielä striimin viiveen verran myöhässä tulevia vastauksia
     const d = JomaPisteet.vara(streamDelay()); if (!d) return closeVotes();
-    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); later(varaValmis, 500);
   }
 }
 function closeVotes() {

@@ -150,7 +150,7 @@ function showTally() {
   showOv('tally', `<div class="thead"><div><div class="kick">Äänten laskenta</div><h2>Kuka vastasi mitä?</h2><div class="sub" id="tsub">Nimet tulevat yksi kerrallaan…</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols c${S.opts.length}" style="--tc:${S.opts.length}">${S.opts.map((o, i) => `<div class="tcol" data-i="${i}"><div class="th"><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="n">0</span></div><div class="stamp">OIKEIN ✓</div><div class="chips"></div></div>`).join('')}</div>`);
   const total = cols.reduce((n, c) => n + c.length, 0);
-  const step = total ? Math.max(170, Math.min(450, 8000 / total)) : 0;
+  const step = total ? Math.max(80, Math.min(400, 5000 / total)) : 0;
   let t = 900;
   cols.forEach((c, i) => {
     later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
@@ -193,7 +193,7 @@ function revealTally() {
     if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, { el: $('tsub') }, { vari: 'kulta' }); // nopeimman pisteet lentävät ruudulle
     $('tsub').insertAdjacentHTML('beforeend', putkiRivi(R.pois) + huikkaRivi(S.drinkers, R.mult));
     revealStage(R); otteluKierros(R.hostOk); later(() => tvTo($('tvSlot')), 300);
-    const tauko = onTauko(); wait(10, tauko ? toTable : () => next(), tauko ? 'Juomatauko' : nextLbl());
+    const tauko = onTauko(); wait(tauko ? 10 : 8, tauko ? toTable : () => next(), tauko ? 'Juomatauko' : nextLbl());
   }, 2200 + wrongIdx.length * 1200 + 700);
 }
 function revealStage(R) {

@@ -23,7 +23,7 @@ let ok = 0, vikoja = 0; const tark = (e, nimi, lisa = '') => { if (e) ok++; else
       await pg.waitForFunction(() => /kautta/.test(document.getElementById('question').textContent)); tark(await pg.evaluate(() => (performance.now() - LB.V.t0) / 1000 * 9 >= 7), 'muisti: kysymys ennen aikojaan');
     }
     await pg.evaluate(n => { const c = LB.S.R.correct; for (let i = 0; i < n; i++) LB.chat('Katsoja' + i, 'abcd'[i % 2 ? c : (c + 1 + i % 3) % 4]); if (n) LB.chat('ilaris', 'abcd'[c]); }, n);
-    await kuva(pg, tyyppi + '-peli'); await vaihe(pg, 'verdict'); await pg.waitForTimeout(700);
+    await kuva(pg, tyyppi + '-peli'); await vaihe(pg, 'verdict'); await pg.waitForTimeout(300);
     const t = await pg.evaluate(() => { const v = document.getElementById('verdict').getBoundingClientRect(), nx = document.getElementById('next').getBoundingClientRect(); return { v: LB.S.ans.size, teksti: document.getElementById('verdict').textContent, ok: LB.V.mark[LB.S.R.correct], ali: v.bottom <= nx.top + 1, jvs: document.getElementById('jvs')?.textContent }; });
     tark(t.v === (n ? n + 1 : 0) && t.ok === 'ok' && t.ali && /Oikea vastaus/.test(t.teksti), tyyppi + ' tulos', JSON.stringify(t)); tark(/Chat/.test(t.jvs || ''), tyyppi + ' ottelutilanne', t.jvs);
     await kuva(pg, tyyppi + '-tulos'); await pg.close();

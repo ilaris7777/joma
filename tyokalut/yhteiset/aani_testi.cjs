@@ -40,6 +40,7 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   await pg.evaluate(() => { const S = window.__bv.S; S.listened = 60; });
   await vaihe(['fade']); const f0 = await pg.evaluate(() => performance.now()); await vaihe(['vote', 'grace', 'counting']); const f1 = await pg.evaluate(() => performance.now());
   check('STOP-häivytys noin 5 s', f1 - f0 > 4000 && f1 - f0 < 7000, Math.round(f1 - f0) + ' ms');
+  await pg.evaluate(() => { const S = window.__bv.S; S.total = S.qi + 1; }); // viimeinen biisi: juomatauko tulee heti
   await vaihe(['drinking'], 60000); await vaihe(['drinkdone'], 30000);
   const L = await pg.evaluate(() => __aani);
   let max = 0, missa = ''; for (let i = 1; i < L.length; i++) { const [t0, , a, soi0] = L[i - 1], [t1, ph, v, soi] = L[i]; if (!soi || !soi0 || t1 - t0 > 90) continue; const d = Math.abs(v - a); if (d > max) { max = d; missa = `${ph} ${a} → ${v}`; } }

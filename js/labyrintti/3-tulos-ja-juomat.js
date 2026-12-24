@@ -28,7 +28,7 @@ function verdict() {
   const v = $('verdict'); v.classList.remove('hidden');
   v.innerHTML = `<div class="big">Oikea vastaus: ${LET[c]}</div>${info ? `<div>${info}</div>` : ''}<div>Oikein <b>${right.length}/${A.length}</b>${fast ? ` · nopein <b>${esc(fast.name)}</b> ${fi(fast.te)}\u00a0s` : ''}</div>` +
     `<div>${D.length ? `${R.final ? 'Kaksi huikkaa' : 'Huikan'} ${D.length > 1 ? 'keräävät' : 'kerää'} <b>${D.length}</b>` : A.length ? 'Kukaan ei kerää huikkaa!' : 'Kukaan ei vastannut.'}</div>${bonus ? `<div class="bonus">🎁 Juontajan bonushuikka: ${esc(bonus.name)}</div>` : ''}${putki}${vs}`;
-  nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', 7000); // JOUHEVA
+  nextBtn(isBreak() ? 'Juomatauko' : S.round >= ROUNDS - 1 ? 'Tulokset' : 'Seuraava kierros', isBreak() || S.round >= ROUNDS - 1 ? 7000 : 5500); // JOUHEVA
 }
 
 /* ---------- juomatauko: kerätyt huikat juodaan yhdessä 5., 10. ja 15. kierroksen jälkeen ---------- */
