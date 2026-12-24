@@ -92,8 +92,9 @@ function toast(html, ms = 3000) { $('toast').classList.toggle('peli', !$('play')
 function flash(text, cls, ms = 2200) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms / SP); }
 function flashPois() { clearTimeout(flash.t); $('flash').className = ''; }
 function setRing(left, total) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, total) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- asetukset (muistetaan) ---------- */
@@ -323,7 +324,9 @@ function beginPlay(rec) {
   cancelAnimationFrame(raf); raf = requestAnimationFrame(frame);
 }
 setInterval(() => { if (S.phase === 'play') tick((performance.now() - S.t0) / 1000 * SP); }, 100); // aika kulkee, vaikka selain ei piirtäisi (toinen välilehti päällä)
+let piir = 0;
 function frame(now) {
+  if (now - piir < 12) { raf = requestAnimationFrame(frame); return; } piir = now; // 144 Hz:n näytöllä joka toinen ruutu riittää
   const el = (now - S.t0) / 1000 * SP;
   if (S.phase === 'play' || S.phase === 'grace') {
     const fade = clamp((1 - el / TIME) / .2, 0, 1); // viimeinen viidennes: efektit hellittävät
@@ -419,7 +422,7 @@ function toBar() {
   later(() => { if (S.phase === 'bar' && S.barTok === tok) count(); }, 30000); // varmistus: juominen alkaa, vaikka pöydän esittely jäisi kesken
   const count = () => alkoi || (alkoi = true) && steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const k = $('clock'), t = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if (k.textContent !== t) k.textContent = t; requestAnimationFrame(clock); }
 setInterval(() => {
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });

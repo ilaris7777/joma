@@ -9,7 +9,7 @@ function fit() {
   const r = $('cvWrap').getBoundingClientRect(); if (!r.width) return;
   DPR = Math.min(2, window.devicePixelRatio || 1); const w = Math.round(r.width * DPR), h = Math.round(r.height * DPR);
   if (w === VW && h === VH) return; VW = w; VH = h;
-  for (const c of [cv, V.stat, V.bgc, V.fog]) { c.width = w; c.height = h; }
+  for (const c of [cv, V.stat, V.bgc, V.fog]) { c.width = w; c.height = h; } V.piir = 0;
   if (V.R) { layout(); paintStatic(); if (V.rev) V.rev.items.forEach(routePts); }
 }
 addEventListener('resize', () => { fit(); fitGroups(); if (S.phase === 'lobby') drawHere(); });
@@ -326,6 +326,8 @@ function gatesFrame(c) {
 function frame(now) {
   requestAnimationFrame(frame); V.last = now;
   if (!V.R || !VW || $('play').classList.contains('hidden')) return;
+  // 144 Hz:n näytöllä piirretään joka toinen ruutu; kun kartta ei liiku (kierroksen alkukortti, valmis tulos), riittää neljä kertaa sekunnissa
+  if (now - V.piir < (V.hide || S.phase === 'verdict' && now - S.vt > 1500 ? 250 : 12)) return; V.piir = now;
   tick(now);
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }

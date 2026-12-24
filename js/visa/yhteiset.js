@@ -92,11 +92,21 @@ function lyhennaAika(vanha, uusi) {
     const a = [...$('voteS').options].map(o => +o.value); localStorage.setItem(uusi, Math.max(a[0], ...a.filter(x => x <= v - 10)));
   } catch {}
 }
-function drawVoters() { // uusin vastaaja ensin, jotta juuri vastannut näkee nimensä; juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
+let aaniT = 0, aaniAika = 0;
+function drawVoters() { // viestiryöpyssä lista piirretään enintään 16 kertaa sekunnissa: ensimmäinen heti, loput yhdellä kertaa
+  const nyt = performance.now(); if (nyt - aaniAika >= 60) { aaniAika = nyt; return piirraAanet(); }
+  const v = S.votes; aaniT ||= setTimeout(() => { aaniT = 0; if (S.votes === v && S.phase !== 'intro') drawVoters(); }, 61); // uusi kysymys: vanha lista ei saa palata
+}
+function piirraAanet() { // uusin vastaaja ensin, jotta juuri vastannut näkee nimensä; juontaja lasketaan mukaan, kun hän on lukinnut vastauksensa (näppäimillä tai chattiin)
   const h = S.host !== null && S.host !== undefined;
   $('vcount').textContent = (S.votes.size + (h ? 1 : 0)) + ' vastannut';
   $('voters').innerHTML = (h ? `<span class="hostv">${esc(hostName())}</span>` : '') + [...S.votes.values()].slice(-40).reverse().map(v => `<span>${esc(v.name)}</span>`).join('');
-  const vs = $('voters'); while (vs.children.length > 1 && vs.scrollHeight > vs.clientHeight + 1) vs.lastElementChild.remove(); // ei puolikkaita rivejä
+  const vs = $('voters'), nimet = [...vs.children];
+  if (nimet.length > 1 && vs.scrollHeight > vs.clientHeight + 1) { // ylimenevät pois yhdellä mittauksella (yksi kerrallaan poistaminen laski sivun asettelun jopa 40 kertaa viestiä kohden)
+    const y = nimet[0].offsetParent === vs ? 0 : vs.offsetTop + vs.clientTop, k = nimet.findIndex(n => n.offsetTop - y + n.offsetHeight > vs.clientHeight + 1);
+    if (k >= 0) nimet.slice(Math.max(1, k)).forEach(n => n.remove());
+  }
+  while (vs.children.length > 1 && vs.scrollHeight > vs.clientHeight + 1) vs.lastElementChild.remove(); // ei puolikkaita rivejä
 }
 // äänten laskenta: nimet tulevat vaihtoehdoittain yksi kerrallaan
 const colEl = i => document.querySelector(`.tcol[data-i="${i}"]`);
@@ -108,7 +118,7 @@ function addChip(i, html) { // paljon vastaajia: loput nimet tiivistetään "+N 
   let k = 1; box.lastElementChild.remove(); if (box.children.length > 1) { box.lastElementChild.remove(); k++; }
   box.insertAdjacentHTML('beforeend', `<span class="chip more" data-n="${k}">+${k} muuta</span>`);
 }
-function setLvl(l) { document.documentElement.style.setProperty('--lvl', l.toFixed(3)); }
+function setLvl(l) { tahti($('bar'), '--lvl', l.toFixed(3)); } // vain baariin: juureen kirjoitettuna koko sivu laskettiin uudelleen 10 kertaa sekunnissa
 // pöytäjako BiisiSeats.planilla; automaattiset juomat asetusten mukaan (ei toistoa saman pöydän sisällä)
 function planTables(people, n, round, first) {
   if (!first) return BiisiSeats.plan(people, n, 0); // juomat on jo valittu, vain pöytäjako muuttuu
@@ -316,6 +326,25 @@ function loopNext() {
   LP.i++; LP.t = setTimeout(loopNext, LOOP_EACH * 1000);
 }
 function leaveLoop() { if (S.phase !== 'loop') return false; drawEnd('game'); return true; }
+/* Levyn tahti (visFrame). --beat ja --pulse annetaan vain sykkiville elementeille: juurielementissä ne pakottivat selaimen laskemaan
+   koko sivun tyylit ja piirtämään kaiken uudelleen joka ruudulla. Kun levy on kokonaan tulosten, äänestyksen tai baarin alla,
+   se on piilossa (ei piirretä). VIS_MS: yli 60 hertsin näytöllä levy piirtyy joka toisella ruudulla. */
+const VIS_MS = 12, OV_PEITTO = /\b(tally|intro|gvote|board|end|mentions|loop)\b/; // nämä näkymät ovat täysin peittäviä (alimpana --bg)
+function tahti(el, k, v) { const n = el._t ??= {}; if (n[k] !== v) { n[k] = v; el.style.setProperty(k, v); } }
+function levyNakyy() {
+  if ($('game').classList.contains('hidden')) return false;
+  const o = $('ov'), b = $('bar'), kokonaan = e => getComputedStyle(e).opacity === '1'; // tulo- ja poistumishäivytyksessä levy näkyy läpi
+  const piiloon = !!(b?.classList.contains('show') && kokonaan(b)) || OV_PEITTO.test(o.className) && !o.classList.contains('hidden') && kokonaan(o);
+  if (levyNakyy.p !== piiloon) $('cover').style.visibility = (levyNakyy.p = piiloon) ? 'hidden' : '';
+  return !piiloon;
+}
+['--beat', '--pulse'].forEach(k => tahti($('discIn'), k, '0'));
+function syke(beat, pulse) { // beat = levy ja paljastuvat vaihtoehdot, pulse = levyn kehä ja juoma-ajan numero
+  const n = $('dtNum'), nakyy = levyNakyy(); if (n) tahti(n, '--pulse', nakyy ? '0' : pulse);
+  if (!nakyy) return false;
+  tahti($('discIn'), '--beat', beat); tahti($('discIn'), '--pulse', pulse); if ($('opts').querySelector('.revealing')) tahti($('opts'), '--beat', beat);
+  return true;
+}
 function showOv(cls, html) { const o = $('ov'); o.className = cls; o.innerHTML = html; }
 function hideOv() { const o = $('ov'); if (o.classList.contains('hidden')) return; o.classList.add('out'); setTimeout(() => { if (o.classList.contains('out')) { o.className = 'hidden'; o.innerHTML = ''; } }, 450); }
 function toast(t) { $('toast').textContent = t; $('toast').classList.remove('hidden'); clearTimeout(tt); tt = setTimeout(() => $('toast').classList.add('hidden'), 3000); }

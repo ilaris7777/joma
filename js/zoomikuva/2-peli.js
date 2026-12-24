@@ -85,8 +85,9 @@ function autoEteen() { // !valitus-kaksintaistelun ajan peli odottaa; sen jälke
 function toast(html, ms = 3000) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 2200) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms / SP); }
 function setRing(left, total) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, total) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- asetukset (muistetaan) ---------- */
@@ -266,7 +267,7 @@ function applyZoom(s) {
   const hw = f.W / 2 / s, hh = f.H / 2 / s; // ei näytetä kuvan ulkopuolta, kun zoomattu
   vx = hw * 2 >= f.w ? f.w / 2 : clamp(vx, hw, f.w - hw); vy = hh * 2 >= f.h ? f.h / 2 : clamp(vy, hh, f.h - hh);
   $('zimg').style.transform = `translate(${f.W / 2 - s * vx}px,${f.H / 2 - s * vy}px) scale(${s})`;
-  $('zoomTag').textContent = s > 1.05 ? '🔍 ×' + fi(s) : '';
+  const zt = $('zoomTag'), zs = s > 1.05 ? '🔍 ×' + fi(s) : ''; if (zt.textContent !== zs) zt.textContent = zs;
 }
 addEventListener('resize', () => { if (S.phase && !['connect', 'lobby', 'end', 'bar'].includes(S.phase)) layout(); });
 
@@ -402,7 +403,7 @@ function toBar() {
   const steps = JomaBaari.LASKU;
   const count = () => steps.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const k = $('clock'), t = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if (k.textContent !== t) k.textContent = t; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });

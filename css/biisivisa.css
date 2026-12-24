@@ -107,8 +107,8 @@
   box-shadow:0 0 0 2px rgba(var(--acc),calc(.25 + min(var(--beat,0),1.2) * .6)),0 0 calc(30px + min(var(--beat,0),1.2) * 70px) rgba(var(--acc),calc(.18 + min(var(--beat,0),1.2) * .45)),inset 0 0 60px rgba(0,0,0,.6);
   will-change:transform,filter}
 #discIn::after{content:"";position:absolute;left:5%;top:5%;width:90%;height:90%;border-radius:50%;z-index:0;pointer-events:none;
-  border:2px solid rgba(var(--acc),calc(min(var(--beat,0),1.2) * .7));transform:scale(calc(1 + var(--pulse,0) * .06));opacity:calc(.15 + min(var(--beat,0),1.2));
-  box-shadow:0 0 24px rgba(var(--acc),calc(min(var(--beat,0),1.2) * .5))}
+  border:2px solid rgba(var(--acc),.84);box-shadow:0 0 24px rgba(var(--acc),.6);will-change:transform,opacity; /* sama hehku kuin ennen, mutta vain peitto ja koko sykkivät: kehää ei maalata joka ruudulla */
+  transform:scale(calc(1 + var(--pulse,0) * .06));opacity:calc(min(var(--beat,0),1.2) / 1.2 * min(1,.15 + min(var(--beat,0),1.2)))}
 #discIn #vis{z-index:1}#discIn #vinyl{z-index:2}
 
 /* 303: happoinen kuvaotsikko (kuvat/genret/303), numerot pulputtavat ~125 BPM */

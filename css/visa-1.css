@@ -26,6 +26,8 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 .wv.sm{height:14px;gap:2px}.wv.sm i{width:3px}
 @keyframes wv{to{transform:scaleY(.45)}}
 @keyframes float{50%{transform:translateY(-12px) rotate(-2deg)}}
+/* sama kellunta noin 10 askeleella sekunnissa (ease-in-out avainkohtina): sumennettu lasikortti lasketaan uudelleen jokaisesta askeleesta */
+@keyframes floatA{0%,100%{transform:translateY(0) rotate(0)}12.5%,87.5%{transform:translateY(-1.55px) rotate(-.26deg)}25%,75%{transform:translateY(-6px) rotate(-1deg)}37.5%,62.5%{transform:translateY(-10.45px) rotate(-1.74deg)}50%{transform:translateY(-12px) rotate(-2deg)}}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes slide{from{transform:translateX(30px);opacity:0}}
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
@@ -37,7 +39,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #connect{min-height:calc(100vh - var(--jbh,0px));display:grid;place-items:center;padding:24px;background:radial-gradient(800px 500px at 20% 20%,rgba(var(--acc),.14),transparent 70%),radial-gradient(800px 600px at 85% 80%,rgba(155,107,255,.18),transparent 70%),linear-gradient(rgba(5,8,15,.8),rgba(5,8,15,.95)),url("../kuvat/chat.jpg") center/cover no-repeat,var(--bg)}
 #cbox{width:min(1000px,100%);display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:36px;align-items:center;padding:40px}
 #cbox .art{display:grid;place-items:center}
-#cbox .art img{width:100%;max-width:340px;filter:drop-shadow(0 20px 60px rgba(var(--acc),.3));animation:float 6s ease-in-out infinite}
+#cbox .art img{width:100%;max-width:340px;filter:drop-shadow(0 20px 60px rgba(var(--acc),.3));animation:floatA 6s steps(8) infinite}
 #cform{display:flex;flex-direction:column;gap:16px}
 #cform h1{font-size:clamp(40px,5.5vw,68px);text-transform:uppercase}
 #cform h2{font-size:clamp(22px,2.4vw,30px);font-weight:800}
@@ -99,7 +101,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #disc{position:relative;flex:1;display:grid;place-items:center;min-height:0}
 #discIn{position:relative;height:100%;max-height:min(58vh,44vw);aspect-ratio:1}
 #vis{position:absolute;inset:-8%;width:116%;height:116%}
-#vinyl{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;filter:drop-shadow(0 12px 40px rgba(0,0,0,.7)) drop-shadow(0 0 calc(8px + var(--beat)*26px) rgba(var(--acc),calc(.2 + var(--beat)*.45)))}
+#vinyl{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;filter:drop-shadow(0 12px 40px rgba(0,0,0,.7)) drop-shadow(0 0 calc(8px + var(--beat)*26px) rgba(var(--acc),calc(.2 + var(--beat)*.45)));will-change:transform,filter}
 #vinyl.spin{animation:spin var(--spin,4s) linear infinite}
 .tline{display:flex;justify-content:space-between;font-weight:800;font-size:16px;text-shadow:0 2px 8px #000}
 #wave{position:relative;height:50px}
