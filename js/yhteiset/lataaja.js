@@ -50,8 +50,9 @@
     if (tulos) Object.assign(r, tulos, { ok: true }); else r.fail = true;
     const c = r.cbs; r.cbs = []; c.forEach(f => { try { f(r); } catch (e) { console.error(e); } }); j.ok(r);
   }
+  const ohittaa = j => j.prio < 0 && !palvelin(j.osoitteet[j.k]); // pelin oma varakuva ei jää jonoon, kun hidas palvelin pitää molemmat paikat
   async function aja(j) {
-    kesken++; j.ajossa = true; const u = j.osoitteet[j.k], ctl = j.ctl = new AbortController(), t = setTimeout(() => ctl.abort(), j.aika);
+    const u = j.osoitteet[j.k], ohi = ohittaa(j); if (!ohi) kesken++; j.ajossa = true; const ctl = j.ctl = new AbortController(), t = setTimeout(() => ctl.abort(), j.aika);
     try {
       const x = await hae(u, ctl.signal);
       if (j.peruttu) { if (x.blob) URL.revokeObjectURL(x.src); } else valmis(j, x);
@@ -60,12 +61,13 @@
       else { // ruuhka: palvelin saa tauon; hidas yhteys: kokeillaan pienempää kokoa
         if (e.laji === 'ruuhka') tauko(palvelin(u)); else if (!j.k && j.osoitteet.length > 1) j.k = 1; if (++j.n >= j.yritykset) valmis(j); else jono.push(j);
       }
-    } finally { clearTimeout(t); kesken--; j.ajossa = false; pumppaa(); }
+    } finally { clearTimeout(t); if (!ohi) kesken--; j.ajossa = false; pumppaa(); }
   }
   function pumppaa() {
     clearTimeout(ajastin); if (!jono.length) return;
     jono.sort((a, b) => a.prio - b.prio || a.nro - b.nro); let odota = Infinity;
-    for (let i = 0; i < jono.length && kesken < RINNAN;) {
+    for (let i = 0; i < jono.length;) {
+      if (kesken >= RINNAN && !ohittaa(jono[i])) { i++; continue; }
       const ms = tauolla(palvelin(jono[i].osoitteet[jono[i].k])); if (ms) { odota = Math.min(odota, ms); i++; continue; }
       aja(jono.splice(i, 1)[0]);
     }

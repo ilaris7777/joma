@@ -61,7 +61,8 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .help td{padding:7px 4px;border-top:1px solid var(--line);vertical-align:top}
 .help td:first-child{white-space:nowrap;font-weight:800;color:var(--gold);padding-right:12px}
 #here{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:38px}
-.pchip{padding:6px 12px;border-radius:10px;font-weight:800;font-size:15px;background:rgba(66,243,255,.1);border:1px solid rgba(66,243,255,.35);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
+.pchip{padding:6px 12px;border-radius:10px;font-weight:800;font-size:15px;background:rgba(66,243,255,.1);border:1px solid rgba(66,243,255,.35);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pchip.uusi{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
 .pchip small{font-weight:600;color:var(--gold)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 .hint{font-size:13.5px;color:var(--mute)}
@@ -184,7 +185,8 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #votes h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 #votes h3 b{color:#fff;font-size:15px;letter-spacing:0}
 #vlist{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:5px;overflow:hidden;counter-reset:v}
-#vlist li{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:rgba(77,255,160,.1);border:1px solid rgba(77,255,160,.35);font-weight:800;font-size:15px;animation:pop .35s both}
+#vlist li{display:flex;align-items:center;gap:8px;padding:5px 9px;border-radius:10px;background:rgba(77,255,160,.1);border:1px solid rgba(77,255,160,.35);font-weight:800;font-size:15px}
+#vlist li.uusi{animation:pop .35s both}
 #vlist li:before{counter-increment:v;content:counter(v);flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.1);font-size:12px}
 #vlist li.first{background:rgba(255,201,74,.16);border-color:var(--gold)}
 #vlist li.first:before{content:"👑";background:none;font-size:16px}
@@ -197,7 +199,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #verdict{margin-bottom:64px;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.45;animation:up .5s both}
 #verdict b{color:#fff}
 #verdict .dr{color:#ffd0d6}
-#verdict .dn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4;overflow:hidden;word-break:break-word} /* pitkä juojalista ei saa puristaa pistelistaa näkymättömiin (koko lista näkyy juomapöydässä) */
+#verdict .dn{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;word-break:break-word} /* pitkä juojalista ei saa puristaa pistelistaa näkymättömiin (koko lista näkyy juomapöydässä) */
 #vlist{flex:1 1 0;min-height:0;flex-wrap:wrap;align-content:flex-start}#vlist li{width:100%;flex:none} /* rivi, joka ei mahdu kokonaan, siirtyy piiloon eikä näy puolikkaana */
 /* tulostaulu */
 .board.score{grid-column:span 2}
@@ -213,7 +215,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 /* 1280×720 (korjaus 2026-12-19): juomapöydän syöte ei saa mennä otsikon päälle, ja loppuruudun taulukot mahtuvat kokonaan näkyviin Uusi sarja -napin yläpuolelle */
 #feed{max-width:min(44vw,calc(28vw - 24px))}
 @media (max-width:1500px){#feed div{font-size:13px;padding:6px 11px}}
-@media (max-height:820px){
+@media (max-height:1000px){
   #end{gap:8px;padding-top:8px;padding-bottom:64px}
   #end .endCup{display:none}
   #end h1.big{font-size:clamp(30px,3.4vw,44px)!important}
@@ -270,3 +272,13 @@ aside #question{font-size:clamp(26px,2.7vw,54px)}
 .game img{width:100%;height:auto;filter:drop-shadow(0 10px 24px rgba(0,0,0,.6))}
 .game span{font-size:clamp(15px,1.2vw,18px);color:#e8dcc8;text-align:center}
 .game kbd{position:absolute;top:10px;right:12px;opacity:.75}
+
+/* korjaukset 2026-12-24 (Humalazoomin läpikäynti) */
+@media (max-height:1000px){.ztitle .nlogo{height:16vh}#connect .card{margin-top:1vh;padding:18px;gap:10px}}
+#answer{padding:12px 22px 12px;background:#080c16}#ph.light #answer .k{color:var(--cy)}
+#answer .a{font-size:clamp(30px,3.6vw,62px)}#answer .f{margin-top:2px;font-size:clamp(16px,1.4vw,22px)}#answer .cr{margin-top:2px}
+#cd{padding:8px 12px 10px;border-radius:16px;background:rgba(5,8,15,.8)}#cd b{width:84px;height:84px;font-size:38px}
+#vlist.palj{gap:3px}#vlist.palj li{padding:3px 9px;font-size:14px}
+#toast div{max-width:min(620px,90vw);overflow:hidden;text-overflow:ellipsis}#toast.peli{left:34%}#toast.peli div{max-width:60vw}
+#feed div{overflow:hidden;text-overflow:ellipsis}#lobby .how{max-height:46vh}
+@media (max-width:800px){.pbody{grid-template-columns:1fr;grid-template-rows:42% minmax(0,1fr)}#toast.peli{left:50%}}

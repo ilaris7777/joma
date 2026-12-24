@@ -15,7 +15,7 @@ window.HumalaFX = (() => {
   const canBlur = (() => { try { const c = document.createElement('canvas').getContext('2d'); c.filter = 'blur(2px)'; return c.filter === 'blur(2px)'; } catch { return false; } })();
   function layer(img, w, h, blur, tint, light) { // valmiiksi laskettu kerros (sumennus ja/tai värisävy)
     const c = document.createElement('canvas'); c.width = w; c.height = h; const x = c.getContext('2d');
-    if (light) { x.fillStyle = '#fff'; x.fillRect(0, 0, w, h); }
+    if (light) { x.fillStyle = '#f4f5f7'; x.fillRect(0, 0, w, h); } // sama kuin canvasin tausta, ettei läpinäkyvän kuvan reuna erotu
     if (blur && canBlur) { x.filter = `blur(${blur}px)`; x.drawImage(img, 0, 0, w, h); x.filter = 'none'; }
     else if (blur) { // vanha selain: pienennys ja suurennus sumentaa ilman filteriä
       const s = Math.max(4, Math.round(w / (blur * 2.2))), t = document.createElement('canvas'); t.width = s; t.height = Math.max(3, Math.round(s * h / w));
@@ -28,7 +28,7 @@ window.HumalaFX = (() => {
     const ctx = cv.getContext('2d'), comp = document.createElement('canvas'), cx = comp.getContext('2d'), wave = document.createElement('canvas'), wx = wave.getContext('2d');
     const F = { img: null, b1: null, b2: null, red: null, cyan: null, focus: [.5, .5], light: false, z0: 6, kickT: -99, kickD: 1, seed: 0, ev: {}, W: 0, H: 0, dpr: 1, last: -1 };
     function size() {
-      const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1) * (r.width * r.height > 2.2e6 ? .75 : 1);
+      const r = cv.getBoundingClientRect(), d = Math.min(2, window.devicePixelRatio || 1, Math.sqrt(1.7e6 / Math.max(1, r.width * r.height))); // enintään 1,7 Mpx: tarkallakin näytöllä sulava
       const W = Math.max(2, Math.round(r.width * d)), H = Math.max(2, Math.round(r.height * d));
       if (W !== F.W || H !== F.H) { F.W = cv.width = comp.width = wave.width = W; F.H = cv.height = comp.height = wave.height = H; }
       F.dpr = d;
@@ -102,12 +102,8 @@ window.HumalaFX = (() => {
         gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, `rgba(0,0,0,${(.88 * k).toFixed(3)})`); g.fillStyle = gr; g.fillRect(0, 0, W, H);
       }
       if (dark > .01) { g.fillStyle = `rgba(0,0,0,${dark.toFixed(3)})`; g.fillRect(0, 0, W, H); }
-      if (lid > .01) { // silmäluomet: pehmeät reunat ylhäältä ja alhaalta
-        const lh = H * .52 * lid;
-        for (const [y0, dir] of [[0, 1], [H, -1]]) { const gr = g.createLinearGradient(0, y0, 0, y0 + dir * (lh + H * .08)); gr.addColorStop(0, '#000'); gr.addColorStop(clamp(lh / (lh + H * .08), 0, 1), '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, dir > 0 ? 0 : H - lh - H * .08, W, lh + H * .08); }
-      }
       // ruudulle: viiveinen katse ja jälkikuva (vanha ruutu jää näkyviin), Kännissä myös oluttuopin läpi katsottu aaltoilu
-      const trail = L >= 3 ? .55 * k : L >= 2 ? .3 * k : 0, a = F.last < 0 || t < F.last ? 1 : 1 - trail; F.last = t;
+      const trail = L >= 3 ? .55 * k : L >= 2 ? .3 * k : 0, a = F.last < 0 || t < F.last ? 1 : 1 - Math.pow(trail, clamp(t - F.last, 0, .1) * 40); F.last = t; // sama häivytys ruudunpäivitysnopeudesta riippumatta
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = a;
       const wa = (L >= 3 ? k : L >= 2 ? .35 * k : 0) * wv; // aaltoilu: vaakasuuntaiset aallot ja Kännissä myös pystysuuntaiset
       if (wa > .04) {
@@ -121,6 +117,10 @@ window.HumalaFX = (() => {
         } else ctx.drawImage(wave, 0, 0);
       } else ctx.drawImage(comp, 0, 0);
       ctx.globalAlpha = 1;
+      if (lid > .01) { // silmäluomet: pehmeät reunat ylhäältä ja alhaalta, vasta aaltoilun päälle
+        const lh = H * .52 * lid;
+        for (const [y0, dir] of [[0, 1], [H, -1]]) { const gr = ctx.createLinearGradient(0, y0, 0, y0 + dir * (lh + H * .08)); gr.addColorStop(0, '#000'); gr.addColorStop(clamp(lh / (lh + H * .08), 0, 1), '#000'); gr.addColorStop(1, 'rgba(0,0,0,0)'); ctx.fillStyle = gr; ctx.fillRect(0, dir > 0 ? 0 : H - lh - H * .08, W, lh + H * .08); }
+      }
       return { s, blur, clear };
     }
     function still() { if (F.img) { F.last = -1; frame(999, 1, { level: 0 }); } } // terävä koko kuva (paljastus)

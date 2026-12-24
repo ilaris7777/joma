@@ -28,7 +28,7 @@
     const jp = JomaPoyta.luo(host, { hero: !opt.bare, line: opt.line || '', title: opt.title || 'Juomaan!', sub: opt.sub || '', laskuri: !opt.bare });
     let ids = '', src = new Map(), T = 0, shownT = 0, shownCb = null, cdT = [];
     const stop = () => { clearTimeout(T); T = 0; jp.kierto(0); };
-    function shown(ms) { clearTimeout(shownT); if (!shownCb) return; const cb = shownCb; shownCb = null; shownT = setTimeout(cb, ms); }
+    function shown(ms) { clearTimeout(shownT); if (!shownCb) return; shownT = setTimeout(() => { const cb = shownCb; shownCb = null; cb?.(); }, ms); } // cb säilyy, kunnes se ajetaan: kesken esittelyn tullut !juoma ei saa hukata sitä
     const settle = n => 1400 + Math.min(n, 18) * 90;
     function tour(i, pages, per) { // kaikki sivut kerran läpi, sitten juominen voi alkaa
       if (i >= pages) { jp.sivulle(0); shown(settle(per)); jp.kierto(7000); return; }
