@@ -1,57 +1,57 @@
 # Zoomikuva: kohteet. Muoto: aihe | vastaus;hyväksytyt muodot | Commons-tiedosto | leveys | korkeus
 # Lähde: Wikidatan pääkuva (P18, liput P41, logot P154), kuvat Wikimedia Commonsista. Koko tarkistettu Commonsin API:sta 2026-12-19.
-elaimet|leijona;jalopeura|PZ lion pride.jpg|4928|3264
+elaimet|leijona;jalopeura;leijonat|PZ lion pride.jpg|4928|3264
 elaimet|tiikeri|Bengal tiger (Panthera tigris tigris) female 3.jpg|5100|3400
-elaimet|norsu;elefantti|178 Male African bush elephant in Etosha National Park Photo by Giles Laurent.jpg|8213|5475
-elaimet|kirahvi|Rothschild's giraffe (Giraffa camelopardalis rothschildi) - Murchison Falls National Park.jpg|5281|3521
-elaimet|seepra|Plains Zebra Equus quagga.jpg|1273|1910
+elaimet|norsu;elefantti;norsut|178 Male African bush elephant in Etosha National Park Photo by Giles Laurent.jpg|8213|5475
+elaimet|kirahvi;kirahvit;giraffi|Rothschild's giraffe (Giraffa camelopardalis rothschildi) - Murchison Falls National Park.jpg|5281|3521
+elaimet|seepra;sebra;zebra;seeprat|Plains Zebra Equus quagga.jpg|1273|1910
 elaimet|virtahepo|Portrait Hippopotamus in the water.jpg|4117|2745
 elaimet|gorilla|Gorille.jpg|2304|2304
 elaimet|simpanssi|013 Alpha male chimpanzee at Kibale forest National Park Photo by Giles Laurent.jpg|8640|5760
 elaimet|kenguru|Kangaroo and joey03.jpg|1067|1600
 elaimet|koala|Koala climbing tree.jpg|1132|1113
-elaimet|panda;isopanda;pandakarhu;jättipanda;jättiläispanda|Grosser Panda.JPG|4272|2848
-elaimet|susi|Eurasian wolf 2.jpg|3440|2664
-elaimet|kettu;punakettu;repo|Portrait of a red fox in Rautas fjällurskog (4×3).jpg|3840|2880
-elaimet|hirvi|A male moose takes a rest in a field during a light rainshower.jpg|4992|3328
+elaimet|panda;isopanda;pandakarhu;jättipanda;jättiläispanda;pandat|Grosser Panda.JPG|4272|2848
+elaimet|susi;sudet|Eurasian wolf 2.jpg|3440|2664
+elaimet|kettu;punakettu;repo;ketut|Portrait of a red fox in Rautas fjällurskog (4×3).jpg|3840|2880
+elaimet|hirvi;hirvet|A male moose takes a rest in a field during a light rainshower.jpg|4992|3328
 elaimet|villisika|Wildschwein, Nähe Pulverstampftor.jpg|3248|2165
 elaimet|siili|Erinaceus europaeus (Linnaeus, 1758).jpg|2014|1559
-elaimet|orava|Squirrel posing.jpg|1706|1426
+elaimet|orava;oravat|Squirrel posing.jpg|1706|1426
 elaimet|mäyrä|European badger (Meles meles taxus) Drenthe.jpg|6185|4123
-elaimet|kissa;kotikissa|Cat grooming.jpg|2557|1704
-elaimet|koira|Greenland 467 (35130903436) (cropped).jpg|3772|3773
-elaimet|hevonen|Biandintz eta zaldiak - modified2.jpg|1850|1282
+elaimet|kissa;kotikissa;kissat|Cat grooming.jpg|2557|1704
+elaimet|koira;husky;hauva;grönlanninkoira;koirat|Greenland 467 (35130903436) (cropped).jpg|3772|3773
+elaimet|hevonen;hevoset|Biandintz eta zaldiak - modified2.jpg|1850|1282
 elaimet|aasi|Donkey in Clovelly, North Devon, England.jpg|750|536
-elaimet|lehmä;nauta|Cow female black white.jpg|2700|1803
-elaimet|sika;possu|Sow with piglet.jpg|2700|1674
-elaimet|vuohi;pukki|Billy goat.jpg|1600|1250
-elaimet|kana|Kruppert Cubalaya cropped.JPG|3768|2512
+elaimet|lehmä;nauta;lehmät|Cow female black white.jpg|2700|1803
+elaimet|sika;possu;porsas;siat;possut|Sow with piglet.jpg|2700|1674
+elaimet|vuohi;pukki;vuohet|Billy goat.jpg|1600|1250
+elaimet|kana;kanat|Kruppert Cubalaya cropped.JPG|3768|2512
 elaimet|kalkkuna|Wild Turkey (female) - Meleagris gallopavo, Occoquan Bay National Wildlife Refuge, Woodbridge, Virginia.jpg|3504|2336
-elaimet|sorsa;ankka|Anas platyrhynchos (mixed pair) (32428014687).jpg|4488|3360
-elaimet|strutsi|Ostrich in a garden.jpg|5184|3456
+elaimet|sorsa;ankka;sinisorsa;heinäsorsa;ankat;sorsat|Anas platyrhynchos (mixed pair) (32428014687).jpg|4488|3360
+elaimet|strutsi;strutsit|Ostrich in a garden.jpg|5184|3456
 elaimet|pingviini;pingviinit|00 2304 Eselspinguine in der Antarktis.jpg|1200|1800
 elaimet|flamingo;flamingot|20170425 131 Camargue Flamingo (33654108203).jpg|6720|4480
 elaimet|huuhkaja|Hubro (Bubo bubo).JPG|2661|2477
 elaimet|merikotka|Adult White-tailed Eagle defending prey, Rezerwat Gostynin-Wloclawek, Poland.jpg|6720|3780
 elaimet|maakotka;kotka|Aquila chrysaetos Flickr.jpg|3456|2304
-elaimet|papukaija;ara|Ara ararauna Luc Viatour.jpg|2936|2267
+elaimet|papukaija;ara;papukaijat|Ara ararauna Luc Viatour.jpg|2936|2267
 elaimet|riikinkukko|Indian peafowls 1.jpg|3648|2736
-elaimet|pöllö|Northern Spotted Owl.USFWS.jpg|2262|3352
+elaimet|pöllö;pöllöt|Northern Spotted Owl.USFWS.jpg|2262|3352
 elaimet|kolibri|Golden-tailed sapphire (Chrysuronia oenone oenone) male in flight Sumaco.jpg|3999|2666
-elaimet|krokotiili|Crocodile Crocodylus-porosus amk.jpg|3053|2035
+elaimet|krokotiili;krokotiilit|Crocodile Crocodylus-porosus amk.jpg|3053|2035
 elaimet|kameleontti|Bradypodion pumilum Cape chameleon female IMG 1767 (cropped).jpg|1682|1894
-elaimet|kilpikonna|Hawaii turtle 2.JPG|1632|1224
-elaimet|sammakko|Australia green tree frog (Litoria caerulea) crop.jpg|1812|1194
-elaimet|hai;valkohai|Great white shark south africa.jpg|909|663
-elaimet|delfiini|PacificWhiteSidedDolphine.jpg|1760|1092
+elaimet|kilpikonna;merikilpikonna|Hawaii turtle 2.JPG|1632|1224
+elaimet|sammakko;sammakot|Australia green tree frog (Litoria caerulea) crop.jpg|1812|1194
+elaimet|hai;valkohai;haikala;hait|Great white shark south africa.jpg|909|663
+elaimet|delfiini;delfiinit|PacificWhiteSidedDolphine.jpg|1760|1092
 elaimet|meritähti|Royal starfish (Astropecten articulatus) on the beach.jpg|1600|1200
-elaimet|meduusa|Jelly Monterey.jpg|1280|853
+elaimet|meduusa;meduusat|Jelly Monterey.jpg|1280|853
 elaimet|hummeri|Homarus gammarus(01).jpg|1280|692
-elaimet|mehiläinen|(MHNT) Apis mellifera (female) - on viburnum tinus flowers.jpg|6120|4786
-elaimet|leppäkerttu;leppäpirkko|Ladybug eating aphids. (49485764276).jpg|3380|2776
-elaimet|muurahainen|Meat eater ant feeding on honey02.jpg|1600|1067
+elaimet|mehiläinen;mehiläiset|(MHNT) Apis mellifera (female) - on viburnum tinus flowers.jpg|6120|4786
+elaimet|leppäkerttu;leppäpirkko;leppis|Ladybug eating aphids. (49485764276).jpg|3380|2776
+elaimet|muurahainen;muurahaiset|Meat eater ant feeding on honey02.jpg|1600|1067
 elaimet|skorpioni|Asian forest scorpion in Khao Yai National Park.JPG|2592|3872
-elaimet|gepardi|TheCheethcat.jpg|853|1280
+elaimet|gepardi;gepardit|TheCheethcat.jpg|853|1280
 elaimet|leopardi|Male leopard - Mara.jpg|4668|2626
 elaimet|jaguaari|Onça-pintada-PE Encontro das Águas-Thiagomarcelcampi(001).jpg|4993|3329
 elaimet|puuma|Puma - 49044464307.jpg|2643|3964
@@ -59,104 +59,104 @@ elaimet|laama|18-08-25-Åland RRK6596a.jpg|1898|2848
 elaimet|alpakka|Alpacas Sillustani (pixinn.net).jpg|2560|1702
 elaimet|laiskiainen|Bradypus.jpg|1536|2048
 elaimet|mursu|Walrus in the Russian Arctic National Park, Novaya Zemlya 2015-2.jpg|5472|3648
-elaimet|hylje;norppa|Нерпичий взгляд.jpg|4114|2743
-elaimet|pesukarhu|Raccoon in Central Park (35264).jpg|3855|3019
+elaimet|hylje;norppa;kuutti;hylkeet;saimaannorppa;itämerennorppa|Нерпичий взгляд.jpg|4114|2743
+elaimet|pesukarhu;pesukarhut|Raccoon in Central Park (35264).jpg|3855|3019
 elaimet|haisunäätä;skunkki|Striped Skunk (Mephitis mephitis) DSC 0030.jpg|4288|2848
 elaimet|kultakala|Goldfish3.jpg|784|840
 elaimet|hauki|Esox Lucius.JPG|2560|1920
-elaimet|ahven|Perca fluviatilis 2008 G1.jpg|2200|1100
+elaimet|ahven;ahvenet|Perca fluviatilis 2008 G1.jpg|2200|1100
 elaimet|ankerias|Anguilla anguilla France 1.jpg|2048|1536
 elaimet|sarvikuono|Waterberg Nashorn1.jpg|2977|1985
-elaimet|karhu;ruskeakarhu|Kamchatka Brown Bear near Dvuhyurtochnoe on 2015-07-23.jpg|3456|2592
-elaimet|poro|Rentier fws 1.jpg|1684|2500
+elaimet|karhu;ruskeakarhu;karhut;nalle|Kamchatka Brown Bear near Dvuhyurtochnoe on 2015-07-23.jpg|3456|2592
+elaimet|poro;porot|Rentier fws 1.jpg|1684|2500
 elaimet|tukaani|Pteroglossus-torquatus-001.jpg|1920|1200
-elaimet|rapu;jokirapu|Astacus astacus 02.JPG|2018|1514
-elaimet|etana;kotilo;viinimäkikotilo|Helix pomatia june01.JPG|3264|2448
-elaimet|kameli|Chameau de bactriane.JPG|2592|1944
+elaimet|rapu;jokirapu;ravut|Astacus astacus 02.JPG|2018|1514
+elaimet|etana;kotilo;viinimäkikotilo;etanat|Helix pomatia june01.JPG|3264|2448
+elaimet|kameli;kamelit|Chameau de bactriane.JPG|2592|1944
 elaimet|vesinokkaeläin;nokkaeläin|Duck-billed platypus (Ornithorhynchus anatinus) Scottsdale.jpg|5022|3348
 elaimet|tikka;vihertikka|2014-04-14 Picus viridis, Gosforth Park 1.jpg|2700|3600
-kasvit|auringonkukka|Helianthus annuus exposed 2004-05-22.jpg|768|1024
+kasvit|auringonkukka;auringonkukat|Helianthus annuus exposed 2004-05-22.jpg|768|1024
 kasvit|tulppaani;tulppaanit|Tulipa suaveolens floriade to Canberra.jpg|1200|1600
-kasvit|ruusu|Bunga mawar putih.jpg|4000|5333
+kasvit|ruusu;ruusut|Bunga mawar putih.jpg|4000|5333
 kasvit|kielo|Convallaria majalis inflorescence - Keila.jpg|5504|8256
-kasvit|kaktus|Various Cactaceae.jpg|1655|2364
-kasvit|herkkutatti;tatti|(Gemeine Steinpilz) Boletus edulis.jpg|3000|2000
-kasvit|mänty;petäjä;honka|Pinus sylvestris Glenmuick.jpg|2004|2604
-kasvit|tammi|FriedenseicheVon1815 AltTucheband Juli2017.png|2448|3696
-kasvit|vaahtera;vuorivaahtera|Acer pseudoplatanus 002.jpg|2592|1944
-kasvit|bambu|Starr 070906-8504 Bambusa textilis.jpg|2112|2816
-kasvit|mustikka|Vaccinum myrtillus 020503.jpg|1024|768
-kasvit|puolukka|Cowberry.jpg|2272|1704
-kasvit|lakka;hilla;suomuurain;muurain|Hjortron.jpg|1600|1200
-kasvit|saniainen|Athyrium filix-femina0.jpg|2848|2136
-kasvit|kurpitsa|Cucurbita 2011 G1.jpg|5184|3456
-kasvit|maissi|Étale de grains de maïs 01.jpg|5760|3840
-kasvit|vehnä|Wheat close-up.JPG|2592|1944
+kasvit|kaktus;kaktukset|Various Cactaceae.jpg|1655|2364
+kasvit|herkkutatti;tatti;tatit|(Gemeine Steinpilz) Boletus edulis.jpg|3000|2000
+kasvit|mänty;petäjä;honka;männyt;mäntypuu|Pinus sylvestris Glenmuick.jpg|2004|2604
+kasvit|tammi;tammipuu;tammenlehti|FriedenseicheVon1815 AltTucheband Juli2017.png|2448|3696
+kasvit|vaahtera;vuorivaahtera;vaahteranlehti|Acer pseudoplatanus 002.jpg|2592|1944
+kasvit|bambu;bambut|Starr 070906-8504 Bambusa textilis.jpg|2112|2816
+kasvit|mustikka;mustikat|Vaccinum myrtillus 020503.jpg|1024|768
+kasvit|puolukka;puolukat|Cowberry.jpg|2272|1704
+kasvit|lakka;hilla;suomuurain;muurain;lakat;hillat|Hjortron.jpg|1600|1200
+kasvit|saniainen;saniaiset|Athyrium filix-femina0.jpg|2848|2136
+kasvit|kurpitsa;kurpitsat|Cucurbita 2011 G1.jpg|5184|3456
+kasvit|maissi;maissintähkä;maissit|Étale de grains de maïs 01.jpg|5760|3840
+kasvit|vehnä;vilja;tähkä|Wheat close-up.JPG|2592|1944
 kasvit|ruis|Ear of rye.jpg|1296|972
 kasvit|kaura|Avena sativa L.jpg|1728|2304
 kasvit|puuvilla|Cotton - പരുത്തി 03.JPG|3648|2736
-kasvit|hamppu;kannabis|Cannabis sativa plant (4).JPG|4752|3168
+kasvit|hamppu;kannabis;marihuana|Cannabis sativa plant (4).JPG|4752|3168
 kasvit|kärpässieni;punakärpässieni|Amanita muscaria, Kyiv Region, Pushcha-Vodytsia Forestry.jpg|4119|3075
-kasvit|kantarelli;keltavahvero;kanttarelli|Chanterelle Cantharellus cibarius.jpg|1342|1008
-kasvit|kuusi;metsäkuusi|Kuusk Keila-Paldiski rdt ääres.jpg|2400|3600
-kasvit|palmu|Palm plant.jpg|3120|4160
-kasvit|pihlaja|Rowan berries.JPG|3504|2336
-kasvit|apila|20160822Trifolium repens2.jpg|3000|2250
+kasvit|kantarelli;keltavahvero;kanttarelli;kantarellit;kanttarellit|Chanterelle Cantharellus cibarius.jpg|1342|1008
+kasvit|kuusi;metsäkuusi;kuusipuu;joulukuusi;kuuset|Kuusk Keila-Paldiski rdt ääres.jpg|2400|3600
+kasvit|palmu;palmupuu;palmut|Palm plant.jpg|3120|4160
+kasvit|pihlaja;pihlajanmarja;pihlajanmarjat|Rowan berries.JPG|3504|2336
+kasvit|apila;valkoapila;apilat|20160822Trifolium repens2.jpg|3000|2250
 kasvit|baobab;apinanleipäpuu|Baobab Adansonia digitata.jpg|2350|1567
-ruoka|pizza;pitsa|Eq it-na pizza-margherita sep2005 sml.jpg|1024|768
-ruoka|hampurilainen;burgeri;hamburger|NCI Visuals Food Hamburger.jpg|2700|1800
+ruoka|pizza;pitsa;pizzat|Eq it-na pizza-margherita sep2005 sml.jpg|1024|768
+ruoka|hampurilainen;burgeri;hamburger;hamppari;hampparit;hampurilaiset|NCI Visuals Food Hamburger.jpg|2700|1800
 ruoka|sushi|Various sushi, beautiful October night at midnight.jpg|1936|1296
 ruoka|pasta;spagetti;spaghetti|Pasta (23727887804).jpg|4675|3117
 ruoka|lasagne|Meaty Lasagna 8of8 (8736299782).jpg|1024|658
-ruoka|pannukakku;lettu;letut;pannari|Pancakes on table 3.jpg|4032|3024
-ruoka|vohveli|Gaufre molle.jpg|1200|923
+ruoka|pannukakku;lettu;letut;pannari;räiskäle;räiskäleet;lätty;lätyt;plätty;plätyt;ohukainen;ohukaiset;pannukakut|Pancakes on table 3.jpg|4032|3024
+ruoka|vohveli;vohvelit|Gaufre molle.jpg|1200|923
 ruoka|runebergintorttu;runebergin torttu|Runebergintorttu.jpg|2272|1704
-ruoka|jäätelö|Ice Cream dessert 02.jpg|1200|1600
-ruoka|suklaa|Three Bars (1).jpg|7216|5412
-ruoka|popcorn;paukkumaissi|Popcorn 9.jpg|3264|1840
-ruoka|makkara|Pølse med potetmos.jpg|3024|4032
+ruoka|jäätelö;jätski;jäde|Ice Cream dessert 02.jpg|1200|1600
+ruoka|suklaa;suklaalevy|Three Bars (1).jpg|7216|5412
+ruoka|popcorn;paukkumaissi;poppari;popparit;popkorn|Popcorn 9.jpg|3264|1840
+ruoka|makkara;makkarat|Pølse med potetmos.jpg|3024|4032
 ruoka|kebab|Lula kebab 2.jpg|5184|3456
 ruoka|taco|001 Tacos de carnitas, carne asada y al pastor.jpg|4799|3600
 ruoka|burrito|Breakfast burritos.jpg|2048|1360
-ruoka|juusto|Hartkaese HardCheeses.jpg|2016|3024
-ruoka|leipä|Assorted bread.jpg|709|765
+ruoka|juusto;juustot|Hartkaese HardCheeses.jpg|2016|3024
+ruoka|leipä;leivät|Assorted bread.jpg|709|765
 ruoka|ruisleipä|Ruisleipä-limppu reikäleipä reissumies hapankorppu-1.JPG|2816|2112
-ruoka|karjalanpiirakka|Karjalanpiirakka.png|3494|2690
-ruoka|korvapuusti|Kanelbulle.jpg|1024|768
+ruoka|karjalanpiirakka;karjalanpiirakat|Karjalanpiirakka.png|3494|2690
+ruoka|korvapuusti;korvapuustit;puusti|Kanelbulle.jpg|1024|768
 ruoka|salmiakki|Swedish salty liquorice.jpg|1298|885
 ruoka|mämmi|Mämmi package.png|4199|3285
 ruoka|lohikeitto|Lohikeitto.jpg|2592|1944
 ruoka|kalakukko|Kalakukko (opened).jpg|800|600
-ruoka|pulla|Cardamom bread.jpg|2000|3008
-ruoka|sämpylä|Korb mit Brötchen.JPG|3456|2592
-ruoka|kananmuna;muna|ꠄꠘ꠆ꠒꠣ.jpg|5576|7263
-ruoka|pihvi|Eye Fillet, Grass-Fed Beef.jpg|2048|1371
-ruoka|kahvi|A small cup of coffee.JPG|1600|1200
-ruoka|tee|Tea in different grade of fermentation.jpg|3552|2144
-ruoka|olut;kalja|NCI Visuals Food Beer.jpg|2700|1800
-ruoka|viini|Red and white wine 12-2015.jpg|3073|3073
-ruoka|maito|Glass of Milk (33657535532).jpg|1566|1570
+ruoka|pulla;pitko;pullapitko;pullat|Cardamom bread.jpg|2000|3008
+ruoka|sämpylä;sämpylät|Korb mit Brötchen.JPG|3456|2592
+ruoka|kananmuna;muna;munat;kananmunat|ꠄꠘ꠆ꠒꠣ.jpg|5576|7263
+ruoka|pihvi;pihvit|Eye Fillet, Grass-Fed Beef.jpg|2048|1371
+ruoka|kahvi;kahvikuppi;espresso|A small cup of coffee.JPG|1600|1200
+ruoka|tee;teelehdet|Tea in different grade of fermentation.jpg|3552|2144
+ruoka|olut;kalja;bisse;tuoppi;oluttuoppi|NCI Visuals Food Beer.jpg|2700|1800
+ruoka|viini;viinilasi;punaviini;valkoviini|Red and white wine 12-2015.jpg|3073|3073
+ruoka|maito;maitolasi|Glass of Milk (33657535532).jpg|1566|1570
 ruoka|appelsiinimehu|Freshly Squeezed Orange Juice.jpg|1936|2592
-ruoka|omena|Honeycrisp.jpg|2176|2176
-ruoka|banaani|Banana on whitebackground.jpg|1519|1884
-ruoka|appelsiini|Oranges - whole-halved-segment.jpg|6000|4000
+ruoka|omena;omenat|Honeycrisp.jpg|2176|2176
+ruoka|banaani;banaanit|Banana on whitebackground.jpg|1519|1884
+ruoka|appelsiini;appelsiinit|Oranges - whole-halved-segment.jpg|6000|4000
 ruoka|ananas|Nanas variegata cheche.jpg|8000|6000
 ruoka|kiivi|Kiwi (Actinidia chinensis) 1 Luc Viatour.jpg|3983|2720
 ruoka|mango|Mangos - single and halved.jpg|8256|5504
 ruoka|avokado|Persea americana fruit 2.JPG|2592|3241
-ruoka|viinirypäle;viinirypäleet;rypäle|Wine grapes03.jpg|1060|1600
-ruoka|kookospähkinä;kookos|Revendeuses de Noix de Coco 03.jpg|3120|4160
+ruoka|viinirypäle;viinirypäleet;rypäle;rypäleet|Wine grapes03.jpg|1060|1600
+ruoka|kookospähkinä;kookos;kookospähkinät|Revendeuses de Noix de Coco 03.jpg|3120|4160
 ruoka|granaattiomena|Punica granatum 004.JPG|1722|1292
-ruoka|kirsikka|Cherry Stella444.jpg|1200|1200
-ruoka|tomaatti|European tomates from Ivory Coast 01.jpg|4064|3048
-ruoka|kurkku|Cucumis sativus 0001.JPG|1772|1329
-ruoka|porkkana|Carrots of many colors.jpg|1675|2700
+ruoka|kirsikka;kirsikat|Cherry Stella444.jpg|1200|1200
+ruoka|tomaatti;tomaatit|European tomates from Ivory Coast 01.jpg|4064|3048
+ruoka|kurkku;kurkut|Cucumis sativus 0001.JPG|1772|1329
+ruoka|porkkana;porkkanat|Carrots of many colors.jpg|1675|2700
 ruoka|valkosipuli|Garlic bulbs and cloves.jpg|8256|5504
-ruoka|paprika|Red pepper from Ivory Coast 01.jpg|2944|2944
+ruoka|paprika;paprikat|Red pepper from Ivory Coast 01.jpg|2944|2944
 ruoka|parsakaali;brokkoli|Broccoli bunches.jpg|1600|1067
 ruoka|kukkakaali|Woolworths-cauliflower.jpg|2592|1944
-ruoka|herne;herneet|NCI peas in pod.jpg|1344|680
-ruoka|maapähkinä|Groundnuts in container.jpg|3120|4160
+ruoka|herne;herneet;herneenpalko|NCI peas in pod.jpg|1344|680
+ruoka|maapähkinä;maapähkinät|Groundnuts in container.jpg|3120|4160
 ruoka|pähkinät;pähkinä|Fancy raw mixed nuts macro.jpg|3500|2332
 ruoka|hunaja|Runny hunny.jpg|1780|2700
 ruoka|riisi|White, Brown, Red & Wild rice.jpg|2592|1944
@@ -166,46 +166,46 @@ ruoka|paella|Cooking a paella.jpg|3344|2224
 ruoka|risotto|Risotto Weihnachten 2020 13.jpg|5100|3825
 ruoka|makaroni|Macaronis.jpeg|4160|3120
 ruoka|keksi;keksit;pikkuleipä|Griffin's sampler biscuits alluring assortment.jpg|1000|632
-ruoka|lakritsi;laku;lakritsa|Liquorice wheels.jpg|1000|875
+ruoka|lakritsi;laku;lakritsa;lakut|Liquorice wheels.jpg|1000|875
 ruoka|toffee|Almond Toffee 06.jpg|5100|3083
 ruoka|croissant;voisarvi;kroissantti|Croissants au beurre (18953292873).jpg|1200|1600
-ruoka|ranskalaiset;ranskanperunat;ranskalaiset perunat|Papas fritas (plato).jpg|4000|3000
-ruoka|mansikka|Strawberries.JPG|1600|1200
+ruoka|ranskalaiset;ranskanperunat;ranskalaiset perunat;ranskikset;ranskis;ranut|Papas fritas (plato).jpg|4000|3000
+ruoka|mansikka;mansikat|Strawberries.JPG|1600|1200
 ruoka|tiramisu|Classic Italian Tiramisu-3 (29989504485).jpg|1000|647
-ruoka|pretzel;rinkeli;brezel|Pretzel 01-14.jpg|3715|2786
-esineet|kitara|Classical Guitar two views.jpg|1051|1600
-esineet|viulu|Violin VL100.png|700|951
+ruoka|pretzel;rinkeli;brezel;rinkilä;suolarinkeli|Pretzel 01-14.jpg|3715|2786
+esineet|kitara;kitarat|Classical Guitar two views.jpg|1051|1600
+esineet|viulu;viulut|Violin VL100.png|700|951
 esineet|flyygeli;piano|Steinway & Sons concert grand piano, model D-274, manufactured at Steinway's factory in Hamburg, Germany.png|1985|1912
 esineet|trumpetti|Trumpet 1 (4×3).png|1600|1200
-esineet|saksofoni;saksofoni|A Saxophone.jpg|3504|2336
+esineet|saksofoni|A Saxophone.jpg|3504|2336
 esineet|harmonikka;haitari;hanuri|A converter free-bass piano-accordion and a Russian bayan.jpg|1268|1720
 esineet|harppu|A musical instrument. A harp.jpg|657|1080
-esineet|kontrabasso|AGK bass1 full.jpg|1100|1550
+esineet|kontrabasso;basso|AGK bass1 full.jpg|1100|1550
 esineet|banjo|Bluegrass banjo.png|704|1919
 esineet|mikrofoni;mikki|Micro Shure SM58.jpg|720|480
-esineet|kamera|Chinon CP 9 AF BW 1.JPG|2976|1982
-esineet|kaukoputki|Lunette mg 2368.jpg|4368|2912
+esineet|kamera;kamerat|Chinon CP 9 AF BW 1.JPG|2976|1982
+esineet|kaukoputki;teleskooppi|Lunette mg 2368.jpg|4368|2912
 esineet|mikroskooppi|Fine rotative table Microscope 5 (12996283235).jpg|768|1024
 esineet|kompassi|Plastic-compass.jpg|1200|1000
-esineet|kello;seinäkello;kaappikello|Pendulum clock by Jacob Kock, antique furniture photography, IMG 0931 edit.jpg|3378|4622
+esineet|kello;seinäkello;kaappikello;heilurikello|Pendulum clock by Jacob Kock, antique furniture photography, IMG 0931 edit.jpg|3378|4622
 esineet|älykello;rannekello|Samsung Galaxy Watch series.jpeg|3096|5504
 esineet|herätyskello|2010-07-20 Black windup alarm clock face.jpg|1849|2350
-esineet|silmälasit;lasit|2023 Okulary korekcyjne.jpg|4384|3074
-esineet|aurinkolasit|B&W girl portrait with sunglasses.jpg|1725|1865
+esineet|silmälasit;lasit;rillit|2023 Okulary korekcyjne.jpg|4384|3074
+esineet|aurinkolasit;arskat|B&W girl portrait with sunglasses.jpg|1725|1865
 esineet|reppu|A backpack with trekking poles and shoes.jpg|3072|4096
 esineet|käsilaukku;laukku|A handbag made with a skin of an animal.jpg|1728|3936
 esineet|lompakko|WalletMpegMan.jpg|2048|1536
-esineet|lukko|Oud slot, eigendom van de architect M.J.J. van Beveren te Middelburg. - Unknown - 20317201 - RCE.jpg|3066|2368
+esineet|lukko;lukot;munalukko;riippulukko|Oud slot, eigendom van de architect M.J.J. van Beveren te Middelburg. - Unknown - 20317201 - RCE.jpg|3066|2368
 esineet|vasara|Claw-hammer.jpg|4240|1920
 esineet|ruuvimeisseli;meisseli;ruuvari|Big flat screwdriver.jpg|3888|2592
-esineet|jakoavain|Chrome Vanadium Adjustable Wrench.jpg|2500|1992
-esineet|kirves|Siekiera.png|1566|502
-esineet|sakset|Scissors collection.jpg|4032|3024
+esineet|jakoavain;jakari|Chrome Vanadium Adjustable Wrench.jpg|2500|1992
+esineet|kirves;kirveet|Siekiera.png|1566|502
+esineet|sakset;saksi|Scissors collection.jpg|4032|3024
 esineet|veitsi;veitset|4Messer (fcm).png|1023|2247
 esineet|haarukka;haarukat|Assorted forks.jpg|1872|1660
 esineet|lusikka;lusikat|SpoonCollection.jpg|2048|1334
 esineet|syömäpuikot;puikot|Comment tenir des baguettes - Troisième étape.JPG|1640|1640
-esineet|kattila;kattilat|Toepfe (fcm).jpg|1906|1751
+esineet|kattila;kattilat;kastrulli|Toepfe (fcm).jpg|1906|1751
 esineet|vedenkeitin|2023 Czajnik elektryczny N'OVEEN.jpg|3086|3577
 esineet|kahvinkeitin|Krups koffiezetapparaat van Van Nelle, zwart, objectnr 90899-A-B.JPG|2592|3872
 esineet|leivänpaahdin;paahdin|Hoteltoaster 01 (sk).jpg|3772|1914
@@ -214,78 +214,78 @@ esineet|jääkaappi|LG refrigerator interior.jpg|2448|3264
 esineet|silitysrauta|Electric steam iron.jpg|4301|2856
 esineet|hammasharja;hammasharjat|Toothbrush x3 20050716 002.jpg|2272|1704
 esineet|kampa|Plastic comb, 2015-06-07.jpg|3713|2476
-esineet|partakone|2023 Golarka Philips.jpg|4516|2885
+esineet|partakone;parranajokone;partahöylä|2023 Golarka Philips.jpg|4516|2885
 esineet|kynttilä|"Candle".JPG|2048|1536
-esineet|hehkulamppu;lamppu;hehkulamppu|Gluehlampe 01 KMJ.jpg|768|1276
+esineet|hehkulamppu;lamppu;polttimo|Gluehlampe 01 KMJ.jpg|768|1276
 esineet|taskulamppu|Fenix P1D LED flashlight (2739718566).jpg|1024|706
-esineet|tuoli|Silla-Abuelo.jpg|2592|3888
+esineet|tuoli;tuolit|Silla-Abuelo.jpg|2592|3888
 esineet|sohva|0 4374 Couch im Freien.jpg|5700|3800
 esineet|kirja|Americanstudbookvolume2open.jpg|3888|2592
 esineet|täytekynä;kynä;mustekynä|Inoxcrom Wall Street. Nib. M.jpg|2940|3994
-esineet|nitoja;nitomakone|2017 Zszywacz biurowy.jpg|4020|2609
+esineet|nitoja;nitomakone;niittari;nitojakone|2017 Zszywacz biurowy.jpg|4020|2609
 esineet|paperiliitin;klemmari|Bueroklammern.jpg|2000|973
 esineet|shakki;shakkilauta|Opening chess position from black side.jpg|3190|2196
-esineet|noppa;nopat|Black Polyhedral Game Dice.jpg|1500|960
-esineet|pelikortti;pelikortit;kortti|Karty do gry . Playing card.JPG|1715|1188
+esineet|noppa;nopat;arpakuutio|Black Polyhedral Game Dice.jpg|1500|960
+esineet|pelikortti;pelikortit;kortti;kortit;korttipakka|Karty do gry . Playing card.JPG|1715|1188
 esineet|palapeli|Jigsaw puzzle 01 by Scouten.jpg|4288|2848
 esineet|tennispallo|Tennisball.jpg|1800|1200
 esineet|golfpallo|Golfball.jpg|1600|1200
 esineet|jääkiekko;lätkä|NLA, Lausanne HC vs. Rapperswil-Jona Lakers, 11th November 2014 03.JPG|2500|1665
-esineet|jääkiekkomaila;maila|Ice hockey sticks - Lausanne Hockey Club vs. HC Viège, 01.04.2010.jpg|4032|6048
-esineet|luistimet;luistin|Figure-skates-1.jpg|900|900
-esineet|rullalauta;skeittilauta|Judi Oyama frontside grind Winchester Skatepark 1979 photo Richard Oyama.png|1800|1200
+esineet|jääkiekkomaila;maila;mailat;lätkämaila|Ice hockey sticks - Lausanne Hockey Club vs. HC Viège, 01.04.2010.jpg|4032|6048
+esineet|luistimet;luistin;kaunoluistimet;hokkarit|Figure-skates-1.jpg|900|900
+esineet|rullalauta;skeittilauta;skeitti|Judi Oyama frontside grind Winchester Skatepark 1979 photo Richard Oyama.png|1800|1200
 esineet|nyrkkeilyhanskat;nyrkkeilyhanska|Boxing gloves.jpg|816|612
 esineet|biljardi;biljardipöytä|Cromlix House 3 (geograph 4216021).jpg|5144|3656
 esineet|kypärä|Helmet (clothing).jpg|734|1026
-esineet|solmio|Dress-pinstripe.jpg|800|605
-esineet|kaulakoru;helmikaulakoru|Captured Pearls Necklace.jpg|3072|2048
-esineet|kruunu|Reichskrone Schatzkammer.jpg|3500|4340
+esineet|solmio;kravatti|Dress-pinstripe.jpg|800|605
+esineet|kaulakoru;helmikaulakoru;helmet;helminauha;koru|Captured Pearls Necklace.jpg|3072|2048
+esineet|kruunu;kruunut|Reichskrone Schatzkammer.jpg|3500|4340
 esineet|miekka|Albion Hospitaller Medieval Sword 1 (6092737619) (II).jpg|2732|588
 esineet|kilpi;kilvet|Thorsberg Shields.jpg|3013|2583
 esineet|ankkuri|Северодвинск (пр. Ленина-ул.Первомайская).JPG|3264|2176
-esineet|tynnyri;tynnyrit|Large botti size oak barrels in Chianti.jpg|1600|1142
+esineet|tynnyri;tynnyrit;viinitynnyri;viinitynnyrit;tammitynnyri|Large botti size oak barrels in Chianti.jpg|1600|1142
 esineet|kori|Knitted basket1.jpg|2816|2112
-esineet|teltta|Campement - 20150802 15h44 (10723).jpg|4709|3139
+esineet|teltta;teltat|Campement - 20150802 15h44 (10723).jpg|4709|3139
 esineet|makuupussi|Mummy bag.jpg|1536|2048
 esineet|hiiri;tietokoneen hiiri|ComputerMouseCloseup3.jpg|4928|3264
 esineet|televisio;tv;telkkari|LG smart TV.jpg|1700|1171
-esineet|kaukosäädin|Television remote control - black colour.jpg|1932|3320
+esineet|kaukosäädin;kapula;kaukkari|Television remote control - black colour.jpg|1932|3320
 esineet|pelikonsoli;konsoli;pelikonsolit|Four gaming consoles (cropped).png|983|915
-esineet|levysoitin|Vintage DJ Station 2019 by Glenn Francis.jpg|5232|3200
+esineet|levysoitin;dj-pöytä;vinyylisoitin|Vintage DJ Station 2019 by Glenn Francis.jpg|5232|3200
 esineet|kasetti;c-kasetti;kasettinauha|Noname blank compact cassette, loose tape (1).jpg|5131|3421
 esineet|pistorasia|Power outlet on TH Liner.jpg|3024|4032
-esineet|jatkojohto|NEMA-1 extension cord.jpg|3150|1890
-esineet|kuulokkeet;kuuloke;nappikuulokkeet|2023 Słuchawki Sony WI-XB400 (2).jpg|4012|2537
+esineet|jatkojohto;jatkoroikka|NEMA-1 extension cord.jpg|3150|1890
+esineet|kuulokkeet;kuuloke;nappikuulokkeet;luurit|2023 Słuchawki Sony WI-XB400 (2).jpg|4012|2537
 esineet|pora;porakone|Drill inside.jpg|2576|1920
 esineet|pesukone;pyykinpesukone|LG 드럼세탁기와 식기세척기, 영국서 물사용 효율 최우수 제품 수상.jpg|770|1132
-esineet|sänky;vuode|Imagerrrrrr.jpg|2592|1936
+esineet|sänky;vuode;peti;sängyt|Imagerrrrrr.jpg|2592|1936
 esineet|karttapallo;maapallo;gloobus|Globe terrestre - Dressé par J. Forest, Géographe - btv1b10061789v (01 of 14).jpg|5246|6488
 esineet|lego;legot;legopalikat|Lego bricks.jpg|2816|2112
 esineet|sukset;suksi|Cross-country equipment--Skate and Classic.jpg|1040|679
 esineet|kengät;kenkä|Skor från 1700- till 1960-talet - Nordiska Museet - NMA.0056302.jpg|1200|967
 esineet|saappaat;saapas|BootsBr.jpg|889|933
-esineet|käsineet;käsine;hanskat;hanska|Centre de Documentació Museu Tèxtil de Terrassa- Reserves- Teixits- Guants002.JPG|2107|1572
-esineet|jousi;jousipyssy|Arco - África MN 01.jpg|729|2476
+esineet|käsineet;käsine;hanskat;hanska;hansikkaat|Centre de Documentació Museu Tèxtil de Terrassa- Reserves- Teixits- Guants002.JPG|2107|1572
+esineet|jousi;jousipyssy;jouset|Arco - África MN 01.jpg|729|2476
 esineet|kottikärryt;kottikärry|Moderne Schubkarre.jpg|1504|859
 esineet|läppäri;kannettava tietokone;kannettava|Samsung QX-511 (2).JPG|2560|1920
-esineet|levyke;disketti;korppu|Floppy disk 2009 G1.jpg|3500|1700
-kulkuneuvot|polkupyörä;pyörä;fillari|00 8327 Historisches Fahrrad.jpg|3000|2000
-kulkuneuvot|moottoripyörä|Norton Motorcycle.jpg|4928|3280
+esineet|levyke;disketti;korppu;lerppu|Floppy disk 2009 G1.jpg|3500|1700
+kulkuneuvot|polkupyörä;pyörä;fillari;pyörät|00 8327 Historisches Fahrrad.jpg|3000|2000
+kulkuneuvot|moottoripyörä;prätkä;motskari|Norton Motorcycle.jpg|4928|3280
 kulkuneuvot|skootteri|Zündapp Bella R 154 (2008-05-21) Seitenansicht ret.jpg|3456|2304
 kulkuneuvot|auto;autot|Bundesarchiv Bild 183-J0711-0001-003, Warnemünde, Stau.jpg|758|449
-kulkuneuvot|linja-auto;bussi|LiAZ-5292.20 in Seversk.jpg|2000|1333
-kulkuneuvot|rekka;kuorma-auto|2000 Peterbilt 379.jpg|3013|2633
-kulkuneuvot|traktori|Zetor Crystal.jpg|6016|4000
+kulkuneuvot|linja-auto;bussi;linjuri;dösä;bussit|LiAZ-5292.20 in Seversk.jpg|2000|1333
+kulkuneuvot|rekka;kuorma-auto;rekka-auto;rekkaauto;kuorkki|2000 Peterbilt 379.jpg|3013|2633
+kulkuneuvot|traktori;traktorit|Zetor Crystal.jpg|6016|4000
 kulkuneuvot|kaivinkone;kaivuri|Old excavator.jpg|3648|2736
 kulkuneuvot|paloauto|Fire Engine Training - 49352947881.jpg|1809|1122
 kulkuneuvot|ambulanssi;sairasauto|Krankentransportwagen in Passau.JPG|2500|1800
 kulkuneuvot|poliisiauto|Chrysler 010.jpg|2048|1536
 kulkuneuvot|taksi;taksit|Cabs.jpg|1001|745
-kulkuneuvot|raitiovaunu;ratikka;spora|Operating Vehicles of the Wiener Tramwaymuseum at Speising better.jpg|1920|1372
-kulkuneuvot|juna;veturi|UBTZ 2TE116UM-022 Cagaan Had - Sumangijn Zoo.jpg|6440|3975
+kulkuneuvot|raitiovaunu;ratikka;spora;ratikat;raitsikka|Operating Vehicles of the Wiener Tramwaymuseum at Speising better.jpg|1920|1372
+kulkuneuvot|juna;veturi;junat|UBTZ 2TE116UM-022 Cagaan Had - Sumangijn Zoo.jpg|6440|3975
 kulkuneuvot|höyryveturi;höyryjuna|3511 - Hartswater 240481.jpg|1800|1169
 kulkuneuvot|metro|U9 im U-Bahnhof Zoologischer Garten.jpg|4000|2667
-kulkuneuvot|helikopteri|LAPD Bell 206 Jetranger.jpg|2856|1904
+kulkuneuvot|helikopteri;kopteri|LAPD Bell 206 Jetranger.jpg|2856|1904
 kulkuneuvot|lentokone;lentokoneet|Airliners 28.07.2009 10-01-28.JPG|4288|2848
 kulkuneuvot|kuumailmapallo|Balloon free image.jpg|1600|1200
 kulkuneuvot|purjelentokone;liitokone|Dg800.jpg|780|585
@@ -293,29 +293,29 @@ kulkuneuvot|purjevene|Segelboot Bodensee Mainau (Foto Hilarmont).JPG|2726|3596
 kulkuneuvot|kanootti|Red Canoe - Big Ridge State Park, Tennessee - May 17, 2014.jpg|4907|3264
 kulkuneuvot|kajakki|Greenland kayak seal hunter 2006.jpg|3104|1796
 kulkuneuvot|jäänmurtaja|The North Pole - 19080059914.jpg|7116|4749
-kulkuneuvot|risteilyalus;laiva|0 7842 Oslo - Fährhafen.jpg|2160|1440
-kulkuneuvot|lautta|Bastø VIII (former Bastø V) leaving Horten.jpg|5472|3648
-kulkuneuvot|moottorikelkka|Snowmobile Ski-Doo MXZ 800.jpg|1536|1152
-kulkuneuvot|mönkijä|KTM Quad 990 neutral.jpg|3306|2200
+kulkuneuvot|risteilyalus;laiva;risteilijä;laivat|0 7842 Oslo - Fährhafen.jpg|2160|1440
+kulkuneuvot|lautta;autolautta|Bastø VIII (former Bastø V) leaving Horten.jpg|5472|3648
+kulkuneuvot|moottorikelkka;kelkka|Snowmobile Ski-Doo MXZ 800.jpg|1536|1152
+kulkuneuvot|mönkijä;mönkkäri|KTM Quad 990 neutral.jpg|3306|2200
 kulkuneuvot|rullaluistimet;rullaluistin|Roller-skate.jpg|1000|793
-kulkuneuvot|panssarivaunu;tankki|The Battle of the Somme, July-november 1916 Q5572.jpg|5237|3932
-kulkuneuvot|raketti|Apollo 11 Saturn V lifting off on July 16, 1969.jpg|2280|2862
+kulkuneuvot|panssarivaunu;tankki;panssari;panssarit|The Battle of the Somme, July-november 1916 Q5572.jpg|5237|3932
+kulkuneuvot|raketti;avaruusraketti|Apollo 11 Saturn V lifting off on July 16, 1969.jpg|2280|2862
 kulkuneuvot|avaruussukkula;sukkula|STS120LaunchHiRes-edit1.jpg|1888|2956
 kulkuneuvot|Concorde|British Airways Concorde G-BOAC 03.jpg|1024|679
 kulkuneuvot|Airbus A380;A380|A6-EDY A380 Emirates 31 jan 2013 jfk (8442269364) (cropped).jpg|1632|1088
 kulkuneuvot|Boeing 747;jumbo jet;jumbo|B-747 Iberia.jpg|2362|1772
-kulkuneuvot|Titanic|RMS Titanic 3.jpg|5000|3677
-kulkuneuvot|kupla;volkswagen kupla;kuplavolkkari|VW Käfer Baujahr 1966.jpg|4317|2878
+kulkuneuvot|Titanic;rms titanic|RMS Titanic 3.jpg|5000|3677
+kulkuneuvot|kupla;volkswagen kupla;kuplavolkkari;volkkari;kuplavolkswagen|VW Käfer Baujahr 1966.jpg|4317|2878
 kulkuneuvot|Mini;mini cooper|Morris Mini-Minor 1959 (621 AOK).jpg|1924|1204
-nahtavyydet|Eiffel-torni;eiffelin torni|Tour Eiffel Wikimedia Commons.jpg|2900|5367
+nahtavyydet|Eiffel-torni;eiffelin torni;eiffel;eiffel tower|Tour Eiffel Wikimedia Commons.jpg|2900|5367
 nahtavyydet|Kiinan muuri|The Great Wall of China at Jinshanling-edit.jpg|4288|2848
 nahtavyydet|Taj Mahal|Taj Mahal, Agra, India edit3.jpg|3144|2173
 nahtavyydet|Colosseum;colosseo;kolosseum|Colosseo 2020.jpg|12051|8442
-nahtavyydet|Vapaudenpatsas|Statue of Liberty and a sightseeing boat, Liberty Island, New York.jpg|7728|5152
+nahtavyydet|Vapaudenpatsas;statue of liberty|Statue of Liberty and a sightseeing boat, Liberty Island, New York.jpg|7728|5152
 nahtavyydet|Big Ben|Elizabeth Tower and the north front of the Palace of Westminster, London.jpg|4347|7728
-nahtavyydet|Pisan torni;pisan kalteva torni|Campanile Dôme - Pise (IT52) - 2022-08-31 - 20.jpg|2601|5767
-nahtavyydet|Sagrada Família|SF maig 2026.jpg|2588|1786
-nahtavyydet|Kheopsin pyramidi;gizan pyramidi;gizan suuri pyramidi;gizan pyramidit|Great Pyramid of Giza - Pyramid of Khufu.jpg|2000|1125
+nahtavyydet|Pisan torni;pisan kalteva torni;kalteva torni|Campanile Dôme - Pise (IT52) - 2022-08-31 - 20.jpg|2601|5767
+nahtavyydet|Sagrada Família;sagrada|SF maig 2026.jpg|2588|1786
+nahtavyydet|Kheopsin pyramidi;gizan pyramidi;gizan suuri pyramidi;gizan pyramidit;pyramidi;pyramidit;egyptin pyramidi;egyptin pyramidit|Great Pyramid of Giza - Pyramid of Khufu.jpg|2000|1125
 nahtavyydet|Stonehenge|Stonehenge Total.jpg|2048|1536
 nahtavyydet|Machu Picchu|Machu Picchu, 2023 (012).jpg|6960|4640
 nahtavyydet|Sydneyn oopperatalo;sydneyn ooppera|Sydney Opera House Sails.jpg|2125|1405
@@ -329,17 +329,17 @@ nahtavyydet|Petra|The Treasury, Petra, Jordan5.jpg|2256|3726
 nahtavyydet|Chichén Itzá|Chichen Itza 3.jpg|9771|5197
 nahtavyydet|Notre Dame;notre-dame;notre damen katedraali|Notre-Dame de Paris 2013-07-24.jpg|3348|4519
 nahtavyydet|Louvre|Cour Napoléon at night - Louvre.jpg|3048|1209
-nahtavyydet|Brandenburgin portti|Brandenburger Tor morgens.jpg|5009|3347
+nahtavyydet|Brandenburgin portti;brandenburg gate|Brandenburger Tor morgens.jpg|5009|3347
 nahtavyydet|Pietarinkirkko;pietarinbasilika;pyhän pietarin basilika|Basilica di San Pietro in Vaticano September 2015-1a.jpg|13066|6823
-nahtavyydet|Pyhän Vasilin katedraali;vasilin katedraali|00 0568 Saint Basil's Cathedral - Moscow.jpg|2000|3000
+nahtavyydet|Pyhän Vasilin katedraali;vasilin katedraali;pyhän basilin katedraali|00 0568 Saint Basil's Cathedral - Moscow.jpg|2000|3000
 nahtavyydet|Kreml|Moscow 05-2012 Kremlin 22.jpg|4338|2739
 nahtavyydet|Hagia Sofia|Hagia Sophia Mars 2013.jpg|5514|3681
-nahtavyydet|Riemukaari;arc de triomphe|Arc de Triomphe - Août 2026.jpg|4802|3203
+nahtavyydet|Riemukaari;triumfikaari;arc de triomphe|Arc de Triomphe - Août 2026.jpg|4802|3203
 nahtavyydet|Atomium|Laeken Atomium 06.jpg|3350|3235
-nahtavyydet|Mount Rushmore|Mount Rushmore detail view (100MP).jpg|12128|8246
-nahtavyydet|Valkoinen talo|WhiteHouseSouthFacade.JPG|1614|1196
+nahtavyydet|Mount Rushmore;rushmore|Mount Rushmore detail view (100MP).jpg|12128|8246
+nahtavyydet|Valkoinen talo;white house|WhiteHouseSouthFacade.JPG|1614|1196
 nahtavyydet|Westminster Abbey;westminsterin luostarikirkko|Westminster-Abbey.JPG|3000|4000
-nahtavyydet|Buckinghamin palatsi;buckingham palace|Buckingham Palace, London - April 2009.jpg|3072|2011
+nahtavyydet|Buckinghamin palatsi;buckingham palace;buckingham|Buckingham Palace, London - April 2009.jpg|3072|2011
 nahtavyydet|Versailles'n palatsi;versailles;versaillesin palatsi|Vue aérienne du domaine de Versailles par ToucanWings - Creative Commons By Sa 3.0 - 083.jpg|4608|3456
 nahtavyydet|Kölnin tuomiokirkko;kölnin katedraali|Kölner Dom von Osten.jpg|4589|7220
 nahtavyydet|Rialton silta;rialto|Rialto 2025 4.jpg|5100|3400
@@ -347,7 +347,7 @@ nahtavyydet|Alhambra|Alhambra detail.jpg|3007|2038
 nahtavyydet|Niagaran putoukset;niagara|Niagara Falls USA Canada from Skylon Tower on 2002-05-28, full size.jpg|12288|3072
 nahtavyydet|Grand Canyon|Grand Canyon view from Pima Point 2010.jpg|2848|4288
 nahtavyydet|Uluru;ayers rock|Sunset at Uluru on July 30, 2005.jpg|1561|1171
-nahtavyydet|Fuji;fuji-vuori;fujiyama|Kodaki fuji frm shojinko refurb.jpg|4000|2677
+nahtavyydet|Fuji;fuji-vuori;fujiyama;mount fuji|Kodaki fuji frm shojinko refurb.jpg|4000|2677
 nahtavyydet|Matterhorn|Cervino cloud.jpg|3024|4032
 nahtavyydet|Mount Everest;everest|Mount Everest as seen from Drukair2 PLW edit.jpg|2971|1615
 nahtavyydet|Tokyo Skytree;skytree|Tokyo Skytree 2023.jpg|1799|3199
@@ -366,23 +366,23 @@ nahtavyydet|Borobudur|Pradaksina.jpg|5846|3897
 nahtavyydet|Moskovan metro|MosMetro KomsomolskayaKL img2 asv2018-01.jpg|6830|4553
 nahtavyydet|Tikal|Tikal 3.jpg|3504|2336
 nahtavyydet|Teotihuacán|ZA77 Teotihuacán edo de mex Herberto de la rosa.jpg|3008|2000
-nahtavyydet|Sfinksi;gizan sfinksi;suuri sfinksi|Great Sphinx of Giza May 2015.JPG|6000|4000
+nahtavyydet|Sfinksi;gizan sfinksi;suuri sfinksi;sphinx;egyptin sfinksi|Great Sphinx of Giza May 2015.JPG|6000|4000
 nahtavyydet|Neuschwanstein;neuschwansteinin linna|Neuschwanstein Castle 2024-02.jpg|15083|10270
-nahtavyydet|Kapitoli;capitol;yhdysvaltain kongressitalo|United States Capitol west front edit2.jpg|2953|1529
-nahtavyydet|Fontana di Trevi;trevin suihkulähde|Trevi Fountain - Roma.jpg|8734|4738
+nahtavyydet|Kapitoli;capitol;yhdysvaltain kongressitalo;kongressitalo;capitolium;capitol hill|United States Capitol west front edit2.jpg|2953|1529
+nahtavyydet|Fontana di Trevi;trevin suihkulähde;trevi|Trevi Fountain - Roma.jpg|8734|4738
 nahtavyydet|Kaarlen silta;kaarlensilta|Prague 07-2016 View from Petrinska Tower img2.jpg|5021|3347
-nahtavyydet|Moai;moai-patsaat;pääsiäissaaren patsaat|Ahu Tongariki.jpg|3008|2000
-nahtavyydet|London Eye;lontoon silmä|London Eye seen from the north bank of the Thames, London.jpg|6869|5152
+nahtavyydet|Moai;moai-patsaat;pääsiäissaaren patsaat;pääsiäissaari;moai-patsas|Ahu Tongariki.jpg|3008|2000
+nahtavyydet|London Eye;lontoon silmä;maailmanpyörä|London Eye seen from the north bank of the Thames, London.jpg|6869|5152
 nahtavyydet|Itkumuuri;länsimuuri|16-03-30-Klagemauer Jerusalem RalfR-DSCF7673.jpg|4397|2956
 nahtavyydet|Shwedagon;shwedagonin pagodi|Yangon - Shwedagon Pagoda 03.jpg|4623|3000
 nahtavyydet|Kultainen temppeli;harmandir sahib|Hamandir Sahib (Golden Temple).jpg|5184|3456
 suomi|Suomenlinna;viapori|Suomenlinna.jpg|1810|1360
 suomi|Helsingin tuomiokirkko;tuomiokirkko;suurkirkko;nikolainkirkko|Lutheran Cathedral Helsinki.jpg|5786|6440
 suomi|Temppeliaukion kirkko;kalliokirkko;temppeliaukio|Temppeliaukio Church 3.jpg|1054|791
-suomi|Olympiastadion;helsingin olympiastadion|Helsinki Olympic Stadium in Taka-Töölö, Helsinki, Finland, 2026 July.jpg|5000|3332
-suomi|Helsingin rautatieasema;rautatieasema;päärautatieasema;helsingin päärautatieasema|Helsinki Central railway station in Finland, 2021 July.jpg|4032|3024
+suomi|Olympiastadion;helsingin olympiastadion;stadion|Helsinki Olympic Stadium in Taka-Töölö, Helsinki, Finland, 2026 July.jpg|5000|3332
+suomi|Helsingin rautatieasema;rautatieasema;päärautatieasema;helsingin päärautatieasema;juna-asema;helsingin asema|Helsinki Central railway station in Finland, 2021 July.jpg|4032|3024
 suomi|Finlandia-talo|Finlandia Wiki.jpg|2171|1906
-suomi|Sibelius-monumentti|Sibelius-monumentin-paljastus.jpg|1500|1522
+suomi|Sibelius-monumentti;sibelius patsas|Sibelius-monumentin-paljastus.jpg|1500|1522
 suomi|Ateneum|Art museum Ateneum in Kluuvi, Helsinki, Finland, 2014.jpg|2362|1610
 suomi|Kiasma|Kiasmamodernartmuseum.JPG|3968|2976
 suomi|Olavinlinna|Savonlinna heinäkuu 2002 IMG 1635.JPG|2272|1704
@@ -395,91 +395,91 @@ suomi|Korkeasaari|Korkeasaari island in Helsinki, Finland.jpg|5526|3684
 suomi|Senaatintori|Senaatintori joulukuisena aamuna 2004.jpg|800|600
 suomi|Eduskuntatalo;eduskunta|Helsinki July 2013-21.jpg|4996|3135
 suomi|Petäjäveden vanha kirkko;petäjäveden kirkko|Petäjävesi Old Church 2018.jpg|6170|5088
-suomi|Kolmen valtakunnan rajapyykki;rajapyykki|Cairn des trois royaumes - close up.jpg|2048|1536
-suomi|Koli|Koli.jpg|4052|765
+suomi|Kolmen valtakunnan rajapyykki;kolmen valtakunnan pyykki;treriksröset;rajapyykki|Cairn des trois royaumes - close up.jpg|2048|1536
+suomi|Koli;ukko-koli|Koli.jpg|4052|765
 suomi|Kauppatori|Market Square in Helsinki, Finland, 2024 May.jpg|5098|3241
 suomi|Muumimaailma;muumitalo|Muumitalo 3.jpg|2000|3000
 suomi|Lapuan tuomiokirkko|Lapua cathedral.JPG|3264|2448
 suomi|Kultaranta|14A2973-1.jpg|1000|667
 suomi|Aavasaksa|Aavasaksa 3.jpg|2592|1588
 suomi|Puijon torni;puijo|Puijo tower.jpg|3024|4032
-suomi|Pyynikin näkötorni|Pyynikki tower.jpg|3195|4956
-suomi|Imatrankoski|Imatra Rapids River Vuoksi.jpg|5406|3604
+suomi|Pyynikin näkötorni;pyynikki;pyynikin torni|Pyynikki tower.jpg|3195|4956
+suomi|Imatrankoski;imatra|Imatra Rapids River Vuoksi.jpg|5406|3604
 suomi|Ainola|Ainola yard.jpg|2048|1536
 suomi|Tammerkoski|Tammerkoski from air 2.jpg|1024|1293
 suomi|Ruissalo|Ruissalo aerial 2.jpg|4024|2790
-liput|Suomi|Flag of Finland.svg|1800|1100
-liput|Ruotsi|Flag of Sweden.svg|1600|1000
-liput|Norja|Flag of Norway.svg|512|372
-liput|Tanska|Flag of Denmark.svg|512|387
-liput|Islanti|Flag of Iceland.svg|1250|900
-liput|Viro|Flag of Estonia.svg|990|630
-liput|Latvia|Flag of Latvia.svg|1200|600
-liput|Liettua|Flag of Lithuania.svg|1000|600
-liput|Venäjä|Flag of Russia.svg|900|600
-liput|Saksa|Flag of Germany.svg|1000|600
-liput|Ranska|Flag of France.svg|900|600
-liput|Iso-Britannia;yhdistynyt kuningaskunta;britannia;englanti|Flag of the United Kingdom (3-5).svg|1000|600
-liput|Irlanti|Flag of Ireland.svg|1200|600
-liput|Espanja|Flag of Spain.svg|750|500
-liput|Portugali|Flag of Portugal (official).svg|900|600
-liput|Italia|Flag of Italy.svg|1500|1000
-liput|Sveitsi|Flag of Switzerland.svg|512|512
-liput|Itävalta|Flag of Austria.svg|900|600
-liput|Alankomaat;hollanti|Flag of the Netherlands.svg|900|600
-liput|Belgia|Flag of Belgium.svg|900|780
-liput|Luxemburg|Flag of Luxembourg.svg|512|307
-liput|Puola|Flag of Poland.svg|640|400
-liput|Tšekki;tsekki;tshekki|Flag of the Czech Republic.svg|900|600
-liput|Slovakia|Flag of Slovakia.svg|900|600
-liput|Unkari|Flag of Hungary.svg|1200|600
-liput|Romania|Flag of Romania.svg|600|400
-liput|Bulgaria|Flag of Bulgaria.svg|1000|600
-liput|Kreikka|Flag of Greece.svg|600|400
-liput|Turkki|Flag of Turkey.svg|1200|800
-liput|Ukraina|Flag of Ukraine.svg|1200|800
-liput|Kroatia|Flag of Croatia.svg|1200|600
-liput|Serbia|Flag of Serbia.svg|1350|900
-liput|Albania|Flag of Albania.svg|700|500
-liput|Kypros|Flag of Cyprus.svg|1200|800
-liput|Malta|Flag of Malta.svg|900|600
-liput|Yhdysvallat;usa;amerikka;jenkkilä|Flag of the United States (DDD-F-416E specifications).svg|1235|650
-liput|Kanada|Flag of Canada (Pantone).svg|1200|600
-liput|Meksiko|Flag of Mexico.svg|980|560
-liput|Brasilia|Flag of Brazil.svg|1000|700
-liput|Argentiina|Flag of Argentina.svg|800|500
-liput|Chile|Flag of Chile.svg|900|600
-liput|Kolumbia|Flag of Colombia.svg|900|600
-liput|Peru|Flag of Peru.svg|900|600
-liput|Jamaika|Flag of Jamaica.svg|1200|600
-liput|Kuuba|Flag of Cuba.svg|1200|600
-liput|Japani|Flag of Japan.svg|900|600
-liput|Kiina|Flag of the People's Republic of China.svg|900|600
-liput|Etelä-Korea|Flag of South Korea.svg|900|600
-liput|Intia|Flag of India.svg|900|600
-liput|Pakistan|Flag of Pakistan.svg|900|600
-liput|Thaimaa|Flag of Thailand.svg|900|600
-liput|Vietnam|Flag of Vietnam.svg|900|600
-liput|Indonesia|Flag of Indonesia.svg|900|600
-liput|Filippiinit|Flag of the Philippines.svg|1200|600
-liput|Australia|Flag of Australia (converted).svg|1280|640
-liput|Uusi-Seelanti|Flag of New Zealand.svg|1200|600
-liput|Etelä-Afrikka|Flag of South Africa.svg|900|600
-liput|Egypti|Flag of Egypt.svg|900|600
-liput|Marokko|Flag of Morocco.svg|900|600
-liput|Nigeria|Flag of Nigeria.svg|1200|600
-liput|Kenia|Flag of Kenya.svg|900|600
-liput|Saudi-Arabia|Flag of Saudi Arabia.svg|900|600
-liput|Israel|Flag of Israel.svg|1100|800
-liput|Iran|Flag of Iran.svg|630|360
-liput|Libanon|Flag of Lebanon.svg|2880|1920
-liput|Nepal|Flag of Nepal.svg|726|885
-liput|Bhutan|Flag of Bhutan.svg|900|600
-liput|Mongolia|Flag of Mongolia.svg|1200|600
-liput|Kazakstan|Flag of Kazakhstan.svg|1000|500
-liput|Georgia|Flag of Georgia.svg|900|600
+liput|Suomi;suomen|Flag of Finland.svg|1800|1100
+liput|Ruotsi;ruotsin|Flag of Sweden.svg|1600|1000
+liput|Norja;norjan|Flag of Norway.svg|512|372
+liput|Tanska;tanskan|Flag of Denmark.svg|512|387
+liput|Islanti;islannin|Flag of Iceland.svg|1250|900
+liput|Viro;viron;eesti;eestin|Flag of Estonia.svg|990|630
+liput|Latvia;latvian|Flag of Latvia.svg|1200|600
+liput|Liettua;liettuan|Flag of Lithuania.svg|1000|600
+liput|Venäjä;venäjän|Flag of Russia.svg|900|600
+liput|Saksa;saksan|Flag of Germany.svg|1000|600
+liput|Ranska;ranskan|Flag of France.svg|900|600
+liput|Iso-Britannia;yhdistynyt kuningaskunta;britannia;englanti;ison-britannian;iso-britannian;britannian;englannin;uk;yhdistyneet kuningaskunnat;yhdistyneen kuningaskunnan|Flag of the United Kingdom (3-5).svg|1000|600
+liput|Irlanti;irlannin|Flag of Ireland.svg|1200|600
+liput|Espanja;espanjan|Flag of Spain.svg|750|500
+liput|Portugali;portugalin|Flag of Portugal (official).svg|900|600
+liput|Italia;italian|Flag of Italy.svg|1500|1000
+liput|Sveitsi;sveitsin|Flag of Switzerland.svg|512|512
+liput|Itävalta;itävallan|Flag of Austria.svg|900|600
+liput|Alankomaat;hollanti;alankomaiden;hollannin|Flag of the Netherlands.svg|900|600
+liput|Belgia;belgian|Flag of Belgium.svg|900|780
+liput|Luxemburg;luxemburgin|Flag of Luxembourg.svg|512|307
+liput|Puola;puolan|Flag of Poland.svg|640|400
+liput|Tšekki;tsekki;tshekki;tšekin;tsekin;tšekin tasavalta;tšekin tasavallan|Flag of the Czech Republic.svg|900|600
+liput|Slovakia;slovakian|Flag of Slovakia.svg|900|600
+liput|Unkari;unkarin|Flag of Hungary.svg|1200|600
+liput|Romania;romanian|Flag of Romania.svg|600|400
+liput|Bulgaria;bulgarian|Flag of Bulgaria.svg|1000|600
+liput|Kreikka;kreikan|Flag of Greece.svg|600|400
+liput|Turkki;turkin|Flag of Turkey.svg|1200|800
+liput|Ukraina;ukrainan|Flag of Ukraine.svg|1200|800
+liput|Kroatia;kroatian|Flag of Croatia.svg|1200|600
+liput|Serbia;serbian|Flag of Serbia.svg|1350|900
+liput|Albania;albanian|Flag of Albania.svg|700|500
+liput|Kypros;kyproksen|Flag of Cyprus.svg|1200|800
+liput|Malta;maltan|Flag of Malta.svg|900|600
+liput|Yhdysvallat;usa;amerikka;jenkkilä;yhdysvaltojen;yhdysvaltain;us;usan;usa:n;amerikan;amerikan yhdysvallat;jenkkilän;jenkkien;jenkit|Flag of the United States (DDD-F-416E specifications).svg|1235|650
+liput|Kanada;kanadan|Flag of Canada (Pantone).svg|1200|600
+liput|Meksiko;meksikon|Flag of Mexico.svg|980|560
+liput|Brasilia;brasilian|Flag of Brazil.svg|1000|700
+liput|Argentiina;argentiinan|Flag of Argentina.svg|800|500
+liput|Chile;chilen|Flag of Chile.svg|900|600
+liput|Kolumbia;kolumbian|Flag of Colombia.svg|900|600
+liput|Peru;perun|Flag of Peru.svg|900|600
+liput|Jamaika;jamaikan|Flag of Jamaica.svg|1200|600
+liput|Kuuba;kuuban|Flag of Cuba.svg|1200|600
+liput|Japani;japanin|Flag of Japan.svg|900|600
+liput|Kiina;kiinan|Flag of the People's Republic of China.svg|900|600
+liput|Etelä-Korea;etelä-korean|Flag of South Korea.svg|900|600
+liput|Intia;intian|Flag of India.svg|900|600
+liput|Pakistan;pakistanin|Flag of Pakistan.svg|900|600
+liput|Thaimaa;thaimaan|Flag of Thailand.svg|900|600
+liput|Vietnam;vietnamin|Flag of Vietnam.svg|900|600
+liput|Indonesia;indonesian|Flag of Indonesia.svg|900|600
+liput|Filippiinit;filippiinien|Flag of the Philippines.svg|1200|600
+liput|Australia;australian|Flag of Australia (converted).svg|1280|640
+liput|Uusi-Seelanti;uuden-seelannin;uusi-seelannin|Flag of New Zealand.svg|1200|600
+liput|Etelä-Afrikka;etelä-afrikan|Flag of South Africa.svg|900|600
+liput|Egypti;egyptin|Flag of Egypt.svg|900|600
+liput|Marokko;marokon|Flag of Morocco.svg|900|600
+liput|Nigeria;nigerian|Flag of Nigeria.svg|1200|600
+liput|Kenia;kenian|Flag of Kenya.svg|900|600
+liput|Saudi-Arabia;saudi-arabian|Flag of Saudi Arabia.svg|900|600
+liput|Israel;israelin|Flag of Israel.svg|1100|800
+liput|Iran;iranin|Flag of Iran.svg|630|360
+liput|Libanon;libanonin|Flag of Lebanon.svg|2880|1920
+liput|Nepal;nepalin|Flag of Nepal.svg|726|885
+liput|Bhutan;bhutanin|Flag of Bhutan.svg|900|600
+liput|Mongolia;mongolian|Flag of Mongolia.svg|1200|600
+liput|Kazakstan;kazakstanin|Flag of Kazakhstan.svg|1000|500
+liput|Georgia;georgian|Flag of Georgia.svg|900|600
 logot|McDonald's;mäkkäri;mcdonalds|McDonald's with slogan 2020.svg|1434|1991
-logot|Coca-Cola;cocacola;kokis|Coca-Cola logo.svg|512|161
+logot|Coca-Cola;cocacola;kokis;coke|Coca-Cola logo.svg|512|161
 logot|Pepsi|Pepsi 2023.svg|800|800
 logot|Nike|Logo NIKE.svg|1000|356
 logot|Adidas|Adidas 2022 logo.svg|512|304
@@ -491,13 +491,13 @@ logot|Amazon|Amazon 2024.svg|1507|505
 logot|Facebook|2023 Facebook icon.svg|667|667
 logot|Instagram|Instagram logo 2022.svg|1000|1000
 logot|YouTube|YouTube 2024.svg|1469|317
-logot|Twitter|Logo of Twitter.svg|512|421
+logot|Twitter;x|Logo of Twitter.svg|512|421
 logot|Spotify|2024 Spotify Logo.svg|512|123
 logot|Netflix|Netflix 2015 logo.svg|1024|277
 logot|Twitch|Twitch logo 2019.svg|512|171
 logot|Discord|Discord colour textlogo (2021).svg|448|72
 logot|Steam|Steam 2016 logo black.svg|295|90
-logot|PlayStation|PlayStation Wordmark.svg|505|99
+logot|PlayStation;pleikkari|PlayStation Wordmark.svg|505|99
 logot|Xbox|Xbox Logo 2001.svg|711|242
 logot|Nintendo|Nintendo.svg|600|200
 logot|Samsung|Samsung Black icon.svg|1792|274
@@ -507,20 +507,20 @@ logot|IKEA|Ikea logo.svg|100|40
 logot|Lego|LEGO logo.svg|512|512
 logot|Warner Bros.;warner bros;warner brothers;warner|Warner Bros. 2026.svg|1000|395
 logot|Pixar|Pixar logo.svg|667|108
-logot|KFC|KFC 2026 (wordmark).svg|950|296
+logot|KFC;kentucky fried chicken|KFC 2026 (wordmark).svg|950|296
 logot|Burger King|Burger King 1969 logo.svg|512|476
 logot|Subway|Alternative subway logo.svg|225|50
 logot|Pizza Hut|Pizza Hut (2019).svg|492|395
 logot|Red Bull|Logo of Red bull.svg|512|124
 logot|Shell|Shell wordmark 2019.svg|512|203
-logot|BMW|BMW logo (gray).svg|600|600
-logot|Mercedes-Benz;mercedes;mersu|Mercedes-Benz Logo 2010.svg|1400|354
+logot|BMW;bemari;bemu|BMW logo (gray).svg|600|600
+logot|Mercedes-Benz;mercedes;mersu;benz|Mercedes-Benz Logo 2010.svg|1400|354
 logot|Audi|Audi-Logo 2016.svg|1000|353
 logot|Volkswagen;vw;volkkari|Volkswagen logo 2019.svg|512|512
 logot|Toyota|Toyota.svg|950|157
 logot|Volvo|Volvo-Spread-Word-Mark-Black.svg|512|40
 logot|Ferrari|Ferrari wordmark.svg|332|73
-logot|Lamborghini|Lamborghini - logo wordmark+payoff (Italy, 1963-).svg|600|121
+logot|Lamborghini;lambo|Lamborghini - logo wordmark+payoff (Italy, 1963-).svg|600|121
 logot|Porsche|Newporschecrest.jpg|1883|1883
 logot|Tesla|Tesla Motors.svg|279|360
 logot|Honda|Honda logo.svg|300|38
@@ -537,7 +537,7 @@ logot|Kone|Kone Logo 2023.svg|512|198
 logot|Lidl|Lidl-Logo.svg|60|60
 logot|Aldi|AldiNord-WorldwideLogo.svg|284|298
 logot|Visa|Visa Inc. logo (2021–present).svg|512|166
-logot|Mastercard|Mastercard 2019 logo.svg|1000|618
+logot|Mastercard;master card|Mastercard 2019 logo.svg|1000|618
 logot|PayPal|PayPal 2024.svg|512|172
 logot|Intel|Intel logo 2023.svg|512|199
 logot|AMD|AMD Logo.svg|800|191
@@ -560,11 +560,11 @@ logot|Harley-Davidson;harley;harrikka|Harley Davidson orange logo.svg|1056|818
 logot|Ducati|Ducati red logo.svg|1450|1538
 logot|Jeep|Jeep.svg|1024|424
 logot|Chevrolet;chevy|Chevrolet simple logo.svg|512|239
-logot|Wikipedia|Wikipedia-logo-v2.svg|103|94
+logot|Wikipedia;vikipedia|Wikipedia-logo-v2.svg|103|94
 logot|Firefox;mozilla firefox|Firefox logo, 2019.svg|512|512
 logot|Chrome;google chrome|Google Chrome icon (February 2022).svg|48|48
 logot|Android|Android 2023 3D logo and wordmark.svg|797|126
-logot|Linux;tux|Tux.svg|512|607
+logot|Linux;tux;pingviini|Tux.svg|512|607
 logot|WhatsApp|WhatsApp Logo green.svg|360|362
 logot|TikTok|Tiktok logo text.svg|97|22
 logot|Reddit|Reddit wordmark.svg|512|148
@@ -574,11 +574,11 @@ logot|Uber|Uber logo 2018.svg|927|322
 logot|Airbnb|Airbnb Logo Bélo.svg|512|160
 logot|eBay|EBay logo.svg|1000|401
 logot|Zalando|Zalando Logo 2024.svg|512|93
-logot|H&M;hm;h ja m|H&M-Logo.svg|709|467
+logot|H&M;hm;h ja m;hennes & mauritz;hennes mauritz;henkkamaukka|H&M-Logo.svg|709|467
 logot|Zara|Zara Logo.svg|1000|421
 logot|Rolex|Logo da Rolex.png|3840|2160
 logot|Gucci|1960s Gucci Logo.svg|413|286
-logot|Louis Vuitton|Louis Vuitton logo.svg|1024|111
+logot|Louis Vuitton;vuitton|Louis Vuitton logo.svg|1024|111
 logot|Chanel|Chanel logo.svg|3000|500
 logot|Reebok|Reebok red logo.svg|300|85
 logot|Converse|Converse logo.svg|1000|672
@@ -586,29 +586,29 @@ logot|Vans|Vans company logo.svg|512|228
 logot|UEFA|UEFA logo.svg|225|100
 logot|NHL|National Hockey League shield.svg|100|112
 logot|NBA|National Basketball Association logo 2017-present.svg|915|2079
-logot|Formula 1;formula one;formula;f1|Formula One logo.svg|320|80
+logot|Formula 1;formula one;formula;f1;formula ykkönen;formula yksi|Formula One logo.svg|320|80
 logot|Elisa|Elisa.svg|1001|392
 logot|Yle;yleisradio|Ylen logo.svg|300|300
 logot|MTV3;mtv;maikkari|MTV3 Logo 2022.svg|512|512
 logot|Alko|Alko.svg|561|561
-logot|S-ryhmä;s-market;sok|S logo.svg|300|495
-logot|K-ryhmä;kesko;k-market;k-kauppa|Kesko logo.svg|415|463
+logot|S-ryhmä;s-market;sok;prisma;s-kauppa|S logo.svg|300|495
+logot|K-ryhmä;kesko;k-market;k-kauppa;citymarket;k-citymarket;k-supermarket|Kesko logo.svg|415|463
 logot|Hesburger;hese|Hesburger logo.svg|800|135
 logot|Disney;walt disney|The Walt Disney Company Logo.svg|890|135
 logot|Ford|Ford logo flat.svg|1000|360
 logot|HP;hewlett-packard|HP logo 2025.svg|1014|1012
 logot|Windows;microsoft windows|Windows logo and wordmark - 2021.svg|872|184
-logot|Levi's;levis|Levi's logo.svg|77|32
+logot|Levi's;levis;levikset|Levi's logo.svg|77|32
 julkkikset|Albert Einstein;einstein|Albert Einstein Head cleaned.jpg|4530|5607
 julkkikset|Isaac Newton;newton|GodfreyKneller-IsaacNewton-1689.jpg|1364|1916
 julkkikset|Leonardo da Vinci;da vinci|Francesco Melzi - Portrait of Leonardo.png|1286|1842
 julkkikset|Napoleon;napoleon bonaparte;napoleon i|Jacques-Louis David - The Emperor Napoleon in His Study at the Tuileries - Google Art Project.jpg|3079|5135
 julkkikset|Abraham Lincoln;lincoln|Abraham Lincoln O-77 matte collodion print.jpg|2200|2835
 julkkikset|Barack Obama;obama|President Barack Obama.jpg|2687|3356
-julkkikset|Donald Trump;trump|Official Presidential Portrait of President Donald J. Trump (2025) (3x4).jpg|1536|2048
+julkkikset|Donald Trump;trump;trumppi|Official Presidential Portrait of President Donald J. Trump (2025) (3x4).jpg|1536|2048
 julkkikset|Vladimir Putin;putin|Владимир Путин (08-03-2024) (cropped) (higher res) 2.jpg|1559|2078
-julkkikset|Kuningatar Elisabet;elisabet ii;elisabet;elizabeth|Queen Elizabeth II official portrait for 1959 tour (retouched) (cropped) (3-to-4 aspect ratio).jpg|739|985
-julkkikset|Michael Jackson;jackson|Michael Jackson 1983 (3x4 cropped) (contrast).jpg|2291|3046
+julkkikset|Kuningatar Elisabet;elisabet ii;elisabet;elizabeth;englannin kuningatar;elisabeth;kuningatar elisabeth;elisabet toinen|Queen Elizabeth II official portrait for 1959 tour (retouched) (cropped) (3-to-4 aspect ratio).jpg|739|985
+julkkikset|Michael Jackson;maikel jackson;jackson|Michael Jackson 1983 (3x4 cropped) (contrast).jpg|2291|3046
 julkkikset|Elvis Presley;elvis;presley|Elvis Presley Publicity Photo for The Trouble with Girls 1968.jpg|1044|1278
 julkkikset|Marilyn Monroe;monroe|Marilyn Monroe in How to Marry a Millionaire.jpg|2766|3300
 julkkikset|Charlie Chaplin;chaplin;charles chaplin|Charlie Chaplin portrait Getty 1739411952.jpg|2878|4101
@@ -623,30 +623,30 @@ julkkikset|Taylor Swift;swift|Taylor Swift at the 2023 MTV Video Music Awards (3
 julkkikset|Beyoncé|Beyoncé - Tottenham Hotspur Stadium - 1st June 2023 (10 of 118) (52946364598) (best crop).jpg|900|1200
 julkkikset|Eminem|Eminem 2021 Color Corrected.jpg|1081|1430
 julkkikset|Snoop Dogg;snoop|Snoop Dogg 2023 (53775197331) (cropped) (cropped).jpg|779|927
-julkkikset|Cristiano Ronaldo;ronaldo|Cristiano Ronaldo Croatia v Portugal 2 July 2026-075 (cropped).jpg|2812|4215
-julkkikset|Lionel Messi;messi|Leo Messi Argentina v Egypt 7 July 2026-1.jpg|3333|5000
+julkkikset|Cristiano Ronaldo;ronaldo;cr7|Cristiano Ronaldo Croatia v Portugal 2 July 2026-075 (cropped).jpg|2812|4215
+julkkikset|Lionel Messi;leo messi;messi|Leo Messi Argentina v Egypt 7 July 2026-1.jpg|3333|5000
 julkkikset|Usain Bolt;bolt|Usain Bolt Rio 100m final 2016k.jpg|1208|2077
 julkkikset|LeBron James;lebron|LeBron James (51959977144) (cropped2).jpg|1197|1387
 julkkikset|Roger Federer;federer|Federer WM16 (37) (28136155830).jpg|2725|3679
-julkkikset|Serena Williams;serena|Serena Williams at 2013 US Open.jpg|932|1228
+julkkikset|Serena Williams;serena;williams|Serena Williams at 2013 US Open.jpg|932|1228
 julkkikset|Muhammad Ali;muhammed ali;ali|Muhammad Ali, gtfy.00140.jpg|2996|3672
-julkkikset|Arnold Schwarzenegger;schwarzenegger;arska|Arnold Schwarzenegger 2025 (cropped).jpg|978|1308
+julkkikset|Arnold Schwarzenegger;schwarzenegger;arska;arnold;svartsenegger;swartsenegger|Arnold Schwarzenegger 2025 (cropped).jpg|978|1308
 julkkikset|Sylvester Stallone;stallone;sly|Sylvester Stallone Cannes 2019.jpg|677|960
 julkkikset|Tom Cruise;cruise|Tom Cruise at 53rd Saturn Awards 2026-01.jpg|1600|2000
 julkkikset|Brad Pitt;pitt|Brad Pitt-69858.jpg|1683|2244
 julkkikset|Leonardo DiCaprio;dicaprio|Leonardo DiCaprio - BFI Southbank 3 (crop).jpg|622|764
 julkkikset|Keanu Reeves;keanu;reeves|Keanu Reeves – Dogstar – Tons of Rock 2026-3.jpg|2137|2671
 julkkikset|Morgan Freeman;freeman|Morgan Freeman at The Pentagon on 2 August 2023 - 230802-D-PM193-3363 (cropped).jpg|2253|3006
-julkkikset|Will Smith|TechCrunch Disrupt 2019 (48834434641) (cropped).jpg|941|1397
+julkkikset|Will Smith;smith|TechCrunch Disrupt 2019 (48834434641) (cropped).jpg|941|1397
 julkkikset|Dwayne Johnson;the rock;rock|Dwayne Johnson-1809 (cropped).jpg|2507|3342
-julkkikset|Jackie Chan|Jackie Chan - 2025 Locarno Film Festival.jpg|516|711
+julkkikset|Jackie Chan;chan|Jackie Chan - 2025 Locarno Film Festival.jpg|516|711
 julkkikset|Elon Musk;musk|Elon Musk (54816836217) (cropped 2) (b).jpg|3363|4602
 julkkikset|Bill Gates;gates|Bill Gates at the European Commission - 2025 - P067383-987995 (cropped).jpg|642|962
 julkkikset|Steve Jobs;jobs|Steve Jobs with red shawl edit.jpg|684|974
 julkkikset|Stephen Hawking;hawking|Relative time (2886233692) (Stephen Hawking cropped).jpg|1122|1337
 julkkikset|Martin Luther King;martin luther king jr;mlk|The Rev. Dr. Martin Luther King Jr. Color Portrait (high quality).jpg|975|1440
 julkkikset|Nelson Mandela;mandela|Nelson Mandela 1994.jpg|1500|1940
-julkkikset|Mahatma Gandhi;gandhi|Mahatma-Gandhi, studio, 1931.jpg|2620|3270
+julkkikset|Mahatma Gandhi;gandhi;ghandi|Mahatma-Gandhi, studio, 1931.jpg|2620|3270
 julkkikset|Winston Churchill;churchill|Sir Winston Churchill - 19086236948 (restored).jpg|6036|7504
 julkkikset|Che Guevara;che;guevara|Che Guevara - Guerrillero Heroico by Alberto Korda.jpg|2827|3274
 julkkikset|Frida Kahlo;kahlo|Frida Kahlo, by Guillermo Kahlo (cropped).jpg|1197|1440
@@ -654,13 +654,13 @@ julkkikset|Urho Kekkonen;kekkonen;ukk|Urho-Kekkonen-1977-c.jpg|2599|3012
 julkkikset|Sauli Niinistö;niinistö|Sauli Niinistö in the White House Oval Office on March 9, 2023 - P20230309CS-0276 (cropped).jpg|667|890
 julkkikset|Alexander Stubb;stubb;alex stubb|Alexander Stubb in 2024 (cropped).jpg|1124|1505
 julkkikset|Sanna Marin;marin|SannaMarin-byPhilipRomano.jpg|4024|6048
-julkkikset|Kimi Räikkönen;räikkönen;kimi|Kimi raikkonen (52780844274) (cropped).jpg|1314|1641
+julkkikset|Kimi Räikkönen;räikkönen;kimi;iceman|Kimi raikkonen (52780844274) (cropped).jpg|1314|1641
 julkkikset|Mika Häkkinen;häkkinen|Mika Häkkinen at the 2026 Adelaide Motorsport Festival (028A7498).jpg|3871|5808
 julkkikset|Teemu Selänne;selänne|Teemu Selänne (2008) (cropped).jpg|677|791
 julkkikset|Teemu Pukki;pukki|Teemu Pukki 2022.jpg|538|1050
 julkkikset|Jari Litmanen;litmanen;litti|Jari Litmanen 2015.jpg|952|1156
 julkkikset|Tove Jansson;jansson|Tove Jansson with flower crown 001.jpg|1181|1565
-julkkikset|Jean Sibelius;sibelius|Jean Sibelius in 1890 (cropped).jpg|683|994
+julkkikset|Jean Sibelius;janne sibelius;sibelius|Jean Sibelius in 1890 (cropped).jpg|683|994
 julkkikset|Alvar Aalto;aalto|Alvar Aalto1.jpg|1200|1585
 julkkikset|Lordi;mr. lordi|Lordi Metal Frenzy 2025 10.jpg|4973|3315
 julkkikset|Darude|Darude photo in 2015.jpg|3430|5254
@@ -669,19 +669,19 @@ julkkikset|Lasse Virén;virén|Lasse Virén 1971 (cropped).jpg|618|1089
 julkkikset|Mannerheim;marsalkka mannerheim;marski;carl gustaf emil mannerheim;c.g.e. mannerheim|Mannerheim1940.jpg|3457|4767
 julkkikset|Simo Häyhä;häyhä|Mestariampuja Simo Häyhä "Saharan kauhun" komppaniasta, SAKuva-9479.jpg|3487|4890
 julkkikset|Bob Marley;marley|Bob Marley (1976).jpg|572|763
-julkkikset|Jimi Hendrix;hendrix|Jimi Hendrix (1967) (cropped).jpg|1335|1900
+julkkikset|Jimi Hendrix;jimmy hendrix;hendrix|Jimi Hendrix (1967) (cropped).jpg|1335|1900
 julkkikset|Dolly Parton;parton|Young-Dolly-Parton.jpg|765|941
 julkkikset|Shakira|2023-11-16 Gala de los Latin Grammy, 03 (cropped)01.jpg|1200|1600
 julkkikset|Ed Sheeran;sheeran|Ed Sheeran-6886 (cropped).jpg|2698|3410
 julkkikset|Billie Eilish;eilish|BillieEilishO2140725-39 - 54665577407 (cropped).jpg|779|1039
 julkkikset|Adele|Adele 2016.jpg|1607|2134
-julkkikset|Zlatan Ibrahimović;zlatan;ibrahimović|Zlatan Ibrahimović nyc.jpg|2066|3099
+julkkikset|Zlatan Ibrahimović;zlatan;ibrahimović;ibra|Zlatan Ibrahimović nyc.jpg|2066|3099
 julkkikset|Kylian Mbappé;mbappé|Kylian Mbappe France v Senegal 16 June 2026-391 (cropped).jpg|2201|3301
 julkkikset|Erling Haaland;haaland|Erling Braut Haaland Norway.jpg|3384|4230
 julkkikset|Neymar|Neymar Junior Brazil V Morocco 13 June 2026-40.jpg|3333|5000
 julkkikset|Tiger Woods;woods|Tiger Woods in May 2019.jpg|1051|1493
-julkkikset|Mike Tyson;tyson|Mike Tyson Photo Op GalaxyCon Austin 2023.jpg|844|1126
-julkkikset|Wayne Gretzky;gretzky|Wgretz (cropped3).jpg|586|716
+julkkikset|Mike Tyson;tyson;taison|Mike Tyson Photo Op GalaxyCon Austin 2023.jpg|844|1126
+julkkikset|Wayne Gretzky;gretzky;gretski|Wgretz (cropped3).jpg|586|716
 julkkikset|Valtteri Bottas;bottas|Valtteri Bottas at the 2026 Adelaide Motorsport Festival (028A7556).jpg|3865|5797
 julkkikset|Max Verstappen;verstappen|2024-08-25 Motorsport, Formel 1, Großer Preis der Niederlande 2024 STP 3973 by Stepro (portrait cropped).jpg|1380|1485
 julkkikset|Michael Schumacher;schumacher;schumi|Michael Schumacher, September 2005.jpg|828|1134
