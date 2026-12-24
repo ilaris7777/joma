@@ -1,6 +1,6 @@
 /* Wiki-visa: 2-kierros.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- pelin kulku ---------- */
-const VOTE_BASE = () => +($('voteS')?.value || 30);
+const VOTE_BASE = () => +($('voteS')?.value || 20);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
 function genreVote(after) {
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen kysymyksen juontajarivi pois
