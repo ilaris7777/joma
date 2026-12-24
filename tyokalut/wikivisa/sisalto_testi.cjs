@@ -23,7 +23,7 @@ function tarkista(q) {
     (paikat[q.type] ??= [0, 0, 0, 0])[q.correct]++;
   }
   if (q.kind === 'year' && !Number.isFinite(q.y)) vika('luku puuttuu', q);
-  if (q.special === 'vuosi' && (q.y > 2026 || q.y < 1000)) vika('mahdoton vuosi', q);
+  if (q.special === 'vuosi' && (q.y > (/olympialaisia/.test(q.text) ? 2034 : 2026) || q.y < 1000)) vika('mahdoton vuosi', q); // tulevat olympiakaupungit (Brisbane 2032) on jo valittu
   if (q.kind === 'order' && (new Set(q.items).size !== 4 || !/^[a-d]{4}$/.test(q.order))) vika('järjestys rikki', q);
 }
 // 1) pelejä: 40 kysymystä, joka neljäs peli arpoo aiheet
