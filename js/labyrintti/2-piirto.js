@@ -27,7 +27,8 @@ function layout() {
     V.br = clamp(V.sc * .62, 15 * DPR, 30 * DPR);
     if (R.starts) { V.ent = R.starts.map(c => entrance(G, c)); V.badge = V.ent.map(e => ({ x: X(e.mx + e.nx * .95), y: Y(e.my + e.ny * .95), nx: e.nx, ny: e.ny })); }
     else { V.ent = []; V.badge = R.goals.map(c => ({ x: X(G.cx[c]), y: Y(G.cy[c]), nx: 0, ny: -1, inCell: true })); V.br = clamp(V.sc * .6, 13 * DPR, 24 * DPR); }
-  } else if (R.mode === 'wires') {
+  } else if (['laser', 'ice', 'memory'].includes(R.mode)) uusiLayout(R); // 2b-uudet-kierrokset.js
+  else if (R.mode === 'wires') {
     V.sc = Math.min(VW / R.W, VH / R.H); V.ox = (VW - R.W * V.sc) / 2; V.oy = (VH - R.H * V.sc) / 2; V.br = clamp(V.sc * .36, 15 * DPR, 30 * DPR);
     V.badge = [0, 1, 2, 3].map(i => { const w = R.wires.find(w => w.label === i); return { x: X(w.pts[0][0]), y: Y(.5), nx: 0, ny: 1 }; });
   } else {
@@ -68,7 +69,7 @@ function paintStatic() {
   if (!V.R || !VW) return;
   const b = V.bgc.getContext('2d'); b.clearRect(0, 0, VW, VH); paintBg(b);
   const c = V.stat.getContext('2d'); c.clearRect(0, 0, VW, VH); c.drawImage(V.bgc, 0, 0);
-  if (V.R.mode === 'maze') paintMaze(c); else if (V.R.mode === 'wires') paintWires(c); else paintMirror(c);
+  if (V.R.mode === 'maze') paintMaze(c); else if (V.R.mode === 'wires') paintWires(c); else if (V.R.mode === 'mirror') paintMirror(c); else uusiPaint(c);
 }
 function bar(c, pts, color, w, shrink) { // ovi tai portti: värillinen palkki käytävän poikki
   c.lineCap = 'round'; c.lineJoin = 'round';
@@ -190,7 +191,7 @@ function startReveal() {
     const maxV = R.anim === 'race' ? Math.max(...R.routes.map(r => parseFloat(r.val.replace(',', '.')))) : 0;
     R.routes.forEach((r, i) => {
       let pts, skip = new Set();
-      if (R.mode === 'wires') pts = r.pts.map(p => [X(p[0]), Y(p[1])]);
+      if (r.pts) { pts = r.pts.map(p => [X(p[0]), Y(p[1])]); if (R.mode === 'memory') pts.unshift([V.badge[i].x, V.badge[i].y]); }
       else { pts = r.cells.map(c => [X(G.cx[c]), Y(G.cy[c])]); if (R.starts) pts.unshift([V.badge[i].x, V.badge[i].y]); (r.jumps || []).forEach(j => skip.add(j)); }
       const L = [0]; for (let k = 1; k < pts.length; k++) L[k] = L[k - 1] + (skip.has(k - 1) ? 0 : Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
       const units = L[L.length - 1] / V.sc, v = r.val ? parseFloat(r.val.replace(',', '.')) : 0;
@@ -226,7 +227,7 @@ function revealFrame(c, now) {
         c.strokeStyle = color; c.lineWidth = lw; c.shadowColor = color; c.shadowBlur = blur; c.stroke(); c.shadowBlur = 0; it.hx = hx; it.hy = hy;
       }
       if (!done) { c.beginPath(); c.arc(it.hx, it.hy, w * .95, 0, 7); c.fillStyle = '#fff'; c.shadowColor = col; c.shadowBlur = sc * .8; c.fill(); c.shadowBlur = 0;
-        if (R.speeds) glyph(c, RACEIMG[R.speeds[it.i]], RACER[R.speeds[it.i]], it.hx, it.hy - sc * .2, sc * 1.15); else if (it.hero) glyph(c, 'seikkailija', '🤠', it.hx, it.hy, sc * 1.1); }
+        if (R.speeds) glyph(c, RACEIMG[R.speeds[it.i]], RACER[R.speeds[it.i]], it.hx, it.hy - sc * .2, sc * 1.15); else if (it.hero || R.mode === 'ice') glyph(c, 'seikkailija', '🤠', it.hx, it.hy, sc * 1.1); }
       c.globalAlpha = 1;
       // juokseva lukema
       if (R.kind === 'shortest') V.val[it.i] = fi(it.v * p).replace(',0', '') + (done ? '' : '…');
@@ -236,7 +237,7 @@ function revealFrame(c, now) {
       if (done && it.r.fail) { const f = it.r.fail; let x, y;
         if (f.cell != null) { x = X(G.cx[f.cell]); y = Y(G.cy[f.cell]); } else { const m = mid(G.sides[f.s].pts); x = X(m[0]); y = Y(m[1]); if (f.t === 'wall') { c.beginPath(); poly(c, G.sides[f.s].pts); c.strokeStyle = '#ff5a6e'; c.lineWidth = sc * .2; c.shadowColor = '#ff5a6e'; c.shadowBlur = sc * .5; c.stroke(); c.shadowBlur = 0; } }
         c.globalAlpha = dim; cross(c, x, y, sc * .9); c.globalAlpha = 1; }
-      if (done && R.mode === 'wires' && !it.ok) { c.globalAlpha = dim; cross(c, it.hx, it.hy + sc * .35, sc * .7); c.globalAlpha = 1; }
+      if (done && it.r.pts && !it.ok && R.mode !== 'memory') { c.globalAlpha = dim; cross(c, it.hx, it.hy + (R.mode === 'wires' ? sc * .35 : 0), sc * .7); c.globalAlpha = 1; }
     }
     if (done && !it.fin) { it.fin = true; if (!it.hero && R.anim !== 'race' && R.kind !== 'coins') { V.mark[it.i] = it.ok ? 'ok' : 'bad'; } else if (it.hero) { V.mark[it.i] = 'ok'; } }
   }
@@ -259,7 +260,7 @@ function goalSpots() { // kohteet, joihin katse pitää saada heti kierroksen al
     const h = (R.icons || []).find(i => i.t === 'hero'); return h ? [{ x: X(R.G.cx[h.cell]), y: Y(R.G.cy[h.cell]), r: sc * .95, t: '' }] : [];
   }
   if (R.mode === 'wires') return R.sockets.filter(s => s.lamp).map(s => ({ x: X(s.x), y: Y(R.H - .62), r: sc * .5, t: '' }));
-  return [];
+  return uusiSpot(R);
 }
 function goalRing(c, x, y, r, w, a) {
   c.globalAlpha = clamp(a, 0, 1); c.beginPath(); c.arc(x, y, r, 0, 7); c.strokeStyle = 'rgba(5,8,15,.85)'; c.lineWidth = w * 1.9; c.stroke();
@@ -303,8 +304,10 @@ function frame(now) {
   tick(now);
   cx.clearRect(0, 0, VW, VH);
   if (V.hide) { cx.drawImage(V.bgc, 0, 0); return; }
+  cx.save(); kaantoFrame(cx, now); // !peili kääntää kartan
   cx.drawImage(V.stat, 0, 0);
-  gatesFrame(cx); fogFrame(cx, now); goalFrame(cx, now); revealFrame(cx, now);
+  gatesFrame(cx); uusiFrame(cx, now); fogFrame(cx, now); pimeaFrame(cx, now); goalFrame(cx, now); revealFrame(cx, now); uusiPaalle(cx, now);
   for (let i = 0; i < 4; i++) drawBadge(cx, i, now);
+  cx.restore();
 }
 requestAnimationFrame(frame);

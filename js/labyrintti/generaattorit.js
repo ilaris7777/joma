@@ -119,7 +119,7 @@ function treeRound(o, minOwn, build) {
     const B = base(o);
     for (let u = 0; u < 60; u++) {
       let s = pickStarts(B.G, B.cand, B.minD); if (!s) continue; s = clockwise(B.G, s);
-      const P = s.map(c => pathTo(B.T, c)), c = ri(4), onC = new Set(P[c]);
+      const P = s.map(c => pathTo(B.T, c)), c = o.oikea ?? ri(4), onC = new Set(P[c]);
       const own = P.map((p, i) => i === c ? p.length : p.findIndex(x => onC.has(x)));
       if (own.some((m, i) => i !== c && (m < minOwn || m < P[i].length * .3))) continue;
       const r = build(B, s, P, c, own); if (r) return r;
@@ -493,5 +493,6 @@ function genMirror(o) {
 
 const GEN = { reach: genReach, shortest: genShortest, race: genRace, traps: genTraps, coins: genCoins, oneway: genOneway, shift: genShift, fog: genFog, keys: genKeys, portals: genPortals, wires: genWires, mirror: genMirror };
 function make(kind, o) { for (let t = 0; t < 6; t++) { const r = GEN[kind](o); if (r) return r; } return null; }
-scope.LabGen = { make, seed, kinds: Object.keys(GEN), SPEEDS, bfs, pathTo, sideOf, canon, _: { geoSquare, geoHex, geoCircle } };
+scope.LabGen = { make, seed, get kinds() { return Object.keys(GEN); }, SPEEDS, bfs, pathTo, sideOf, canon,
+  _: { geoSquare, geoHex, geoCircle, GEN, treeRound, round, offPath, arvo: () => rnd(), ri, pick, shuffle, range, between } }; // _: uudet tyypit (generaattorit-uudet.js) rakentuvat samoista osista
 })(typeof globalThis !== 'undefined' ? globalThis : this);
