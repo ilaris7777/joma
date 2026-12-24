@@ -104,7 +104,11 @@ $('startBtn').onclick = start;
 
 /* ---------- Chat (Twitch / Kick, js/yhteiset/chat.js) ---------- */
 let ws, wsRetry;
-const ordP = t => { const s = String(t).toLowerCase().replace(/^!/, '').replace(/[\s,.;:>\-–→/|]+/g, '').replace(/[1-4]/g, d => 'abcd'[+d - 1]); return /^[abcd]{4}$/.test(s) && new Set(s).size === 4 ? s : null; };
+// järjestys: "bdac", "B D A C!", "2-4-1-3", "bdac 😀", "vastaus bdac"
+const ordP = t => { const w = String(t).toLowerCase().split(/[^\p{L}\p{N}]+/u).filter(Boolean).map(x => x.replace(/[1-4]/g, d => 'abcd'[+d - 1]));
+  return [w.join(''), w.filter(x => x.length === 1).join(''), ...w.reverse()].find(s => /^[abcd]{4}$/.test(s) && new Set(s).size === 4) || null; };
+// aihe- ja kilpajuoksuääni 1–3: numero yksin ("2", "2!") tai huutomerkin kanssa ("!2 historia"); "3 min" ei ole ääni
+const aani123 = t => { const m = String(t).trim().match(/^(?:!\s?([123])(?![\p{L}\p{N}])|\(?([123])\s*[).!]*$)/u); return m ? +(m[1] || m[2]) - 1 : -1; };
 function onChat(user, name, text, uid) {
   const hostU = S.channel && user === S.channel, raw = (window.JomaChat?.clean ? JomaChat.clean(text) : String(text)).trim();
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i); // !juoma ei koskaan ole ääni
@@ -121,13 +125,13 @@ function onChat(user, name, text, uid) {
   if (saboCmd(user, name, raw)) return JOK('sabotaasikomento');
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
-  if (S.phase === 'gvote') { const m = t.match(/^!?([123])(?![\w])/); if (!m) return JNO('aiheäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt aihetta'); S.gvotes.set(user, +m[1] - 1); drawGVote(); return JOK('aiheääni ' + m[1]); }
-  if (S.phase === 'rvote') { raceVote(user, t, name); return; }
+  if (S.phase === 'gvote') { const v = aani123(t); if (v < 0) return JNO('aiheäänestyksessä vain 1, 2 tai 3'); if (S.gvotes.has(user)) return JNO('on jo äänestänyt aihetta'); S.gvotes.set(user, v); drawGVote(); return JOK('aiheääni ' + (v + 1)); }
+  if (S.phase === 'rvote') { raceVote(user, t, name, uid); return; }
   const early = S.phase === 'read' && S.q && S.q.kind !== 'race'; // vastaus jo kysymyksen luvun aikana (pieni striimiviive): lasketaan, aika 0
   if (!early && S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')');
   if (wikiChat(user, name, raw, uid)) { if (early && S.votes.get(user)) S.votes.get(user).t = 0; return; }
-  const m = t.match(/^!?([abcd1234])(?![\w])/); if (!m) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
-  const i = 'abcd'.includes(m[1]) ? 'abcd'.indexOf(m[1]) : +m[1] - 1; if (i >= (S.q?.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole tässä kysymyksessä');
+  const i = JomaChat.kirjain(raw); if (i < 0) return JNO('ei A–D-vastaus'); if (S.votes.has(user)) return JNO('vain ensimmäinen vastaus lasketaan (oli ' + 'ABCD'[S.votes.get(user).i] + ')');
+  if (i >= (S.q?.opts?.length || 4)) return JNO('vaihtoehtoa ' + 'ABCD'[i] + ' ei ole tässä kysymyksessä');
   S.votes.set(user, { name, i, t: early ? 0 : Math.max(0, (performance.now() - S.voteStart) / 1000), id: uid || user });
   drawVoters(); JOK('vastaus ' + 'ABCD'[i]);
 }
@@ -142,7 +146,7 @@ function bots(kind) {
     else if (S.q?.kind === 'pika') onChat('b_' + b, b, [...S.q.order].map(c => Math.random() < (window.__okP ?? .6) ? c : c === 't' ? 'v' : 't').join(''));
     else if (kind === 'rvote') onChat('b_' + b, b, '!' + (1 + Math.floor(Math.random() * (S.race?.opts?.length || 3))));
     else if (S.q?.kind === 'order') { const ok = Math.random() < (window.__okP ?? .35); onChat('b_' + b, b, ok ? S.q.order : shuffle([...'abcd']).join('')); }
-    else if (S.q?.kind === 'free') { const ok = Math.random() < (window.__okP ?? .45); onChat('b_' + b, b, ok ? S.q.alts[0] : shuffle(['en tiedä', 'Pekka', 'Helsinki', 'joku bändi', 'Napoleon'])[0]); }
+    else if (S.q?.kind === 'free') { const ok = Math.random() < (window.__okP ?? .45); onChat('b_' + b, b, ok ? S.q.alts[0] : shuffle(['en tiedä', 'Ruotsi', 'Helsinki', 'Queen', 'Casablanca'])[0]); }
     else if (S.q?.kind === 'year' && S.q.num) { onChat('b_' + b, b, String(Math.round(S.q.y * (0.4 + Math.random() * 1.3)))); }
     else if (S.q?.kind === 'year') { const s = Math.max(2, S.q.tol * 3); onChat('b_' + b, b, (Math.random() < .2 ? 'veikkaan ' : '') + Math.round(S.q.y + (Math.random() - .5) * 2 * s * (Math.random() < .3 ? 3 : 1))); }
     else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle([...Array(S.q?.opts?.length || 4).keys()].filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); if (Math.random() < .04 && (S.bank || 0) > 3) later(() => onChat('b_' + b, b, shuffle(['!tuplaa', '!piilota', '!kiire', '!laske', '!sekoita'])[0]), 3000); }
@@ -161,8 +165,8 @@ const Beat = { // taustan visuaalinen syke äänestykseen ja juomiseen, ei ään
 /* ---------- rauhallinen eteneminen: ajastin, jonka juontaja voi pysäyttää ---------- */
 // wait(sekuntia, seuraava vaihe, teksti): etenee itsestään, välilyönti jatkaa heti, P pysäyttää (tilaa puhua)
 const A = { fn: null, left: 0, total: 0, label: '', paused: false, hold: false };
-let ajastinT = performance.now(); // oikea kulunut aika, ei käyntikertoja: ajastin ei jätätä, kun kone on kuormassa tai välilehti piilossa
-setInterval(() => { const n = performance.now(), d = Math.min(2, (n - ajastinT) / 1000); ajastinT = n; if (!A.fn || A.paused || kaksintaistelu()) return; if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= d; if (A.left <= 0) go(); else drawAuto(); }, 100);
+let aKello = performance.now(); // todellinen kulunut aika: piilossa oleva välilehti saa ajastimen vain kerran sekunnissa
+setInterval(() => { const n = performance.now(), d = Math.min(2, (n - aKello) / 1000); aKello = n; if (!A.fn || A.paused || window.JomaDuel?.auki?.()) return; /* !valitus-kaksintaistelun ajan peli odottaa */ if (A.left <= .2 && S.phase === 'intro' && Nirmo.kesken()) return; /* Nirmo puhuu lauseensa loppuun ennen kysymystä */ A.left -= d; if (A.left <= 0) go(); else drawAuto(); }, 100);
 function drawAuto() {
   const on = !!A.fn;
   $('autoBox').classList.toggle('hidden', !on);
@@ -188,8 +192,8 @@ $('nextBtn').onclick = go;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin aihe.'; return; }
-  S.total = +$('count').value; S.seur = null; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
-  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
+  S.total = +$('count').value; S.seur = null; S.game = Object.create(null) /* avaimina katsojien nimet */; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
+  S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); if (S.genre === CHATVOTE) setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); /* muuten vinkki on jo 1. kysymyksen introssa */ Nirmo.gameStart(); // pelin alku
   WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; nollaaTauot(); setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE;
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen pelin juontajarivi ei jää aiheäänestykseen
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';

@@ -4,32 +4,34 @@
 /* ---------- hinnan muotoilu ja harhautushinnat ---------- */
 const fmtP = (v, int) => (Number.isInteger(v) && (v >= 20 || int) ? // int: kaikki vaihtoehdot tasalukuja → kaikki ilman senttejä
   v.toLocaleString('fi-FI').replace(/\u00a0/g, ' ') : v.toFixed(2).replace('.', ',').replace(/\B(?=(\d{3})+(?!\d))/g, ' ')) + ' €';
-function rounder(p) {
-  const cents = Math.round(p * 100) % 100;
-  if (cents === 0) { // tasahinnat: sama pyöristystarkkuus kuin oikeassa hinnassa (esim. Tori 250 €, IKEA 499 €)
-    if (p >= 20 && p % 10 === 9) return v => Math.max(9, Math.round((v + 1) / 10) * 10 - 1);
-    let g = 1; for (const x of [5, 10, 50, 100, 500, 1000, 5000]) if (p % x === 0 && x <= p / 4) g = x;
-    if (p >= 20 && p % 10 === 0 && g < 10) g = 10;
-    return v => Math.max(g, Math.round(v / g) * g);
-  }
-  const ends = [cents, cents, 99, 95, 49, 90, 89, 79, 98, 69, 59, 29, 19, 39, 50, 45, 25];
-  if (p < 5) { const ld = cents % 10, E = [ld, ld, 9, 5, 9, 0]; return v => { const d = pick(E) / 100, w = Math.round((v - d) * 10) / 10 + d; return Math.max(.05, +w.toFixed(2)); }; } // pienet hinnat: kymmenyssenttien tarkkuus, ettei väli kasva moninkertaiseksi
-  return v => { const e = rnd() < .25 ? Math.floor(rnd() * 100) : pick(ends); const w = Math.round(v - e / 100) + e / 100; return Math.max(.05, +(w > 0 ? w : e / 100).toFixed(2)); }; // lähin luku halutulla loppuosalla (ei alaspäin: pienet hinnat karkasivat moninkertaisiksi)
+/* Kaikki neljä hintaa ovat saman kategorian oikeita hintoja, ja jokainen on yhtä todennäköisesti se oikea: pelkistä hinnoista
+   (loppuosa, pyöreys, yleisyys, sija, etäisyydet) ei voi päätellä vastausta. Siksi neljikko arvotaan painoilla w, jotka on
+   sovitettu niin, että hinta esiintyy neljikoissa täsmälleen niin usein kuin tuotteissa (w·M = määrä). Neljikko on ketju
+   halvimmasta kalleimpaan, ja vali() kertoo sopivan etäisyyden naapuriin. Tarkistus: node tyokalut/hinta/vaihtoehdot_testi.cjs */
+const vali = (a, b) => { const k = b / a, lo = a < 3 ? 1.2 : 1.15; return k < lo ? 0 : k <= 1.65 ? 1 : k < 9 ? .3 * Math.exp(-7 * (k - 1.65)) : 0; }; // yli 1,65 vain siellä, missä hintoja on harvassa
+const HINNAT = {};
+function hinnat(cat) { // kategorian hinnat ja painot, lasketaan kerran
+  if (HINNAT[cat]) return HINNAT[cat];
+  const lkm = new Map(); for (const x of DATA[cat] || []) lkm.set(x[1], (lkm.get(x[1]) || 0) + 1);
+  const v = [...lkm.keys()].sort((a, b) => a - b), n = v.length, c = v.map(x => lkm.get(x)), w = new Float64Array(n).fill(1 / n), h = new Float64Array(n * n);
+  for (let i = 0; i < n; i++) for (let j = 0; j < i; j++) h[i * n + j] = vali(v[j], v[i]);
+  const T = [0, 1, 2, 3].map(() => new Float64Array(n)), Y = [0, 1, 2, 3].map(() => new Float64Array(n)); T[0].fill(1); Y[0].fill(1); // ketjujen määrä: k hintaa alle / yli
+  const ketjut = () => { for (let k = 1; k < 4; k++) { const A = T[k], A0 = T[k - 1], B = Y[k], B0 = Y[k - 1]; A.fill(0); B.fill(0);
+    for (let i = 0; i < n; i++) { const o = i * n, wb = w[i] * B0[i]; let s = 0; for (let j = 0; j < i; j++) { const x = h[o + j]; if (x) { s += x * w[j] * A0[j]; B[j] += x * wb; } } A[i] = s; } } };
+  for (let t = 0; t < 60; t++) { ketjut(); for (let i = 0; i < n; i++) { const M = T[0][i] * Y[3][i] + T[1][i] * Y[2][i] + T[2][i] * Y[1][i] + T[3][i] * Y[0][i]; if (M > 0) w[i] *= Math.pow(c[i] / (w[i] * M), .25); } }
+  ketjut(); return HINNAT[cat] = { v, n, w, h, T, Y, i: new Map(v.map((x, i) => [x, i])) };
 }
-function makeOptions(p) {
-  const R = rounder(p), r = Math.floor(rnd() * 4); // oikean hinnan sija 0–3 halvimmasta kalleimpaan
-  for (let t = 0; t < 60; t++) {
-    const s = (p < 3 ? 1.28 : 1.22) + rnd() * (.34 + t * .01), o = [];
-    for (let i = 0; i < 4; i++) o.push(i === r ? p : R(p * Math.pow(s, i - r) * (.93 + rnd() * .14)));
-    const ok = o.every((v, i) => !i || v > o[i - 1] * 1.06) && o.every((v, i) => i === r || Math.abs(v - p) / p > .07) && o[0] > 0;
-    if (ok) return { opts: o, correct: r };
+const arvo = W => { let s = 0; for (const x of W) s += x; if (!(s > 0)) return -1; let r = rnd() * s, e = -1; for (let i = 0; i < W.length; i++) if (W[i] > 0) { e = i; if ((r -= W[i]) < 0) break; } return e; };
+function makeOptions(p, cat) {
+  const H = hinnat(cat), { v, n, w, h, T, Y } = H, i = H.i.get(p) ?? -1, r = i < 0 ? -1 : arvo([0, 1, 2, 3].map(k => T[k][i] * Y[3 - k][i]));
+  if (r >= 0) {
+    const o = [p];
+    for (let k = r, x = i; k > 0; k--) { x = arvo(v.map((_, j) => j < x ? h[x * n + j] * w[j] * T[k - 1][j] : 0)); o.unshift(v[x]); }
+    for (let k = 3 - r, x = i; k > 0; k--) { x = arvo(v.map((_, j) => j > x ? h[j * n + x] * w[j] * Y[k - 1][j] : 0)); o.push(v[x]); }
+    return { opts: o, correct: r };
   }
-  // varaväli: oikea hinta pysyy arvotulla sijalla r (ennen aina C, mikä paljasti vastauksen)
-  const F = [1 / 3.2, 1 / 2.2, 1 / 1.5, 1, 1.6, 2.4, 3.5], inc = o => o.every((v, i) => v > 0 && (!i || v > o[i - 1]));
-  let o = [0, 1, 2, 3].map(i => i === r ? p : R(p * F[3 + i - r]));
-  if (!inc(o)) o = [0, 1, 2, 3].map(i => i === r ? p : Number.isInteger(p) ? Math.max(.5, Math.round(p * F[3 + i - r] * 2) / 2) : +(p * F[3 + i - r]).toFixed(2));
-  if (!inc(o)) o = [0, 1, 2, 3].map(i => i === r ? p : +(p * F[3 + i - r]).toFixed(2));
-  return { opts: o, correct: r };
+  const q = Math.floor(rnd() * 4), F = [1 / 3.2, 1 / 2.2, 1 / 1.5, 1, 1.6, 2.4, 3.5]; // varalla, jos kategoriassa on liian vähän hintoja
+  return { opts: [0, 1, 2, 3].map(k => k === q ? p : +(p * F[3 + k - q]).toFixed(2)), correct: q };
 }
 
 /* ---------- tuotteen valinta (ei samoja tuotteita peräkkäisissä peleissä) ---------- */
@@ -50,7 +52,7 @@ function mixCat(last = S.hist.length ? S.hist[S.hist.length - 1].cat : '') {
 
 /* ---------- kierroksen kulku ---------- */
 function startGame() {
-  clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
+  clearTimers(); S.round = -1; S.players = new Map(); S.game = Object.create(null); S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (!catKeys().length) return toast('Tuotedataa ei löytynyt (data/hinta).', 6000);
   if (!S.mode) return toast('Valitse ensin tuotteet.', 3000);
   JomaLataa.poyta(); nollaaValta(); S.plan = null; if (S.mode === 'chat') { tyhjennaTuotteet(); return startCatVote(); }
@@ -58,7 +60,7 @@ function startGame() {
   nextRound();
 }
 function nextRound() {
-  clearTimers(); S.round++; uusiSabo(); $('nextIn').classList.add('hidden');
+  clearTimers(); S.round++; uusiSabo();
   if (S.round >= ROUNDS) return toEnd();
   $('roundTag').textContent = `Tuote ${S.round + 1}/${ROUNDS}`;
   show('play'); nextBtn(null); clearProduct();
@@ -67,7 +69,7 @@ function nextRound() {
 function clearProduct() {
   piilotaErik();
   $('pimg').innerHTML = '<span class="src" id="psrc"></span>'; $('pname').textContent = ''; $('specs').innerHTML = ''; $('hintNo').textContent = ''; $('opts').innerHTML = '';
-  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
+  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; nimilista.n = 0; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('fast').innerHTML = ''; $('verdict').classList.add('hidden'); $('hostPick').classList.add('hidden');
   $('ring').classList.add('off'); setRing(TIME); document.getElementById('bigPrice')?.remove(); $('play').classList.remove('closed');
 }
@@ -95,18 +97,21 @@ function allocate(votes, n = ROUNDS) { // suurimman jakojäännöksen menetelmä
 function startCatVote() {
   S.cvOpts = cvOpts(); S.cv = new Map(); S.phase = 'catvote'; S.plan = null;
   $('roundTag').textContent = 'Kategoriaäänestys'; show('play'); nextBtn(null); clearProduct();
-  $('kick').textContent = 'Chat äänestää · 10 tuotetta'; $('question').textContent = 'Mistä tuotteet tulevat?';
-  $('rule').innerHTML = `Äänestä numerolla <b>1–${S.cvOpts.length}</b> tai nimellä (esim. <b>alko</b>, <b>ikea</b>, <b>sekoitus</b>). 10 % äänistä = 1 tuote.`;
+  $('vTitle').textContent = 'Äänestäneet'; $('kick').textContent = '10 tuotetta'; $('question').textContent = 'Mistä tuotteet tulevat?';
+  $('rule').innerHTML = `Äänestä numerolla <b>1–${S.cvOpts.length}</b> tai nimellä (esim. <b>alko</b>, <b>ikea</b>, <b>sekoitus</b>). 10\u00a0%\u00a0äänistä = 1\u00a0tuote.`;
   const el = $('catVote'); el.classList.remove('hidden'); drawCatVote();
   S.t0 = performance.now(); $('ring').classList.remove('off');
-  const loop = () => { if (S.phase !== 'catvote') return; const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) { S.phase = 'catgrace'; $('ring').classList.add('off'); const d = streamDelay(); el.querySelector('p').textContent = d ? 'Viimeiset äänet…' : ''; return later(endCatVote, d * 1000); } requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+  const loop = () => { if (S.phase === 'catvote') { catTick(); requestAnimationFrame(loop); } }; requestAnimationFrame(loop);
+}
+function catTick() { const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) catLoppui(); }
+function catLoppui() { // myös juontajan välilyönnistä: viiveellä katsovien äänet ehtivät mukaan, toinen painallus ohittaa odotuksen
+  S.phase = 'catgrace'; setRing(0, CV_TIME); $('ring').classList.add('off'); const d = streamDelay(); drawCatVote(); later(endCatVote, d * 1000);
 }
 function cvVotes() { const n = S.cvOpts.map(() => 0); S.cv.forEach(p => { if (p < n.length) n[p]++; }); return n; }
 function drawCatVote(alloc) {
-  const n = cvVotes(), tot = S.cv.size, a = alloc || allocate(n);
-  $('catVote').innerHTML = `<h2>Chat äänestää kategoriat</h2><div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u><em>${tot || alloc ? `${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}` : '&nbsp;'}</em></div>`).join('')}</div><p>${tot} ääntä</p>`;
-  $('vCount').textContent = tot; $('vlist').innerHTML = [...S.cv.keys()].map(u => `<span class="${isHost(u) ? 'host' : ''}">${isHost(u) ? '👑 ' : ''}${esc(S.seen.get(u) || u)}</span>`).join(''); // äänestäneet
+  const n = cvVotes(), tot = S.cv.size, a = alloc;
+  $('catVote').innerHTML = `<div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u>${a ? `<em>${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}</em>` : ''}</div>`).join('')}</div><p>${S.phase === 'catgrace' && !a && streamDelay() ? 'Viimeiset äänet… ' : ''}${tot} ${tot === 1 ? 'ääni' : 'ääntä'}</p>`; // tuotemäärät vasta tuloksessa: tasatilanteen arvonta vaihtelisi joka äänellä
+  $('vCount').textContent = tot; nimilista([...S.cv.keys()].map(u => [S.seen.get(u) || u, isHost(u)])); // äänestäneet
 }
 function endCatVote() {
   const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
@@ -123,7 +128,7 @@ function varaaTuotteet() {
   for (let r = Math.max(0, S.round); r < Math.min(ROUNDS, Math.max(0, S.round) + EDELLA); r++) if (!S.paikat[r]) {
     const k = S.mode === 'chat' ? S.plan?.[r] : S.mode, ed = S.paikat[r - 1]?.cat;
     const seka = !(k && k !== 'mix' && DATA[k]?.length), er = S.erik[r]; // seka: kategorioita saa yhdistellä (erikoiskierrokset)
-    S.paikat[r] = { cat: !seka ? k : er && er !== 'kori' ? pick(catKeys()) : mixCat(ed), n: 0, er, seka }; haeTuote(S.paikat[r], r - Math.max(0, S.round));
+    S.paikat[r] = { cat: !seka ? k : er && er !== 'kori' ? pick(catKeys()) : mixCat(ed), n: 0, er, seka }; haeTuote(S.paikat[r], r - Math.max(0, S.round)); setTimeout(hinnat, 0, S.paikat[r].cat); // hintojen painot valmiiksi ennen tuotetta
   }
 }
 function haeTuote(p, prio) {
@@ -152,13 +157,13 @@ function otaTuote() {
   koe();
 }
 function beginItem(cat, it, im) {
-  clearTimers(); const [name, price, , specs] = it, o = makeOptions(price), c = CATS[cat];
+  clearTimers(); const [name, price, , specs] = it, o = makeOptions(price, cat), c = CATS[cat];
   S.item = { cat, name, price, img: im?.src || '', specs: specs || [], opts: o.opts, correct: o.correct, shown: 0, int: o.opts.every(Number.isInteger) }; S.ans = new Map();
   S.hist.push({ cat, name, price }); markUsed(cat + ':' + name);
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
-  $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : 'Kaupan <b>normaalihinta</b> keruuhetkellä.';
-  $('rule').innerHTML += ` Vastaa chattiin <b>a–d</b> tai <b>${numBase()}–${numBase() + 3}</b>.`;
+  $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : `Hinta kaupassa <b>${globalThis.HINTA_PVM || 'keruuhetkellä'}</b>.`;
+  $('rule').innerHTML += ` Vastaa chattiin <b>a–d</b> tai <b>1–4</b>.`;
   const pi = $('pimg'); pi.className = c.dark ? 'dark' : ''; pi.innerHTML = `<span class="src">${ico(cat)}${esc(c.src)}</span>`; if (im) { im.alt = ''; pi.prepend(im); } else pi.insertAdjacentHTML('afterbegin', ico(cat, 'ph'));
   $('pname').textContent = name;
   JomaVaihto.nayta($('opts'), o.opts.map(v => fmtP(v, S.item.int)), { nopeus: SP }); // kaikki hinnat yhtä aikaa, luvut paljastuvat hitaasti
@@ -175,53 +180,59 @@ function drawSpecs() {
 }
 function drawVotes() {
   const a = [...S.ans.values()]; $('vCount').textContent = a.length;
-  $('vlist').innerHTML = a.map(v => `<span class="${v.host ? 'host' : ''}">${v.host ? '👑 ' : ''}${esc(v.name)}</span>`).join('');
+  nimilista(a.map(v => [v.name, v.host]));
 }
-function tick(now) {
-  if (S.phase !== 'play') return;
+function nimilista(L) { // uusin ensin ja vain se ponnahtaa: ennen koko lista häivytettiin uudelleen joka viestillä ja pysyi vilkkaassa chatissa näkymättömänä
+  const uusi = L.length > (nimilista.n || 0); nimilista.n = L.length;
+  $('vlist').innerHTML = L.reverse().map(([n, host], i) => `<span class="${host ? 'host' : ''}${uusi && !i ? ' uusi' : ''}">${host ? '👑 ' : ''}${esc(n)}</span>`).join('');
+}
+setInterval(() => { if (S.phase === 'play') aikaKuluu(performance.now()); else if (S.phase === 'catvote') catTick(); }, 250); // aika kulkee, vaikka selain ei piirtäisi (toinen välilehti päällä)
+function tick(now) { if (S.phase !== 'play') return; aikaKuluu(now); requestAnimationFrame(tick); }
+function aikaKuluu(now) {
   const el = (now - S.t0) / 1000 * SP, left = TIME - el, I = S.item; setRing(left); kiireKello(el);
   if (kaikkiValmiina(el, left)) { I.shown = I.specs.length; drawSpecs(); return closeVotes(); }
   while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); }
   if (left <= 0) { // aika loppui: odotetaan striimin viiveen verran myöhässä tulevia vastauksia
     I.shown = I.specs.length; drawSpecs();
     const d = JomaPisteet.vara(streamDelay()); if (!d) return closeVotes();
-    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); return;
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
   }
-  requestAnimationFrame(tick);
 }
 function closeVotes() {
   S.phase = 'tally'; merkitseVali(); drawKassa(); setRing(0); $('ring').classList.add('off');
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
   $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
-  g.innerHTML = [0, 1, 2, 3].map(i => `<div class="grp" data-i="${i}"><div class="L">${LET[i]}</div><div class="names"></div></div>`).join('');
+  const RYH = [0, 1, 2, 3].map(i => A.filter(a => a.pick === i));
+  g.innerHTML = RYH.map((all, i) => `<div class="grp" data-i="${i}"><div class="L">${LET[i]}</div><div class="names">${all.map(a => `<span class="odota${a.host ? ' host' : ''}">${a.host ? '👑 ' : ''}${esc(a.name)}</span>`).join('') || '<i>ei ketään</i>'}</div></div>`).join('');
+  fitGroups(innerHeight <= 820 ? 185 : 215); // tila tulosriville ja nopeimmille varataan heti, ettei nimiä katoa kesken katselun
   let t = 200;
   for (let i = 0; i < 4; i++) {
-    const el = g.querySelector(`[data-i="${i}"]`), all = A.filter(a => a.pick === i), MAXN = 8, names = all.slice(0, all.length > MAXN ? MAXN - 1 : MAXN); // isoissa ryhmissä loput "+N"-merkintänä, ettei A–D leikkaannu
-    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; const o = $('opts').children[i], p = A.length ? Math.round(100 * all.length / A.length) : 0; o.querySelector('.pct').textContent = p + ' %'; o.querySelector('.fill').style.width = p + '%'; }, t); t += 220;
+    const el = g.querySelector(`[data-i="${i}"]`), names = [...el.querySelectorAll('.odota')];
+    later(() => { el.classList.add('on'); const o = $('opts').children[i], p = A.length ? Math.round(100 * RYH[i].length / A.length) : 0; o.querySelector('.pct').textContent = p + ' %'; o.querySelector('.fill').style.width = p + '%'; }, t); t += 220;
     const step = clamp(700 / (names.length || 1), 35, 140);
-    names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); }, t); t += step; });
-    if (all.length > names.length) { const more = all.length - names.length; later(() => { const s = document.createElement('i'); s.className = 'more'; s.dataset.n = more; s.textContent = `+${more} muuta`; el.querySelector('.names').append(s); }, t); t += step; }
+    names.forEach(s => { later(() => s.classList.remove('odota'), t); t += step; });
     t += 100;
   }
   later(reveal, t + 700);
 }
-function fitGroups() { // pienellä näytöllä nimiä karsitaan "+N muuta" -merkinnäksi, ettei A–D-ryhmiä tai nopeimpia leikkaannu
+function fitGroups(vara = 0) { // nimiä karsitaan "+N muuta" -merkinnäksi vain sen verran, että A–D-ryhmät ja nopeimmat mahtuvat; vara = tila, joka jätetään vielä tulossa oleville riveille
   const v = $('votes'), G = [...document.querySelectorAll('#groups .grp')], F = $('fast').children;
-  const over = () => $('fast').getBoundingClientRect().bottom > v.getBoundingClientRect().bottom - 4; // layoutin mitta (animaatioiden siirrot eivät vaikuta)
-  const trim = multi => { // multi: vain monirivisistä ryhmistä
-    const g = G.map(x => [x, x.querySelectorAll('.names span')]).filter(([x, l]) => l.length && (!multi || x.querySelector('.names').offsetHeight > x.querySelector('.L').offsetHeight + 4)).sort((a, b) => b[1].length - a[1].length)[0]; if (!g) return false;
+  const over = () => $('fast').getBoundingClientRect().bottom + vara > v.getBoundingClientRect().bottom - 4; // layoutin mitta (animaatioiden siirrot eivät vaikuta)
+  const trim = () => { // vain monirivisistä ryhmistä
+    const g = G.map(x => [x, x.querySelectorAll('.names span')]).filter(([x, l]) => l.length && x.querySelector('.names').offsetHeight > x.querySelector('.L').offsetHeight + 4).sort((a, b) => b[1].length - a[1].length)[0]; if (!g) return false;
     const nm = g[0].querySelector('.names'), m = nm.querySelector('i.more') || Object.assign(document.createElement('i'), { className: 'more' }), n = (+m.dataset.n || 0) + 1;
-    g[1][g[1].length - 1].remove(); m.dataset.n = n; m.textContent = `+${n} muuta`; nm.append(m); return true;
+    g[1][g[1].length - 1].remove(); m.dataset.n = n; m.textContent = g[1].length > 1 ? `+${n} muuta` : `${n} ${n === 1 ? 'vastaaja' : 'vastaajaa'}`; nm.append(m); return true;
   };
-  for (let k = 0; k < 300 && over() && trim(true); k++); // 1) ryhmät yksirivisiksi
-  while (over() && F.length > 2) F[F.length - 1].remove(); // 2) nopeimpien lista lyhyemmäksi
-  for (let k = 0; k < 300 && over() && trim(false); k++); // 3) tarvittaessa loputkin nimet
+  while (over() && F.length > 3) F[F.length - 1].remove(); // 1) kaksi nopeinta riittää, nimet ovat tärkeämpiä
+  for (let k = 0; k < 300 && over() && trim(); k++); // 2) ryhmät lyhyemmiksi
+  while (over() && F.length > 2) F[F.length - 1].remove(); // 3) vain nopein
+  if (over()) $('fast').innerHTML = ''; // 4) ei tilaa: nopein lukee myös tulosrivillä (yksirivisten ryhmien nimien karsinta ei toisi tilaa)
 }
 function reveal() {
   if (S.item.er) return revealErik();
   S.phase = 'reveal'; const I = S.item, p = I.price;
-  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}</span>`; $('prodWrap').append(box);
+  const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}${globalThis.HINTA_PVM ? ' · ' + HINTA_PVM : ''}</span>`; $('prodWrap').append(box);
   const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
   const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { requestAnimationFrame(roll); } else { verdict(); } };
   requestAnimationFrame(roll);

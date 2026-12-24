@@ -44,7 +44,7 @@
 <section id="connect" class="stage">
   <div class="kick" style="margin-top:3vh">Pelimuoto 5</div>
   <div class="ztitle"><img src="kuvat/zoomikuva/logo.webp" alt=""><h1 class="big">Zoomikuva</h1></div>
-  <p class="lead">Kuva paljastuu pala palalta. Tunnista kuva ja kirjoita nimi chattiin.</p>
+  <p class="lead">Kuva loitontuu vähitellen. Mitä nopeammin arvaat nimen, sitä enemmän pisteitä.</p>
   <div class="card">
     <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="Kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
@@ -54,14 +54,14 @@
       <label>Aikaa kuvaa kohden <select id="setTime"><option>20</option><option>30</option><option selected>40</option><option>45</option><option>60</option><option>90</option></select> s</label>
       <label title="Chat näkee kuvan striimin viiveellä: pisteissä viive vähennetään katsojilta (ei juontajalta) ja arvauksia otetaan vastaan vielä viiveen verran ajan loputtua">Striimin viive <select id="setDelay"><option>0</option><option>3</option><option>5</option><option selected>8</option><option>10</option><option>12</option><option>15</option><option>20</option></select> s</label>
     </div>
-    <div class="set"><label>Aihe <select id="setCat"></select></label></div>
     <button class="btn" id="go">Yhdistä chattiin <kbd>Enter</kbd></button>
   </div>
 </section>
 
 <section id="lobby" class="stage hidden">
-  <div class="kick"><span class="nCount">10</span> kuvaa · <span class="tSec">40</span> sekuntia kuvaa kohden · <span class="catName">Sekoitus</span></div>
+  <div class="kick"><span class="nCount">10</span> kuvaa · <span class="tSec">40</span> sekuntia kuvaa kohden<span class="catName"></span></div>
   <h1 class="big" style="font-size:clamp(36px,4.6vw,68px)"><img src="kuvat/zoomikuva/ikoni.webp" alt="" class="hico">Zoomikuva</h1>
+  <div class="aihe"><h2>Valitse aihe</h2><div id="aiheet"></div></div>
   <div class="lobbyGrid">
     <div class="card how">
       <h2>Paikalla chatissa</h2>
@@ -88,7 +88,7 @@
   <div class="pbody">
     <div id="ph"><img id="zimg" alt=""><canvas id="zkan"></canvas><div id="zoomTag"></div><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
     <aside>
-      <div class="fmt"><h3>Vastaa chattiin</h3><div id="catNow"></div><p>Kirjoita kohteen nimi suomeksi. Pienet kirjoitusvirheet sallitaan. Väärän arvauksen jälkeen 2 s tauko.</p><div id="hintBox" class="hidden"></div></div>
+      <div class="fmt"><h3>Aihe</h3><div id="catNow"></div><div id="hintBox" class="hidden"></div></div>
       <div id="lahella" class="hidden"></div>
       <div id="hudit" class="hidden"><h3>Viimeisimmät hudit</h3><ol></ol></div>
       <div id="votes"><h3><img src="kuvat/zoomikuva/oikein.webp" alt="" class="vico"><span id="vTitle">Arvanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
@@ -117,6 +117,7 @@
 
 <script src="data/varakuvat.js"></script>
 <script src="data/zoomikuva/kohteet.js"></script>
+<script src="data/zoomikuva/harhat.js"></script>
 <script src="js/zoomikuva/1-tunnistus.js"></script>
 <script src="data/zoomikuva/lisat.js"></script>
 <script src="js/zoomikuva/3-paljastustavat.js"></script>

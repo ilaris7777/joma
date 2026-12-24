@@ -319,6 +319,8 @@ async function landscape(output){
     const inBar = Bar.visible(), cap = innerWidth < 1700 && (inBar || !$('ov').classList.contains('hidden')), st = cap && innerWidth <= 1100;
     ui.classList.toggle('cap', cap); ui.classList.toggle('stack', st); document.body.classList.toggle('nm-bar', cap && inBar && side === 'left');
     if (cap) document.body.style.setProperty('--nmw', st ? '214px' : '380px');
+    const alla = inBar && side === 'left'; document.body.classList.toggle('nirmo-on', alla); // baarin chat alkaa Nirmon ruudun alta
+    if (alla) document.body.style.setProperty('--nmb', Math.round(ui.offsetTop + ui.offsetHeight - $('bar').offsetTop + 10) + 'px');
     if (side === 'mid') { const m = $('media')?.getBoundingClientRect(); const x = m && m.width > 200 ? Math.max(12, m.right - ui.offsetWidth - 16) : innerWidth - ui.offsetWidth - 16; ui.style.left = Math.round(x) + 'px'; }
     else ui.style.left = '';
   }
@@ -339,7 +341,7 @@ async function landscape(output){
   }
   function bubble(text) { if (!ui) return; clearTimeout(hideT); ui.querySelector('.nm-say').textContent = text; ui.classList.add('talk', 'speaking'); place(); }
   function unbubble(ms = 1400) { if (!ui) return; ui.classList.remove('speaking'); clearTimeout(hideT); hideT = setTimeout(() => { ui.classList.remove('talk'); place(); }, ms); }
-  function hl(u, on) { document.querySelectorAll('#bar .pub-seat.nirmo-hl').forEach(li => li.classList.remove('nirmo-hl')); if (on && u) [...document.querySelectorAll('#bar .pub-seat')].find(li => li.dataset.u === u)?.classList.add('nirmo-hl'); }
+  function hl(u, on) { document.querySelectorAll('#bar .jp-seat.nirmo-hl').forEach(li => li.classList.remove('nirmo-hl')); if (on && u) [...document.querySelectorAll('#bar .jp-seat')].find(li => li.dataset.id === String(u))?.classList.add('nirmo-hl'); }
   const seatVisible = u => Bar.visible() && Bar.current().some(p => p.u === u);
 
   /* ääni */
@@ -419,10 +421,10 @@ async function landscape(output){
     const show = active() && inGame();
     if (show) build();
     if (ui && ui.hidden === show) { ui.hidden = !show; if (show) { loop(); check(); } }
-    if (!show) { document.body.classList.remove('nm-bar'); if (cur || queue.length) halt(); return; }
+    if (!show) { document.body.classList.remove('nm-bar', 'nirmo-on'); if (cur || queue.length) halt(); return; }
     if (cur && (QUIET.has(S.phase) || PREFS.nirmoTalk === false)) halt(PREFS.nirmoTalk === false); // jonossa odottavat sanotaan hiljaisen vaiheen jälkeen
     if (cur && TABLE.has(cur.cat) && !Bar.visible()) halt(false);
-    if (cur?.u && seatVisible(cur.u) && !document.querySelector('#bar .pub-seat.nirmo-hl')) hl(cur.u, true); // sivun vaihto rakensi paikat uudelleen
+    if (cur?.u && seatVisible(cur.u) && !document.querySelector('#bar .jp-seat.nirmo-hl')) hl(cur.u, true); // sivun vaihto rakensi paikat uudelleen
     place(); pump();
   }, 250);
   addEventListener('resize', () => place());

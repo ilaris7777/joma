@@ -11,9 +11,12 @@ const Areena = (() => {
   cards.forEach((c, i) => c.style.setProperty('--i', i));
 
   /* pelin tallennetut asetukset paneeliin */
+  // visojen vastausaika lyheni 10 s (lyhennaAika, js/visa/yhteiset.js): vanha oma aika näytetään niin kuin peli sen seuraavaksi avaa
+  const visaAika = (vanha, uusi, oletus, a) => { const u = ls(uusi), v = +ls(vanha); return (u || (v ? Math.max(a[0], ...a.filter(x => x <= v - 10)) : oletus)) + ' s'; };
+  const AJAT = [10, 15, 20, 25, 30, 40, 45, 60, 90];
   const CFG = {
-    biisivisa: () => [['Vastausaika', ls('joma_aika_biisivisa3', '5') + ' s'], ['Tila', ls('joma_bv_moodi') === 'esittaja' ? 'Vain esittäjä' : 'Biisi']],
-    wikivisa: () => { const p = lsj('wikivisa_asetukset'); return [['Vastausaika', ls('joma_aika_wikivisa2', '20') + ' s'], ['Vaikeus', ['', 'Helppo', 'Normaali', 'Vaikea'][p.diff || 2] || 'Normaali'], ['Sabotaasi', p.sabo === false ? 'pois' : 'päällä']]; },
+    biisivisa: () => [['Vastausaika', visaAika('joma_aika_biisivisa2', 'joma_aika_biisivisa3', 5, [5, ...AJAT])], ['Tila', ls('joma_bv_moodi') === 'esittaja' ? 'Vain esittäjä' : 'Biisi']],
+    wikivisa: () => { const p = lsj('wikivisa_asetukset'); return [['Vastausaika', visaAika('joma_aika_wikivisa', 'joma_aika_wikivisa2', 20, AJAT)], ['Vaikeus', ['', 'Helppo', 'Normaali', 'Vaikea'][p.diff || 2] || 'Normaali'], ['Sabotaasi', p.sabo === false ? 'pois' : 'päällä']]; },
     ristinolla: () => { const p = lsj('ristinolla_asetukset'); return [['Siirtoaika', (p.v >= 2 && p.turn || 25) + ' s'], ['Veikkausaika', (p.v >= 2 && p.bet || 25) + ' s']]; },
     labyrintti: () => [['Vastausaika', ls('joma_aika_labyrintti', '25') + ' s'], ['Kierroksia', '15']],
     zoomikuva: () => [['Aikaa', ls('joma_aika_zoomikuva', '40') + ' s'], ['Kuvia', ls('zoomikuva_kuvia', '10')], ['Aihe', { elaimet: 'Eläimet', ruoka: 'Ruoka ja juoma', esineet: 'Esineet', kulkuneuvot: 'Kulkuneuvot', nahtavyydet: 'Nähtävyydet', suomi: 'Suomi', kasvit: 'Kasvit ja sienet', liput: 'Liput', logot: 'Logot', julkkikset: 'Julkkikset' }[ls('zoomikuva_aihe')] || 'Sekoitus']],
@@ -27,7 +30,7 @@ const Areena = (() => {
   }
 
   /* valinta */
-  const last = ls(LAST);
+  const last = ls(LAST).replace('megaruksi.html', 'ristinolla.html'); // Megaruksi on Ristinollan pelimuoto
   let sel = Math.max(0, cards.findIndex(c => c.getAttribute('href') === last));
   cards.forEach(c => { if (c.getAttribute('href') === last) c.querySelector('.last').hidden = false; });
   function panel(c, anim) {
@@ -89,7 +92,7 @@ const Areena = (() => {
 
   addEventListener('keydown', e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
-    const t = e.target, typing = t.matches?.('input,select,textarea');
+    const t = e.target, typing = t.matches?.('input:not([type=checkbox]),select,textarea');
     if (!$('intro').hidden) { e.preventDefault(); Intro.skip(); return; } // intro peittää kaiken: Studion kanavakenttä voi olla jo fokuksessa sen alla
     if (e.key === 'Escape') return Studio.toggle(false);
     if (typing) return;

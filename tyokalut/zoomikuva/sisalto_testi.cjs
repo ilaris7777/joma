@@ -4,16 +4,16 @@ const http = require('http'), fs = require('fs'), path = require('path'), assert
 const ROOT = path.join(__dirname, '..', '..'), [N = 20, W = 1280, H = 720] = process.argv.slice(2).map(Number), ok = (...a) => console.log('ok', ...a);
 
 /* ---------- 1: säännöt ilman selainta ---------- */
-const Z = global.ZMatch = require('../../js/zoomikuva/1-tunnistus.js'); require('../../data/zoomikuva/kohteet.js'); require('../../data/zoomikuva/lisat.js');
+const Z = global.ZMatch = require('../../js/zoomikuva/1-tunnistus.js'); require('../../data/zoomikuva/kohteet.js'); require('../../data/zoomikuva/lisat.js'); require('../../data/zoomikuva/harhat.js');
 const A = require('../../js/zoomikuva/4-arvaukset.js'), I = globalThis.ZK_KOHTEET.map(([cat, alts, file, w, h], i) => ({ i, cat, alts, name: alts[0], file, w, h })), kohde = n => I.find(it => it.name === n);
-Z.setAll(I); A.alusta(I);
+Z.setAll(I, globalThis.ZK_HARHAT); A.alusta(I);
 {
   const era = Math.floor(Math.random() * 4), sanat = [...new Set([...I.flatMap(it => it.alts), ...globalThis.ZK_SANAT])]; let n = 0;
   for (const it of I.filter((_, i) => i % 4 === era)) for (const s of sanat) { const x = A.naytettava(s, it); if (!x) continue; n++; const a = it.alts.map(Z.norm).filter(b => b.length > 2), k = Z.norm(x); assert(!Z.check(x, it, it.i).ok && !a.some(b => b.includes(k) || k.includes(b)), `vuoto: ${it.name} ← ${x}`); }
   ok(`${n} näytettävää paria, yksikään ei sisällä oikeaa nimeä tai sen osaa`);
   const nayta = (g, k) => A.naytettava(g, kohde(k)), e = (g, k) => A.etaisyys(g, kohde(k));
   for (const [g, k] of [['vitun ruma', 'kissa'], ['kissa', 'kissa'], ['kisssa', 'kissa'], ['onko kissa vai koira', 'kissa'], ['Barack Obama', 'gorilla'], ['sika', 'Donald Trump'], ['venäjä', 'sika'], ['torni', 'Eiffel-torni'], ['kotka', 'merikotka'], ['haukkaperse', 'merikotka'], ['<b>koira</b>', 'kissa']]) assert.equal(nayta(g, k), null, `${k} ← ${g}`);
-  for (const [g, k, x] of [['onko se koira', 'kissa', 'koira'], ['HEVONEN!!', 'kissa', 'hevonen'], ['obama', 'Donald Trump', 'obama'], ['ruotsin lippu', 'Suomi', null], ['ruotsi', 'Suomi', 'Ruotsi']]) assert.equal(nayta(g, k), x, `${k} ← ${g}`);
+  for (const [g, k, x] of [['onko se koira', 'kissa', 'koira'], ['HEVONEN!!', 'kissa', 'hevonen'], ['obama', 'Donald Trump', 'obama'], ['ruotsin lippu', 'Suomi', 'Ruotsi'], ['ruotsin', 'Suomi', 'Ruotsi'], ['suomen lippu', 'Suomi', null], ['ruotsi', 'Suomi', 'Ruotsi']]) assert.equal(nayta(g, k), x, `${k} ← ${g}`);
   for (const [g, k, x] of [['kotka', 'merikotka', 'yla'], ['lintu', 'merikotka', 'yla'], ['joku lintu', 'tikka', 'yla'], ['juna', 'höyryveturi', 'yla'], ['auto', 'poliisiauto', 'yla'], ['torni', 'Eiffel-torni', 'yla'], ['presidentti', 'Barack Obama', 'yla'], ['eifl tori', 'Eiffel-torni', 'lahella'], ['golden', 'Golden Gate', 'lahella'], ['koira', 'kissa', null], ['lintu', 'kissa', null], ['pussi', 'kissa', null]]) assert.equal(e(g, k), x, `${k} ← ${g}: ${e(g, k)}`);
   for (const [k, v] of Object.entries(globalThis.ZK_YLA)) for (const x of v.split(',')) assert(kohde(x), `yläkäsitteen ${k} kohdetta ei ole: ${x}`);
   for (const f of globalThis.ZK_KARSITUT) assert(I.some(it => it.file === f), 'karsittua kuvaa ei ole: ' + f);

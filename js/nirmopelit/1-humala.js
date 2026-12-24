@@ -96,8 +96,8 @@ window.HumalaFX = (() => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.fillStyle = F.light ? '#f4f5f7' : '#070b16'; g.fillRect(0, 0, W, H);
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      draw(F.img);
-      if (blur > .01) { draw(F.b1, 0, 0, Math.min(1, blur * 1.8)); draw(F.b2, 0, 0, clamp(blur * 1.6 - .6, 0, 1)); }
+      if (blur < .56) draw(F.img); // muuten täysin peittävä sumea kerros tulee päälle, eikä isoa kuvaa tarvitse piirtää
+      if (blur > .01) { draw(F.b1, 0, 0, blur < .56 ? Math.min(1, blur * 1.8) : 1); draw(F.b2, 0, 0, clamp(blur * 1.6 - .6, 0, 1)); }
       if (era.pari > .01 && F.pari) { // kaksoiskuva: toinen kohde omalla tarkennuksellaan samassa zoomissa
         const f2 = fit(F.pari), pf = F.pariFocus, hw2 = W / 2 / s, hh2 = H / 2 / s; let px = f2.x + (pf[0] + (.5 - pf[0]) * (1 - e)) * f2.w, py = f2.y + (pf[1] + (.5 - pf[1]) * (1 - e)) * f2.h;
         px = hw2 * 2 >= f2.w ? f2.x + f2.w / 2 : clamp(px, f2.x + hw2, f2.x + f2.w - hw2); py = hh2 * 2 >= f2.h ? f2.y + f2.h / 2 : clamp(py, f2.y + hh2, f2.y + f2.h - hh2);

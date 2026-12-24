@@ -25,7 +25,7 @@ window.RistiOttelu = R => {
   };
   function lautaHtml(G) {
     const e = G.i ? 'd' : S.toka ? 'e' : 'c'; let h = '<div class="lb"></div>' + [...COLS].map(c => `<div class="lb">${c}</div>`).join('');
-    for (let y = 0; y < N; y++) { h += `<div class="lb">${y + 1}</div>`; for (let x = 0; x < N; x++) h += `<div class="c" id="${e}${y * N + x}"></div>`; }
+    for (let y = 0; y < N; y++) { h += `<div class="lb">${y + 1}</div>`; for (let x = 0; x < N; x++) h += `<div class="c${x % 5 === 4 ? ' v5' : ''}${y % 5 === 4 ? ' h5' : ''}" id="${e}${y * N + x}"></div>`; }
     ui.lauta(G).innerHTML = h;
     G.board.forEach((v, k) => { if (v) merkki(G, k, v - 1); });
     if (G.last >= 0) ui.cell(G, G.last)?.classList.add('last'); G.line?.forEach(k => ui.cell(G, k)?.classList.add('win'));
@@ -41,7 +41,7 @@ window.RistiOttelu = R => {
     pelaajat(G).forEach((id, p) => {
       const c = ui.kortti(G, p), pl = S.players.get(id), dr = S.juomat.get(id), vuoro = !G.done && !G.tauko && S.phase === 'play' && (G.kumpi || G.turn === p); if (!pl || !c) return;
       const voitti = G.done ? G.w === id : G.tauko && G.era === p, erat = finaali(m) ? `<span class="era">Erät ${G.erat[p]}</span>` : '';
-      const var3 = pl.warn ? `Varoitukset <b>${pl.warn}/3</b>` : '', pit = G.viim != null ? `Pisin suora <b>${RistiSaannot.pisin(G.board, p + 1)}</b>` : '';
+      const var3 = pl.warn ? `${S.toka ? 'Varoitus' : 'Varoitukset'} <b>${pl.warn}/3</b>` : '', pit = G.viim != null ? `${S.toka ? 'Pisin' : 'Pisin suora'} <b>${RistiSaannot.pisin(G.board, p + 1)}</b>` : '';
       c.querySelector('.nm').textContent = pl.name; c.classList.toggle('turn', vuoro || voitti); c.classList.toggle('havisi', G.done && !voitti);
       c.querySelector('.tag').textContent = voitti ? G.done ? 'Voittaja' : 'Erävoitto' : 'Sinun vuorosi';
       const rivit = [erat, pit, var3, !S.toka && dr ? `🍺 ${esc(dr)}` : ''].filter(Boolean);
@@ -93,7 +93,7 @@ window.RistiOttelu = R => {
       ui.ohita(G).classList.toggle('hidden', !ohitettavissa(G, t));
       if (left > 0) continue;
       if (left <= -(juontajanVuoro(G) ? 0 : R.viiveVara())) { timeout(G); continue; }
-      if (!G.odottaa) { G.odottaa = true; feed(G, 'Aika loppui, odotetaan striimin viivettä…'); }
+      if (!G.odottaa) { G.odottaa = true; feed(G, S.toka ? 'Aika loppui, odotetaan viivettä' : 'Aika loppui, odotetaan striimin viivettä…'); }
     }
   }, 100);
   // juontaja voi ohittaa poissaolijan, kun katsojakin olisi jo ehtinyt nähdä vuoronsa ja kirjoittaa
@@ -154,5 +154,5 @@ window.RistiOttelu = R => {
   }
   $('duo').children[1].innerHTML = [0, 1].map(i => `<div class="duo"><div class="card dhead"><div class="dp x"><i class="tag"></i><span class="mark">✕</span><b class="nm"></b><small class="wr"></small></div><div class="dmid"><div class="ring">${$('pcX').querySelector('.ring').innerHTML}</div></div><div class="dp o"><i class="tag"></i><span class="mark">◯</span><b class="nm"></b><small class="wr"></small></div><div class="mittari" data-i="${i}"></div></div><div class="lauta"></div><div class="dfoot"><div class="dfeed"></div><button class="ohita hidden" data-i="${i}">Ohita vuoro</button></div></div>`).join('');
   document.addEventListener('click', e => { const b = e.target.closest?.('.ohita'); if (b) { ohita(pelit[+b.dataset.i || 0]); b.blur(); } });
-  return { pelit, ui, mm, pelaajat, kaynnissa, omaPeli, finaali, aloita, siirto, luovuta, ohita, talteen, jatka, SAANNOT };
+  return { pelit, ui, mm, pelaajat, kaynnissa, omaPeli, finaali, aloita, siirto, luovuta, ohita, talteen, jatka, feed, kortit, SAANNOT };
 };

@@ -1,0 +1,7 @@
+// Sama tekijä eri nimellä (sivuprojekti, alias tai duon jäsen): ei koskaan harhautuksena toisen nimen biisille, koska vastaus olisi oikein.
+globalThis.ARTISTI_ALIAS = [['Winx', 'Josh Wink', 'Wink'], ['Plastikman', 'Richie Hawtin', 'F.U.S.E.'], ['NWYR', 'W&W'], ['Snoop Dogg', 'Snoop Lion'], ['Gunz For Hire', 'Ran-D'], ['Gunz For Hire', 'Adaro'],
+  ['Project One', 'Headhunterz'], ['Project One', 'Wildstylez'], ['TNT', 'Technoboy'], ['TNT', 'Tuneboy'], ['Ferry Corsten', 'System F', 'Gouryella'], ['ARTY', 'ALPHA 9'], ['Armin van Buuren', 'Gaia', 'Rising Star'],
+  ['Above & Beyond', 'OceanLab'], ['Tiësto', 'Allure'], ['Sunlounger', 'Roger Shah', 'DJ Shah'], ['Push', 'M.I.K.E. Push', 'M.I.K.E.'], ['Marc Acardipane', 'Marshall Masters', 'The Mover'], ['Markus Schulz', 'Dakota'],
+  ['Phuture', 'DJ Pierre'], ["Pierre's Pfantasy Club", 'DJ Pierre'], ['Phuture', 'DJ Spank Spank'], ['Aphex Twin', 'AFX'], ['Thomas P. Heckmann', 'Drax'], ['Da Tweekaz', 'Tweekacore'], ['Brennan Heart', 'Blademasterz'],
+  ['N-Vitral', 'BOMBSQUAD'], ['Alpha Portal', 'Astrix'], ['Alpha Portal', 'Ace Ventura'], ['Zenith', 'Zenith DJ'], ['The Goo Goo Dolls', 'Goo Goo Dolls'], ['Neophyte', 'DJ Neophyte'], ['The Elite', 'Coone'], ['The Elite', 'Da Tweekaz'], ['The Elite', 'Hard Driver'], ['Dash Berlin', 'Jeffrey Sutorius'],
+  ['Eric Prydz', 'Pryda', 'Cirez D'], ['Eppu Normaali', 'Martti Syrjä'], ['Hassisen Kone', 'Ismo Alanko'], ['Sielun Veljet', 'Ismo Alanko']];

@@ -63,6 +63,17 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .pchip{padding:6px 12px;border-radius:10px;font-weight:800;font-size:15px;background:rgba(66,243,255,.1);border:1px solid rgba(66,243,255,.35);animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
 .pchip small{font-weight:600;color:var(--gold)}
 @keyframes pop{from{transform:scale(.4);opacity:0}}
+/* aiheen valinta aulassa: sarja ei ala ennen valintaa */
+.aihe{width:min(1320px,100%);display:grid;gap:10px;justify-items:center}
+.aihe h2{margin:0;font:700 clamp(18px,1.5vw,24px)/1.1 var(--fd);letter-spacing:.08em;text-transform:uppercase}
+#aiheet{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#aiheet.pop{animation:nykays .4s}
+@keyframes nykays{25%{transform:translateX(-10px)}75%{transform:translateX(10px)}}
+#aiheet .cat{display:inline-flex;align-items:center;gap:9px;padding:9px 18px;font-size:clamp(16px,1.25vw,21px)}
+#aiheet .cat i{font-style:normal}
+#lobby .lobbyGrid{flex:0 1 auto;grid-template-rows:minmax(0,1fr)}
+#lobby .lobbyGrid .card{max-height:100%}
+@media (max-height:820px){#here.tiivis{gap:6px}html .card.how #here.tiivis .pchip{font-size:14px;padding:4px 9px}} /* yli 20 nimeä mahtuu 1280×720:een */
 .hint{font-size:13.5px;color:var(--mute)}
 /* juomapöytä */
 #bar{padding:0;background:#070707;justify-content:flex-start} /* sali tulee yhteisestä pöydästä (poyta/) */
@@ -148,7 +159,8 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .ring.off{opacity:.25}
 .pbody{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(260px,20vw,350px);gap:12px}
 #ph{position:relative;min-width:0;min-height:0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#070b16;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-#ph.light{background:#f4f5f7}
+#ph.light{background:#f4f5f7}#ph.light.lippu{background:#c3cad6} /* lipun valkoinen reuna erottuu taustasta */
+#play.paljas #rule{visibility:hidden}
 #zimg{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform;user-select:none;-webkit-user-drag:none;opacity:0;transition:opacity .35s}
 #zimg.on{opacity:1}
 #zoomTag{position:absolute;left:14px;bottom:12px;padding:5px 12px;border-radius:999px;background:rgba(0,0,0,.6);border:1px solid var(--line);font-weight:800;font-size:14px;font-variant-numeric:tabular-nums;color:#d7e1f2}
@@ -163,7 +175,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 #answer .f b{color:var(--gold)}
 #answer .n{margin-top:4px;font-size:clamp(14px,1.2vw,18px);color:#d7e1f2;font-weight:700}
 #answer .cr{font-size:clamp(14px,1.1vw,16px);color:var(--mute);margin-top:6px}
-#cd{position:absolute;right:16px;top:14px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 8px #000}
+#cd{position:absolute;right:16px;top:14px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:15px;letter-spacing:.08em;text-transform:uppercase;text-shadow:0 2px 8px #000;padding:10px 14px 8px;border-radius:16px;background:rgba(5,8,15,.78)}
 #cd b{order:-1;display:grid;place-items:center;width:112px;height:112px;border-radius:50%;background:#050816 url("../kuvat/zoomikuva/rengas.webp") center/cover;color:#fff;font-size:50px;font-weight:900;letter-spacing:0;text-shadow:0 0 18px rgba(66,243,255,.8);box-shadow:0 10px 30px rgba(0,0,0,.6)}
 #cd b.pop{animation:pop .45s cubic-bezier(.2,1.4,.4,1) both}
 #loading{position:absolute;inset:0;display:grid;place-items:center;padding:24px;text-align:center;font-weight:800;font-size:22px;color:var(--mute)}
@@ -177,7 +189,8 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 .fmt p{margin:8px 0 0;font-size:13px;color:var(--mute);line-height:1.4}
 #hintBox{margin-top:10px;padding:8px 10px;border-radius:12px;background:rgba(255,201,74,.12);border:1px solid rgba(255,201,74,.45);animation:up .4s both}
 #hintBox small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);font-weight:800}
-#hintBox code{display:block;margin-top:4px;font-size:clamp(17px,1.5vw,22px);font-weight:900;letter-spacing:.12em;color:#fff;word-break:break-word}
+#hintBox code{display:block;margin-top:4px;font-size:clamp(17px,1.5vw,22px);font-weight:900;color:#fff;line-height:1.35;--w:calc(clamp(260px,20vw,350px) - 56px);font-size:min(clamp(17px,1.5vw,22px),calc(var(--w)/var(--n,10)/.95))} /* pisin sana mahtuu aina riville */
+#hintBox code span{display:inline-block;white-space:nowrap;letter-spacing:.32em;margin-right:.7em}
 #votes{flex:1;min-height:0;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);display:flex;flex-direction:column;gap:8px;overflow:hidden}
 #votes h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 #votes h3 b{color:#fff;font-size:15px;letter-spacing:0}
@@ -192,9 +205,11 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #vlist li b{color:var(--ok);font-variant-numeric:tabular-nums}
 #vlist li.arv{background:rgba(255,255,255,.06);border-color:var(--line)}
 #vlist li.arv:before{content:none}
+#vlist li.arv:not(.uusi){animation:none}
 #vlist li small{flex:0 0 100%;margin:-4px 0 0 30px;font-size:12px;font-weight:600;color:#d7e1f2;font-variant-numeric:tabular-nums}
 #vlist li:has(small){flex-wrap:wrap}
 #vlist.tiivis small,#votes.kesken .vico{display:none}
+@media (max-width:1500px){#vlist.tiivis em{display:none}} /* kapealla tila nimelle: pitkä nimi ei kutistu lukukelvottomaksi */
 #tries{margin-top:auto;font-size:13px;color:var(--mute)}
 #tries i{font-style:normal;display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.06);animation:pop .3s both}
 #verdict{margin-bottom:64px;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.45;animation:up .5s both}
@@ -238,7 +253,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #ph.kangas #zimg{visibility:hidden}
 #flash.tapa{background:rgba(66,243,255,.95);color:#04121c;box-shadow:0 8px 30px rgba(66,243,255,.4);font-size:clamp(20px,2.1vw,32px)}
 /* hudit ja "on lähellä" (js/zoomikuva/4-arvaukset.js) */
-#lahella{padding:8px 14px;border-radius:12px;background:rgba(255,201,74,.16);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:none}
+#lahella{padding:8px 14px;border-radius:12px;background:rgba(255,201,74,.16);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:anywhere;flex:none}
 #lahella.pop{animation:pop .35s both}
 #hudit{flex:none;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
 #hudit h3{margin:0 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}

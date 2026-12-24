@@ -91,14 +91,14 @@ function beginErik(p) {
   const I = S.item = { er, cat: kori ? p.cat : voi.cat, name: kori ? 'Ostoskori' : erNimi(voi.cat, voi.it), price: kori ? sum : voi.it[1], specs: [], opts: o.opts, correct: o.correct, shown: 0, int: (kori ? [...o.opts, ...H] : H).every(Number.isInteger), hinnat: H, img: voi.rec?.ok ? voi.rec.src : '' };
   I.teksti = kori ? null : i => er === 'ketju' ? KETJU_T[i] : erNimi(K[i].cat, K[i].it);
   // kuka kerää huikan: korissa kauimmas arvannut, kalleimmassa halvimman valinnut, ketjussa vain molemmat väärin arvannut, hintaluokassa ei kukaan
-  if (er === 'kallein') { I.dist = i => -H[i]; I.farT = i => `Halvin valinta ${LET[i]}`; I.farTag = 'HALVIN VALINTA'; }
-  if (er === 'ketju') { I.dist = i => i === 3 - o.correct ? 1 : -1; I.farT = i => `Molemmat väärin (${LET[i]})`; I.farTag = 'MOLEMMAT VÄÄRIN'; }
+  if (er === 'kallein') { I.dist = i => -H[i]; I.farT = f => `Halvin valinta ${f.map(i => LET[i]).join(' ja ')}`; I.farTag = 'HALVIN VALINTA'; }
+  if (er === 'ketju') { I.dist = i => i === 3 - o.correct ? 1 : -1; I.farT = f => `Molemmat väärin (${LET[f[0]]})`; I.farTag = 'MOLEMMAT VÄÄRIN'; }
   if (er === 'outo') I.dist = () => -1; else if (er === 'kallein') { const min = I.dist; I.dist = i => 1e9 + min(i); }
   S.ans = new Map(); S.hist.push({ er, cat: I.cat, name: I.name, price: I.price, nimet: K.map(k => k.it[0]) }); K.forEach(k => markUsed(k.cat + ':' + k.it[0]));
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${E.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = E.q;
   let r = E.r; if (er === 'outo') { const m = H.filter((_, i) => i !== o.correct); r = `Kolme maksaa <b>${erPyorista(Math.min(...m), Math.floor)}–${erPyorista(Math.max(...m), Math.ceil)} €</b>, yksi jotain aivan muuta.`; }
-  $('rule').innerHTML = `${r} Vastaa <b>a–d</b> tai <b>${numBase()}–${numBase() + 3}</b>.`;
+  $('rule').innerHTML = `${r} Vastaa <b>a–d</b> tai <b>1–4</b>.`;
   piirraErik(er, K, H, I);
   JomaVaihto.nayta($('opts'), kori ? o.opts.map(v => fmtP(v, I.int)) : [0, 1, 2, 3].map(I.teksti), { nopeus: SP, kesto: kori ? 8 : 2 });
   $('opts').classList.toggle('nimet', !kori); flash(E.n, 'cy', 1600);

@@ -10,10 +10,6 @@ Object.assign(SABO, {
 });
 // mihin kysymyksiin sabotaasi sopii; sopimaton siirtyy seuraavaan kysymykseen eikä mene hukkaan
 const SABO_KAY = { tuplaa: () => S.qi + 1 < S.total, piilota: q => q.kind === 'abc', kiire: q => !['free', 'race'].includes(q.kind), laske: q => ['abc', 'order', 'pika'].includes(q.kind), sekoita: q => q.kind === 'abc' };
-function jaaSabotaasit(q) {
-  if (!S.sabo || !q) return; const nyt = {}, sitten = {}; for (const k in S.sabo) (SABO_KAY[k](q) ? nyt : sitten)[k] = 1;
-  S.sabo = Object.keys(nyt).length ? nyt : null; if (Object.keys(sitten).length) S.saboNext = Object.assign(sitten, S.saboNext); drawBank();
-}
 const arvo = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
 function aloitaSabotaasi() { // kysymys tulee näkyviin: lasku ja kirjainten sekoitus arvotaan
   S.lasku = S.avain = null; const el = $('sabobox'); el.className = 'hidden'; el.innerHTML = ''; if (!S.sabo) return;
@@ -41,4 +37,4 @@ const hostKirjain = i => S.avain ? S.avain[i] ?? i : i; // juontajan kirjain →
 // pankin siru kertoo vuorotellen, mihin chatin pisteet riittävät
 let saboVinkki = 0;
 setInterval(() => { saboVinkki++; if (S.total && PREFS.sabo !== false && !$('game').classList.contains('hidden')) drawBank(); }, 5000);
-function saboTarjous() { if (S.saboNext || !(S.qi + 1 < S.total)) return ''; const a = Object.keys(SABO).filter(k => (S.bank || 0) >= SABO[k][0]); return a.length ? '!' + a[saboVinkki % a.length] : ''; }
+function saboTarjous() { if (S.saboNext || !(S.qi + 1 < S.total)) return ''; const a = Object.keys(SABO).filter(k => (S.bank || 0) >= SABO[k][0] && (k !== 'tuplaa' || S.qi + 2 < S.total)); return a.length ? '!' + a[saboVinkki % a.length] : ''; }

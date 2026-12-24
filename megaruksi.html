@@ -64,10 +64,8 @@
     <div class="card help">
       <h3 class="ch-h">Chatin komennot</h3>
       <table>
-        <tr><td><code class="cmd">!pelaa1 / !pelaa2</code></td><td>Liity Risteihin tai Nolliin. <code>!pois</code> peruu</td></tr>
-        <tr><td><code class="cmd">!tsemppaa 1/2</code></td><td>Tsemppaa tiimiä</td></tr>
+        <tr><td><code class="cmd">!pelaa1 / !pelaa2</code></td><td>Liity Risteihin tai Nolliin, tai vaihda tiimiä. <code>!pois</code> peruu</td></tr>
         <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
         <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
     </div>
@@ -87,10 +85,9 @@
 </section>
 
 <section id="play" class="stage hidden">
-  <div class="tside"><div class="card tcard t0" id="tc0"></div></div>
+  <div class="tside"><div class="card tcard t0" id="tc0"></div><div class="hidden" id="drinkPop"></div></div>
   <div class="center">
-    <div id="banner"></div>
-    <div class="aikap"><i id="aika"></i></div>
+    <div id="ylar"><div id="banner"></div><button id="stopMatch">Lopeta matsi</button></div>
     <div id="bw"><div id="board"></div><svg id="viiva" aria-hidden="true"></svg></div>
     <div id="feed"></div>
     <div id="chatti"></div>
@@ -111,7 +108,6 @@
 </section>
 
 <div class="card hidden" id="choice"></div>
-<div class="hidden" id="drinkPop"></div>
 <button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd><i class="auto"></i></button>
 <button class="btn hidden" id="endNight">Lopeta ilta <kbd>L</kbd></button>
 <div id="toast"></div>

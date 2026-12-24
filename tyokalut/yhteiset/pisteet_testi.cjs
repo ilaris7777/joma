@@ -19,7 +19,7 @@ const T = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css
     const pg = await sivu(url);
     const r = await pg.evaluate(peli => {
       document.getElementById('delay').value = '8'; S.channel = 'ilaris'; S.opts = ['a', 'b', 'c', 'd']; S.shown = 4; S.correct = 0; S.total = 10; S.qi = 0; S.voteS = 20;
-      S.q = { kind: 'abc', opts: S.opts }; S.song = { s: 'Artisti - Biisi', id: 'x', t: 'Biisi', a: 'Artisti' }; S.phase = 'vote'; S.votes = new Map(); S.host = null; S.game = {};
+      S.q = { kind: 'abc', opts: S.opts }; S.song = { s: 'Artisti - Biisi', id: 'x', t: 'Biisi', a: 'Artisti' }; S.phase = 'vote'; S.votes = new Map(); S.host = null; S.game = {}; peli === 'Wiki-visa' ? nollaaTauot() : huikatTyhjaksi(); // huikat kerätään taukoihin
       const sano = (t, u, m) => { S.voteStart = performance.now() - t * 1000; onChat(u.toLowerCase(), u, m, ''); };
       sano(7, 'ilaris', 'a'); sano(15, 'Sama', 'a'); sano(11, 'Lyhyt', 'a'); sano(22, 'Pitka', 'a'); sano(12, 'Vaara', 'b');
       results(); const g = Object.fromEntries(Object.entries(S.game).map(([k, v]) => [k, v.p]));

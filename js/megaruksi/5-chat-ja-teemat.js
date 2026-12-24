@@ -35,7 +35,7 @@ const merkillaP = () => S.pieces.filter(p => p.kind === 'one' && p.owner);
 const TAPAHTUMAT = [
   { l: 'Meteori', d: 'räjähtää merkkien päällä', f: () => {
     const m = S.pieces.filter(p => p.owner), k = m.length ? m[rnd(m.length)].cells[0] : rnd(N * N), pois = [];
-    for (const q of area3(k)) if (!isEmpty(q) && q.kind !== 'rock' && !protectedP(q, 'event', q.kind === 'split' ? q.q.find(o => o) : 0)) { if (q.kind === 'split') q.q = [0, 0, 0, 0]; else q.owner = 0; flash(q, 'boom'); pois.push(q); }
+    for (const q of area3(k)) if (!isEmpty(q) && q.kind !== 'rock') { const ennen = q.kind === 'split' ? q.q.join() : q.owner; pyyhi(q, 'event'); if (ennen !== (q.kind === 'split' ? q.q.join() : q.owner)) pois.push(q); }
     return ['meteori iski kohtaan ' + cname(k), pois]; } },
   { l: 'Arkkusade', d: '4 uutta arkkua', f: () => { const e = lahella(4, p => p.e !== 'Ar' && !p.uport && p.portal == null); e.forEach(p => { p.e = 'Ar'; flash(p, 'fx'); }); return ['arkkusade merkkien ympärille', e]; } },
   { l: 'Sumu', d: 'lauta pimenee hetkeksi', f: () => { S.fog = S.turnNo + 2; return ['sumu laskeutuu 2 vuoroksi', []]; } },
@@ -47,7 +47,7 @@ const TAPAHTUMAT = [
   { l: 'Kivivyöry', d: '5 uutta kiveä', f: () => { const e = lahella(5, () => true); e.forEach(p => { p.portal = null; makeRock(p); }); return ['kivivyöry, 5 uutta kiveä', e]; } },
   { l: 'Aarre', d: 'vallaaja nousee tason', f: () => { const p = lahella(1, q => !varattu(q, 0) && !varattu(q, 1))[0]; if (p) { p.aarre = 1; flash(p, 'fx'); } return [p ? 'aarre ilmestyi ruutuun ' + cname(p.cells[0]) : 'aarre jäi löytymättä', p ? [p] : []]; } },
   { l: 'Kelaus', d: 'viime merkit katoavat', f: () => {
-    const pois = []; for (const t of [0, 1]) for (const { id, q } of [...S.siirrot[t]].reverse()) { const p = S.pieces[id]; if (p.kind === 'split' ? p.q[q] !== t + 1 : p.owner !== t + 1) continue; if (protectedP(p, 'event', t + 1)) continue; if (p.kind === 'split') p.q[q] = 0; else p.owner = 0; flash(p, 'boom'); pois.push(p); break; }
+    const pois = []; for (const t of [0, 1]) for (const { id, q } of [...S.siirrot[t]].reverse()) { const p = S.pieces[id]; if (p.kind === 'split' ? p.q[q] !== t + 1 : p.owner !== t + 1) continue; if (protectedP(p, 'event', q)) continue; if (p.kind === 'split') p.q[q] = 0; else { p.owner = 0; p.pommi = 0; } flash(p, 'boom'); pois.push(p); break; }
     return ['kelaus' + (pois.length ? ' vei merkit ' + pois.map(p => cname(p.cells[0])).join(' ja ') : ', mitään ei kadonnut'), pois]; } }
 ];
 function lahella(n, ok) { // tyhjiä ruutuja merkkien lähellä (enintään 2 päässä), muuten mistä vain

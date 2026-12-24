@@ -17,6 +17,7 @@ window.RistiMuisti = R => {
   function palauta(o) {
     auki = true; for (const k of ['players', 'bets', 'bets2', 'betStats', 'osumat', 'jono']) S[k] = new Map(o[k] || []);
     for (const k of ['order', 'rounds', 'betPair', 'betPair2', 'drinks', 'game', 'matchNo', 'lohko', 'saanto']) S[k] = o[k] ?? S[k];
+    for (const k of ['drinks', 'game']) S[k] = Object.assign(Object.create(null), S[k]); // katsojan nimi avaimena
     S.edVeikkaajat = o.edVeikkaajat ? new Set(o.edVeikkaajat) : null;
     const m = v => v ? S.rounds[v[0]][v[1]] : null; S.cur = m(o.cur); S.toka = m(o.toka);
     if (o.vaihe === 'lobby') return R.toLobby();

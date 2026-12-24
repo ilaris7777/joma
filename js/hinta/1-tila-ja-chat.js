@@ -26,8 +26,9 @@ const DATA = globalThis.HINTA || {};
 const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt="" draggable="false">`;
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
 
+let vaihe = 'connect', vaiheT = 0; // vaiheT = milloin vaihe vaihtui (tuplapainallus ei saa ohittaa seuraavaa vaihetta)
 const S = {
-  channel: '', phase: 'connect', round: -1, mode: '', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
+  channel: '', get phase() { return vaihe; }, set phase(v) { vaihe = v; vaiheT = performance.now(); }, round: -1, mode: '', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
   owe: new Map(), drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, item: null, hist: [], cv: new Map()
 };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
@@ -36,16 +37,17 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 
 /* ---------- tilastot (juomat yhteiset kaikille peleille, tietäjät pelikohtaiset) ---------- */
 const KEY = 'juomapelit_v1';
-const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.all ??= {}; c.nights ??= {}; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+const rivi = (o, n, uusi) => Object.hasOwn(o, n) ? o[n] : (o[n] = uusi); // nimi voi olla myös "constructor"
 function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = vastauksia, c = oikein
   const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
   for (const r of rows) {
-    for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
-    if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
+    for (const b of [S.game, c.all, n]) { const x = rivi(b, r.name, { p: 0, d: 0, a: 0 }); x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
+    if (r.a || r.p) { const y = rivi(gm, r.name, { p: 0, c: 0, a: 0 }); y.p += r.p; y.c += r.c || 0; y.a += r.a; }
   }
   window.JomaKausi?.lisaa(c, GAME_ID, rows); // kauden liigapisteet (js/yhteiset/kausi.js)
   dbSave(d);
@@ -53,7 +55,7 @@ function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = v
 function recordKip(name, f) {
   const d = db(), c = chanDb(d), n = c.nights[night()] ??= {};
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
-  for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
+  for (const b of [S.game, c.all, n]) { const x = rivi(b, name, { p: 0, d: 0, a: 0 }); x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
   const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
   return rec;
@@ -82,13 +84,15 @@ function nextBtn(label, auto) {
   const b = $('next'), bar = b.querySelector('.auto'); clearTimeout(autoT); bar.style.transition = 'none'; bar.style.width = '0';
   if (!label) return b.classList.add('hidden');
   b.classList.remove('hidden'); b.firstElementChild.textContent = label;
-  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(advance, auto / SP); }
+  if (auto) { requestAnimationFrame(() => { bar.style.transition = `width ${auto / SP}ms linear`; bar.style.width = '100%'; }); autoT = setTimeout(autoEteen, auto / SP); }
 }
+function autoEteen() { if (window.JomaDuel?.auki?.()) { autoT = setTimeout(autoEteen, 1000); return; } advance(); } // !valitus-kaksintaistelun ajan peli odottaa
 function toast(html, ms = 3000) { const d = document.createElement('div'); d.innerHTML = html; $('toast').append(d); setTimeout(() => d.remove(), ms); while ($('toast').children.length > 3) $('toast').firstChild.remove(); }
 function flash(text, cls, ms = 1800) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms); }
 function setRing(left, total = TIME) {
-  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44, o = Math.round(400 * clamp(left, 0, total) / total) / 400;
+  if (c._o !== o) { c._o = o; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - o); } // piirretään vain, kun rengas tai luku oikeasti muuttuu (ei joka ruudulla)
+  const t = el.querySelector('span'), n = String(Math.max(0, Math.ceil(left))); if (t.textContent !== n) t.textContent = n; el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- yhteys ja asetukset ---------- */
@@ -117,13 +121,6 @@ function connect() {
   ws = JomaChat.open(ch, { chat: onChat, status, phase: () => S.phase });
 }
 const isHost = u => !!S.channel && u === S.channel;
-const numBase = () => S.round % 2 ? 5 : 1; // numerot vuorottelevat 1–4 ja 5–8 (Twitch estää saman viestin kahdesti peräkkäin)
-function parseAnswer(raw) {
-  const t = raw.toLowerCase().replace(/^[!\s]+/, '');
-  let m = t.match(/^([a-d])\1*(?![a-zåäö0-9])/); if (m) return 'abcd'.indexOf(m[1]);
-  m = t.match(/^([1-8])(?!\d)/); if (m) { const n = +m[1] - numBase(); return n >= 0 && n < 4 ? n : -1; }
-  return -1;
-}
 
 /* ---------- chat ---------- */
 const PICK_T = new Map();
@@ -133,17 +130,17 @@ function onChat(user, name, text, uid) {
   if (!S.seen.has(user)) { S.seen.set(user, name); if (S.phase === 'lobby') drawHere(); }
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
-  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) { return drank(user); }
+  if (JomaChat.juotu(raw)) return drank(user);
   const sb = /^!(kiire|lasku)(?![a-zåäö0-9])/i.exec(raw); if (sb) return pyydaSabo(user, name, sb[1].toLowerCase()); // sabotaasit: 5-chatin-valta.js
   if (S.phase === 'catvote' || S.phase === 'catgrace') { const p = parseCat(raw); if (p < 0) return JNO('ei kategoriaääni'); S.cv.set(user, p); drawCatVote(); return JOK('kategoriaääni ' + (p + 1)); }
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei arvausaikaa nyt (' + (S.phase || '–') + ')');
-  const p = parseAnswer(raw); if (p < 0) return JNO('ei hinta-arvaus A–D');
+  const p = JomaChat.kirjain(raw); /* kirjoitettu hinta ("3,99", "2 euroo") ei ole vastaus */ if (p < 0) return JNO('ei hinta-arvaus A–D');
   if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
   if (isHost(user) && juontajaMyohassa((performance.now() - S.t0) / 1000 * SP)) return JNO('juontajan aika loppui (chatin !kiire)');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'hinta ' + LET[p]);
 }
 function answer(user, name, p) { // vastaus chatista tai juontajan näppäimistöltä; viimeisin vastaus ja sen aika jäävät voimaan
-  if (S.ans.get(user)?.pick === p) return; // sama vastaus uudelleen: alkuperäinen aika jää voimaan
+  if (S.ans.get(user)?.pick === p) return; // sama vastaus uudelleen: ensimmäinen aika pysyy
   if (isHost(user) && juontajaMyohassa((performance.now() - S.t0) / 1000 * SP)) return;
   S.ans.set(user, { user, name, pick: p, t: (performance.now() - S.t0) / 1000 * SP, host: isHost(user) });
   if (!S.players.has(user)) S.players.set(user, { user, name, pts: 0, ok: 0, bad: 0, drinks: 0, streak: 0, best: 0, far: 0, host: isHost(user), fastest: Infinity });
@@ -162,7 +159,7 @@ function drinkCmd(user, name, rest) {
 /* ---------- aula ---------- */
 function drawCats() {
   const all = { ...MODES, ...Object.fromEntries(catKeys().map(k => [k, CATS[k]])) };
-  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${ico(k)}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length} tuotetta` : ''}</small></button>`).join('');
+  $('cats').innerHTML = Object.entries(all).map(([k, c]) => `<button class="cat${S.mode === k ? ' on' : ''}" data-k="${k}"><span class="e">${ico(k)}</span><b>${esc(c.n)}</b><small>${esc(c.d)}${DATA[k] ? ` · ${DATA[k].length.toLocaleString('fi-FI')} tuotetta` : ''}</small></button>`).join('');
   const tot = catKeys().reduce((s, k) => s + DATA[k].length, 0);
   $('catInfo').textContent = `Valikoimassa yhteensä ${tot.toLocaleString('fi-FI')} tuotetta. Hinnat kerätty ${globalThis.HINTA_PVM || 'joulukuussa 2026'}.`;
 }
@@ -173,6 +170,9 @@ function toLobby() {
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen hinta-asiantuntijat</h2><ol>' + all.map(([n, v]) => `<li><span class="nm">${esc(n)}</span> <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
 function drawHere() {
-  if (!S.seen.size) return;
-  $('here').innerHTML = [...S.seen].slice(-40).map(([u, n]) => { const p = Picks.find(u); return `<span class="pchip">${esc(n)}${p ? ` <small>${esc(p.d)}</small>` : ''}</span>`; }).join('');
+  if (!S.seen.size) return; const el = $('here');
+  el.innerHTML = [...S.seen].slice(-40).map(([u, n]) => { const p = Picks.find(u); return `<span class="pchip">${esc(n)}${p ? ` <small>${esc(p.d)}</small>` : ''}</span>`; }).join('');
+  // vanhimmat nimet pois, kunnes loput mahtuvat Aloita peli -napin yläpuolelle; piilossa olevien määrä alkuun
+  const nimia = () => el.querySelectorAll('.pchip:not(.more)'), merkki = () => { const n = S.seen.size - nimia().length; if (!n) return; let m = el.querySelector('.more'); if (!m) { m = document.createElement('span'); m.className = 'pchip more'; el.prepend(m); } m.textContent = '+' + n; };
+  merkki(); while (el.getBoundingClientRect().bottom + scrollY > innerHeight - 78 && nimia().length > 6) { nimia()[0].remove(); merkki(); }
 }

@@ -115,7 +115,7 @@ function pimeaFrame(c, now) {
 }
 /* ---------- !peili: kartta kääntyy vasen oikealle, puolivälissä vaihdetaan peilattuun karttaan (kirjaimet liikkuvat mukana) ---------- */
 function kaantoFrame(c, now) {
-  if (!V.kaantoT) return; const u = (now - V.kaantoT) * SP / 700; if (u >= .5 && !V.kaantyi) { V.kaantyi = true; LabGen.peilaa(V.R); layout(); paintStatic(); }
+  if (!V.kaantoT) return; const u = (now - V.kaantoT) * SP / 700; if (u >= .5 && !V.kaantyi) { V.kaantyi = true; LabGen.peilaa(V.R); layout(); paintStatic(); V.rev?.items.forEach(routePts); }
   if (u >= 1) { V.kaantoT = 0; return; }
   c.drawImage(V.bgc, 0, 0); const k = Math.max(.02, Math.abs(Math.cos(Math.PI * Math.max(0, u)))); c.translate(VW / 2, 0); c.scale(k, 1); c.translate(-VW / 2, 0);
 }

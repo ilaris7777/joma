@@ -5,6 +5,7 @@ const { chromium } = require('playwright');
   await pg.route(u => !u.href.startsWith('http://localhost'), r => r.abort());
   await pg.goto(`http://localhost:8650/${f}.html?testi`); await pg.click('#testBtn'); await pg.waitForTimeout(500);
   await pg.evaluate(`__bv.$ ? (__bv.$('count').value='5', __bv.$('delay').value='0', __bv.$('bots').value='17') : 0; window.__okP = .05; window.__drinkP = .85; __bv.PREFS.tSecs = 3; __bv.PREFS.special = false;`);
+  if (f === 'wikivisa') await pg.click('.gcard[data-g="Sekalainen"]'); // peli ei ala ilman aihetta
   await pg.click('#startBtn');
   const seen = new Set(); let n = 0;
   for (let i = 0; i < 600; i++) {

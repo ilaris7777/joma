@@ -31,6 +31,10 @@ body:has(#setup:not(.hidden)) #jomaMenu{display:none} /* genrevalikossa Valikko 
       clearTimeout(a.__jt); a.__jt = setTimeout(() => { a.classList.remove('sure'); t.textContent = old; }, 3500);
     });
   }
+  // välilyönti tai Enter pohjassa: selaimen automaattitoisto ei saa ohittaa pelin vaiheita
+  addEventListener('keydown', e => {
+    if (e.repeat && (e.key === ' ' || e.key === 'Enter') && !e.target.closest?.('input:not([type=range]):not([type=checkbox]),textarea,select')) { e.preventDefault(); e.stopImmediatePropagation(); }
+  }, true);
   function mount() {
     const st = document.createElement('style'); st.textContent = css; document.head.append(st);
     document.querySelectorAll('[data-joma-menu]').forEach(arm); // pelin oma yläpalkki (Ristinolla, Megaruksi)

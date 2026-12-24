@@ -29,8 +29,8 @@ const OMAT = {
     return null;
   },
 };
-const LAJIT = { ihmiset: 'syntymävuosi', kuninkaalliset: 'syntymävuosi', elokuvat: 'ensi-iltavuosi', selokuvat: 'ensi-iltavuosi', bandit: 'perustamisvuosi', sbandit: 'perustamisvuosi', albumit: 'julkaisuvuosi', yritykset: 'perustamisvuosi', syritykset: 'perustamisvuosi', seurat: 'perustamisvuosi', automerkit: 'perustamisvuosi', kirjat: 'ilmestymisvuosi', keksinnot: 'keksimisvuosi', alkuaineet: 'löytämisvuosi', tapahtumat: 'alkamisvuosi', avaruuslennot: 'laukaisuvuosi', rakennukset: 'valmistumisvuosi', videopelit: 'julkaisuvuosi', lautapelit: 'julkaisuvuosi' };
-function vuosiLaji(n) { for (const [p, l] of Object.entries(LAJIT)) { const b = WIKI[p]; if (b && n.every(x => b.some(r => r[0] === x))) return l; } return ''; }
+const JANALAJIT = { ihmiset: 'syntymävuosi', kuninkaalliset: 'syntymävuosi', elokuvat: 'ensi-iltavuosi', selokuvat: 'ensi-iltavuosi', bandit: 'perustamisvuosi', sbandit: 'perustamisvuosi', albumit: 'julkaisuvuosi', yritykset: 'perustamisvuosi', syritykset: 'perustamisvuosi', seurat: 'perustamisvuosi', automerkit: 'perustamisvuosi', kirjat: 'ilmestymisvuosi', keksinnot: 'keksimisvuosi', alkuaineet: 'löytämisvuosi', tapahtumat: 'alkamisvuosi', avaruuslennot: 'laukaisuvuosi', rakennukset: 'valmistumisvuosi', videopelit: 'julkaisuvuosi', lautapelit: 'julkaisuvuosi' };
+function vuosiLaji(n) { for (const [p, l] of Object.entries(JANALAJIT)) { const b = WIKI[p]; if (b && n.every(x => b.some(r => r[0] === x))) return l; } return ''; }
 const teeKysymys = (aihe, sp) => sp && OMAT[sp] ? OMAT[sp](aihe) : WQ.make(aihe, sp);
 const janaHtml = q => `<div class="jana">${q.jana.map((f, i) => `<div class="jv"><b>${'ABCD'[i]}</b></div><div class="ja"><em>${esc(f[1])}</em><span>${esc(f[0])}</span></div>`).join('')}<div class="jv"><b>D</b></div></div>`;
 
@@ -53,13 +53,8 @@ function showTallyPika() {
   showOv('tally ptally', `<div class="thead"><div><div class="kick">Totta vai valhe</div><h2 id="ph">Chatin vastaukset</h2><div class="sub" id="tsub"></div></div></div>
     <div class="oitems pitems">${q.items.map((it, i) => `<div class="oitem" data-i="${i}"><b>${i + 1}</b><span>${esc(it)}<small></small></span><em></em></div>`).join('')}</div><div class="ychips" id="ychips"></div>`);
   const step = all.length ? Math.max(60, Math.min(220, 3000 / all.length)) : 0; let t = 400;
-  all.forEach(([u, v]) => later(() => rajaaLaput($('ychips'), `<span class="chip ${v.host ? 'host' : ''}" data-u="${esc(u)}">${v.host ? '🎙 ' : ''}${esc(v.name)} <small>${v.o.toUpperCase()}</small></span>`), t += step));
+  all.forEach(([u, v]) => later(() => { $('ychips').insertAdjacentHTML('beforeend', `<span class="chip ${v.host ? 'host' : ''}" data-u="${esc(u)}">${v.host ? '🎙 ' : ''}${esc(v.name)} <small>${v.o.toUpperCase()}</small></span>`); tiivista($('ychips')); }, t += step));
   later(() => { setP('Laskenta', null, 'Vastaukset laskettu!'); wait(1.5, revealPika, 'Paljasta väitteet'); }, t + 300);
-}
-function rajaaLaput(box, html) { // vapaat nimilaput: loput "+N muuta", ettei lista valu juontajan palkin alle
-  const m = box.querySelector('.chip.more'); if (m) { m.dataset.n = +m.dataset.n + 1; m.textContent = `+${m.dataset.n} muuta`; return; }
-  box.insertAdjacentHTML('beforeend', html); if (box.lastElementChild.getBoundingClientRect().bottom <= innerHeight - 180) return;
-  let k = 1; box.lastElementChild.remove(); if (box.children.length > 1) { box.lastElementChild.remove(); k++; } box.insertAdjacentHTML('beforeend', `<span class="chip more" data-n="${k}">+${k} muuta</span>`);
 }
 function revealPika() {
   S.phase = 'reveal'; const q = S.q, final = viimeinen(), rows = [], wrong = [], V = [...S.votes.values()];
@@ -68,14 +63,14 @@ function revealPika() {
   const chat = V.length ? [0, 1, 2].filter(i => window.JomaVastakkain?.enemmisto(V.map(v => v.o[i])) === q.order[i]).length : null; // chatin enemmistön vastaus joka väitteeseen
   record(rows); bank(rows); S.drinkers = kerays({ wrong, host: !hostOk, hostNone: S.host === null, bonus: null, final }); setP('Paljastus', null, 'Totta vai valhe?');
   q.vaitteet.forEach((x, i) => later(() => { const el = document.querySelector(`.pitems .oitem[data-i="${i}"]`); if (!el) return; const ok = V.filter(v => v.o[i] === q.order[i]).length;
-    el.classList.add(x.ok ? 'on' : 'vale'); el.querySelector('em').innerHTML = `<b>${x.ok ? 'TOTTA' : 'VALHE'}</b>${V.length ? Math.round(100 * ok / V.length) + ' % tiesi' : ''}`; if (x.tosi) el.querySelector('small').textContent = 'Oikeasti: ' + x.tosi; }, 900 + i * 1500));
+    el.classList.add(x.ok ? 'on' : 'vale'); el.querySelector('em').innerHTML = `<b>${x.ok ? 'TOTTA' : 'VALHE'}</b>${V.length ? Math.round(100 * ok / V.length) + ' % tiesi' : ''}`; if (x.tosi) el.querySelector('small').textContent = 'Oikeasti: ' + x.tosi; tiivista($('ychips')); }, 900 + i * 1500));
   later(() => {
     Nirmo.result(); otteluPisteet(chat, S.host === null ? null : hn, 2);
-    document.querySelectorAll('#ychips .chip[data-u]').forEach(el => { const u = el.dataset.u, n = pikaOsui(u === '__host' ? S.host : S.votes.get(u)?.o); el.classList.add(n >= 2 ? 'okc' : 'badc'); el.querySelector('small').textContent = n + '/3'; });
-    const taydet = V.filter(v => v.o === q.order).map(v => v.name); $('ph').innerHTML = `<span id="tsong">${taydet.length ? 'Kaikki oikein: ' + nimet(taydet) : 'Kukaan ei saanut kaikkia oikein'}</span>`;
+    puraTiivistys($('ychips')); document.querySelectorAll('#ychips .chip[data-u]').forEach(el => { const u = el.dataset.u, n = pikaOsui(u === '__host' ? S.host : S.votes.get(u)?.o); el.classList.add(n >= 2 ? 'okc' : 'badc'); el.querySelector('small').textContent = n + '/3'; });
+    const taydet = V.filter(v => v.o === q.order).map(v => v.name); $('ph').innerHTML = `<span id="tsong">${taydet.length ? 'Kaikki oikein: ' + nimiLista(taydet) : 'Kukaan ei saanut kaikkia oikein'}</span>`;
     $('opts').classList.remove('pika'); $('opts').innerHTML = q.vaitteet.map((x, i) => `<div class="opt ${x.ok ? 'right' : 'wrong'}"><div class="l">${i + 1}</div><span>${esc(x.t)}</span><span class="pct">${x.ok ? 'totta' : 'valhe'}</span></div>`).join('');
     setP('Oikea vastaus', q.ans, ''); $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : `Juontaja: ${hn}/3 oikein`; $('lock').classList.toggle('on', hostOk);
-    afterReveal('Kaikki selvisivät!');
+    afterReveal('Kaikki selvisivät!'); tiivista($('ychips'));
   }, 900 + 3 * 1500);
 }
 
@@ -96,7 +91,7 @@ function lampo(arvaus, q) {
 }
 function lampene(name, arvaus) { // palauttaa asteen ja näyttää viimeisimmät lähellä olleet
   const n = lampo(arvaus, S.q); if (!n) return 0; if (S.lampoQ !== S.q) { S.lampoQ = S.q; S.lampoL = []; }
-  S.lampoL = [{ name, n }, ...S.lampoL.filter(x => x.name !== name)].slice(0, 4); const box = $('opts').querySelector('.yearbox'); if (!box) return n;
+  S.lampoL = [{ name, n }, ...S.lampoL.filter(x => x.name !== name)].slice(0, 4); const box = $('opts');
   let el = box.querySelector('.lampo'); if (!el) { el = document.createElement('div'); el.className = 'lampo'; box.append(el); }
   el.innerHTML = S.lampoL.map((x, i) => `<span class="${x.n > 1 ? 'kuuma' : ''}${i ? '' : ' uusi'}">${x.n > 1 ? 'Polttaa' : 'Lämpenee'}: <b>${esc(x.name)}</b></span>`).join(''); return n;
 }

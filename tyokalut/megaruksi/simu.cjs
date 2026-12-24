@@ -11,7 +11,7 @@ $('choice').querySelector = () => el(); $('next').querySelector = () => el();
 const ctx = vm.createContext({ console, Math, JSON, Date, URLSearchParams, encodeURIComponent, encodeURI, location: { search: '?testi' }, localStorage: { getItem: () => null, setItem() {} },
   document: { getElementById: $, createElement: el, querySelector: () => null, head: el(), body: el() }, addEventListener() {}, requestAnimationFrame() {}, clearTimeout() {}, clearInterval() {}, setInterval: () => 0,
   setTimeout: (f, ms) => { ajast.push({ f, t: T + (ms || 0), i: tid++ }); return tid; }, performance: { now: () => T },
-  JomaPisteet: { vara: v => v ? v + 2 : 0, viive: () => 8 }, JomaLataa: { poyta() {} }, JomaBaari: { VALMIS: 5, AIKA: 10, drink: () => ({ name: '', file: '' }) } });
+  JomaPisteet: { vara: v => v ? v + 2 : 0, viive: () => 8 }, JomaLataa: { poyta() {} }, JomaChat: { STREAMERS: [], clean: String, juotu: () => false, ok() {}, no() {} }, JomaKausi: { lue: () => ({}), kanava: (d, k) => d[k] ??= { all: {}, nights: {}, games: {} }, lisaa() {} }, JomaBaari: { VALMIS: 5, AIKA: 10, drink: () => ({ name: '', file: '' }) } });
 ctx.window = ctx;
 const dir = path.join(ROOT, 'js/megaruksi');
 for (const f of fs.readdirSync(dir).filter(f => f.endsWith('.js')).sort()) vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), ctx, { filename: f });

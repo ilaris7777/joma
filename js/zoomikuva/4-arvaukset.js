@@ -3,13 +3,15 @@
    1. Vain sanapankin oma kirjoitusasu (kohteiden nimet ja ZK_SANAT), ei koskaan katsojan omaa tekstiä. Näin asiaton teksti ei pääse ruudulle.
    2. Henkilöiden, lippujen ja logojen nimet näkyvät vain oman aiheensa kuvissa: henkilöä ei verrata eläimeen eikä maata ruokaan.
    3. Oikean nimen osaa, kirjoitusvirhettä tai samankaltaista sanaa ei näytetä.
-   4. Puuttuminen ei kerro mitään: joka kuvassa puolet vääristäkin sanoista jää arvalla näyttämättä (sama sana koko kuvan ajan, sanoipa sen kuinka moni tahansa). */
+   4. Puuttuminen ei kerro mitään: joka kuvassa puolet vääristäkin sanoista jää arvalla näyttämättä (sama sana koko kuvan ajan, sanoipa sen kuinka moni tahansa).
+   5. "On lähellä" sanotaan vain yläkäsitteestä ("lintu"). Viesti näkyy chatissa, joten melkein oikein kirjoitettu nimi tai nimen osa + ilmoitus olisi valmis vastaus.
+   6. Jo oikein arvanneen hudit näkyvät kuten muidenkin: peli kutsuu huti() myös niistä (2-peli.js, tarkista). */
 const ZArvaukset = (() => {
   const N = s => ZMatch.norm(s), OMAT = new Set(['julkkikset', 'liput', 'logot']), ryhma = c => OMAT.has(c) ? c : 'muu';
   let SANAT = new Map(), YLA = new Map(), suola = '', lista = [], lahella = [], sanottu = new Set(), ajastin = 0;
   function alusta(items) {
-    SANAT = new Map(); const lisaa = (nimi, r) => { const k = N(nimi); if (k.length < 3) return; const e = SANAT.get(k) || { nimi, r: new Set() }; e.r.add(r); SANAT.set(k, e); };
-    for (const it of items) for (const a of it.alts) lisaa(a, ryhma(it.cat)); for (const s of globalThis.ZK_SANAT || []) lisaa(s, 'muu');
+    SANAT = new Map(); const lisaa = (nimi, r, sana = nimi) => { const k = N(sana); if (k.length < 3) return; const e = SANAT.get(k) || { nimi, r: new Set() }; e.r.add(r); SANAT.set(k, e); };
+    for (const it of items) for (const a of it.alts) lisaa(it.cat === 'liput' ? it.name : a, ryhma(it.cat), a); for (const s of globalThis.ZK_SANAT || []) lisaa(s, 'muu');
     YLA = new Map(Object.entries(globalThis.ZK_YLA || {}).map(([k, v]) => [N(k), new Set(v.split(',').map(N))]));
   }
   // viestin peräkkäiset 1–3 sanaa, pisin ensin (yli neljän sanan viesti on juttelua)
@@ -44,7 +46,7 @@ const ZArvaukset = (() => {
   /* väärä arvaus: palauttaa etäisyyden, jotta peli tietää kertyykö huikka */
   function huti(user, name, raw, item) {
     const e = etaisyys(raw, item);
-    if (e) { if (!sanottu.has(user)) { sanottu.add(user); if (name.length > 15) name = name.slice(0, 14) + '…'; lahella = [...lahella, name].slice(-9); const b = $('lahella'), n = lahella.length; // nimi kerran kuvassa, peräkkäiset samalle riville
+    if (e) { if (e === 'yla' && !sanottu.has(user)) { sanottu.add(user); if (name.length > 15) name = name.slice(0, 14) + '…'; lahella = [...lahella, name].slice(-9); const b = $('lahella'), n = lahella.length; // nimi kerran kuvassa, peräkkäiset samalle riville
         b.textContent = n === 1 ? `${name} on lähellä` : n === 2 ? `${lahella[0]} ja ${name} ovat lähellä` : `${name} ja ${n - 1} muuta ovat lähellä`; b.classList.remove('hidden', 'pop'); void b.offsetWidth; b.classList.add('pop'); clearTimeout(ajastin); ajastin = setTimeout(() => { b.classList.add('hidden'); lahella = []; }, 6000); }
       return e; }
     const s = naytettava(raw, item); if (!s || arpa(N(s)) < 50) return null;

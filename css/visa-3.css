@@ -7,9 +7,9 @@
 #bar.lit .pub:before{filter:none}
 .pub-fx{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 .pub-fx i{position:absolute;display:block}
-.pub-fx .light{inset:-10%;background:radial-gradient(ellipse 40% 34% at 82% 6%,rgba(255,170,80,.42),transparent 70%),radial-gradient(ellipse 70% 42% at 50% 104%,rgba(255,150,60,.24),transparent 72%);opacity:0;transition:opacity 3s ease .4s;mix-blend-mode:screen}
-#bar.lit .pub-fx .light{opacity:1;animation:flick 8s ease-in-out 3.5s infinite}
-@keyframes flick{0%,100%{opacity:1}44%{opacity:.88}48%{opacity:.97}53%{opacity:.84}60%{opacity:1}}
+.pub-fx .light{inset:-10%;background:radial-gradient(ellipse 40% 34% at 82% 6%,rgba(255,170,80,.42),transparent 70%),radial-gradient(ellipse 70% 42% at 50% 104%,rgba(255,150,60,.24),transparent 72%);opacity:0;transition:opacity 3s ease .4s}
+#bar.lit .pub-fx .light{opacity:1;animation:flick 8s steps(32) 3.5s infinite}
+@keyframes flick{0%{opacity:1;animation-timing-function:steps(35)}43.75%{opacity:.88;animation-timing-function:steps(3)}47.5%{opacity:.97;animation-timing-function:steps(4)}52.5%{opacity:.84;animation-timing-function:steps(6)}60%,100%{opacity:1}} /* askeleet 0,1 s, ks. poyta.css */
 .pub-fx .smoke{width:72%;height:62%;border-radius:50%;background:radial-gradient(closest-side,rgba(255,232,205,.11),rgba(255,232,205,.045) 55%,transparent);opacity:0;transition:opacity 4s ease;will-change:transform}
 #bar.lit .smoke{opacity:1}
 .smoke.s1{left:-12%;top:20%;animation:drift1 46s ease-in-out infinite alternate}
@@ -50,11 +50,6 @@
 #bar.preview .pub{bottom:86px}
 body.testing #bar .pub{bottom:160px}
 /* baaripöytä pois: pelkkä juojalista */
-#bar.plain .pub:before{background:radial-gradient(ellipse at 50% 30%,#2a160b,#0b0604 72%);filter:none}
-#bar.plain .pub:after,#bar.plain .pub-pad,#bar.plain .pub-ash,#bar.plain .pub-shots,#bar.plain .pub-fx{display:none}
-#bar.plain .pub-row{bottom:auto;top:38%}
-#bar.plain .pub ol{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;width:92%}
-#bar.plain .pub-seat{width:clamp(150px,15cqw,240px)}
 /* erikoismaininta ja kysymys samassa kortissa */
 #pubSay{width:min(36%,600px);max-height:none;bottom:12px}
 #pubSay .sec+.sec{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,205,131,.3)}
@@ -84,6 +79,9 @@ body.testing #bar .pub{bottom:160px}
  .pick{font-size:13px;padding:4px 10px 4px 4px}.pick img,.pick .pk-ic{width:30px;height:30px}
  #picks[data-at=bar]{width:min(300px,34vw)}
 }
+html body #picks[data-at=bar]{top:var(--pk-top,24px)}html body:has(.pub.ranked) #picks[data-at=bar]{top:calc(var(--jbh,0px) + 14px)} /* TV-ruudun alle; nopeusjärjestyksen aikana ei listan päälle */
+@media(min-width:1101px){html body #picks[data-at=game]{top:calc(var(--jbh,0px) + 72px)}} /* pelin nimen alle */
+@media(min-width:901px){html body:has(#ov.tally) #picks[data-at=game]{top:auto;bottom:24px}} /* laskennan ja tuloksen aikana tyhjään alakulmaan, ei otsikon päälle */
 /* juontajan juoma -kenttä */
 .popup input[type=text]{width:min(220px,50%);min-height:42px;padding:0 12px;border-radius:10px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.2);color:var(--ink);font:600 15px var(--font)}
 .popup input[type=text]:focus{outline:2px solid var(--accent);outline-offset:1px}
@@ -155,8 +153,8 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 @media(max-width:900px){body.nm-bar #bar .pub-title{right:calc(min(24vw,180px) + 4%)}}
 @media(prefers-reduced-motion:reduce){#nirmo.talk .nm-say{animation:none}}
 /* puhuteltu pelaaja baaripöydässä */
-#bar .pub-seat .pub-plate{transition:box-shadow .3s,transform .3s}
-#bar .pub-seat.nirmo-hl .pub-plate{box-shadow:0 0 0 2px #ffcb67,0 0 28px rgba(255,203,103,.6);transform:translateY(-5px)}
+#bar .jp-seat .jp-plate{transition:box-shadow .3s,transform .3s,background .5s,border-color .5s}
+#bar .jp-seat.nirmo-hl .jp-plate{box-shadow:0 0 0 2px #ffcb67,0 0 28px rgba(255,203,103,.6);transform:translateX(-50%) translateY(-5px)}
 /* alkuvalikon Nirmo-valinta */
 .fcards .info.nirmo{grid-column:1/-1;padding:9px 16px 9px 10px}
 .info.nirmo img{width:46px;height:46px;border-radius:50%;object-fit:cover;border:2px solid rgba(230,180,97,.5);flex:none}
@@ -226,9 +224,47 @@ body.nm-bar #bar .pub-title h2{font-size:clamp(28px,min(4.4cqw,9cqh),96px)}
 #bar.lit .pub-jp .jp-room{filter:none}
 #bar .pub-fx .light{opacity:.55}
 @media(min-width:901px){.pub.ranked .pub-jp .jp-tables{right:min(350px,31%)}}
-#bar.plain :is(.jp-glass,.jp-coaster,.jp-glow,.jp-lamp,.jp-shots,.jp-hahmo){display:none}
+#bar.plain :is(.jp-glass,.jp-coaster,.jp-glow,.jp-lamp,.jp-shots,.jp-hahmo,.jp-rail,.jp-fx,.pub-fx){display:none}
+#bar.plain .jp-room{background:radial-gradient(ellipse at 50% 30%,#2a160b,#0b0604 72%)}#bar.plain .jp-room::before,#bar.plain .jp-room::after{display:none}
+#bar.plain .jp-row{width:92%!important;height:auto!important}
+#bar.plain .jp-seats{position:static;flex-wrap:wrap;gap:30px 18px}
+#bar.plain .jp-seat{flex:0 0 clamp(150px,15vw,260px)}
+#bar.plain .jp-plate{position:relative;left:auto;bottom:auto;transform:none;width:100%;height:56px}
 /* juomisen ajastin vie otsikkoalueen: pöydät alkavat alempaa, numero pienempi */
 .pub.timing .pub-jp .jp-room{--jp-top:35%}
 .pub.timing .pt-num{font-size:clamp(44px,min(9cqh,7cqw),110px)}
 #bar #feed{max-height:32%}
+body.nirmo-on #bar #feed{top:var(--nmb,130px);max-height:26%}
+@media(min-width:901px) and (max-height:820px){ /* matala näyttö: chat ei tule lasien eikä kysymys nimikylttien päälle */
+  body.nirmo-on #bar #feed{max-height:96px}
+  #pubSay:has(.sec+.sec) .sec:first-child{display:none}#pubSay .sec+.sec{margin-top:0;padding-top:0;border-top:0}
+}
 @media(max-width:699px){#bar #feed{display:none}#bar #pubSay{position:absolute;left:8px;right:8px;bottom:10px;width:auto;margin:0;max-height:130px}}
+/* äänten laskenta: paljastus ei kasvata sarakkeita, joten nimet pysyvät juontajan palkin yläpuolella */
+.tcol{position:relative}
+.stamp{position:absolute;top:-13px;right:16px;z-index:1}
+#ov.tally .tcol.right .chip::after{content:none}
+.tcol .th .n{text-align:right;line-height:1}.tcol .pc{display:block;margin-top:3px}
+.tcol .th>span:not(.n){display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+#host{background:linear-gradient(rgba(5,8,15,0),rgba(5,8,15,.97) 20px)}
+/* vastanneiden nimet joustavat: pitkät vaihtoehdot eivät työnnä niitä juontajan palkin alle */
+@media(min-width:901px){#side .pmid{flex:1 1 0;min-height:0}#side .pmid>*{flex:none}#side .pmid>#voters{flex:0 1 auto;min-height:0}}
+@media(min-width:901px) and (max-height:820px){
+  #ov.tally{padding-top:calc(var(--jbh,0px) + 12px);gap:14px}
+  html.jbar-pad #ov.tally{padding-top:14px}
+  .thead .tvslot{width:20vw}.thead .sub{margin-top:4px}
+  .tcol{padding:12px;gap:9px;min-height:140px}#voters{max-height:72px}
+  #opts .opt{line-height:1.15}
+}
+/* loppuruudut: sisältö mahtuu Uusi peli -napin yläpuolelle, oikea alakulma jää napille */
+body:has(:is(#ov.end,#ov.loop)) #host{background:none}
+body:has(#ov.loop) #hinfo{display:none}
+@media(max-height:1120px){
+  #ov.end .trophy{display:none}#ov.end{gap:16px;padding-bottom:120px}
+  #ov.loop .hs{width:min(1300px,100%)}#ov.loop .hs ol{display:grid;grid-template:repeat(5,auto)/repeat(2,minmax(0,1fr));grid-auto-flow:column;column-gap:44px}
+}
+@media(max-height:820px){
+  #ov:is(.mentions,.loop){gap:12px;padding-top:calc(var(--jbh,0px) + 14px);padding-bottom:120px}html.jbar-pad #ov:is(.mentions,.loop){padding-top:14px}
+  #ov:is(.mentions,.loop) h2{font-size:clamp(40px,6vw,64px)!important}
+  #ov.mentions .ment{padding:12px 12px}#ov.mentions .mic{font-size:32px}#ov.mentions .honor span{padding:4px 11px;font-size:15px}
+}

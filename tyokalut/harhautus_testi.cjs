@@ -1,6 +1,6 @@
 // Harhautusten rakennetesti: node harhautus_testi.cjs harhautus4.js 6000 (lukee biisit ../data/biisit/*.js:stä). 'attacker acc' = paras vaihtoehtojen rakenteesta päättelevä arvaaja; tavoite noin 0,25.
 const fs=require('fs');
-require('./lataa.cjs').sivu('biisivisa.html', /data\/biisit\//); globalThis.SONGS=globalThis.BIISIT;
+require('./lataa.cjs').sivu('biisivisa.html', /data\/(biisit|esittajat|artistialiakset)/); globalThis.SONGS=globalThis.BIISIT.filter(s=>!s.n); // elokuvilla on omat harhautuksensa (elokuvat/testi.cjs)
 globalThis.shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 globalThis.rnd = a => a[Math.floor(Math.random() * a.length)];
 globalThis.S={};

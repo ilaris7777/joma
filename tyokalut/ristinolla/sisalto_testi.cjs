@@ -11,7 +11,7 @@ let vikoja = 0; const ok = (c, t, x) => { console.log((c ? '✓ ' : '✗ ') + t 
   const sivu = async () => { const c = await b.newContext({ viewport: { width: 1280, height: 720 } }), pg = await c.newPage(); pg.virheet = []; pg.on('pageerror', e => pg.virheet.push(e.message)); await pg.route(u => !u.href.startsWith('http://localhost'), r => r.abort()); await pg.addInitScript({ path: path.join(__dirname, 'virtuaali.js') }); await pg.goto(base); return pg; };
   const aloita = (pg, n, o = {}) => pg.evaluate(([n, o]) => { document.getElementById('channel').value = 'ilaris'; RN.connect(); const P = Array.from({ length: n }, (_, i) => i ? 'Pelaaja' + i : 'ilaris'); P.forEach(u => RN.chat(u, '!pelaa1')); if (o.poissa) P.slice(-o.poissa).forEach(u => { __bot.poissa.add(u); __bot.poissa.add(u.toLowerCase()); }); if (!o.kasin) __bot.kaynnista({ pelaajat: P, katsojat: o.katsojat || 0, P: o.P, U: o.U, juonto: 'ilaris' }); RN.advance(); }, [n, o]);
   const kunnes = (pg, ehto, max = 600) => pg.evaluate(([e, m]) => { const f = new Function('S', 'O', 'return ' + e); return __v.aja(m * 1000, () => f(RN.S, RN.O)); }, [ehto, max]);
-  const kuva = async (pg, n) => { if (KUVAT) { fs.mkdirSync(KUVAT, { recursive: true }); await pg.screenshot({ path: path.join(KUVAT, n + '.png') }); } };
+  const kuva = async (pg, n) => { if (KUVAT) { fs.mkdirSync(KUVAT, { recursive: true }); await pg.waitForTimeout(900); await pg.screenshot({ path: path.join(KUVAT, n + '.png') }); } };
   const virheet = async (pg, t) => { const v = [...pg.virheet, ...await pg.evaluate(() => __v.virheet)]; ok(!v.length, t + ': ei JS-virheitä', v.length ? v.slice(0, 2) : undefined); await pg.context().close(); };
 
   if (ALKU < 0) { // yksittäiset säännöt käsin
@@ -51,6 +51,6 @@ let vikoja = 0; const ok = (c, t, x) => { console.log((c ? '✓ ' : '✗ ') + t 
   ok(!rikki.length, `${KPL} turnausta loppuun ilman jumeja ja sääntövirheitä`, rikki.length ? rikki.slice(0, 3) : undefined);
   for (const l of ['yksi', 'pari', 'pika', 'finaali']) { const a = ottelut.filter(x => x[2] === l && !/pudotus|poissa/.test(x[1])).map(x => x[0]); if (a.length) console.log('  ', l, a.length, 'kpl, min: mediaani', q(a, .5), '90 %', q(a, .9), 'pisin', q(a, 1)); }
   console.log('   turnaus min:', Object.entries(tulos).map(([n, a]) => n + ' pel. ' + q(a, .5)).join(', '));
-  const yks = ottelut.filter(x => x[2] !== 'finaali').map(x => x[0]); ok(Math.max(...yks) < 7.2, 'ottelu enintään noin 7 min', q(yks, 1));
+  const yks = ottelut.filter(x => x[2] !== 'finaali').map(x => x[0]); if (yks.length) ok(Math.max(...yks) < 7.2, 'ottelu enintään noin 7 min', q(yks, 1));
   await b.close(); srv.close(); console.log(vikoja ? vikoja + ' VIRHETTÄ' : 'kaikki kunnossa'); process.exit(vikoja ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

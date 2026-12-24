@@ -99,7 +99,7 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #disc{position:relative;flex:1;display:grid;place-items:center;min-height:0}
 #discIn{position:relative;height:100%;max-height:min(58vh,44vw);aspect-ratio:1}
 #vis{position:absolute;inset:-8%;width:116%;height:116%}
-#vinyl{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;filter:drop-shadow(0 12px 40px rgba(0,0,0,.7)) drop-shadow(0 0 calc(8px + var(--beat)*26px) rgba(var(--acc),calc(.2 + var(--beat)*.45)))}
+#vinyl{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;filter:drop-shadow(0 12px 40px rgba(0,0,0,.7)) drop-shadow(0 0 calc(8px + var(--beat)*26px) rgba(var(--acc),calc(.2 + var(--beat)*.45)));will-change:transform,filter}
 #vinyl.spin{animation:spin var(--spin,4s) linear infinite}
 .tline{display:flex;justify-content:space-between;font-weight:800;font-size:16px;text-shadow:0 2px 8px #000}
 #wave{position:relative;height:50px}

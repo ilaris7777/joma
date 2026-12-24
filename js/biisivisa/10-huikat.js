@@ -5,7 +5,8 @@
    S.owe: tunnus → { u, id, name, n, host }   S.putki: tunnus → { name, n, best, id, host } (kaikki pelissä vastanneet) */
 const PUTKI = 3;
 const puolivali = () => S.total > 3 ? Math.ceil(S.total / 2) : 0;
-const onTauko = () => (S.qi + 1 === puolivali() || S.qi + 1 >= S.total) && S.owe.size > 0;
+const otteluJuo = () => { const h = JomaVastakkain.havisi(); return h === 'juontaja' || h === 'chat' && [...S.putki.values()].some(p => !p.host && p.n > 0); }; // onko ottelun häviäjässä juojia, vaikka muita huikkoja ei olisi
+const onTauko = () => S.qi + 1 >= S.total ? S.owe.size > 0 || otteluJuo() : S.qi + 1 === puolivali() && S.owe.size > 0;
 function huikatTyhjaksi() { S.owe = new Map(); S.putki = new Map(); S.edell = new Set(); S.bonusArpa = null; S.ottelu = ''; }
 huikatTyhjaksi();
 function huikatAlku() {
@@ -42,7 +43,7 @@ function putkiRivi({ putki: pois, eri }) {
 }
 function huikkaRivi(D, mult) {
   const l = [...(D.host ? [hostName()] : []), ...D.wrong.map(w => w.name)];
-  if (!l.length) return '<div class="huikat hyva">Kaikki osasivat, kukaan ei kerää huikkaa!</div>';
+  if (!l.length) return `<div class="huikat hyva">${S.votes.size ? 'Kaikki osasivat, kukaan' : 'Kukaan'} ei kerää huikkaa!</div>`;
   return `<div class="huikat">${mult > 1 ? 'Kaksi huikkaa' : 'Huikan'} ${l.length > 1 ? 'keräävät' : 'kerää'} <b>${nimilista(l)}</b></div>`;
 }
 function otteluKierros(hostOk) {

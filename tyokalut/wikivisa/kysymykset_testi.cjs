@@ -8,7 +8,7 @@ const WQ = lataa.arvo('WQ'), W = globalThis.WIKI, vieras = lataa.arvo('vierasLis
 const N = +process.argv[2] || 26000, alku = Date.now();
 const viat = {}, esim = {}; const vika = (k, q) => { viat[k] = (viat[k] || 0) + 1; (esim[k] ??= []).length < 3 && esim[k].push(typeof q === 'string' ? q : `[${q.type}] ${q.text} | ${(q.opts || []).join(' / ')} | ${q.ans}`); };
 const ERI = ['suosio', 'kuka olen', 'vuosiluku', 'lause', 'järjestä', 'valhe', 'kartta', 'zoom', 'lahimmas', 'nimittaja', 'arvaa', 'kilpa'];
-const OUTO = /\b(undefined|null|NaN|Infinity)\b(?! Ward)|\[object|\$\{|Q\d{3,}|https?:/;
+const OUTO = /\b(undefined|null|NaN|Infinity)\b(?! Wa)|\[object|\$\{|Q\d{3,}|https?:/;
 const paikat = {}, tyypit = {}; let tehty = 0;
 function tarkista(q) {
   tehty++; tyypit[q.type] = (tyypit[q.type] || 0) + 1;
@@ -44,7 +44,7 @@ for (const t of WQ.TOPICS) { const n = new Set(); let toisto = 0; WQ.setDiff(2);
 if (JSON.parse(varasto.wikivisa_muisti).length !== 300) vika('muistin pituus väärä', varasto.wikivisa_muisti.slice(0, 80));
 // 4) erikoiskierros seuraa aihetta: vastaus löytyy aiheen omasta pankista
 const nimet = (...b) => new Set(b.flatMap(([k, i]) => W[k].map(r => nz(r[i]))));
-const SEURAA = [['Autot', 'nimittaja', q => /Valmistaja/.test(q.ans)], ['Eläimet', 'nimittaja', q => /ryhmään/.test(q.ans)], ['Elokuvat', 'valhe', q => q.opts.every(o => /Elokuvan/.test(o))], ['Ihmiskeho', 'lahimmas', q => W.kehonumerot.some(k => k[0] === q.text)], ['Autot', 'lahimmas', q => /huippunopeus/.test(q.text)], ['Avaruus', 'lahimmas', q => /taivaankappaleen/.test(q.text)],
+const SEURAA = [['Autot', 'nimittaja', q => /^Automerkki/.test(q.ans)], ['Eläimet', 'nimittaja', q => /ryhmään/.test(q.ans)], ['Elokuvat', 'valhe', q => q.opts.every(o => /Elokuvan/.test(o))], ['Ihmiskeho', 'lahimmas', q => W.kehonumerot.some(k => k[0] === q.text)], ['Autot', 'lahimmas', q => /huippunopeus/.test(q.text)], ['Avaruus', 'lahimmas', q => /taivaankappaleen/.test(q.text)],
   ['Suomalainen arki', 'valhe', q => q.opts.every(o => /^(Sanonta|Yrityksen)|kanavalla/.test(o))], ['Pelit ja striimit', 'nimittaja', q => /Kehittäjä|pelisarjasta/.test(q.ans)], ['Uudet Euroviisut', 'järjestä', q => q.items.every(i => W.esc2000.some(e => `${e[4]} (${e[3]})` === i))], ['Suomen historia', 'vuosiluku', q => W.histvuodet.some(h => h[1] === q.y)], ['Eläimet', 'kilpa', (q, s = nimet(['elaimet', 0])) => s.has(nz(q.start))]];
 for (const [t, s, ok] of SEURAA) for (let i = 0; i < 25; i++) { WQ.reset(); WQ.setDiff(1 + i % 3); const q = WQ.make(t, s); if (!q || !ok(q)) vika(`${s} ei seuraa aihetta ${t}`, q || 'ei kysymystä'); }
 // 5) käsin kootut pankit: harhautuksia kolme, ei samoja kuin vastaus, ei kahta samaa kysymystä

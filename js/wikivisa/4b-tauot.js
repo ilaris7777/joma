@@ -6,23 +6,23 @@ const tauot = () => { const n = S.total, k = n >= 15 ? 3 : n >= 10 ? 2 : 1; retu
 const onTauko = () => tauot().includes(S.qi);
 const viimeinen = () => S.qi + 1 >= S.total;
 function nollaaTauot() { S.owe = new Map(); S.putki = new Map(); S.bonukset = []; S.mukana = new Map(); S.pelaajat = new Map(); S.hostMiss = 0; S.lisa = null; window.JomaVastakkain?.alku(S.channel || 'Juontaja'); }
-function huikka(u, name, n, id) { const o = S.owe.get(u) || { u, id: id || u, n: 0 }; o.n += n; o.name = name; S.owe.set(u, o); }
+function huikka(u, name, n, id) { const o = S.owe.get(u) || { u, id: id || u, n: 0 }; o.n += n; o.name = name; if (id) o.id = id; S.owe.set(u, o); }
 // Kierroksen tulos talteen: D = { wrong: [{u, name}], host, hostNone, bonus, final }. Juomat kirjataan tilastoihin vasta tauolla.
 function kerays(D) {
   const hn = mul(D.final), kpl = D.final ? 2 : 1, vaarin = new Set(D.wrong.map(w => w.u)); D.pyyhitty = [];
-  D.wrong.forEach(w => { huikka(w.u, w.name, kpl, S.votes.get(w.u)?.id); S.putki.set(w.u, 0); });
+  D.wrong.forEach(w => { huikka(w.u, w.name, kpl, S.votes.get(w.u)?.id || w.id); S.putki.set(w.u, 0); });
   if (D.host) { huikka('__host', hostName(), hn); S.putki.set('__host', 0); } D.hostN = D.host ? hn : 0;
   const osui = [...S.votes].filter(([u]) => !vaarin.has(u)).map(([u, v]) => [u, v.name]); if (!D.host && S.host != null && !S.race) osui.push(['__host', hostName()]);
   for (const [u, name] of osui) { const p = (S.putki.get(u) || 0) + 1, o = S.owe.get(u); S.putki.set(u, p % 2); if (p === 2 && o?.n > 0) { o.n--; D.pyyhitty.push(name); } }
   if (D.bonus) S.bonukset.push({ win: D.bonus, names: D.wrong.map(w => w.name) }); // arvotaan näyttävästi tauolla
   return D;
 }
-const nimet = (a, k = 3) => a.slice(0, k).map(n => `<b>${esc(n)}</b>`).join(', ') + (a.length > k ? ` ja ${a.length - k} muuta` : '');
+const nimiLista = (a, k = 3) => a.slice(0, k).map(n => `<b>${esc(n)}</b>`).join(', ') + (a.length > k ? ` ja ${a.length - k} muuta` : '');
 function kerattyHtml(allOk) { // paljastukseen: kuka keräsi huikan
   const D = S.drinkers, a = D.wrong.map(w => w.name); if (D.host) a.unshift(hostName() + (D.hostN > (D.final ? 2 : 1) ? ' ×' + D.hostN : ''));
   const p = D.pyyhitty || [];
-  return (a.length ? `<div class="kera">${D.final ? 'Kaksi huikkaa' : 'Huikan'} ${a.length > 1 ? 'keräävät' : 'kerää'} ${nimet(a)}${D.bonus ? ' · bonushuikka arvotaan tauolla' : ''}</div>` : `<div class="kera ok">${S.votes.size ? allOk + ' ' : ''}Kukaan ei kerää huikkaa.</div>`)
-    + (p.length ? `<div class="kera ok">Kaksi oikein putkeen, huikka pois: ${nimet(p)}</div>` : '');
+  return (a.length ? `<div class="kera">${D.final ? 'Kaksi huikkaa' : 'Huikan'} ${a.length > 1 ? 'keräävät' : 'kerää'} ${nimiLista(a)}${D.bonus ? ' · bonushuikka arvotaan tauolla' : ''}</div>` : `<div class="kera ok">${S.votes.size ? allOk + ' ' : ''}Kukaan ei kerää huikkaa.</div>`)
+    + (p.length ? `<div class="kera ok">Kaksi oikein putkeen, huikka pois: ${nimiLista(p)}</div>` : '');
 }
 function taukoTulossa() { // onko tällä tauolla juojia
   if (!onTauko()) return false; if ([...S.owe.values()].some(o => o.n > 0)) return true;
@@ -69,8 +69,6 @@ function kaikkiVastanneet() {
   if (!S.readAt || performance.now() - S.readAt < (JomaVaihto.KESTO + streamDelay()) * 1000 || !hostValmis()) return false;
   const m = [...S.mukana].filter(([, n]) => n < 2); return m.length > 1 && m.every(([u]) => vastannut(u));
 }
-if (window.JomaDuel) JomaDuel.esta = () => ['read', 'vote', 'grace', 'rvote', 'gvote', 'counting', 'drinkwarn', 'drinking'].includes(S.phase); // kaksintaistelu ei peitä kysymystä; pelin ajastin odottaa sen ajan (1-alku.js)
-const kaksintaistelu = () => !!document.querySelector('#jdOv.on');
 
 /* Nirmon repliikit kilpajuoksuun: maaliin pääsy on nyt juontajan huikka. 7-nirmo.js valitsee raceLose-listan, kun juontaja kerää huikan. */
 Object.assign(globalThis.NIRMO_DATA.lines, {

@@ -166,7 +166,7 @@
 
   merkitse(LUVUT, [['Kulttuuri', 'Historia', 'Maantiede'], ['Maantiede'], ['Maantiede'], ['Suomi', 'Suomen kunnat'], ['Maantiede', 'Liput ja vaakunat'], ['Maantiede'], ['Autot'], ['Tiede'], ['Avaruus']]);
   lisaa(LUVUT, ['Ihmiskeho'], () => { const k = wqRnd(W.kehonumerot); return [k[0], k[1], k[2], k[3], '', '']; });
-  lisaa(LUVUT, ['Kielet'], () => { const k = wqRnd(wqTop(W.kielet.filter(k => k[1] > 2e6), 30)); return [`Kuinka moni puhuu kieltä ${k[0]} (miljoonina)?`, Math.round(k[1] / 1e6), 'milj.', k[0], k[5], '']; });
+  lisaa(LUVUT, ['Kielet'], () => { const k = wqRnd(wqTop(W.kielet.filter(k => k[1] > 2), 30)); return [`Kuinka moni puhuu kieltä ${k[0]} (miljoonina)?`, k[1] < 10 ? k[1] : Math.round(k[1]), 'milj.', k[0], k[5], '']; });
 
   merkitse(ARTIKKELIT, [Object.keys(KUKA).filter(t => t !== 'Elokuvat' && t !== 'Maantiede'), ['Maantiede', 'Liput ja vaakunat'], ['Elokuvat'], ['Musiikki'], ['Maantiede']]);
   lisaa(ARTIKKELIT, [PELIT, 'Pelit'], () => { const g = wqRnd(W.pelit2.filter(g => g[4] >= 45)); return [g[0], [], [`Videopeli${g[2] ? ' vuodelta ' + g[2] : ''}.`, `Kehittäjä: ${g[1]}.`], g[3], '']; });

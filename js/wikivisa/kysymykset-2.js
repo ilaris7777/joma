@@ -1,8 +1,10 @@
 /* Wiki-visa: kysymysgeneraattori, kysymykset-2.js. Faktat: data/wiki/*.js. */
   /* ===== MUSIIKKI ===== */
+  // samannimisen albumin muut tekijät (Greatest Hits, Live) eivät ole vääriä vaihtoehtoja
+  const muutTekijat = (P, a, i = 1) => P.filter(x => nz(x[0]) === nz(a[0])).map(x => x[i]);
   add('albumi', ['Musiikki'], 2.5, () => {
     const a = wqRnd(wqTop(W.albumit, 60).filter(a => nz(a[0]) !== nz(a[1])));
-    const r = three(a[1], [...new Set(W.albumit.map(x => x[1]))].filter(x => x !== a[1])); if (!r) return null;
+    const r = three(a[1], [...new Set(W.albumit.map(x => x[1]))], muutTekijat(W.albumit, a)); if (!r) return null;
     return { text: `Kenen albumi on ${a[0]}${a[2] ? ' (' + a[2] + ')' : ''}?`, ...r, ans: a[1], fact: `${a[0]} on artistin ${a[1]} albumi${a[2] ? ' vuodelta ' + a[2] : ''}.`, q: a[4], wiki: a[0] };
   });
   add('albumi vuosi', ['Musiikki'], 1, () => {
@@ -18,30 +20,33 @@
   add('bändi maa', ['Musiikki'], 1.5, () => {
     const b = wqRnd(wqTop(W.bandit, 60).filter(b => b[2]));
     const r = three(b[2], ['Yhdysvallat', 'Iso-Britannia', 'Ruotsi', 'Saksa', 'Kanada', 'Australia', 'Irlanti', 'Norja', 'Ranska', 'Alankomaat', 'Suomi', 'Islanti', 'Tanska'].filter(x => x !== b[2])); if (!r) return null;
-    return { text: `Mistä maasta yhtye ${b[0]} on kotoisin?`, ...r, ans: b[2], fact: `${b[0]} on kotoisin maasta ${b[2]}.`, q: b[5], wiki: b[0], img2: img(b[4]) };
+    return { text: `Mistä maasta yhtye ${b[0]} on kotoisin?`, ...r, ans: b[2], fact: `${b[0]}, kotimaa ${b[2]}.`, q: b[5], wiki: b[0], img2: img(b[4]) };
   });
   add('euroviisut', ['Musiikki'], 2, () => {
-    const e = wqRnd(W.euroviisut.filter(e => e[0] >= [0, 1990, 1970, 1956][DIFF]));
+    const e = wqRnd(W.euroviisut.filter(e => e[0] >= [0, 1998, 1975, 1956][DIFF]));
     const r = three(e[1], W.euroviisut.filter(x => x !== e && Math.abs(x[0] - e[0]) <= 12).map(x => x[1])); if (!r) return null;
     return { text: `Kuka voitti Euroviisut vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]}${e[3] ? ' (' + e[3] + ')' : ''} voitti Euroviisut ${e[0]}${e[2] ? ' kappaleella ' + e[2] : ''}.`, wiki: e[1] };
   });
   add('euroviisumaa', ['Musiikki'], 1, () => {
-    const e = wqRnd(W.euroviisut.filter(e => e[3] && e[0] >= [0, 1990, 1970, 1956][DIFF]));
+    const e = wqRnd(W.euroviisut.filter(e => e[3] && e[0] >= [0, 1998, 1975, 1956][DIFF]));
     const r = three(e[3], [...new Set(W.euroviisut.map(x => x[3]).filter(Boolean))].concat(['Ruotsi', 'Norja', 'Italia', 'Saksa', 'Ukraina', 'Kreikka', 'Espanja'])); if (!r) return null;
-    return { text: `Mikä maa voitti Euroviisut vuonna ${e[0]}?`, ...r, ans: e[3], fact: `${e[1]} voitti Euroviisut ${e[0]} maalle ${e[3]}${e[2] ? ' kappaleella ' + e[2] : ''}.`, wiki: e[1] };
+    return { text: `Mikä maa voitti Euroviisut vuonna ${e[0]}?`, ...r, ans: e[3], fact: `${e[1]} (${e[3]}) voitti Euroviisut ${e[0]}${e[2] ? ' kappaleella ' + e[2] : ''}.`, wiki: e[1] };
   });
 
   /* ===== ELOKUVAT ===== */
   const films = () => wqTop(W.elokuvat, 60);
   add('ohjaaja', ['Elokuvat'], 3, () => {
     const f = wqRnd(films().filter(f => f[2].length));
-    const r = three(f[2][0], W.elokuvat.filter(x => Math.abs(x[1] - f[1]) <= 15 && !x[2].some(d => f[2].includes(d))).flatMap(x => x[2])); if (!r) return null;
+    const r = three(f[2][0], W.elokuvat.filter(x => Math.abs(x[1] - f[1]) <= 15).flatMap(x => x[2]), f[2].concat(muutTekijat(W.elokuvat, f, 2).flat())); if (!r) return null; // myös saman nimisen elokuvan toinen ohjaaja pois
     return { text: `Kuka ohjasi elokuvan ${f[0]} (${f[1]})?`, ...r, ans: f[2][0], fact: `${f[0]} (${f[1]}): ohjaus ${f[2].join(' ja ')}.`, q: f[5], wiki: f[0] };
   });
+  // samanniminen uusi tai vanha versio on olemassa: ohjaaja kertoo, kumpaa kysytään
+  const VERSIOT = new Set(['Titanic', 'Leijonakuningas', 'Dumbo', 'Aladdin', 'Tuhkimo', 'Kaunotar ja hirviö', 'Kaunotar ja Kulkuri', 'Pinocchio', 'Viidakkokirja', 'Mulan', 'Ben-Hur', 'Muumio', 'Dyyni', 'Nosferatu', 'Se', 'King Kong', 'RoboCop', 'West Side Story', 'Prinsessa Ruusunen']);
+  const elokuva = f => f[0] + (VERSIOT.has(f[0]) && f[2][0] ? ` (ohjaus ${f[2][0]})` : '');
   add('elokuva vuosi', ['Elokuvat'], 2, () => {
     const f = wqRnd(films().filter(f => !hasYearIn(f[0], f[1]) && !digits(f[0])));
     const r = years(f[1], 5); if (!r) return null;
-    return { text: `Minä vuonna elokuva ${f[0]} sai ensi-iltansa?`, ...r, ans: String(f[1]), y: f[1], fact: `${f[0]} sai ensi-iltansa vuonna ${f[1]}${f[2][0] ? ', ohjaajana ' + f[2][0] : ''}.`, q: f[5], wiki: f[0] };
+    return { text: `Minä vuonna elokuva ${elokuva(f)} sai ensi-iltansa?`, ...r, ans: String(f[1]), y: f[1], fact: `${f[0]} sai ensi-iltansa vuonna ${f[1]}${f[2][0] ? ', ohjaajana ' + f[2][0] : ''}.`, q: f[5], wiki: f[0] };
   });
   add('vanhin elokuva', ['Elokuvat'], 1.2, () => {
     for (let k = 0; k < 40; k++) {
@@ -54,8 +59,8 @@
   });
   add('elokuvan maa', ['Elokuvat'], .8, () => {
     const f = wqRnd(films().filter(f => f[3] && f[3] !== 'Yhdysvallat'));
-    const r = three(f[3], ['Yhdysvallat', 'Iso-Britannia', 'Ranska', 'Italia', 'Japani', 'Saksa', 'Espanja', 'Etelä-Korea', 'Kanada', 'Intia', 'Ruotsi', 'Meksiko'].filter(x => x !== f[3])); if (!r) return null;
-    return { text: `Mistä maasta elokuva ${f[0]} (${f[1]}) on?`, ...r, ans: f[3], fact: `${f[0]} on elokuva maasta ${f[3]}.`, q: f[5], wiki: f[0] };
+    const r = three(f[3], ['Yhdysvallat', 'Iso-Britannia', 'Ranska', 'Italia', 'Japani', 'Saksa', 'Espanja', 'Etelä-Korea', 'Kanada', 'Intia', 'Ruotsi', 'Meksiko']); if (!r) return null;
+    return { text: `Minkä maan tuotantoa elokuva ${f[0]} (${f[1]}) on?`, ...r, ans: f[3], fact: `${f[0]} (${f[1]}), tuotantomaa ${f[3]}.`, q: f[5], wiki: f[0] };
   });
 
   /* ===== URHEILU ===== */
@@ -63,34 +68,34 @@
     const o = wqRnd(W.olympialaiset.filter(o => o[0] >= [0, 1960, 1920, 1896][DIFF]));
     const r = three(o[2], W.olympialaiset.filter(x => x[1] === o[1] && x[2] !== o[2]).map(x => x[2])); if (!r) return null;
     const kind = o[1] === 'k' ? 'kesäolympialaiset' : 'talviolympialaiset';
-    return { text: `Missä kaupungissa järjestettiin ${kind} vuonna ${o[0]}?`, ...r, ans: o[2], fact: `Vuoden ${o[0]} ${kind} pidettiin kaupungissa ${o[2]}${o[3] ? ' (' + o[3] + ')' : ''}.`, wiki: o[2] };
+    return { text: `Missä kaupungissa pidettiin ${kind} vuonna ${o[0]}?`, ...r, ans: o[2], fact: `${cap(kind)} ${o[0]}: ${o[2]}${o[3] ? ' (' + o[3] + ')' : ''}.`, wiki: o[2] };
   });
   add('olympiavuosi', ['Urheilu'], 1, () => {
     const o = wqRnd(W.olympialaiset.filter(o => o[0] >= [0, 1952, 1920, 1896][DIFF] && W.olympialaiset.filter(x => x[2] === o[2] && x[1] === o[1]).length === 1));
     const same = W.olympialaiset.filter(x => x[1] === o[1] && x !== o).map(x => x[0]);
     const r = three(String(o[0]), shuf(same).filter(y => Math.abs(y - o[0]) <= 16).map(String)); if (!r) return null;
-    const kind = o[1] === 'k' ? 'kesäolympialaiset' : 'talviolympialaiset';
-    return { text: `Minä vuonna ${kind} järjestettiin kaupungissa ${o[2]}?`, ...r, ans: String(o[0]), fact: `${o[2]} isännöi ${kind} vuonna ${o[0]}.`, wiki: o[2] };
+    const kind = o[1] === 'k' ? 'kesäolympialaisia' : 'talviolympialaisia';
+    return { text: `Minä vuonna ${o[2]} isännöi ${kind}?`, ...r, ans: String(o[0]), fact: `${o[2]} isännöi ${kind} vuonna ${o[0]}.`, wiki: o[2] };
   });
   add('jalkapallo mm', ['Urheilu'], 1.5, () => {
     const e = wqRnd(W.jalkapallomm.filter(e => e[0] >= [0, 1970, 1950, 1930][DIFF]));
-    const r = three(e[1], [...new Set(W.jalkapallomm.map(x => x[1]))].concat(['Alankomaat', 'Portugali', 'Belgia', 'Kroatia'])); if (!r) return null;
-    return { text: `Mikä maa voitti jalkapallon MM-kisat vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jalkapallon MM-kisat ${e[0]}${e[2] ? '. Kisat pelattiin maassa ' + e[2] : ''}.`, wiki: 'Jalkapallon maailmanmestaruuskilpailut ' + e[0] };
+    const r = three(e[1], [...new Set(W.jalkapallomm.map(x => x[1]))].concat(['Alankomaat', 'Portugali', 'Belgia', 'Kroatia']).filter(x => x !== (e[0] >= 1950 && e[0] <= 1990 ? 'Saksa' : 'Länsi-Saksa') && !(e[0] < 1994 && x === 'Kroatia'))); if (!r) return null;
+    return { text: `Mikä maa voitti jalkapallon miesten MM-kisat vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jalkapallon MM-kisat ${e[0]}${e[2] ? '. Isäntä: ' + e[2] : ''}.`, wiki: 'Jalkapallon maailmanmestaruuskilpailut ' + e[0] };
   });
   add('jääkiekko mm', ['Urheilu', 'Suomi'], 1.5, () => {
     const e = wqRnd(W.jaakiekkomm.filter(e => e[0] >= [0, 1990, 1970, 1920][DIFF]));
-    const r = three(e[1], ['Suomi', 'Ruotsi', 'Kanada', 'Venäjä', 'Tšekki', 'Slovakia', 'Yhdysvallat', 'Neuvostoliitto', 'Sveitsi', 'Saksa'].filter(x => x !== e[1] && !(e[0] > 1991 && x === 'Neuvostoliitto') && !(e[0] < 1992 && x === 'Venäjä'))); if (!r) return null;
-    return { text: `Kuka voitti jääkiekon miesten MM-kullan vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jääkiekon MM-kullan ${e[0]}${e[2] ? '. Kisojen isäntä: ' + e[2] : ''}.`, wiki: 'Jääkiekon maailmanmestaruuskilpailut ' + e[0] };
+    const r = three(e[1], ['Suomi', 'Ruotsi', 'Kanada', 'Yhdysvallat', 'Sveitsi', ...(e[0] > 1992 ? ['Venäjä', 'Tšekki', 'Slovakia', 'Saksa'] : ['Neuvostoliitto', 'Tšekkoslovakia', 'Länsi-Saksa', 'Itä-Saksa'])].filter(x => x !== e[1])); if (!r) return null;
+    return { text: `Mikä maa voitti jääkiekon miesten MM-kullan vuonna ${e[0]}?`, ...r, ans: e[1], fact: `${e[1]} voitti jääkiekon MM-kullan ${e[0]}${e[2] ? '. Kisojen isäntä: ' + e[2] : ''}.`, wiki: 'Jääkiekon maailmanmestaruuskilpailut ' + e[0] };
   });
   add('seuran kaupunki', ['Urheilu'], 2, () => {
     const s = wqRnd(wqTop(W.seurat, 80).filter(s => s[2] && !nz(s[0]).includes(nz(s[2]).slice(0, 4))));
     const r = three(s[2], W.seurat.filter(x => x[1] === s[1] && x[2] && x[2] !== s[2]).map(x => x[2])); if (!r) return null;
-    return { text: `Missä kaupungissa seura ${s[0]} on kotoisin?`, ...r, ans: s[2], fact: `${s[0]} on kotoisin kaupungista ${s[2]} (${s[1]})${s[4] ? '. Sarja: ' + s[4] : ''}.`, q: s[6], wiki: s[0] };
+    return { text: `Missä kaupungissa seura ${s[0]} on kotoisin?`, ...r, ans: s[2], fact: `${s[0]}: ${s[2]} (${s[1]}).`, q: s[6], wiki: s[0] };
   });
   add('seuran maa', ['Urheilu'], 1, () => {
     const s = wqRnd(wqTop(W.seurat, 80).filter(s => !nz(s[0]).includes(nz(s[1]).slice(0, 4))));
-    const r = three(s[1], ['Espanja', 'Italia', 'Saksa', 'Ranska', 'Iso-Britannia', 'Alankomaat', 'Portugali', 'Turkki', 'Yhdysvallat', 'Kanada', 'Venäjä', 'Brasilia', 'Argentiina', 'Kreikka', 'Skotlanti'].filter(x => x !== s[1])); if (!r) return null;
-    return { text: `Mistä maasta seura ${s[0]} on?`, ...r, ans: s[1], fact: `${s[0]} on seura maasta ${s[1]}${s[2] ? ', kotikaupunki ' + s[2] : ''}.`, q: s[6], wiki: s[0] };
+    const r = three(s[1], ['Espanja', 'Italia', 'Saksa', 'Ranska', 'Iso-Britannia', 'Alankomaat', 'Portugali', 'Turkki', 'Yhdysvallat', 'Kanada', 'Venäjä', 'Brasilia', 'Argentiina', 'Kreikka']); if (!r) return null;
+    return { text: `Mistä maasta seura ${s[0]} on?`, ...r, ans: s[1], fact: `${s[0]}: ${s[2] ? s[2] + ', ' : ''}${s[1]}.`, q: s[6], wiki: s[0] };
   });
   add('seura vuosi', ['Urheilu'], .8, () => {
     const s = wqRnd(wqTop(W.seurat, 80).filter(s => s[3] && !hasYearIn(s[0], s[3])));
@@ -102,7 +107,7 @@
   add('tapahtuma vuosi', ['Historia'], 3, () => {
     const t = wqRnd(wqTop(W.tapahtumat, 50).filter(t => !digits(t[0])));
     const r = years(t[1]); if (!r) return null;
-    return { text: `Minä vuonna alkoi ${t[0]}?`, ...r, ans: ys(t[1]), y: t[1], fact: `${t[0]}: ${ys(t[1])}${t[2] && t[2] !== t[1] ? '–' + ys(t[2]) : ''}.`, q: t[4], wiki: t[0] };
+    return { text: `Minä vuonna tämä alkoi: ${t[0]}?`, ...r, ans: ys(t[1]), y: t[1], fact: piste(`${t[0]}: ${ys(t[1])}${t[2] && t[2] !== t[1] ? '–' + ys(t[2]) : ''}.`), q: t[4], wiki: t[0] };
   });
   add('ensin tapahtui', ['Historia'], 1.5, () => {
     for (let k = 0; k < 40; k++) {
@@ -114,15 +119,11 @@
     return null;
   });
   add('johtaja', ['Historia'], 2.5, () => {
-    const offs = ['Yhdysvaltain presidentti', 'Yhdistyneen kuningaskunnan pääministeri', 'Ranskan tasavallan presidentti', 'paavi', 'Venäjän presidentti', 'Saksan liittokansleri', 'Ruotsin pääministeri', 'Kanadan pääministeri', 'Neuvostoliiton kommunistisen puolueen pääsihteeri'];
+    const offs = ['Yhdysvaltain presidentti', 'Yhdistyneen kuningaskunnan pääministeri', 'Ranskan tasavallan presidentti', 'paavi', 'Venäjän presidentti', 'Saksan liittokansleri', 'Ruotsin pääministeri', 'Kanadan pääministeri'];
     const off = wqRnd(DIFF === 1 ? offs.slice(0, 2) : offs);
-    const L = W.johtajat.filter(l => l[0] === off && l[3] && l[3] - l[2] >= 1 && l[2] >= [0, 1940, 1900, 1800][DIFF]); if (!L.length) return null;
-    const l = wqRnd(L), y = l[2] + Math.floor(Math.random() * (l[3] - l[2]));
-    const now = W.johtajat.filter(x => x[0] === off && x[2] <= y && (x[3] || 2100) > y);
-    if (now.length !== 1 || now[0][1] !== l[1]) return null;
-    const r = three(l[1], L.filter(x => Math.abs(x[2] - l[2]) < 30).map(x => x[1])); if (!r) return null;
-    const ttl = { 'paavi': 'paavi', 'Neuvostoliiton kommunistisen puolueen pääsihteeri': 'Neuvostoliiton johtaja (NKP:n pääsihteeri)' }[off] || off;
-    return { text: `Kuka oli ${ttl} vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]}: ${off} ${l[2]}–${l[3]}.`, wiki: l[1] };
+    const v = virassa(off, [0, 1960, 1930, 1800][DIFF], 35); if (!v) return null; const { l, y, r } = v;
+    const ttl = { 'Yhdistyneen kuningaskunnan pääministeri': 'Ison-Britannian pääministeri', 'Ranskan tasavallan presidentti': 'Ranskan presidentti' }[off] || off;
+    return { text: `Kuka oli ${ttl} vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]}: ${ttl} ${kausi(l)}.`, wiki: l[1] };
   });
   add('yritys vuosi', ['Historia', 'Tiede'], 1.5, () => {
     const c = wqRnd(wqTop(W.yritykset, 60).filter(c => c[1] && !hasYearIn(c[0], c[1])));
@@ -132,7 +133,7 @@
   add('yritys maa', ['Tiede', 'Maantiede'], 1, () => {
     const c = wqRnd(wqTop(W.yritykset, 80).filter(c => c[2] && !nz(c[0]).includes(nz(c[2]).slice(0, 4))));
     const r = three(c[2], ['Yhdysvallat', 'Japani', 'Saksa', 'Iso-Britannia', 'Ranska', 'Etelä-Korea', 'Kiina', 'Ruotsi', 'Italia', 'Sveitsi', 'Alankomaat', 'Suomi', 'Kanada'].filter(x => x !== c[2])); if (!r) return null;
-    return { text: `Mistä maasta yritys ${c[0]} on lähtöisin?`, ...r, ans: c[2], fact: `${c[0]} on perustettu maassa ${c[2]}${c[1] ? ' vuonna ' + c[1] : ''}.`, q: c[5], wiki: c[0] };
+    return { text: `Mistä maasta yritys ${c[0]} on lähtöisin?`, ...r, ans: c[2], fact: `${c[0]}: ${c[2]}${c[1] ? ', perustettu ' + c[1] : ''}.`, q: c[5], wiki: c[0] };
   });
 
   /* ===== ELÄIMET ===== */
@@ -141,12 +142,12 @@
     const a = wqRnd(animals().filter(a => a[3]));
     const pool = W.elaimet.filter(x => x !== a && x[2] === a[2]);
     const r = three(a[0], (pool.filter(x => x[4] && x[4] === a[4]).length >= 2 && Math.random() < .6 ? pool.filter(x => x[4] === a[4]) : pool).map(x => x[0])); if (!r) return null;
-    return { text: 'Mikä eläin kuvassa on?', ...r, ans: a[0], img: img(a[3]), fact: `${cap(a[0])} (${a[1]}) on ${a[2]}${a[4] ? ', heimo/suku: ' + a[4] : ''}.`, q: a[6], wiki: a[0] };
+    return { text: 'Mikä eläin kuvassa on?', ...r, ans: a[0], img: img(a[3]), fact: `${cap(a[0])} (${a[1]}) on ${a[2]}.`, q: a[6], wiki: a[0] };
   });
   add('eläinryhmä', ['Eläimet'], 2, () => {
     const a = wqRnd(animals());
     const r = three(cap(a[2]), ['Nisäkäs', 'Lintu', 'Matelija', 'Kala', 'Sammakkoeläin', 'Hyönteinen'].filter(x => x !== cap(a[2]))); if (!r) return null;
-    return { text: `Mikä eläin on ${a[0]}?`, ...r, ans: cap(a[2]), fact: `${cap(a[0])} (${a[1]}) on ${a[2]}.`, q: a[6], wiki: a[0], img2: img(a[3]) };
+    return { text: `Mihin ryhmään ${a[0]} kuuluu?`, ...r, ans: cap(a[2]), fact: `${cap(a[0])} (${a[1]}) on ${a[2]}.`, q: a[6], wiki: a[0], img2: img(a[3]) };
   });
   add('tieteellinen nimi', ['Eläimet', 'Tiede'], 1.2, () => {
     const a = wqRnd(animals().filter(a => a[1] && a[1].includes(' ')));
@@ -176,7 +177,7 @@
   add('keksijä', ['Tiede', 'Historia'], 2, () => {
     const k = wqRnd(wqTop(W.keksinnot, 60));
     const r = three(k[1], W.keksinnot.filter(x => x[1] !== k[1] && (!k[2] || !x[2] || Math.abs(x[2] - k[2]) < 120)).map(x => x[1])); if (!r) return null;
-    return { text: `${cap(k[0])} – kuka sen keksi tai löysi?`, ...r, ans: k[1], fact: `${cap(k[0])}: ${k[1]}${k[2] ? ', ' + ys(k[2]) : ''}.`, q: k[4], wiki: k[0] };
+    return { text: `${cap(k[0])}: kuka on keksijä tai löytäjä?`, ...r, ans: k[1], fact: `${cap(k[0])}: ${k[1]}${k[2] ? ', ' + ys(k[2]) : ''}.`, q: k[4], wiki: k[0] };
   });
   add('löytövuosi', ['Tiede'], .8, () => {
     const e = wqRnd(ELS().filter(e => e[4] && e[4] > 1600));
@@ -187,22 +188,22 @@
   /* ===== KULTTUURI ===== */
   add('kirjailija', ['Kulttuuri'], 3, () => {
     const b = wqRnd(wqTop(W.kirjat, 60));
-    const r = three(b[1], W.kirjat.filter(x => x[1] !== b[1] && Math.abs(x[2] - b[2]) < 80).map(x => x[1])); if (!r) return null;
+    const r = three(b[1], W.kirjat.filter(x => x[1] !== b[1] && Math.abs(x[2] - b[2]) < 80).map(x => x[1]), muutTekijat(W.kirjat, b)); if (!r) return null;
     return { text: `Kuka kirjoitti teoksen ${b[0]}?`, ...r, ans: b[1], fact: `${b[0]} (${ys(b[2])}), kirjoittaja ${b[1]}.`, q: b[4], wiki: b[0] };
   });
   add('kirja vuosi', ['Kulttuuri'], 1, () => {
     const b = wqRnd(wqTop(W.kirjat, 60).filter(b => b[2] > 1500 && !hasYearIn(b[0], b[2]) && !digits(b[0])));
     const r = years(b[2], 12); if (!r) return null;
-    return { text: `Minä vuonna ilmestyi ${b[1]}n teos ${b[0]}?`.replace(/sn teos/, 'sen teos'), ...r, ans: String(b[2]), y: b[2], fact: `${b[0]} ilmestyi ${b[2]}.`, q: b[4], wiki: b[0] };
+    return { text: `Minä vuonna ilmestyi teos ${b[0]} (${b[1]})?`, ...r, ans: String(b[2]), y: b[2], fact: `${b[0]} ilmestyi ${b[2]}.`, q: b[4], wiki: b[0] };
   });
   add('maalaus', ['Kulttuuri'], 2.5, () => {
     if (!W.maalaukset.length) return null;
-    const m = wqRnd(wqTop(W.maalaukset, 40));
+    const m = wqRnd(wqTop(W.maalaukset, 40).filter(m => !nz(m[0]).includes(nz(m[1].split(' ').pop())))); // Rembrandt: Omakuva
     const r = three(m[1], W.maalaukset.filter(x => x[1] !== m[1]).map(x => x[1])); if (!r) return null;
     return { text: 'Kuka maalasi tämän teoksen?', sub: m[0], ...r, ans: m[1], img: img(m[2]), fact: `${m[0]}, maalari ${m[1]}.`, q: m[4], wiki: m[0] };
   });
   add('säveltäjä', ['Kulttuuri', 'Musiikki'], .8, () => {
-    const p = wqRnd(people(p => p[8].includes('säveltäjä') && p[1] < 1900, 40));
+    const p = wqRnd(people(p => onAmm(p, 'säveltäjä') && p[1] < 1900, 40));
     const r = years(p[1], 30); if (!r) return null;
     return { text: `Minä vuonna säveltäjä ${p[0]} syntyi?`, ...r, ans: String(p[1]), y: p[1], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
@@ -217,18 +218,18 @@
   add('keksintö vuosi', ['Keksinnöt'], 2, () => {
     const k = wqRnd(wqTop(W.keksinnot.filter(k => k[2] > 1400 && !digits(k[0])), 60));
     const r = years(k[2], 20); if (!r) return null;
-    return { text: `Minä vuonna ${k[0]} keksittiin?`, ...r, ans: String(k[2]), y: k[2], fact: `${cap(k[0])}: ${k[1]}, ${k[2]}.`, q: k[4], wiki: k[0] };
+    return { text: `Minä vuonna keksittiin tai löydettiin: ${k[0]}?`, ...r, ans: String(k[2]), y: k[2], fact: `${cap(k[0])}: ${k[1]}, ${k[2]}.`, q: k[4], wiki: k[0] };
   });
   add('keksijän keksintö', ['Keksinnöt'], 2, () => {
-    const k = wqRnd(wqTop(W.keksinnot.filter(k => k[1]), 60));
+    const k = wqRnd(wqTop(W.keksinnot.filter(k => k[1] && !words(k[1]).some(w => w.length > 3 && nz(k[0]).includes(nz(w)))), 60));
     const r = three(k[0], W.keksinnot.filter(x => x[1] !== k[1]).map(x => x[0])); if (!r) return null;
-    return { text: `Minkä keksinnön tai löydön takana on ${k[1]}?`, ...r, ans: k[0], fact: `${cap(k[0])}: ${k[1]}${k[2] ? ', ' + ys(k[2]) : ''}.`, q: k[4], wiki: k[0] };
+    return { text: `Minkä keksinnön tai löydön takana ${/ ja |veljekset/.test(k[1]) ? 'ovat' : 'on'} ${k[1]}?`, ...r, ans: k[0], fact: `${cap(k[0])}: ${k[1]}${k[2] ? ', ' + ys(k[2]) : ''}.`, q: k[4], wiki: k[0] };
   });
   add('keksijä maa', ['Keksinnöt'], 1, () => {
-    const p = wqRnd(people(p => p[8].includes('keksijä') && p[6] && W.maat.some(c => c[0] === p[6]), 50)); if (!p) return null;
+    const p = wqRnd(people(p => onAmm(p, 'keksijä') && p[6] && W.maat.some(c => c[0] === p[6]), 50)); if (!p) return null;
     const c = W.maat.find(c => c[0] === p[6]);
-    const r = three(p[6], W.maat.filter(x => x[2] === c[2] || Math.random() < .2).slice(0, 90).map(x => x[0])); if (!r) return null;
-    return { text: `Minkä maan kansalainen oli keksijä ${p[0]}?`, ...r, ans: p[6], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
+    const r = three(p[6], W.maat.filter(x => x[2] === c[2] || Math.random() < .2).slice(0, 90).map(x => x[0]), p[13]); if (!r) return null;
+    return { text: `Minkä maan kansalainen ${p[2] ? 'oli' : 'on'} keksijä ${p[0]}?`, ...r, ans: p[6], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   // Avaruus
   const PLN = () => W.planeetat.filter(p => p[8] === 'p');
@@ -240,11 +241,11 @@
   add('avaruuslento kuka', ['Avaruus'], 1.2, () => {
     const m = wqRnd(wqTop(W.avaruuslennot.filter(m => m[2]), 60));
     const r = three(m[2], [...new Set(W.avaruuslennot.map(x => x[2]).filter(Boolean))].filter(x => x !== m[2])); if (!r) return null;
-    return { text: `Kuka lähetti avaruuteen lennon ${m[0]}?`, ...r, ans: m[2], fact: `${m[0]} (${m[1]}), ${m[2]}.`, q: m[4], wiki: m[0] };
+    return { text: `Kenen avaruusohjelmaan lento ${m[0]} kuului?`, ...r, ans: m[2], fact: `${m[0]} (${m[1]}), ${m[2]}.`, q: m[4], wiki: m[0] };
   });
   add('astronautti', ['Avaruus'], 1.5, () => {
-    const p = wqRnd(people(p => p[8].includes('astronautti') && p[6], 40)); if (!p) return null;
-    const r = three(p[6], ['Yhdysvallat', 'Venäjä', 'Neuvostoliitto', 'Kiina', 'Saksa', 'Ranska', 'Japani', 'Kanada', 'Italia', 'Iso-Britannia', 'Ruotsi'].filter(x => x !== p[6] && !(['Venäjä', 'Neuvostoliitto'].includes(p[6]) && ['Venäjä', 'Neuvostoliitto'].includes(x)))); if (!r) return null; // Venäjä/Neuvostoliitto eivät molemmat vaihtoehtoina
+    const p = wqRnd(people(p => onAmm(p, 'astronautti') && p[6], 40)); if (!p) return null;
+    const r = three(p[6], ['Yhdysvallat', 'Venäjä', 'Neuvostoliitto', 'Kiina', 'Saksa', 'Ranska', 'Japani', 'Kanada', 'Italia', 'Iso-Britannia', 'Ruotsi'], p[13]); if (!r) return null;
     return { text: `Minkä maan astronautti ${p[2] ? 'oli' : 'on'} ${p[0]}?`, ...r, ans: p[6], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('planeetta kuva', ['Avaruus'], 1.2, () => {

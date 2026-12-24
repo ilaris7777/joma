@@ -7,6 +7,7 @@ Pelit ovat moduuleissa (`js/`, `css/`, `data/`, ks. README "Tiedostorakenne"), j
 - `yhteiset/*.cjs` – chat-loki- ja juontajatestit (palvelin `python3 -m http.server 8650` repojuuressa)
 - `wikivisa/` – Wikidata-haut ja faktapankin tiivistys (`wiki.json`), `test_q.cjs` (kaikki kysymystyypit), selaintestit
 - `labyrintti/gen_test.cjs` – karttageneraattorien riippumaton tarkistus
+- `biisit/testi.cjs` – biisidatan tarkistus: tuplat, väärät kentät ja kysymykset pelin omalla koodilla (tuloste voi sisältää vastauksia)
 - biisien valinta ja harhautukset: `songs*.py/json`, `harhautus4.js`, `harhautus_testi.cjs`
 
 Uuden datan vienti peliin: biisit kirjoitetaan tiedostoihin `data/biisit/biisit-N.js` muodossa `(globalThis.BIISIT ||= []).push(...[...])` ja Wiki-visan pankit tiedostoihin `data/wiki/wiki-N.js` muodossa `WIKI.avain = [...]` (alle 200 kt tiedostoa kohden).

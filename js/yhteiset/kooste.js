@@ -181,7 +181,7 @@ html #jkBtn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-widt
     const RX = 640, RY = 160, RW = W - 44 - RX, RH = 600;
     c.textAlign = 'left'; fontti(c, 800, 22, FD); c.fillStyle = ga; harva(c, 'ILLAN PARHAAT HETKET', RX + 4, RY + 22, 9);
     const enn = hetket.find(h => h.key === 'ennatys'); // ennätys kertoo saman kuin nopein juoja -palkinto
-    const pal = (d.palkinnot || []).filter(p => p && p.n && !(enn && enn.n === p.n && /party drinker/i.test(p.t))).slice(0, 4);
+    const pal = (d.palkinnot || []).filter(p => p && p.n && !(enn && enn.n === p.n && /nopein juoja/i.test(p.t))).slice(0, 4);
     const het = hetket.slice().sort((a, b) => b.w - a.w).filter(h => !pal.some(p => p.n === h.n && p.t === h.t));
     const kortit = [...pal, ...het.slice(0, Math.max(2, 6 - pal.length))].slice(0, 6);
     const n = kortit.length, cols = n <= 2 ? Math.max(1, n) : n <= 4 ? 2 : 3, rows = Math.max(1, Math.ceil(n / cols)), gap = 18;

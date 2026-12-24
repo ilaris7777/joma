@@ -115,7 +115,7 @@
         <div class="ch-r"><code>!1 · !2 · !3</code><span>Aiheäänestys ja kilpajuoksun linkit</span></div>
         <div class="ch-r"><code>bdac</code><span>Järjestä-kierroksessa kirjaimet oikeaan järjestykseen</span></div>
         <div class="ch-r"><code>tvt</code><span>Totta vai valhe: kolme väitettä yhdellä viestillä</span></div>
-        <div class="ch-r"><code>Suomi</code><span>Arvaa artikkeli: ei a–d, kirjoita artikkelin nimi chattiin, monta yritystä</span></div>
+        <div class="ch-r"><code>Suomi</code><span>Arvaa artikkeli -kierroksessa artikkelin nimi, monta yritystä</span></div>
         <div class="ch-r"><code>!tuplaa · !piilota · !kiire · !laske · !sekoita</code><span>Sabotoi juontajaa, maksetaan chatin pankista</span></div>
         <div class="ch-r"><code>!juoma lonkero</code><span>Valitse oma juomasi chatissa kirjoittamalla !juoma ja juoman nimi.</span></div>
         <div class="ch-r"><code>!juoma pois</code><span>Peli valitsee juoman taas itse</span></div>
@@ -152,7 +152,7 @@
     </div>
   </div>
   <div id="side">
-    <div class="shead"><button id="quitBtn"><svg class="ic"><use href="#back"/></svg><span>Aiheet</span></button><span class="kick" id="qnum"></span><span id="sabo" class="hidden"></span></div>
+    <div class="shead"><span class="kick" id="qnum"></span><span id="sabo" class="hidden"></span></div>
     <div id="qbar"></div>
     <div class="pmid">
       <div id="vtimer" class="hidden"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" id="vtArc" cx="50" cy="50" r="44" pathLength="100"/></svg><b id="timer"></b><small>s</small></div>
@@ -169,6 +169,7 @@
   <div id="host">
     <div id="hinfo"><span id="chTag"><svg class="ic"><use href="#chat"/></svg><span id="chTagT"></span></span><span id="lock"></span><span id="hint" class="mute"></span><div id="autoBox" class="hidden"><div id="autoLbl"></div><div id="autoTrack"><b id="autoBar"></b></div></div></div>
     <div class="hrow">
+      <button id="quitBtn"><svg class="ic"><use href="#back"/></svg><span>Aiheet</span></button><!-- juontajan palkissa: näkyy myös välikuvien ja baarin päällä -->
       <button id="pauseBtn" class="invis">Tauko ⏸</button>
       <div id="mainSlot">
         <button id="idleBtn" disabled>Odota…</button>

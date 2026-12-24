@@ -66,8 +66,8 @@ function vuodet(s) {
 /* Sama esittäjä: oikea on toinen biisi pelin omasta listasta, väärät saman genren ja aikakauden biisejä muilta. */
 function toisetBiisit(s) { const A = nz(mainA(s.a)), T = nz(s.t); return A ? SONGS.filter(o => !o.n && nz(mainA(o.a)) === A && !nearT(o.t, T)) : []; }
 function toinenVaarat(s, oikea) {
-  const omat = dix().get(nz(mainA(s.a)))?.ts, O = nz(oikea.t), out = [], esit = [];
-  const ok = o => { const t = nz(o.t); return !o.n && t && t !== O && t !== nz(s.t) && !omat?.has(t) && !JomaEsittaja.sama(o.a, s.a) && !out.some(x => nz(x) === t) && !esit.some(a => JomaEsittaja.sama(a, o.a)); };
+  const omat = dix().get(nz(mainA(s.a)))?.ts, O = nz(oikea.t), on = onBy(s), out = [], esit = [];
+  const ok = o => { const t = nz(o.t); return !o.n && t && t !== O && t !== nz(s.t) && !omat?.has(t) && !onSong(o.a, on) && !JomaEsittaja.sama(o.a, s.a) && !out.some(x => nz(x) === t) && !esit.some(a => JomaEsittaja.sama(a, o.a)); };
   const w = v => o => o.g === oikea.g && !!o.fi === !!s.fi ? Math.exp(-Math.abs((o.y || v) - v) / 6) : 0;
   while (out.length < 3) {
     const o = wpick(SONGS, x => { const p = w(oikea.y || s.y || 2000)(x); return p && ok(x) ? p : 0; }) || wpick(SONGS, x => !!x.fi === !!s.fi && ok(x) ? 1 : 0);

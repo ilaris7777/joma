@@ -68,7 +68,6 @@ function ruutuLisa(p, k, cls) {
   if (p.pommi && p.owner) return `<div class="lask pm">${laske(p.pommi, POMMI_V)}</div>`;
   return '';
 }
-const ruutuTitle = p => p.aarre && isEmpty(p) ? 'Aarre: vallannut tiimi nousee tason' : p.kind !== 'rock' && p.kind !== 'split' && !p.owner && p.e ? FX[p.e].n + ': ' + FX[p.e].d : '';
 
 /* ---------- apurit ---------- */
 // nuolen suunta ensin, sitten muut myötäpäivään: ruutu ei jää tyhjän päälle vain siksi, että nuolen kohta on varattu
@@ -77,7 +76,7 @@ const vapaa1 = q => q.kind === 'one' && isEmpty(q) && !q.siemen;
 function siirraMerkki(a, b) { for (const x of ['owner', 'shield', 'shUntil', 'pommi']) { b[x] = a[x]; a[x] = 0; } b.siemen = null; flash(b, 'fx'); }
 function iskulinja(p, team, montako) { // nuolen suunnassa lähimmät vastustajan merkit
   const osui = []; let q = p;
-  for (let i = 0; i < ISKU_MATKA && osui.length < montako; i++) { q = neighborDir(q, p.d); if (!q) break; if (oppMarks([q], team).length && !protectedP(q, 'square', 2 - team)) osui.push(q); }
+  for (let i = 0; i < ISKU_MATKA && osui.length < montako; i++) { q = neighborDir(q, p.d); if (!q) break; if (osuu(q, team, 'square')) osui.push(q); }
   return osui;
 }
 const lohdutus = (team, k, p, txt, n = 1) => { gainXP(team, n); vaikutus(k, p, `${txt}, +${n} XP`); };
@@ -99,7 +98,7 @@ function uusiRuutu(code, p, team, dbl) {
       if (!keha.some(q => q.owner)) break;
       const nyt = keha.map(q => ({ owner: q.owner, shield: q.shield, shUntil: q.shUntil, pommi: q.pommi }));
       if (keha.length < 2) break;
-      keha.forEach((q, i) => { Object.assign(q, nyt[(i + keha.length - 1) % keha.length]); if (q.owner) { osui.add(q); flash(q, 'fx'); } }); kerrat++;
+      keha.forEach((q, i) => { Object.assign(q, nyt[(i + keha.length - 1) % keha.length]); if (q.owner) { q.siemen = null; osui.add(q); flash(q, 'fx'); } }); kerrat++;
     }
     return kerrat ? vaikutus(code, p, 'viereiset merkit kiersivät myötäpäivään', [...osui]) : lohdutus(team, code, p, 'ei kierrettävää');
   }
@@ -120,7 +119,7 @@ function siemenetJaPommit() {
   if (!p) { kypsa.forEach(q => { q.siemen = null; q.pommi = 0; }); return null; }
   return () => {
     if (p.siemen && isEmpty(p)) { const t = p.siemen.team; p.siemen = null; p.owner = t + 1; flash(p, 'fx'); return vaikutus('Si', p, `kasvoi: merkki ${TEAM[t] === 'Ristit' ? 'Risteille' : 'Nollille'}`, [p]); }
-    const t = p.owner - 1; p.pommi = 0; const pois = mirrorBlock(t ^ 1) ? [] : area3(p.cells[0]).filter(q => removeMark(q, t, 'square'));
+    const t = p.owner - 1; p.pommi = 0; const kohde = area3(p.cells[0]).filter(q => osuu(q, t, 'square')), pois = kohde.length && mirrorBlock(t ^ 1) ? [] : kohde.filter(q => removeMark(q, t, 'square')); // peili kuluu vain, jos jokin osuisi
     flash(p, 'boom'); vaikutus('Ap', p, pois.length ? `räjähti, ${pois.length} merkki${pois.length > 1 ? 'ä' : ''} pois` : 'räjähti tyhjään', pois);
   };
 }

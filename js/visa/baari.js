@@ -46,11 +46,11 @@ function visaBaari(peli, omaHost) {
     if (jp.tieto().pages > 1) { jp.sivulle(0); jp.kierto(7000); }
     drawDots();
   }
-  function ranking(list, late) { // juomisen jälkeen: nopeusjärjestys !juotu-kuittausten mukaan
+  function ranking(list, late, valmis) { // juomisen jälkeen: nopeusjärjestys !juotu-kuittausten mukaan; valmis = myöhässä olevat on jo ratkaistu
     const node = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
     pub.classList.add('ranked'); let box = $('rankBox'); if (!box) { box = node('div'); box.id = 'rankBox'; pub.append(box); }
-    box.replaceChildren(node('h3', '', list.length ? 'Nopeusjärjestys' : 'Kukaan ei kuitannut !juotu'));
-    const o = node('ol'); list.slice(0, 12).forEach((r, i) => { const li = node('li'); li.append(node('b', '', String(i + 1)), node('span', '', r.name), node('em', '', r.t != null ? r.t.toFixed(1).replace('.', ',') + ' s' : '✓')); o.append(li); }); box.append(o);
+    box.replaceChildren(node('h3', '', list.length ? 'Nopeusjärjestys' : valmis ? 'Kukaan ei kuitannut !juotu' : 'Odotetaan kuittauksia…'));
+    const o = node('ol'); list.slice(0, 12).forEach((r, i) => { const li = node('li'); li.append(node('b', '', r.rank ? String(i + 1) : '–'), node('span', '', r.name), node('em', '', r.t != null ? r.t.toFixed(1).replace('.', ',') + ' s' : '✓')); o.append(li); }); box.append(o);
     const more = node('div', 'late', list.length > 3 ? '+ 99 muuta' : ''); box.append(more);
     if (late.length) box.append(node('div', 'late', 'Kuittaamatta: ' + late.slice(0, 8).join(', ') + (late.length > 8 ? '…' : '')));
     // TV-ruutu on oikeassa yläkulmassa: lista alkaa sen alta ja lyhennetään mahtumaan
