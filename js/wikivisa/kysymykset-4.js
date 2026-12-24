@@ -25,7 +25,7 @@
     ['suomiyritys', 'vanhin', ['Suomi'], () => wqTop(W.syritykset.filter(y => y[1]), 40), y => y[1], 0, 3, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä suomalaisista yrityksistä on ${s}?`, c => `Kumpi yritys on ${c}?`, 1],
     ['seura', 'vanhin', ['Urheilu'], () => wqTop(W.seurat.filter(s => s[3]), 80), s => s[3], 0, 6, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä seuroista on ${s}?`, c => `Kumpi seura on ${c}?`, 1],
     ['kirja', 'vanhin', ['Kulttuuri', 'Kirjat'], () => wqTop(W.kirjat, 60), k => k[2], 0, 4, -1, yrF, 8, ['uusin', 'vanhin', 'uudempi', 'vanhempi'], s => `Mikä näistä kirjoista on ${s}?`, c => `Kumpi kirja on ${c}?`, 1],
-    ['keksintö', 'vanhin', ['Tiede', 'Historia', 'Keksinnöt'], () => wqTop(W.keksinnot.filter(k => k[2]), 60), k => k[2], 0, 4, -1, yrF, 8, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä keksittiin ${s}?`, c => `Kumpi keksittiin ${c}?`, 1],
+    ['keksintö', 'vanhin', ['Tiede', 'Historia', 'Keksinnöt'], () => wqTop(W.keksinnot.filter(k => k[2]), 60), k => k[2], 0, 4, -1, yrF, 8, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä keksittiin tai löydettiin ${s}?`, c => `Kumpi keksittiin ${c}?`, 1],
     ['alkuaine', 'vanhin', ['Tiede'], () => W.alkuaineet.filter(a => a[4] > 1500), a => a[4], 0, 5, -1, yrF, 8, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä alkuaineista löydettiin ${s}?`, c => `Kumpi alkuaine löydettiin ${c}?`, 1],
     ['tapahtuma', 'vanhin', ['Historia'], () => wqTop(W.tapahtumat.filter(t => !digits(t[0])), 60), t => t[1], 0, 4, -1, yrF, 3, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä alkoi ${s}?`, c => `Kumpi alkoi ${c}?`, 1],
     ['planeetta massa', 'painavin', ['Avaruus'], () => W.planeetat.filter(p => p[1] > 0), p => p[1], 0, 9, 6, v => sci(v) + ' kg', 2, ['massiivisin', 'kevyin', 'massiivisempi', 'kevyempi'], s => `Mikä näistä taivaankappaleista on ${s}?`, c => `Kumpi on ${c}?`],
@@ -41,7 +41,7 @@
     ['auto nopeus', 'nopein', ['Autot'], () => W.automallit.filter(a => a[3] > 60), a => a[3], 0, 6, 5, v => v + ' km/h', 1.08, ['nopein', 'hitain', 'nopeampi', 'hitaampi'], s => `Mikä näistä autoista on huippunopeudeltaan ${s}?`, c => `Kumpi auto on huippunopeudeltaan ${c}?`],
     ['etäisyys', 'kauimpana', ['Maantiede'], () => wqTop(W.kaupungit.filter(k => k[6]?.length && k[0] !== 'Helsinki'), 120), k => hki(k[6]), 0, 5, 4, v => fmtN(v) + ' km Helsingistä', 1.25, ['kauimpana Helsingistä', 'lähimpänä Helsinkiä', 'kauempana Helsingistä', 'lähempänä Helsinkiä'], s => `Mikä näistä kaupungeista on ${s}?`, c => `Kumpi kaupunki on ${c}?`],
     ['sulamispiste', 'kuumin', ['Tiede'], () => W.alkuaineet.filter(a => a[6] > 0), a => a[6], 0, 5, -1, v => fmtN(v - 273.15) + ' °C', 1.25, ['korkein sulamispiste', 'matalin sulamispiste', 'korkeampi sulamispiste', 'matalampi sulamispiste'], s => `Millä näistä alkuaineista on ${s}?`, c => `Kummalla on ${c}?`],
-    ['kieli puhujat', 'eniten', ['Kielet'], () => W.kielet.filter(k => k[1] > 1e5), k => k[1], 0, 5, -1, v => fmtN(v) + ' puhujaa', 1.4, ['eniten', 'vähiten', 'enemmän', 'vähemmän'], s => `Mitä näistä kielistä puhuu ${s} ihmisiä?`, c => `Kumpaa kieltä puhuu ${c} ihmisiä?`],
+    ['kieli puhujat', 'eniten', ['Kielet'], () => W.kielet.filter(k => k[1] > 0), k => k[1], 0, 5, -1, v => (v < 1 ? 'noin ' + fmtN(Math.max(1000, Math.round(v * 1000) * 1000)) : (v < 10 ? String(Math.round(v * 10) / 10).replace('.', ',') : fmtN(v)) + ' miljoonaa') + ' puhujaa', 1.6, ['eniten', 'vähiten', 'enemmän', 'vähemmän'], s => `Mitä näistä kielistä puhuu äidinkielenään ${s} ihmisiä?`, c => `Kumpaa kieltä puhuu ${c} ihmisiä?`],
     ['automerkki', 'vanhin', ['Autot'], () => W.automerkit.filter(a => a[2]), a => a[2], 0, 7, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä automerkeistä on ${s}?`, c => `Kumpi automerkki on ${c}?`, 1],
     ['videopeli', 'vanhin', ['Pelit'], () => W.videopelit.filter(g => g[2]), g => g[2], 0, 5, -1, yrF, 2, ['uusin', 'vanhin', 'uudempi', 'vanhempi'], s => `Mikä näistä peleistä on ${s}?`, c => `Kumpi peli on ${c}?`, 1],
     ['lautapeli', 'vanhin', ['Pelit'], () => W.lautapelit.filter(g => g[1] > 1500), g => g[1], 0, -1, -1, yrF, 15, ['uusin', 'vanhin', 'uudempi', 'vanhempi'], s => `Mikä näistä peleistä on ${s}?`, c => `Kumpi peli on ${c}?`, 1],
@@ -101,9 +101,11 @@
     if (!p) return null;
     const he = p[3] === 'f' ? 'Olen nainen' : p[3] === 'm' ? 'Olen mies' : 'Olen ihminen';
     const decade = Math.floor(p[1] / 10) * 10;
-    const clues = [`${he}, ja synnyin ${p[1] < 1800 ? 'vuosisadalla ' + (Math.floor(p[1] / 100) + 1) + '.' : decade + '-luvulla'}.`, `Kansalaisuuteni: ${p[6]}.`, `Ammattini: ${p[8].slice(0, 2).join(', ')}${p[7] ? ' (' + p[7] + ')' : ''}.`, p[2] ? `Kuolin vuonna ${p[2]}.` : 'Olen yhä elossa.'];
+    const clues = [`${he}, ja synnyin ${p[1] < 1000 ? 'ennen vuotta 1000' : p[1] < 1800 ? Math.floor(p[1] / 100) * 100 + '-luvulla' : decade + '-luvulla'}.`, `Kansalaisuuteni: ${p[6]}.`, `Ammattini: ${p[8].slice(0, 2).join(', ')}${p[7] ? ' (' + p[7] + ')' : ''}.`, p[2] ? `Kuolin vuonna ${p[2]}.` : 'Olen yhä elossa.'];
+    // kukaan vaihtoehdoista ei saa sopia samoihin vihjeisiin (sama vuosikymmen, maa, ammatti ja kuolinvuosi)
+    const sopii = W.ihmiset.filter(x => x !== p && x[3] === p[3] && Math.floor(x[1] / 10) === Math.floor(p[1] / 10) && x[6] === p[6] && (x[2] || 0) === (p[2] || 0)).map(x => x[0]);
     const same = W.ihmiset.filter(x => x !== p && f(x) && x[3] === p[3] && Math.abs(x[1] - p[1]) < 30 && x[8].some(o => p[8].includes(o)));
-    const r = three(p[0], (same.length >= 4 ? same : W.ihmiset.filter(x => x !== p && f(x) && x[3] === p[3] && Math.abs(x[1] - p[1]) < 25)).slice(0, 80).map(x => x[0])); if (!r) return null;
+    const r = three(p[0], (same.length >= 4 ? same : W.ihmiset.filter(x => x !== p && f(x) && x[3] === p[3] && Math.abs(x[1] - p[1]) < 25)).slice(0, 80).map(x => x[0]), sopii); if (!r) return null;
     return { special: 'kuka', text: 'Kuka olen?', sub: 'Vihjeet paljastuvat yksi kerrallaan. Mitä aiemmin vastaat, sitä enemmän pisteitä.', clues, ...r, ans: p[0], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   // Vuosilukuarvaus: chat kirjoittaa vuoden, lähin voittaa
@@ -111,7 +113,7 @@
     const src = [];
     const T2 = topic && topic !== 'Sekalainen' ? topic : null;
     const want = t => !T2 || t === T2;
-    if (want('Historia')) wqTop(W.tapahtumat, 50).filter(t => !digits(t[0]) && t[1] > 1000).forEach(t => src.push([`Minä vuonna alkoi ${t[0]}?`, t[1], t[0], t[4], `${t[0]}: ${ys(t[1])}${t[2] && t[2] !== t[1] ? '–' + ys(t[2]) : ''}.`]));
+    if (want('Historia')) wqTop(W.tapahtumat, 50).filter(t => !digits(t[0]) && t[1] > 1000).forEach(t => src.push([`Minä vuonna tämä alkoi: ${t[0]}?`, t[1], t[0], t[4], `${t[0]}: ${ys(t[1])}${t[2] && t[2] !== t[1] ? '–' + ys(t[2]) : ''}.`]));
     if (want('Elokuvat')) films().filter(f => !digits(f[0])).forEach(f => src.push([`Minä vuonna elokuva ${f[0]} sai ensi-iltansa?`, f[1], f[0], f[5], `${f[0]}: ${f[1]}.`]));
     if (want('Musiikki')) wqTop(W.bandit, 60).filter(b => b[1] > 1940).forEach(b => src.push([`Minä vuonna yhtye ${b[0]} perustettiin?`, b[1], b[0], b[5], `${b[0]} perustettiin ${b[1]}.`]));
     if (want('Tiede') || want('Historia')) wqTop(W.yritykset, 60).filter(c => c[1] && c[1] > 1700 && !hasYearIn(c[0], c[1])).forEach(c => src.push([`Minä vuonna ${c[0]} perustettiin?`, c[1], c[0], c[5], `${c[0]} perustettiin ${c[1]}.`]));
@@ -120,13 +122,13 @@
     if (want('Tiede')) ELS().filter(e => e[4] > 1600).forEach(e => src.push([`Minä vuonna alkuaine ${e[0]} löydettiin?`, e[4], e[0], e[5], `${cap(e[0])} löydettiin ${e[4]}.`]));
     if (want('Kulttuuri')) wqTop(W.kirjat, 60).filter(b => b[2] > 1500 && !digits(b[0])).forEach(b => src.push([`Minä vuonna ilmestyi teos ${b[0]} (${b[1]})?`, b[2], b[0], b[4], `${b[0]} ilmestyi ${b[2]}.`]));
     if (want('Avaruus')) wqTop(W.avaruuslennot, 60).forEach(m => src.push([`Minä vuonna avaruuslento ${m[0]} laukaistiin?`, m[1], m[0], m[4], `${m[0]} laukaistiin ${m[1]}.`]));
-    if (want('Keksinnöt')) wqTop(W.keksinnot.filter(k => k[2] > 1400 && !digits(k[0])), 60).forEach(k => src.push([`Minä vuonna ${k[0]} keksittiin?`, k[2], k[0], k[4], `${cap(k[0])}: ${k[1]}, ${k[2]}.`]));
+    if (want('Keksinnöt')) wqTop(W.keksinnot.filter(k => k[2] > 1400 && !digits(k[0])), 60).forEach(k => src.push([`Minä vuonna keksittiin tai löydettiin: ${k[0]}?`, k[2], k[0], k[4], `${cap(k[0])}: ${k[1]}, ${k[2]}.`]));
     if (want('Pelit')) W.videopelit.filter(g => g[2] && !hasYearIn(g[0], g[2])).forEach(g => src.push([`Minä vuonna peli ${g[0]} julkaistiin?`, g[2], g[0], g[5], `${g[0]} julkaistiin ${g[2]}.`]));
     if (want('Kirjat')) wqTop(W.kirjat, 60).filter(b => b[2] > 1500 && !digits(b[0])).forEach(b => src.push([`Minä vuonna ilmestyi teos ${b[0]} (${b[1]})?`, b[2], b[0], b[4], `${b[0]} ilmestyi ${b[2]}.`]));
-    if (want('Euroviisut')) W.euroviisut.filter(e => e[0] >= 1960).forEach(e => src.push([`Minä vuonna ${e[1]} voitti Euroviisut?`, e[0], e[1], '', `${e[1]} voitti Euroviisut ${e[0]} (${e[3]}).`]));
+    if (want('Euroviisut')) W.euroviisut.filter(e => e[0] >= 1960).forEach(e => src.push([`Minä vuonna ${e[2]} voitti Euroviisut (${e[1]}, ${e[3]})?`, e[0], e[1], '', `${e[1]}: ${e[2]} (${e[3]}) voitti ${e[0]}.`]));
     if (want('Kuninkaalliset ja presidentit')) wqTop(W.kuninkaalliset.filter(k => k[1] > 1000), 60).forEach(k => src.push([`Minä vuonna ${k[0]} syntyi?`, k[1], k[0], k[6], `${k[0]} syntyi ${k[1]}.`]));
     if (want('Autot')) W.automerkit.filter(a => a[2] && !hasYearIn(a[0], a[2])).forEach(a => src.push([`Minä vuonna automerkki ${a[0]} perustettiin?`, a[2], a[0], a[7], `${a[0]} perustettiin ${a[2]}.`]));
-    if (!src.length || T2 === 'Maantiede' || T2 === 'Eläimet') wqTop(W.tapahtumat, 50).filter(t => !digits(t[0]) && t[1] > 1500).forEach(t => src.push([`Minä vuonna alkoi ${t[0]}?`, t[1], t[0], t[4], `${t[0]}: ${t[1]}.`]));
+    if (!src.length || T2 === 'Maantiede' || T2 === 'Eläimet') wqTop(W.tapahtumat, 50).filter(t => !digits(t[0]) && t[1] > 1500).forEach(t => src.push([`Minä vuonna tämä alkoi: ${t[0]}?`, t[1], t[0], t[4], `${t[0]}: ${t[1]}.`]));
     const s = wqRnd(src); if (!s) return null;
     const tol = s[1] >= 1900 ? 3 : s[1] >= 1700 ? 10 : 25;
     return { special: 'vuosi', text: s[0], sub: `Kirjoita vuosiluku chattiin. Lähin voittaa, yli ${tol} vuotta pieleen mennyt juo.`, opts: [], correct: -1, y: s[1], tol, ans: String(s[1]), fact: s[4], q: s[3], wiki: s[2] };
