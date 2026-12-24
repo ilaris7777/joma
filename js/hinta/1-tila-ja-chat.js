@@ -26,8 +26,9 @@ const DATA = globalThis.HINTA || {};
 const ico = (k, c = 'ico') => `<img class="${c}" src="kuvat/hinta/${k}.webp" alt="" draggable="false">`;
 const catKeys = () => Object.keys(CATS).filter(k => (DATA[k] || []).length);
 
+let vaihe = 'connect', vaiheT = 0; // vaiheT = milloin vaihe vaihtui (tuplapainallus ei saa ohittaa seuraavaa vaihetta)
 const S = {
-  channel: '', phase: 'connect', round: -1, mode: '', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
+  channel: '', get phase() { return vaihe; }, set phase(v) { vaihe = v; vaiheT = performance.now(); }, round: -1, mode: '', players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
   owe: new Map(), drinkers: [], drinkStart: 0, fastest: { name: '', f: Infinity }, item: null, hist: [], cv: new Map()
 };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
@@ -89,7 +90,7 @@ function toast(html, ms = 3000) { const d = document.createElement('div'); d.inn
 function flash(text, cls, ms = 1800) { const f = $('flash'); f.textContent = text; f.className = 'on ' + (cls || ''); clearTimeout(flash.t); flash.t = setTimeout(() => f.className = '', ms); }
 function setRing(left, total = TIME) {
   const el = $('ring'), c = el.querySelector('.fg'), L = 2 * Math.PI * 44; c.style.strokeDasharray = L; c.style.strokeDashoffset = L * (1 - clamp(left, 0, total) / total);
-  el.querySelector('span').textContent = Math.max(0, Math.ceil(left)); el.classList.toggle('low', left <= 5 && left > 0);
+  const n = String(Math.max(0, Math.ceil(left))), sp = el.querySelector('span'); if (sp.textContent !== n) sp.textContent = n; /* sama teksti uudelleen = turha asettelu joka ruudulla */ el.classList.toggle('low', left <= 5 && left > 0);
 }
 
 /* ---------- yhteys ja asetukset ---------- */

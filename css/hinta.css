@@ -96,7 +96,7 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #votes h3{margin:0;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute);display:flex;justify-content:space-between}
 #votes h3 b{color:#fff;font-size:15px;letter-spacing:0}
 #vlist{display:flex;flex-wrap:wrap;gap:6px;align-content:flex-start;overflow:hidden}
-#vlist span{padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px;animation:pop .3s both}
+#vlist span{padding:3px 9px;border-radius:8px;background:rgba(255,255,255,.08);font-weight:700;font-size:14px}#vlist span.uusi{animation:pop .3s both}
 #vlist span.host{background:rgba(255,201,74,.2);color:var(--gold)}
 .grp{border-radius:12px;border:1px solid var(--line);padding:6px 9px;display:flex;gap:9px;align-items:flex-start;transition:all .4s;opacity:0;transform:translateX(14px)}
 .grp.on{opacity:1;transform:none}

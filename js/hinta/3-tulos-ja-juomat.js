@@ -67,7 +67,7 @@ function toBar() {
   drawSeats(true, () => { if (S.phase !== 'bar' || S.barTok !== tok) return; $('barSub').innerHTML = 'Kirjoita chattiin <code>!juotu</code>, kun huikat on otettu'; count(); });
   const count = () => JomaBaari.LASKU.forEach((s, i) => later(() => { const c = $('count'); c.textContent = s; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); if (i === JomaBaari.VALMIS) { S.drinkStart = performance.now(); $('clock').classList.remove('hidden'); clock(); } }, i * 1000));
 }
-function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; $('clock').textContent = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); requestAnimationFrame(clock); }
+function clock() { if (S.phase !== 'bar' || !S.drinkStart) return; if (S.drinkers.every(d => d.done)) return; const n = JomaBaari.jaljella((performance.now() - S.drinkStart) / 1000 * SP); if ($('clock').textContent !== n) $('clock').textContent = n; requestAnimationFrame(clock); }
 setInterval(() => { // etuajassa kuitatut merkitään juoduiksi 2 s KIPPIS!-merkin jälkeen (ei aikaa, ei ennätystä)
   if (S.phase !== 'bar' || !S.drinkStart || performance.now() - S.drinkStart < 2000 / SP || !S.drinkers?.some(d => d.pend && !d.done)) return;
   S.drinkers.forEach(d => { if (d.pend && !d.done) { d.pend = false; d.done = true; d.f = null; recordKip(d.name, null); feed(`🍻 <b>${esc(d.name)}</b>: etuajassa tullut kuittaus merkitty juoduksi`); } });
@@ -119,13 +119,16 @@ function advance() {
   clearTimeout(autoT);
   switch (S.phase) {
     case 'lobby': startGame(); break;
-    case 'catvote': S.phase = 'catgrace'; $('ring').classList.add('off'); endCatVote(); break;
+    case 'catvote': catLoppui(); break;
+    case 'catgrace': clearTimers(); endCatVote(); break;
     case 'result': afterItem(); break;
     case 'bar': if (S.round >= ROUNDS - 1) toEnd(); else nextRound(); break;
     case 'end': toLobby(); break;
   }
 }
-$('next').onclick = advance;
+// juontajan painallus: juuri vaihtunutta vaihetta ei ohiteta vahingossa
+function paina() { if (performance.now() - vaiheT >= 400) advance(); }
+$('next').onclick = paina;
 let armed = ''; const arm = (k, l, ms) => { if (armed === k) return; nextBtn(l, ms); armed = k; };
 setInterval(() => { // juomatauko jatkuu itsestään, kun kaikki ovat juoneet (tai juoma-aika on täynnä)
   if (S.phase !== 'bar') { armed = ''; return; }
@@ -136,7 +139,7 @@ setInterval(() => { // juomatauko jatkuu itsestään, kun kaikki ovat juoneet (t
 }, 500);
 addEventListener('keydown', e => {
   if (e.target.tagName === 'INPUT' && e.target.type !== 'checkbox' && e.target.type !== 'range' || e.target.tagName === 'SELECT' || e.altKey || e.ctrlKey || e.metaKey) return;
-  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else advance(); return; }
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); if (S.phase === 'connect') connect(); else paina(); return; }
   // juontaja vastaa näppäimillä 1–4 (myös 5–8 tai A–D); vastaus kirjautuu kanavan nimellä kuten chatista
   if (S.phase === 'catvote' && !e.repeat && S.channel) { // kategoriaääni näppäimillä 1–7
     const np = /^Numpad([1-9])$/.exec(e.code || ''), k = np ? np[1] : e.key, n = /^[1-9]$/.test(k) ? +k - 1 : -1;

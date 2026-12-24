@@ -18,7 +18,7 @@ const odota = ms => new Promise(r => setTimeout(r, ms));
     await p.click('.cat[data-k=chat]'); await p.evaluate(() => HV.advance()); await vaihe('catvote');
     await p.evaluate(() => { ['1', 'alko', 'ikea', '5'].forEach((a, i) => HV.chat('v' + i, a)); }); await odota(600);
     ok(await p.evaluate(() => $('vTitle').textContent === 'Äänestäneet' && !document.querySelector('#catVote em')), 'äänestyksessä ei tuotemääriä kesken'); await ota('1aanestys');
-    await p.evaluate(() => { const S = HV.S; HV.advance(); S.plan = Array(10).fill('alko'); tyhjennaTuotteet(); }); await odota(600); await ota('2aanestys_tulos');
+    await p.evaluate(() => { const S = HV.S; HV.advance(); HV.advance(); S.plan = Array(10).fill('alko'); tyhjennaTuotteet(); }); await odota(600); await ota('2aanestys_tulos');
     await vaihe('play'); await odota(300);
     // vastaukset
     let r = await p.evaluate(() => { ['3,99', '3,99 €', '2 euroo', '4real', 'D:', '1 000', 'aika kallis'].forEach((t, i) => HV.chat('x' + i, t)); const n = HV.S.ans.size; HV.chat('eka', 'b'); const t = HV.S.ans.get('eka').t; return { n, t }; });

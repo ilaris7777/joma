@@ -87,8 +87,8 @@ window.HumalaFX = (() => {
       g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
       g.fillStyle = F.light ? '#f4f5f7' : '#070b16'; g.fillRect(0, 0, W, H);
       g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
-      draw(F.img);
-      if (blur > .01) { draw(F.b1, 0, 0, Math.min(1, blur * 1.8)); draw(F.b2, 0, 0, clamp(blur * 1.6 - .6, 0, 1)); }
+      if (blur < .56) draw(F.img); // muuten täysin peittävä sumea kerros tulee päälle, eikä isoa kuvaa tarvitse piirtää
+      if (blur > .01) { draw(F.b1, 0, 0, blur < .56 ? Math.min(1, blur * 1.8) : 1); draw(F.b2, 0, 0, clamp(blur * 1.6 - .6, 0, 1)); }
       if (L >= 2) {
         const d = W * .028 * k * (.55 + .45 * Math.sin(T * .63)) + Math.abs(kickA) * W * .03; // kaksoiskuva: toinen kuva erkanee ja palaa
         draw(blur > .5 ? F.b1 : F.img, d, d * .35, .42 * k);

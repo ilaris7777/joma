@@ -63,7 +63,7 @@ function nextRound() {
 }
 function clearProduct() {
   $('pimg').innerHTML = '<span class="src" id="psrc"></span>'; $('pname').textContent = ''; $('specs').innerHTML = ''; $('hintNo').textContent = ''; $('opts').innerHTML = '';
-  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
+  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; nimilista.n = 0; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('fast').innerHTML = ''; $('verdict').classList.add('hidden'); $('hostPick').classList.add('hidden');
   $('ring').classList.add('off'); setRing(TIME); document.getElementById('bigPrice')?.remove(); $('play').classList.remove('closed');
 }
@@ -95,14 +95,17 @@ function startCatVote() {
   $('rule').innerHTML = `Äänestä numerolla <b>1–${S.cvOpts.length}</b> tai nimellä (esim. <b>alko</b>, <b>ikea</b>, <b>sekoitus</b>). 10\u00a0%\u00a0äänistä = 1\u00a0tuote.`;
   const el = $('catVote'); el.classList.remove('hidden'); drawCatVote();
   S.t0 = performance.now(); $('ring').classList.remove('off');
-  const loop = () => { if (S.phase !== 'catvote') return; const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) { S.phase = 'catgrace'; $('ring').classList.add('off'); const d = streamDelay(); el.querySelector('p').textContent = d ? 'Viimeiset äänet…' : ''; return later(endCatVote, d * 1000); } requestAnimationFrame(loop); };
-  requestAnimationFrame(loop);
+  const loop = () => { if (S.phase === 'catvote') { catTick(); requestAnimationFrame(loop); } }; requestAnimationFrame(loop);
+}
+function catTick() { const left = CV_TIME - (performance.now() - S.t0) / 1000 * SP; setRing(left, CV_TIME); if (left <= 0) catLoppui(); }
+function catLoppui() { // myös juontajan välilyönnistä: viiveellä katsovien äänet ehtivät mukaan, toinen painallus ohittaa odotuksen
+  S.phase = 'catgrace'; setRing(0, CV_TIME); $('ring').classList.add('off'); const d = streamDelay(); drawCatVote(); later(endCatVote, d * 1000);
 }
 function cvVotes() { const n = S.cvOpts.map(() => 0); S.cv.forEach(p => { if (p < n.length) n[p]++; }); return n; }
 function drawCatVote(alloc) {
   const n = cvVotes(), tot = S.cv.size, a = alloc;
-  $('catVote').innerHTML = `<div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u>${a ? `<em>${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}</em>` : ''}</div>`).join('')}</div><p>${tot} ${tot === 1 ? 'ääni' : 'ääntä'}</p>`; // tuotemäärät vasta tuloksessa: tasatilanteen arvonta vaihtelisi joka äänellä
-  $('vCount').textContent = tot; $('vlist').innerHTML = [...S.cv.keys()].map(u => `<span class="${isHost(u) ? 'host' : ''}">${isHost(u) ? '👑 ' : ''}${esc(S.seen.get(u) || u)}</span>`).join(''); // äänestäneet
+  $('catVote').innerHTML = `<div class="row seven">${S.cvOpts.map((k, i) => `<div class="c${alloc ? (a[i] ? ' win' : ' lose') : ''}" style="--c:${OPT[i % 4]}" data-i="${i}"><span class="L">${i + 1}</span><div class="e">${ico(k)}</div><b>${esc(cvInfo(k).n)}</b><i>${n[i]}</i><u>${tot ? Math.round(100 * n[i] / tot) + ' %' : '&nbsp;'}</u>${a ? `<em>${a[i]} ${a[i] === 1 ? 'tuote' : 'tuotetta'}</em>` : ''}</div>`).join('')}</div><p>${S.phase === 'catgrace' && !a && streamDelay() ? 'Viimeiset äänet… ' : ''}${tot} ${tot === 1 ? 'ääni' : 'ääntä'}</p>`; // tuotemäärät vasta tuloksessa: tasatilanteen arvonta vaihtelisi joka äänellä
+  $('vCount').textContent = tot; nimilista([...S.cv.keys()].map(u => [S.seen.get(u) || u, isHost(u)])); // äänestäneet
 }
 function endCatVote() {
   const a = allocate(cvVotes()); S.plan = shuffle(S.cvOpts.flatMap((k, i) => Array(a[i]).fill(k)));
@@ -168,18 +171,22 @@ function drawSpecs() {
 }
 function drawVotes() {
   const a = [...S.ans.values()]; $('vCount').textContent = a.length;
-  $('vlist').innerHTML = a.map(v => `<span class="${v.host ? 'host' : ''}">${v.host ? '👑 ' : ''}${esc(v.name)}</span>`).join('');
+  nimilista(a.map(v => [v.name, v.host]));
 }
-function tick(now) {
-  if (S.phase !== 'play') return;
+function nimilista(L) { // uusin ensin ja vain se ponnahtaa: ennen koko lista häivytettiin uudelleen joka viestillä ja pysyi vilkkaassa chatissa näkymättömänä
+  const uusi = L.length > (nimilista.n || 0); nimilista.n = L.length;
+  $('vlist').innerHTML = L.reverse().map(([n, host], i) => `<span class="${host ? 'host' : ''}${uusi && !i ? ' uusi' : ''}">${host ? '👑 ' : ''}${esc(n)}</span>`).join('');
+}
+setInterval(() => { if (S.phase === 'play') aikaKuluu(performance.now()); else if (S.phase === 'catvote') catTick(); }, 250); // aika kulkee, vaikka selain ei piirtäisi (toinen välilehti päällä)
+function tick(now) { if (S.phase !== 'play') return; aikaKuluu(now); requestAnimationFrame(tick); }
+function aikaKuluu(now) {
   const el = (now - S.t0) / 1000 * SP, left = TIME - el, I = S.item; setRing(left);
   while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); }
   if (left <= 0) { // aika loppui: odotetaan striimin viiveen verran myöhässä tulevia vastauksia
     I.shown = I.specs.length; drawSpecs();
     const d = JomaPisteet.vara(streamDelay()); if (!d) return closeVotes();
-    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000); return;
+    S.phase = 'grace'; setRing(0); $('ring').classList.add('off'); flash('⏱️ Aika loppui! Viimeiset vastaukset…', '', d * 1000 / SP); later(closeVotes, d * 1000);
   }
-  requestAnimationFrame(tick);
 }
 function closeVotes() {
   S.phase = 'tally'; setRing(0); $('ring').classList.add('off');
