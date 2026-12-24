@@ -12,12 +12,12 @@ function visaBaari(peli, omaHost) {
   <div class="pub-tv tvslot" id="barTv"></div><div id="bonusArea"></div>
   </div><div id="feed"></div><div id="pubSay" class="hidden"></div><button type="button" id="barClose" class="cta">${ic('close')}Sulje esikatselu</button>`;
   const pub = $('pub');
-  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0, sivuS = null;
+  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0, kierto = 0, sivuja = null;
   const jp = JomaPoyta.luo($('pubJp'), { hero: false, onPage: () => { drawDots(); onPage?.(); }, hahmo });
   const stateOf = u => (!preview && S.dk?.get(u)) || {};
-  const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin ? ' ×2' : '');
-  const row = p => { const s = stateOf(p.u); return { id: p.u, name: p.name, drink: p.drink, drinkId: p.drinkId, drinkName: p.drinkName, token: p.answer, host: !!p.host, label: label(p),
-    done: !!s.done, late: !!s.late, bonus: !!s.bonus, said: !!s.said, rank: s.rank || 0, t: s.t, n: p.n || 0 }; }; // n = kerätyt huikat (juomatauko), näkyy lapussa ×n
+  const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin && !p.n ? ' ×2' : ''); // p.n = kerätyt huikat (juomatauko), näkyy kyltissä erikseen
+  const row = p => { const s = stateOf(p.u); return { id: p.u, name: p.name, drink: p.drink, drinkId: p.drinkId, drinkName: p.drinkName, token: p.answer, n: p.n || 0, host: !!p.host, label: label(p),
+    done: !!s.done, late: !!s.late, bonus: !!s.bonus, said: !!s.said, rank: s.rank || 0, t: s.t }; };
   function hahmo(r, box) { // Omaquun hahmo juontajan lasin taakse, vain kanavalla omaquu. visit() ei edistä tilaa uudelleenpiirrossa.
     const p = byU.get(r.id);
     if (!p?.host || !PREFS.bar || !omaHost || !window.Omaquu?.host(S.channel, p)) return false;
@@ -35,9 +35,10 @@ function visaBaari(peli, omaHost) {
   }
   function startAuto(lead = 0) { // sivujen kierto alkaa vasta, kun lasit ovat laskeutuneet
     stopAuto(); if (!PREFS.tAuto || !PREFS.bar || jp.tieto().pages < 2) return;
-    const secs = (sivuS ? sivuS(jp.tieto().pages) : Math.max(3, PREFS.tSecs)) * 1000 + 900;
+    const secs = sivuS() * 1000 + 900;
     leadT = setTimeout(() => { jp.seuraava(1); jp.kierto(secs); }, lead + secs);
   }
+  const sivuS = () => sivuja ? sivuja(jp.tieto().pages) : Math.max(3, Math.min(PREFS.tSecs, kierto ? kierto / jp.tieto().pages : 99)); // juomatauko: koko kierros enintään noin kierto s, ettei iso porukka venytä esittelyä
   function stopAuto() { clearTimeout(leadT); jp.kierto(0); }
   // juomisen ajaksi: kaikki juojat näkyvät sivu kerrallaan (enintään kolme pöytää), sivut vaihtuvat itsestään
   function group() {
@@ -72,8 +73,8 @@ function visaBaari(peli, omaHost) {
   function show(list, o = {}) {
     clearTimeout(hideT); stopAuto();
     grp = false; pub.classList.remove('grp', 'ranked'); $('rankBox')?.remove(); $('pubLine').dataset.tour = '';
-    preview = !!o.preview; fin = !!o.final; round = o.round || 0; onPage = o.onPage || null; sivuS = o.sivuS || null; // valinnaiset: title = otsikko, sivuS(sivuja) = pöydän näyttöaika s
-    $('pubTitle').textContent = o.title || 'Väärin vastanneet';
+    preview = !!o.preview; fin = !!o.final; round = o.round || 0; onPage = o.onPage || null; // valinnaiset: title = otsikko, sivuS(sivuja) = pöydän näyttöaika s, kierto = koko kierroksen enimmäisaika s
+    sivuja = o.sivuS || null; kierto = o.kierto || 0; $('pubTitle').textContent = o.title || 'Väärin vastanneet';
     // juomat valitaan kerran kierrokselle (omat !juoma-valinnat, kierto, alkoholiton tila); pöytäjako ja sivut tekee JomaPoyta
     people = (list.length ? planTables(list.slice(), Math.max(1, PREFS.tMax || 6), round, true).flat() : []);
     byU = new Map(people.map(p => [p.u, p]));
@@ -96,7 +97,7 @@ function visaBaari(peli, omaHost) {
   }
   const settleMs = n => 1300 + Math.max(0, Math.min(n, 18) - 1) * 90 + 600;
   $('barClose').onclick = () => hide();
-  return { show, hide, step, focus, repaint, setDrink, group, ranking, isGroup: () => grp,
+  return { show, hide, sivuS, step, focus, repaint, setDrink, group, ranking, isGroup: () => grp,
     current: () => map(jp.tieto().current), tables: () => jp.tieto().tables.map(map), people: () => people, page: () => jp.tieto().page, pages: () => jp.tieto().pages,
     visible: () => el.classList.contains('on') && !el.classList.contains('out'), isPreview: () => preview && el.classList.contains('on') && !el.classList.contains('out'),
     settleMs,

@@ -113,8 +113,9 @@
         <div class="ch-r"><code>1987</code><span>Vuosilukuarvauksessa vuosi suoraan chattiin</span></div>
         <div class="ch-r"><code>!1 · !2 · !3</code><span>Aiheäänestys ja kilpajuoksun linkit</span></div>
         <div class="ch-r"><code>bdac</code><span>Järjestä-kierroksessa kirjaimet oikeaan järjestykseen</span></div>
+        <div class="ch-r"><code>tvt</code><span>Totta vai valhe: kolme väitettä yhdellä viestillä</span></div>
         <div class="ch-r"><code>Suomi</code><span>Arvaa artikkeli: ei a–d, kirjoita artikkelin nimi chattiin, monta yritystä</span></div>
-        <div class="ch-r"><code>!tuplaa · !piilota · !kiire</code><span>Chatin sabotaasi, maksetaan chatin pankista</span></div>
+        <div class="ch-r"><code>!tuplaa · !piilota · !kiire · !laske · !sekoita</code><span>Sabotoi juontajaa, maksetaan chatin pankista</span></div>
         <div class="ch-r"><code>!juoma lonkero</code><span>Valitse oma juomasi chatissa kirjoittamalla !juoma ja juoman nimi.</span></div>
         <div class="ch-r"><code>!juoma pois</code><span>Peli valitsee juoman taas itse</span></div>
         <div class="ch-r"><code>!juotu</code><span>Kun lasi on tyhjä. Nopein kuittaus palkitaan</span></div>
@@ -157,6 +158,7 @@
       <div id="plabel" class="kick"></div>
       <h2 id="prompt">Kysymys tulee…</h2>
       <p id="answer"></p>
+      <div id="sabobox" class="hidden"></div>
       <div id="afmt" class="hidden"></div>
       <div id="opts"></div>
       <div class="trow"><div id="vcount"></div></div>
@@ -188,10 +190,10 @@
         <label>Vastausaika <select id="voteS"><option value="10">10 s</option><option value="15">15 s</option><option value="20" selected>20 s</option><option value="25">25 s</option><option value="30">30 s</option><option value="40">40 s</option><option value="45">45 s</option><option value="60">60 s</option><option value="90">90 s</option></select></label>
         <label>Erikoiskierrokset <input type="checkbox" id="pSpecial" role="switch"></label>
         <label>Erikoiskierros joka <select id="pSpFreq"><option value="3">3. kysymys</option><option value="4">4. kysymys</option><option value="5">5. kysymys</option></select></label>
-        <label>Chatin sabotaasi (!tuplaa, !piilota, !kiire) <input type="checkbox" id="pSabo" role="switch"></label>
+        <label>Chatin sabotaasi (!tuplaa, !piilota, !kiire, !laske, !sekoita) <input type="checkbox" id="pSabo" role="switch"></label>
         <label>Striimin viive <select id="delay"><option value="0">0 s</option><option value="3">3 s</option><option value="5">5 s</option><option value="8" selected>8 s</option><option value="10">10 s</option><option value="12">12 s</option><option value="15">15 s</option><option value="20">20 s</option></select></label>
         <label>Juontajan oma juoma <input type="text" id="pHost" placeholder="Esim. glögi" maxlength="40" autocomplete="off" spellcheck="false"></label>
-        <p class="mute">Erikoiskierrokset: vuosilukuarvaus, Kuka olen?, suosiotaisto, Mihin lause kuuluu, Järjestä, Valhe joukossa, Kartta-arvaus, Kuvan zoomaus, Lähimmäs, Yhteinen nimittäjä, Arvaa artikkeli ja Wiki-kilpajuoksu. Oikeat vastaukset kerryttävät chatin pankkia, jolla chat voi sabotoida juontajaa. Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Peli etenee itsestään rauhallisella ajastimella. Iso nappi oikeassa alakulmassa (tai välilyönti) vie heti eteenpäin, P pysäyttää ajastimen puhumisen ajaksi.</p>
+        <p class="mute">Erikoiskierrokset: vuosilukuarvaus, Kuka olen?, suosiotaisto, Mihin lause kuuluu, Järjestä, Valhe joukossa, Kartta-arvaus, Kuvan zoomaus, Lähimmäs, Yhteinen nimittäjä, Arvaa artikkeli, Totta vai valhe, Aikajana ja Wiki-kilpajuoksu. Oikeat vastaukset kerryttävät chatin pankkia, jolla chat voi sabotoida juontajaa. Striimin viive pitää äänestyksen auki vielä hetken ajastimen jälkeen. Peli etenee itsestään rauhallisella ajastimella. Iso nappi oikeassa alakulmassa (tai välilyönti) vie heti eteenpäin, P pysäyttää ajastimen puhumisen ajaksi.</p>
         <button type="button" id="resetBtn">Nollaa tilastot</button>
       </div>
       <div class="pcol">
@@ -252,6 +254,9 @@
 <script src="js/wikivisa/2-kierros.js"></script>
 <script src="js/wikivisa/3-wikipedia.js"></script>
 <script src="js/wikivisa/4-erikoiskierrokset.js"></script>
+<script src="js/wikivisa/4b-tauot.js"></script>
+<script src="js/wikivisa/4c-sabotaasit.js"></script>
+<script src="js/wikivisa/4d-lisakierrokset.js"></script>
 <script src="js/wikivisa/5-baari.js"></script>
 <script src="js/wikivisa/6-tilastot-ja-visut.js"></script>
 <script src="js/wikivisa/7-nirmo.js"></script>

@@ -8,6 +8,7 @@ document.addEventListener('keydown', e => {
   if (document.querySelector('dialog[open]')) return;
   if (S.phase === 'loop') { e.preventDefault(); leaveLoop(); return; }
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowLeft' ? -1 : 1; if (Bar.visible()) { e.preventDefault(); Bar.step(d); } else if (S.phase === 'setup' && !$('setup').classList.contains('hidden')) { e.preventDefault(); stepGenre(d); } return; }
+  if (laskuKey(e.key)) { e.preventDefault(); return; }
   if (hostWikiKey(e.key) || hostYearKey(e.key)) { e.preventDefault(); drawVoters(); return; }
   if (e.code === 'Space') { e.preventDefault(); go(); }
   else if (e.key === 'p' || e.key === 'P') togglePause();
