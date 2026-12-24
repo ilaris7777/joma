@@ -257,7 +257,7 @@ async function landscape(output){
  return landscape; })();
   let ui = null, cur = null, queue = [], epoch = 0, lastEnd = 0, voice = null, voiceAt = 0, warned = false;
   let actx = null, gain = null, an = null, abuf = null, scene = null, out = null, rafH = 0, clock = 0, level = 0, hideT = 0;
-  const G = { streak: 0, said: new Set(), last: new Map(), round: 0, samples: new Set(), lastRes: -9 };
+  const G = { streak: 0, said: new Set(), last: new Map(), round: 0, samples: new Set(), lastRes: -9, resQi: -1 };
   const noName = new Set((() => { try { return JSON.parse(localStorage.getItem(NONAME_KEY) || '[]').map(k => String(k).toLowerCase()); } catch { return []; } })());
   const named = p => ![p.id, p.u].some(k => k != null && noName.has(String(k).toLowerCase())); // !nimi pois -esto, kirjainkoosta riippumatta
   const inGame = () => !$('game').classList.contains('hidden');
@@ -357,6 +357,8 @@ async function landscape(output){
     if (PREFS.nirmoMute) return null;
     if (!actx) unlock();
     if (!actx) return null;
+    if (actx.state !== 'running') { await Promise.race([actx.resume().catch(() => {}), new Promise(r => setTimeout(r, 600))]); if (actx.state !== 'running') return null; } // selain ei anna ääntä: repliikki näytetään tekstinä
+    if (voice === false && Date.now() - voiceAt > 15000) check(true); // palvelu voi olla taas pystyssä: seuraava repliikki saa äänen
     if (voice !== false) {
       try {
         const r = await fetch(TTS + '/puhu', { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: spoken(text), signal: AbortSignal.timeout(9000) });
@@ -377,12 +379,15 @@ async function landscape(output){
     queue.push(it); queue.sort((a, b) => b.prio - a.prio || a.at - b.at); queue.length = Math.min(queue.length, 3);
     pump(); return true;
   }
+  // vinkit ja tervehdykset eivät ala kysymyksen luvun tai laskennan aikana eivätkä juuri ennen tulosta, jottei tulosreaktio jää niiden alle
+  const calm = () => !['read', 'counting', 'judge', 'rvote'].includes(S.phase) && !(S.phase === 'reveal' && G.resQi !== S.qi);
   function pump() {
     if (cur || !canSpeak() || !queue.length) return;
     queue = queue.filter(q => Date.now() - q.at < q.ttl && (!q.u || seatVisible(q.u)) && (!TABLE.has(q.cat) || Bar.visible()));
     if (!queue.length) return;
-    const gap = queue[0].prio >= 3 ? 1200 : GAP; if (Date.now() - lastEnd < gap) return;
-    speak(queue.shift());
+    const i = queue.findIndex(q => q.prio >= 2 || calm()); if (i < 0) return;
+    const gap = queue[i].prio >= 2 ? 1200 : GAP; if (Date.now() - lastEnd < gap) return; // tulos ja pöytä sanotaan aina, muut väljemmin
+    speak(queue.splice(i, 1)[0]);
   }
   async function speak(it) {
     const my = ++epoch; cur = it; it.t0 = performance.now(); build(); bubble(it.text); hl(it.u, true); loop();
@@ -391,7 +396,7 @@ async function landscape(output){
     if (!canSpeak() || (it.u && !seatVisible(it.u)) || (TABLE.has(it.cat) && !Bar.visible())) return finish(my);
     it.t0 = performance.now();
     if (buf && actx) {
-      try { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; src.onended = () => finish(my); it.src = src; src.start(); loop(); return; } catch {}
+      try { const src = actx.createBufferSource(); src.buffer = buf; src.connect(gain); gain.gain.value = (PREFS.nirmoVol ?? 85) / 100; src.onended = () => finish(my); it.src = src; src.start(); it.timer = setTimeout(() => finish(my), buf.duration * 1000 + 2500); loop(); return; } catch {}
     }
     it.timer = setTimeout(() => finish(my), 1600 + it.text.length * 60);
   }
@@ -410,7 +415,7 @@ async function landscape(output){
     if (show) build();
     if (ui && ui.hidden === show) { ui.hidden = !show; if (show) { loop(); check(); } }
     if (!show) { document.body.classList.remove('nm-bar'); if (cur || queue.length) halt(); return; }
-    if (cur && (QUIET.has(S.phase) || PREFS.nirmoTalk === false)) halt();
+    if (cur && (QUIET.has(S.phase) || PREFS.nirmoTalk === false)) halt(PREFS.nirmoTalk === false); // jonossa odottavat sanotaan hiljaisen vaiheen jälkeen
     if (cur && TABLE.has(cur.cat) && !Bar.visible()) halt(false);
     if (cur?.u && seatVisible(cur.u) && !document.querySelector('#bar .pub-seat.nirmo-hl')) hl(cur.u, true); // sivun vaihto rakensi paikat uudelleen
     place(); pump();
@@ -419,40 +424,49 @@ async function landscape(output){
   addEventListener('keydown', e => { if ((e.key === 'm' || e.key === 'M') && !e.target.matches('input,select,textarea') && !document.querySelector('dialog[open]') && active() && inGame()) mute(!PREFS.nirmoMute); });
 
   /* pelin tapahtumat */
-  function gameStart() { halt(); G.streak = 0; G.said = new Set(); G.round = 0; G.samples = new Set(); G.lastRes = -9; if (active()) { unlock(); check(true); want({ cat: 'welcome', text: line('welcome'), prio: 2, ttl: 70000 }); } }
+  function gameStart() { halt(); G.streak = 0; G.said = new Set(); G.round = 0; G.samples = new Set(); G.lastRes = -9; G.resQi = -1; if (active()) { unlock(); check(true); want({ cat: 'welcome', text: line('welcome'), prio: 2, ttl: 70000 }); } }
   function tip() { if (active()) want({ cat: 'drinkTip', text: line('drinkTip'), prio: 1, ttl: 30000 }); }
   function newPlayers(names) {
     if (!active() || PREFS.nirmoNames === false) return;
-    const n = names.map(speechName).find(Boolean); if (n) want({ cat: 'newPlayer', text: line('newPlayer', n), prio: 1, ttl: 40000 });
+    const n = names.map(speechName).find(Boolean); if (n) want({ cat: 'newPlayer', text: line('newPlayer', n), prio: 1, ttl: 150000 });
   }
-  function result() { // julkinen tulos paljastuksen jälkeen: kaikki oikein, kukaan ei oikein, yhden äänen ero tai kolmen putki
+  function result() { // julkinen tulos paljastuksen jälkeen: joka kierroksella yksi reaktio
     if (!active()) return;
-    const votes = [...S.votes.values()]; if (!votes.length) return;
-    const c = S.opts.map(() => 0); votes.forEach(v => c[v.i]++);
-    const right = c[S.correct], top = Math.max(...c), sorted = [...c].sort((a, b) => b - a);
-    G.streak = c[S.correct] === top && c.filter(x => x === top).length === 1 ? G.streak + 1 : 0;
-    let cat = null;
-    if (right === votes.length) cat = 'all';
-    else if (!right) cat = 'none';
-    else if (G.streak === 3) cat = 'streak';
-    else if (votes.length >= 4 && sorted[1] > 0 && sorted[0] - sorted[1] === 1 && right >= sorted[1] && S.qi - G.lastRes > 1) cat = 'close'; // oikea kärkikaksikossa, ei joka kierros
-    if (cat) { G.lastRes = S.qi; want({ cat, text: line(cat), prio: 2, ttl: 9000 }); }
+    G.resQi = S.qi;
+    const D = S.drinkers || {}, votes = [...S.votes.values()], n = votes.length, wrong = D.wrong?.length || 0, right = n - wrong; // oikeat peli laskee itse: käy myös vuosiluvuille, järjestykselle ja vapaalle vastaukselle
+    let cat, close = false;
+    if (S.race) cat = D.host ? 'raceLose' : 'raceWin';
+    else if (!n) cat = 'noVotes';
+    else {
+      let hit = right * 2 > n;
+      if ((S.q?.kind || 'abc') === 'abc') { // A–D: oliko oikea vaihtoehto chatin yksinäinen suosikki
+        const c = S.opts.map(() => 0); votes.forEach(v => c[v.i]++);
+        const sorted = [...c].sort((a, b) => b - a);
+        hit = c[S.correct] === sorted[0] && sorted[0] > sorted[1];
+        close = n >= 4 && sorted[1] > 0 && sorted[0] - sorted[1] === 1 && right >= sorted[1] && S.qi - G.lastRes > 1; // oikea kärkikaksikossa, ei joka kierros
+      }
+      G.streak = hit ? G.streak + 1 : 0;
+      cat = !wrong ? (D.host ? 'hostOnly' : 'all') : !right ? 'none' : G.streak === 3 ? 'streak' : close ? 'close' : right * 2 > n ? 'most' : 'few';
+    }
+    if (cat === 'close') G.lastRes = S.qi;
+    if (cur && cur.prio < 2) halt(false); // tulos menee vinkin ja tervehdyksen edelle
+    want({ cat, text: line(cat), prio: 2, ttl: 12000 });
   }
   function table() { // uusi pöytäsivu näkyviin: yksi kuittaus per pöytä, mieluiten nimellä yhdelle väärin vastanneelle
     if (!active() || !Bar.visible() || Bar.isPreview()) return;
     const key = S.qi + ':' + Bar.page(); if (G.said.has(key)) return; G.said.add(key);
-    if (cur && TABLE.has(cur.cat)) halt(false);
+    if (cur && (TABLE.has(cur.cat) || cur.prio < 2)) halt(false);
     G.round++;
     const wrong = new Set((S.drinkers?.wrong || []).map(w => w.u)), seats = Bar.current().filter(p => !p.host && wrong.has(p.u));
-    if (!seats.length) return;
+    if (!seats.length && !Bar.current().some(p => p.host)) return; // pelkkä juontaja pöydässä: yhden hengen kuittaus
     let it = null;
     if (PREFS.nirmoNames !== false) {
       const c = seats.map(p => ({ p, n: named(p) && speechName(p.name), at: G.last.get(p.u) ?? -99 }))
         .filter(x => x.n && G.round - x.at > 2).sort((a, b) => a.at - b.at || Math.random() - .5)[0];
       if (c) { G.last.set(c.p.u, G.round); it = { cat: 'named', text: line('named', c.n), u: c.p.u }; }
     }
-    if (!it) { const cat = seats.length === 1 ? 'solo' : seats.length >= 4 ? 'group' : 'general'; it = { cat, text: line(cat) }; }
-    want(Object.assign(it, { prio: 3, ttl: Math.max(5000, (PREFS.tSecs || 8) * 1000) }));
+    if (!it) { const cat = seats.length <= 1 ? 'solo' : seats.length >= 4 ? 'group' : 'general'; it = { cat, text: line(cat) }; }
+    want(Object.assign(it, { prio: 3, ttl: Math.max(12000, (PREFS.tSecs || 8) * 1000) }));
   }
   function finishGame() { if (active()) { halt(); want({ cat: 'finish', text: line('finish'), prio: 2, ttl: 40000 }); } }
   function nameOpt(id, off) { const k = String(id).toLowerCase(); off ? noName.add(k) : noName.delete(k); try { localStorage.setItem(NONAME_KEY, JSON.stringify([...noName].slice(-500))); } catch {} }
@@ -499,7 +513,7 @@ async function landscape(output){
     document.querySelectorAll('.nm-help').forEach(r => r.hidden = !on);
   }
   setupUi(); setInterval(sync, 1000);
-  return { active, gameStart, tip, newPlayers, result, table, finishGame, nameOpt, halt, mute, unlock, speechName, check, sync,
+  return { active, kesken: () => !!cur, gameStart, tip, newPlayers, result, table, finishGame, nameOpt, halt, mute, unlock, speechName, check, sync,
     _q: () => ({ cur: cur && { cat: cur.cat, text: cur.text, u: cur.u, audio: !!cur.src }, queue: queue.map(q => q.cat), voice, streak: G.streak }) };
 })();
 
