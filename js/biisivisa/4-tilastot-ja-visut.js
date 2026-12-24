@@ -10,6 +10,7 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { const d = e.key === 'ArrowLeft' ? -1 : 1; if (Bar.visible()) { e.preventDefault(); Bar.step(d); } else if (S.phase === 'setup' && !$('setup').classList.contains('hidden')) { e.preventDefault(); stepGenre(d); } return; }
   if (e.code === 'Space') { e.preventDefault(); if (S.phase === 'listen') stop(false); else go(); }
   else if (e.key === 's' || e.key === 'S') skip();
+  else if ((e.key === 'l' || e.key === 'L') && !e.ctrlKey && !e.metaKey) longer();
   else if (e.key === 'p' || e.key === 'P') togglePause();
   else if ((e.key === 'j' || e.key === 'J') && S.dk?.get('__host') && ['drinking', 'drinkdone'].includes(S.phase)) drinkChat(S.channel || '__h', hostName(), 'kippis');
   else if (['1', '2', '3', '4'].includes(e.key)) hostLock(+e.key - 1);

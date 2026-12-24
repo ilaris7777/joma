@@ -58,6 +58,7 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 
 - Välilyönti: STOP / seuraava vaihe (iso nappi oikeassa alakulmassa)
 - S: +15 s eteenpäin
+- L: soita pidempään (nappi STOPin vieressä). Ensimmäinen painallus jatkaa biisiä 2 minuuttiin, toinen loppuun asti. STOP vie silti heti eteenpäin.
 - 1 / 2 / 3 / 4: juontajan oma vastaus. Juontaja (kanavan omistaja) voi vastata myös chattiin `a`–`d`, ja se lasketaan juontajan vastaukseksi.
 - Nuolet: baaripöydän sivut
 
