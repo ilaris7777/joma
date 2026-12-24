@@ -39,7 +39,7 @@ function loadSong() {
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
   S.ask = null; S.song = s; S.phase = 'intro'; drawLong(); setScene(S.playGenre === MIX ? s.g : S.playGenre); S.listened = 0; S.lastCt = 0; S.durOk = false; S.votes = new Map(); S.host = null;
   const right = isArt() ? mainA(s.a) : disp(s); const opts = shuffle([right, ...(isFilm(s) ? filmDecoys(s) : isArt() ? artistDecoys(s) : pickDecoys(s))]); S.opts = opts; S.correct = opts.indexOf(right); S.shown = 0; S.voteStart = null; S.hostT = null;
-  const d = db(); const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.played = [...new Set([...c.played, s.id])].slice(-3000); dbSave(d);
+  const d = db(); const c = chanDb(d); c.played = [...new Set([...c.played, s.id])].slice(-3000); dbSave(d);
   const final = S.qi + 1 === S.total;
   const p2 = n => String(n).padStart(2, '0');
   $('qnum').textContent = (final ? 'Finaali · ' : '') + 'Kysymys ' + p2(S.qi + 1) + ' / ' + p2(S.total);

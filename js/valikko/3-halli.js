@@ -4,7 +4,7 @@ const Halli = (() => {
   const box = document.getElementById('hofIn'), { esc } = Areena, KEY = 'juomapelit_v1';
   const GAMES = [['biisivisa', 'Biisivisa', '#ff72be'], ['wikivisa', 'Wiki-visa', '#ffc94a'], ['ristinolla', 'Ristinolla', '#42f3ff'], ['megaruksi', 'Megaruksi', '#42f3ff'],
     ['labyrintti', 'Labyrintti', '#aa83ff'], ['zoomikuva', 'Zoomikuva', '#42f3ff'], ['hinta', 'Hinta oikein', '#ffc94a'], ['nirmopelit', 'Nirmopelit', '#ffb238']];
-  const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const db = () => JomaKausi.lue();
   const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
   let ch = '', gi = 0, rot = 0;
   const top = (o, f, n = 3, asc = false) => Object.entries(o || {}).filter(([, v]) => f(v) > 0 && f(v) < Infinity).sort((a, b) => asc ? f(a[1]) - f(b[1]) : f(b[1]) - f(a[1])).slice(0, n);

@@ -97,11 +97,11 @@ const turnSec = () => +$('setTurn').value, betSec = () => +$('setBet').value;
 
 /* ---------- tilastot (yhteiset juomat kaikille peleille) ---------- */
 const KEY = 'juomapelit_v1';
-const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
 
 /* !juoma-valinnat yhteiset kaikkien Joman pelien kanssa: juomapelit_v1 → kanava → picks (16 h), avaimena Twitchin käyttäjä-id */
 const UIDS = new Map(); // login → Twitchin pysyvä käyttäjä-id

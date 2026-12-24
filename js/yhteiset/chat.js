@@ -43,6 +43,7 @@
     return slug(raw);
   }
 
+  const vieras = (u, ch) => u === ch ? u + '_' : u; // katsoja, jonka nimi on sama kuin pelin kanava, ei ole juontaja (juontajan tili tunnistetaan erikseen)
   function twitch(acct, ch, h) { // acct = Twitch-tili, ch = pelin kanava (juontajan viestit kirjataan sillä nimellä)
     let ws, retry, stop = false;
     const go = () => {
@@ -59,13 +60,14 @@
       ws.onmessage = e => e.data.split('\r\n').forEach(line => {
         if (!line) return;
         if (line.startsWith('PING')) return ws.send('PONG :tmi.twitch.tv');
-        if (/ 366 /.test(line)) return h.ok();
-        if (/ NOTICE /.test(line) || / RECONNECT/.test(line)) { h.log?.('Twitch: ' + line.replace(/^@\S+ /, '').slice(0, 160)); if (/ RECONNECT/.test(line)) try { ws.close(); } catch {} return; }
+        const cmd = (line.match(/^(?:@\S+ )?(?::\S+ )?([A-Z]+|\d{3})(?= |$)/) || [])[1]; // komento vain rivin alusta: katsojan teksti "RECONNECT" tai " 366 " ei saa katkaista yhteyttä
+        if (cmd === '366') return h.ok();
+        if (cmd === 'NOTICE' || cmd === 'RECONNECT') { h.log?.('Twitch: ' + line.replace(/^@\S+ /, '').slice(0, 160)); if (cmd === 'RECONNECT') try { ws.close(); } catch {} return; }
         const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
         if (!m) return;
         const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
         const login = m[2].toLowerCase(), own = login === acct.replace(/-/g, '_') || /(?:^|,)broadcaster\//.test(tags.badges || '');
-        h.chat(own ? ch : login, (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '',
+        h.chat(own ? ch : vieras(login, ch), (tags['display-name'] || '').replace(/\\s/g, ' ') || m[2], m[3], /^\d+$/.test(tags['user-id'] || '') ? tags['user-id'] : '',
           { emotes: tags.emotes || '', reply: tags['reply-parent-user-login'] || '', badges: tags.badges || '' });
       });
       ws.onclose = () => { if (stop) return; h.lost('yhdistetään uudelleen…'); retry = setTimeout(go, 3000); };
@@ -117,7 +119,7 @@
         const content = String(d.content || ''), noEm = content.replace(/\[emote:\d+:[^\]]*\]/g, ' ').trim();
         const text = (noEm || content.replace(/\[emote:\d+:([^\]]*)\]/g, '$1')).trim(); // emojit/emotet pois vastauksen tieltä
         if (!text) return h.log?.('Kick: tyhjä viesti käyttäjältä ' + (s.username || s.slug || '?'));
-        h.chat(owner ? ch : String(s.slug || s.username || '').toLowerCase(), String(s.username || s.slug || ''), text, owner ? '' : 'k' + s.id, { kick: 1, raw: content });
+        h.chat(owner ? ch : vieras(String(s.slug || s.username || '').toLowerCase(), ch), String(s.username || s.slug || ''), text, owner ? '' : 'k' + s.id, { kick: 1, raw: content });
       };
       ws.onclose = () => { if (stop) return; h.lost('yhdistetään uudelleen…'); later(go, 3000); };
     };
@@ -200,7 +202,7 @@
         if (!text || !/^(textMessageEvent|superChatEvent|memberMilestoneChatEvent)$/.test(sn.type || 'textMessageEvent')) continue;
         const name = String(au.displayName || '').replace(/^@/, '');
         const own = !!au.isChatOwner;
-        const user = own ? ch : (name.toLowerCase().replace(/[^\p{L}\p{N}_.-]/gu, '') || 'yt' + String(au.channelId || '').slice(-6).toLowerCase());
+        const user = own ? ch : vieras(name.toLowerCase().replace(/[^\p{L}\p{N}_.-]/gu, '') || 'yt' + String(au.channelId || '').slice(-6).toLowerCase(), ch);
         h.chat(user, name || user, text.replace(/^(?::[\w-]+:\s*)+(?=\S)/, ''), own ? '' : 'y' + (au.channelId || ''), { youtube: 1, raw: text });
       }
     };
@@ -269,19 +271,22 @@
         const rest = cp.filter((_, i) => !cut.has(i)).join('').trim(); if (rest) t = rest;
       }
       t = t.normalize('NFKC').replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]|[\u{E0000}-\u{E007F}]/gu, '');
-      t = t.replace(/\ud83c\udd70/g, 'a').replace(/\ud83c\udd71/g, 'b').replace(/([0-9#*])\ufe0f?\u20e3/g, '$1').replace(/[\ud83c][\udde6-\uddff]/g, c => String.fromCharCode(97 + c.codePointAt(0) - 0x1f1e6)).replace(/[\ufe0e\ufe0f]/g, '');
+      t = t.replace(/\ud83c\udd70/g, 'a').replace(/\ud83c\udd71/g, 'b').replace(/([0-9#*])\ufe0f?\u20e3/g, '$1').replace(/(?:[\u{1F1E6}-\u{1F1FF}]{2})+/gu, ' ').replace(/[\ud83c][\udde6-\uddff]/g, c => String.fromCharCode(97 + c.codePointAt(0) - 0x1f1e6)).replace(/[\ufe0e\ufe0f]/g, '');
       if (meta?.reply) t = t.replace(new RegExp('^@' + meta.reply.replace(/[^\w]/g, '') + '\\b[,:]?\\s*', 'i'), '');
       t = t.replace(/^(?:@\w+[,:]?\s+)+(?=\S)/, ''); // "@kaveri b" → "b"
       t = t.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f\u200d\s]+(?=[\p{L}\p{N}!])/u, ''); // huom. ei Emoji_Component: siihen kuuluvat numerot // "🍺 b" → "b"
       return t.replace(/\s+/g, ' ').trim();
     }
+    const oliossa = s => s in {} ? s + '_' : s; // nimi "constructor", "toString", "__proto__"… osuisi olion valmiiseen kenttään ja kaataisi tilastot
     function msg(p, ch, user, name, text, uid, meta, g) {
+      user = oliossa(String(user)); if (name) name = oliossa(String(name));
       const host = String(user) === String(ch), t = clean(text, meta);
       let ph = ''; try { ph = String(g.phase?.() ?? '') } catch {}
       const e = cur = { n: ++n, t: Date.now(), g: game, p: p === 'kick' ? 'K' : p === 'youtube' ? 'Y' : p === 'hiiri' ? 'H' : 'T', u: user, nm: name, h: host ? 1 : 0, x: t, ph, r: [] };
       if (t !== String(text)) e.raw = String(text).slice(0, 200);
       try {
-        if (window.JomaKausi?.chat(ch, user, name, t)) e.r.push('✓ !sija / !liiga: liigatilanne näytetty');
+        if (!host && BOTIT.has(user)) e.r.push('✗ botti, ei pelaaja');
+        else if (window.JomaKausi?.chat(ch, user, name, t)) e.r.push('✓ !sija / !liiga: liigatilanne näytetty');
         else if (window.JomaDuel?.chat(ch, user, name, t, uid)) { if (!e.r.length) e.r.push('✓ !valitus-kaksintaistelu käsitteli viestin'); }
         else if (!t) e.r.push('✗ tyhjä viesti siivouksen jälkeen');
         else g.chat(user, name, t, uid);
@@ -401,7 +406,7 @@
       if (p === 'key') { try { localStorage.setItem(YK, e.target.value.trim()); } catch {} return draw(); }
       const ch = cur(); if (ch) setAccount(ch, p, e.target.value);
     });
-    box.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const b = document.getElementById('connectBtn'); if (b) b.click(); else inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
+    box.addEventListener('keydown', e => { if (e.key !== 'Escape') e.stopPropagation(); if (e.key === 'Enter') { e.preventDefault(); const b = document.getElementById('connectBtn'); if (b) b.click(); else inp.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); } });
     box.addEventListener('focusout', () => setTimeout(draw, 0));
     box.onclick = e => { if (e.target.closest('button')?.dataset.a === 'reset') { resetAccounts(cur()); draw(); } };
     inp.addEventListener('input', draw);
@@ -411,7 +416,23 @@
     if (sm && sm.parentNode === row.parentNode && (row.compareDocumentPosition(sm) & Node.DOCUMENT_POSITION_FOLLOWING)) row = sm;
     row.parentNode.insertBefore(box, row.nextSibling);
   }
-  window.JomaChat = { open, host, hostName: () => live ? live.nm || accounts(live.ch).twitch || live.ch : '', channel: () => live?.ch || '', parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),
+  const BOTIT = new Set(['nightbot', 'streamelements', 'streamlabs', 'moobot', 'fossabot', 'wizebot', 'sery_bot', 'soundalerts', 'streamlootsbot', 'kickbot', 'botrix', 'botrixoficial', 'pokemoncommunitygame', 'own3d']);
+  /* Yhteinen vastausten tulkinta. kirjain('b') → 1; -1 = ei vastaus. Kelpaa: a, !a, A), (a), aa, "a varma", 1–8 (5–8 = 1–4: Twitch estää saman viestin toiston).
+     Ei kelpaa tavallinen puhe: "bändi", "a-ha", "c'mon", "3 min", "2,50 €", "d:". */
+  function kirjain(t) {
+    t = String(t ?? '').trim().toLowerCase();
+    let m = t.match(/^[!(]*([a-d])\1*(?![\p{L}\p{N}_'’´`:-])/u); if (m) return 'abcd'.indexOf(m[1]);
+    m = t.match(/^[!(]*([1-8])\s*[).!]*$/); return m ? (+m[1] - 1) % 4 : -1;
+  }
+  /* Kuittasiko viesti juoman? "ei juotu vielä" ja "joko juotu?" eivät kuittaa, !juotu kuittaa aina. */
+  function juotu(t) {
+    t = String(t ?? '').trim();
+    if (/^!\s*(?:juotu|juottu|kippis|sk[åa]l|skool|done)(?![\p{L}\p{N}])/iu.test(t)) return true;
+    if (/^[🍺🍻🥂🥃🍷🍸🍹\s]+$/u.test(t) && t) return true;
+    if (/(?<![\p{L}\p{N}])(?:en|ei|eikä|enkä|emmä|ennen)(?![\p{L}\p{N}])/iu.test(t) || /\?\s*$/.test(t)) return false;
+    return /(?<![\p{L}\p{N}])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|skal|done|tyhjä|tyhja|cheers|hölkyn|holkyn)(?![\p{L}\p{N}])/iu.test(t);
+  }
+  window.JomaChat = { kirjain, juotu, open, host, hostName: () => live ? live.nm || accounts(live.ch).twitch || live.ch : '', channel: () => live?.ch || '', parse, accounts, setAccount, STREAMERS, label: ch => labelOf(ch || lastCh), onAccounts: f => listeners.add(f),
     clean: Log.clean, mark: Log.mark, ok: r => Log.mark('✓ ' + r), no: r => Log.mark('✗ ' + r), log: () => Log.all(), debug: on => Log.panel(on) };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mountPanel); else mountPanel();
 })();

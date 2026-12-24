@@ -5,7 +5,7 @@
    häviäjä juo (tasapeli: molemmat juovat). Valitukset vanhenevat 5 min:ssa, kaksintaistelun jälkeen 3 min tauko.
    Kaksintaistelun vastausaikana haastajan ja juontajan numeroviestit eivät mene peliin. Testit: JomaDuel.chat(kanava, käyttäjä, nimi, teksti). */
 (() => {
-  const PLAY_WIN = 10 * 60e3, COMP_TTL = 5 * 60e3, COOL = 3 * 60e3, ANSWER_S = 30;
+  const PLAY_WIN = 10 * 60e3, COMP_TTL = 5 * 60e3, COOL = 3 * 60e3, ANSWER_S = 30, READY_S = 30;
   const S = { ch: '', seen: new Map(), comp: new Map(), cool: 0, phase: '', d: null, timer: 0, tick: 0 };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -83,14 +83,14 @@
     for (const [u, v] of S.comp) if (t - v.t > COMP_TTL) S.comp.delete(u);
     return Math.max(S.seen.size, S.comp.size);
   }
-  const need = () => Math.floor(players() / 2) + 1; // yli 50 %
+  const need = () => Math.max(2, Math.floor(players() / 2) + 1); // yli 50 %, kuitenkin vähintään kaksi valittajaa
   function drawChip() {
     if (!chip) mount();
     if (S.phase === 'later' && S.d.odota) { chip.className = 'on'; chip.innerHTML = `⚔️ <span class="lng">Kaksintaistelu alkaa kohta: </span><b>${esc(S.d.name)}</b> vs juontaja`; return place(); }
     if (S.phase === 'later') { chip.className = 'on wait'; chip.innerHTML = `⚔️ <span class="lng">Kaksintaistelu odottaa: </span><b>${esc(S.d.name)}</b><span class="lng2"> vs juontaja</span> · <span class="lng">klikkaa ja </span>aloita`; return place(); }
     const n = S.comp.size;
     if (S.phase || !n) { chip.className = ''; return place(); }
-    const p = players(), k = Math.floor(p / 2) + 1;
+    const p = players(), k = need();
     chip.className = 'on';
     chip.innerHTML = `⚔️ <span>!valitus</span> <b>${n} / ${k}</b> <span class="bar"><i style="width:${Math.min(100, n / k * 100)}%"></i></span> <span class="lng" style="opacity:.8;font-weight:700">yli puolet ${p} pelaajasta → kaksintaistelu juontajaa vastaan</span>`;
     place();
@@ -139,14 +139,15 @@
       spin();
     } else if (roll) { ov.querySelector('#jdRoll').textContent = d.name; ov.querySelector('#jdCh').textContent = d.name; }
     setTimeout(() => ov.querySelector('button[data-a=start]')?.focus(), 50);
+    clearTimeout(S.timer); S.timer = setTimeout(() => { if (S.d === d) act('later'); }, READY_S * 1000); // juontaja ei paikalla: peli ei jää odottamaan, kaksintaistelun voi aloittaa yläpalkista
   }
   function act(a) {
     if (a === 'start' && S.phase === 'ready') startQ();
-    else if (a === 'later' && S.phase === 'ready') { S.phase = 'later'; ov.classList.remove('on'); drawChip(); }
+    else if (a === 'later' && S.phase === 'ready') { clearTimeout(S.timer); S.phase = 'later'; ov.classList.remove('on'); drawChip(); }
     else if (a === 'close' && S.phase === 'res') { clearTimeout(S.timer); S.phase = ''; S.d = null; ov.classList.remove('on'); drawChip(); }
   }
   function startQ() {
-    const d = S.d; S.phase = 'q'; d.end = now() + ANSWER_S * 1000; drawChip();
+    clearTimeout(S.timer); const d = S.d; S.phase = 'q'; d.end = now() + ANSWER_S * 1000; drawChip();
     ov.innerHTML = `<div><div class="k">Kaksintaistelu · laske päässä</div>
       <div class="q">${esc(d.q.q)} = ?</div>
       <div class="how">Vastaa chattiin pelkällä numerolla, esim. <code>${fmt(d.q.a > 999 ? 1234 : 123).replace(/\u202f/g, '')}</code> · vain ensimmäinen vastaus lasketaan</div>
@@ -192,7 +193,7 @@
       const m = t.match(/^-?\d[\d\s.\u202f]*$/);
       if (m) {
         const v = parseInt(t.replace(/[\s.\u202f]/g, ''), 10), k = host ? 'host' : 'chal';
-        if (Number.isFinite(v) && S.d[k] == null) { S.d[k] = v; answered(k); if (S.d.host != null && S.d.chal != null) setTimeout(finish, 900); }
+        if (Math.abs(v) < 1e12 && S.d[k] == null) { S.d[k] = v; answered(k); if (S.d.host != null && S.d.chal != null) setTimeout(finish, 900); }
         return true;
       }
     }

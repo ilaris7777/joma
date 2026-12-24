@@ -90,13 +90,13 @@ const Chat = (() => {
 
   /* !juoma: sama tallennus kuin peleissä (juomapelit_v1 → kanava → picks, 16 h) */
   const KEY = 'juomapelit_v1';
-  const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+  const db = () => JomaKausi.lue();
   const save = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
   function pop(html) { const d = document.createElement('div'); d.innerHTML = html; $('pop').append(d); setTimeout(() => d.remove(), 3600); while ($('pop').children.length > 3) $('pop').firstChild.remove(); }
   function drink(user, name, rest, uid) {
     const now = Date.now(); if (now - (PICK_T.get(user) || 0) < 1500) return; PICK_T.set(user, now);
     rest = rest.replace(/\s+/g, ' ').slice(0, 40);
-    const d = db(), c = d[ch] ??= {}; c.picks ??= {}; const k = uid || user;
+    const d = db(), c = JomaKausi.kanava(d, ch); c.picks ??= {}; const k = uid || user;
     const mine = () => c.picks[k] || Object.values(c.picks).find(p => String(p?.u || '').toLowerCase() === user);
     if (!rest) { const p = mine(); return pop(p && now - (p.t || 0) < 16 * 3600e3 ? `${esc(name)}: juomasi on <b>${esc(p.d)}</b>` : `${esc(name)}: kirjoita <b>!juoma</b> ja juoman nimi, esim. !juoma lonkero`); }
     for (const [id, p] of Object.entries(c.picks)) if (id !== k && String(p?.u || '').toLowerCase() === user) delete c.picks[id];

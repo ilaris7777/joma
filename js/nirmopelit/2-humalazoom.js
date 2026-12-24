@@ -40,11 +40,11 @@ const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
 
 /* ---------- tilastot (juomapelit_v1, sama rakenne kuin muissa peleissä) ---------- */
 const KEY = 'juomapelit_v1';
-const db = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
+const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = d[chKey()] ??= { all: {}, nights: {}, played: [] }; c.all ??= {}; c.nights ??= {}; c.games ??= {}; c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
 function record(rows) {
   const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
   for (const r of rows) {
@@ -139,7 +139,7 @@ function onChat(user, name, text, uid) {
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
   if (/^!kippis\b/i.test(raw) && (S.phase === 'play' || S.phase === 'grace')) return kippis(user, name);
-  if (/(?:^|[\s!.,:;])(?:juotu|juottu|juotiin|kippis|skål|skaal|skool|done|tyhjä|tyhja|cheers)(?![a-zåäö])|^[🍺🍻\s]+$/iu.test(raw)) return drank(user);
+  if (JomaChat.juotu(raw)) return drank(user);
   if (raw.startsWith('!') && !((S.phase === 'play' || S.phase === 'grace') && /^![a-d1-4](?![a-zåäö0-9])/i.test(raw))) return JNO('komento, ei vastaus');
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')');
   answer(user, name, raw);
