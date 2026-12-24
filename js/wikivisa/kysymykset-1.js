@@ -24,8 +24,13 @@
     if (A.slice(-2).toLowerCase() === B.slice(-2).toLowerCase()) v += .6;
     return v;
   }
-  function three(correct, pool) {
-    const seen = new Set([nz(correct)]), cand = [];
+  // samaa tarkoittavat valtiot: perheestä otetaan vaihtoehtoihin vain yksi, muuten kaksi vastausta kävisi (Englanti / Iso-Britannia)
+  const PERHE = [['Iso-Britannia', 'Englanti', 'Skotlanti', 'Wales'], ['Saksa', 'Länsi-Saksa', 'Preussi', 'Pyhä saksalais-roomalainen keisarikunta', 'Itävalta', 'Baijeri'], ['Venäjä', 'Neuvostoliitto'], ['Tšekki', 'Slovakia', 'Tšekkoslovakia'], ['Serbia', 'Montenegro', 'Jugoslavia', 'Kroatia', 'Bosnia ja Hertsegovina'], ['Italia', 'Rooman valtakunta'], ['Turkki', 'Osmanien valtakunta'], ['Belgia', 'Alankomaat', 'Espanjan Alankomaat'], ['Kiina', 'Taiwan'], ['Etelä-Korea', 'Pohjois-Korea'], ['Israel', 'Palestiina'], ['Intia', 'Suurmogulien valtakunta'], ['Iran', 'Persia']];
+  const PERHE_ = {}; PERHE.forEach((p, i) => p.forEach(x => (PERHE_[nz(x)] ??= []).push(i)));
+  // ei: vaihtoehdot, jotka olisivat myös oikeita (esim. maan toinen kieli tai henkilön toinen kansalaisuus)
+  function three(correct, pool, ei = []) {
+    const seen = new Set([correct, ...ei].map(nz)), cand = [], ok = PERHE_[nz(correct)];
+    if (ok) PERHE.forEach((p, i) => { if (ok.includes(i)) p.forEach(x => seen.add(nz(x))); });
     for (const x of shuf(pool)) { const k = nz(x); if (!x || seen.has(k)) continue; seen.add(k); cand.push(x); if (cand.length >= 160) break; }
     if (cand.length < 3) return null;
     const set = [correct], out = [];
@@ -53,11 +58,12 @@
       }
       if (new Set(set).size < 4 || set.some(v => v > now) || Math.min(...set.map((v, i) => Math.min(...set.filter((_, j) => j !== i).map(w => Math.abs(w - v))))) < 2) continue;
       const opts = shuf(set);
-      return { opts: opts.map(v => v < 0 ? Math.abs(v) + ' eaa.' : String(v)), correct: opts.indexOf(y), nums: opts };
+      return { opts: opts.map(ys), correct: opts.indexOf(y), nums: opts };
     }
     return null;
   }
-  const ys = y => y < 0 ? Math.abs(y) + ' eaa.' : String(y);
+  const ys = y => y < 0 ? Math.abs(y) + ' eaa.' : String(y); // pankeissa -490 = 490 eaa. (Wikidatan vuosi 0 korjataan jo pankkia koottaessa)
+  const piste = s => String(s).replace(/\.\.+$/, '.'); // "41,2 milj." tai "490 eaa." virkkeen lopussa: ei kahta pistettä
   // vertailu: neljä kohdetta, joiden arvot eroavat toisistaan selvästi (vähintään 12 %)
   function compare(pool, val, gap = 1.12) {
     for (let k = 0; k < 120; k++) {
@@ -79,27 +85,27 @@
   add('pääkaupunki', ['Maantiede'], 3, () => {
     const c = wqRnd(maat().filter(c => c[1] && !nz(c[1]).includes(nz(c[0]).slice(0, 5))));
     const r = three(c[1], W.maat.filter(x => x[2] === c[2] && x !== c).map(x => x[1])); if (!r) return null;
-    return { text: `${c[0]} – mikä on maan pääkaupunki?`, ...r, ans: c[1], fact: `Maan ${c[0]} pääkaupunki on ${c[1]}.`, q: c[9], wiki: c[0], img2: img(c[5]) };
+    return { text: `Mikä on ${c[10]} pääkaupunki?`, ...r, ans: c[1], fact: `${c[10]} pääkaupunki on ${c[1]}.`, q: c[9], wiki: c[0], img2: img(c[5]) };
   });
   add('pääkaupunki2', ['Maantiede'], 3, () => {
     const c = wqRnd(maat().filter(c => c[1] && !nz(c[1]).includes(nz(c[0]).slice(0, 5)) && !nz(c[0]).includes(nz(c[1]).slice(0, 5))));
     const r = three(c[0], W.maat.filter(x => x[2] === c[2]).map(x => x[0])); if (!r) return null;
-    return { text: `Minkä maan pääkaupunki on ${c[1]}?`, ...r, ans: c[0], fact: `${c[1]} on maan ${c[0]} pääkaupunki.`, q: c[9], wiki: c[1], img2: img(c[5]) };
+    return { text: `Minkä maan pääkaupunki on ${c[1]}?`, ...r, ans: c[0], fact: `${c[1]} on ${c[10]} pääkaupunki.`, q: c[9], wiki: c[1], img2: img(c[5]) };
   });
   add('lippu', ['Maantiede'], 3, () => {
     const c = wqRnd(maat().filter(c => c[5]));
     const r = three(c[0], W.maat.filter(x => x[2] === c[2] && x[5]).map(x => x[0])); if (!r) return null;
-    return { text: 'Minkä maan lippu kuvassa on?', ...r, ans: c[0], img: img(c[5]), flag: 1, fact: `Kuvassa on maan ${c[0]} lippu.`, q: c[9], wiki: c[0] };
+    return { text: 'Minkä maan lippu kuvassa on?', ...r, ans: c[0], img: img(c[5]), flag: 1, fact: `Kuvassa on ${c[10]} lippu.`, q: c[9], wiki: c[0] };
   });
   add('valuutta', ['Maantiede'], 1.5, () => {
-    const c = wqRnd(maat().filter(c => c[6] && !/euro/i.test(c[6])));
+    const c = wqRnd(maat().filter(c => c[6] && c[6] !== 'euro'));
     const r = three(c[6], W.maat.filter(x => x[6] && x[6] !== c[6] && (x[2] === c[2] || Math.random() < .3)).map(x => x[6])); if (!r) return null;
-    return { text: `Mikä valuutta on käytössä maassa ${c[0]}?`, ...r, ans: c[6], fact: `Maan ${c[0]} valuutta on ${c[6]}.`, q: c[9], wiki: c[6] };
+    return { text: `Mikä on ${c[10]} valuutta?`, ...r, ans: c[6], fact: `${c[10]} valuutta on ${c[6]}.`, q: c[9], wiki: c[0] };
   });
   add('korkein kohta', ['Maantiede'], 1, () => {
     const c = wqRnd(maat().filter(c => c[7] && c[3] > 2e6));
-    const r = three(c[7], W.maat.filter(x => x[7] && x !== c && (x[2] === c[2])).map(x => x[7]).concat(W.vuoret.filter(v => v[2] !== c[0]).slice(0, 80).map(v => v[0]))); if (!r) return null;
-    return { text: `Mikä on maan ${c[0]} korkein kohta?`, ...r, ans: c[7], fact: `Maan ${c[0]} korkein kohta on ${c[7]}.`, q: c[9], wiki: c[7] };
+    const r = three(c[7], W.maat.filter(x => x[7] && x !== c && (x[2] === c[2])).map(x => x[7]).concat(W.vuoret.filter(v => !v[6].includes(c[0])).slice(0, 80).map(v => v[0]))); if (!r) return null;
+    return { text: `Mikä on ${c[10]} korkein kohta?`, ...r, ans: c[7], fact: `${c[10]} korkein kohta on ${c[7]}.`, q: c[9], wiki: c[7] };
   });
   for (const [most, word] of [[1, 'eniten'], [0, 'vähiten']]) add('asukkaat ' + word, ['Maantiede'], 1.2, () => {
     const cont = wqRnd(['Eurooppa', 'Aasia', 'Afrikka', 'Pohjois-Amerikka', 'Etelä-Amerikka', 'Eurooppa']);
@@ -131,7 +137,7 @@
     return { text: 'Mikä näistä vuorista on korkein?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(v => [v[0], fmtN(v[1]) + ' m']), q: best[5], wiki: best[0], img2: img(best[4]) };
   });
   add('vuoren maa', ['Maantiede'], 1, () => {
-    const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[2]));
+    const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1)); // rajavuorista (Everest, Mont Blanc) ei kysytä yhtä maata
     const c = W.maat.find(c => c[0] === v[2]); if (!c) return null;
     const r = three(v[2], W.maat.filter(x => x[2] === c[2] && x[3] > 2e6).map(x => x[0])); if (!r) return null;
     return { text: `Missä maassa sijaitsee vuori ${v[0]}?`, ...r, ans: v[2], fact: `${v[0]} (${fmtN(v[1])} m) sijaitsee maassa ${v[2]}.`, q: v[5], wiki: v[0], img2: img(v[4]) };
@@ -163,7 +169,7 @@
   add('maakunta', ['Suomi'], 2.5, () => {
     const k = wqRnd(W.kunnat.slice(0, [0, 60, 130, 250][DIFF]).filter(k => k[1]));
     const r = three(k[1], MK()); if (!r) return null;
-    return { text: `Missä maakunnassa sijaitsee ${k[0]}?`, ...r, ans: k[1], fact: `${k[0]} kuuluu maakuntaan ${k[1]}. Asukkaita on noin ${fmtN(k[2])}.`, q: k[5], wiki: k[0] };
+    return { text: `Missä maakunnassa sijaitsee ${k[0]}?`, ...r, ans: k[1], fact: `${k[0]}, maakunta: ${k[1]}. Asukkaita on ${fmtN(k[2])}.`, q: k[5], wiki: k[0] };
   });
   add('kunta asukkaat', ['Suomi'], 1.5, () => {
     const p = compare(W.kunnat.slice(0, [0, 40, 90, 200][DIFF]), k => k[2], 1.12); if (!p) return null;
@@ -180,32 +186,36 @@
     const best = p.slice().sort((a, b) => b[1] - a[1])[0], opts = p.map(j => j[0]);
     return { text: 'Mikä näistä järvistä on pinta-alaltaan suurin?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(j => [j[0], km2(j[1])]), q: best[3], wiki: best[0] };
   });
+  // toisiaan lähellä olevat ammatit eivät ole keskenään vaihtoehtoja
+  const ALA = [['laulaja', 'muusikko', 'säveltäjä', 'lauluntekijä', 'räppäri', 'kapellimestari'], ['poliitikko', 'hallitsija', 'sotilas', 'aktivisti'], ['näyttelijä', 'elokuvaohjaaja', 'malli'], ['fyysikko', 'kemisti', 'matemaatikko', 'filosofi', 'tähtitieteilijä', 'keksijä', 'liikemies', 'lääkäri'], ['taidemaalari', 'kuvanveistäjä', 'arkkitehti'], ['kirjailija', 'filosofi'], ['yleisurheilija', 'maastohiihtäjä', 'mäkihyppääjä', 'ampumahiihtäjä', 'alppihiihtäjä'], ['F1-kuljettaja', 'rallikuljettaja'], ['tutkimusmatkailija', 'astronautti', 'sotilas']];
+  const onAmm = (p, a) => { const i = p[8].indexOf(a); return i >= 0 && i < p[12]; }; // ammatti mainitaan myös kuvauksessa: Margaret Atwood ei ole visassa "keksijä"
+  const ammatit = p => { const pois = new Set(p[8]); ALA.forEach(a => { if (p[8].some(o => a.includes(o))) a.forEach(o => pois.add(o)); }); return [...new Set(W.ihmiset.flatMap(x => x[8]))].filter(o => !pois.has(o)); };
   const finP = () => wqTop(W.ihmiset.filter(p => p[10] && p[6] === 'Suomi'), 60);
   add('suomalainen ammatti', ['Suomi'], 2.5, () => {
-    const p = wqRnd(finP().filter(p => p[8].length)); const oc = p[8][0];
-    const all = [...new Set(W.ihmiset.flatMap(x => x[8]))].filter(o => !p[8].includes(o) && !/^(muusikko|laulaja)$/.test(o) || !p[8].some(z => /muusikko|laulaja|säveltäjä|lauluntekijä/.test(z)));
-    const r = three(oc, all.filter(o => !p[8].includes(o))); if (!r) return null;
-    return { text: `Mikä ${p[2] ? 'oli' : 'on'} henkilön ${p[0]} ammatti?`, ...r, ans: oc, fact: cap(p[5] || oc), q: p[11], wiki: p[0], img2: img(p[4]) };
+    const p = wqRnd(finP().filter(p => p[12])); const oc = p[8][0]; // ammatti on kuvaustekstin ensimmäinen, ei Wikidatan listan
+    const r = three(oc, ammatit(p)); if (!r) return null;
+    return { text: `Mistä ${p[0]} ${p[2] ? 'tuli' : 'on tullut'} tunnetuksi? Hän ${p[2] ? 'oli' : 'on'}…`, ...r, ans: oc, fact: cap(p[5] || oc), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
+  // Kuka oli virassa vuonna y: y on vuosi, jonka sama henkilö oli virassa alusta loppuun. Näin edeltäjä tai seuraaja ei käy samaan vuoteen.
+  function virassa(virka, alku, ero) {
+    const K = W.johtajat.filter(x => x[0] === virka), L = K.filter(l => l[2] >= alku && (l[3] || 2026) - l[2] >= 2); if (!L.length) return null;
+    const l = wqRnd(L), y = l[2] + 1 + Math.floor(Math.random() * ((l[3] || 2026) - l[2] - 1));
+    const now = K.filter(x => x[2] <= y && (x[3] || 2100) >= y); if (new Set(now.map(x => x[1])).size !== 1) return null;
+    const r = three(l[1], K.filter(x => x[2] >= alku - 20 && Math.abs(x[2] - l[2]) < ero).map(x => x[1])); if (!r) return null;
+    return { l, y, r };
+  }
+  const kausi = l => l[3] ? `${l[2]}–${l[3]}` : `vuodesta ${l[2]}`;
   add('presidentti', ['Suomi', 'Historia'], 1.5, () => {
-    const L = W.johtajat.filter(l => l[0] === 'Suomen tasavallan presidentti' && l[3]);
-    const l = wqRnd(L), y = l[2] + Math.floor(Math.random() * Math.max(1, l[3] - l[2]));
-    const now = W.johtajat.filter(x => x[0] === l[0] && x[2] <= y && (x[3] || 2100) > y);
-    if (now.length !== 1) return null;
-    const r = three(l[1], L.filter(x => Math.abs(x[2] - l[2]) < 45).map(x => x[1])); if (!r) return null;
-    return { text: `Kuka oli Suomen presidentti vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]} oli Suomen presidentti ${l[2]}–${l[3]}.`, wiki: l[1] };
+    const v = virassa('Suomen tasavallan presidentti', 1900, 45); if (!v) return null; const { l, y, r } = v;
+    return { text: `Kuka oli Suomen presidentti vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]}: Suomen presidentti ${kausi(l)}.`, wiki: l[1] };
   });
   add('pääministeri', ['Suomi', 'Historia'], 1, () => {
-    const L = W.johtajat.filter(l => l[0] === 'Suomen pääministeri' && l[3] && l[2] >= 1945 && l[3] - l[2] >= 1);
-    const l = wqRnd(L), y = l[2] + Math.floor(Math.random() * (l[3] - l[2]));
-    const now = W.johtajat.filter(x => x[0] === l[0] && x[2] <= y && (x[3] || 2100) > y);
-    if (now.length !== 1 || now[0][1] !== l[1]) return null;
-    const r = three(l[1], L.filter(x => Math.abs(x[2] - l[2]) < 30).map(x => x[1])); if (!r) return null;
-    return { text: `Kuka oli Suomen pääministeri vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]} oli Suomen pääministeri ${l[2]}–${l[3]}.`, wiki: l[1] };
+    const v = virassa('Suomen pääministeri', 1945, 30); if (!v) return null; const { l, y, r } = v;
+    return { text: `Kuka oli Suomen pääministeri vuonna ${y}?`, ...r, ans: l[1], fact: `${l[1]}: Suomen pääministeri ${kausi(l)}.`, wiki: l[1] };
   });
   add('suomifilmi', ['Suomi', 'Elokuvat'], 1.5, () => {
-    const f = wqRnd(W.selokuvat.slice(0, [0, 40, 80, 140][DIFF]).filter(f => f[2].length && !hasYearIn(f[0], f[1])));
-    const r = three(f[2][0], W.selokuvat.flatMap(x => x[2]).filter(d => !f[2].includes(d))); if (!r) return null;
+    const f = wqRnd(W.selokuvat.slice(0, [0, 40, 80, 170][DIFF]).filter(f => f[2].length === 1 && !hasYearIn(f[0], f[1])));
+    const r = three(f[2][0], W.selokuvat.flatMap(x => x[2]), f[2]); if (!r) return null;
     return { text: `Kuka ohjasi elokuvan ${f[0]} (${f[1]})?`, ...r, ans: f[2][0], fact: `${f[0]} (${f[1]}), ohjaaja ${f[2][0]}.`, q: f[5], wiki: f[0] };
   });
   add('suomibändi vuosi', ['Suomi', 'Musiikki'], 1.2, () => {
@@ -224,7 +234,7 @@
     return { text: `Minä vuonna ${c[0]} perustettiin?`, ...r, ans: String(c[1]), y: c[1], fact: `${c[0]} perustettiin vuonna ${c[1]}.`, q: c[3], wiki: c[0] };
   });
   add('suomiurheilija', ['Suomi', 'Urheilu'], 2, () => {
-    const p = wqRnd(finP().filter(p => p[7] && !/,/.test(p[7])));
+    const p = wqRnd(finP().filter(p => p[7]));
     const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))]); if (!r) return null;
     return { text: `Mitä urheilulajia ${p[0]} ${p[2] ? 'edusti' : 'edustaa'}?`, ...r, ans: p[7], fact: cap(p[5] || p[7]), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
@@ -251,21 +261,21 @@
   });
   add('maa henkilö', ['Musiikki', 'Elokuvat', 'Urheilu', 'Kulttuuri'], 1.5, (topic) => {
     const f = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri/.test(o)), Elokuvat: p => p[8].some(o => /näyttelijä|elokuvaohjaaja/.test(o)), Urheilu: p => !!p[7], Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|säveltäjä/.test(o)) }[topic] || (() => true);
-    const p = wqRnd(people(p => f(p) && p[6] && p[6] !== 'Suomi' && W.maat.some(c => c[0] === p[6]) && !nz(p[5]).includes(nz(p[6]).slice(0, 5))));
+    const p = wqRnd(people(p => f(p) && p[6] && p[6] !== 'Suomi' && W.maat.some(c => c[0] === p[6])));
     if (!p) return null;
     const c = W.maat.find(c => c[0] === p[6]);
-    const r = three(p[6], W.maat.filter(x => x[2] === c[2] || Math.random() < .15).slice(0, 90).map(x => x[0])); if (!r) return null;
+    const r = three(p[6], W.maat.filter(x => x[2] === c[2] || Math.random() < .15).slice(0, 90).map(x => x[0]), p[13]); if (!r) return null; // toinen kansalaisuus ei ole väärä vaihtoehto
     return { text: `Minkä maan kansalainen ${p[2] ? 'oli' : 'on'} ${p[0]}?`, ...r, ans: p[6], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('ammatti', ['Kulttuuri', 'Historia', 'Tiede'], 1.5, () => {
-    const p = wqRnd(people(p => p[8].length && p[8].length <= 3 && p[6] !== 'Suomi', 80));
+    const p = wqRnd(people(p => p[12] && p[6] !== 'Suomi' && p[8][0] !== 'paavi', 80));
     const oc = p[8][0];
-    const r = three(oc, [...new Set(W.ihmiset.flatMap(x => x[8]))].filter(o => !p[8].includes(o)).slice(0, 40)); if (!r) return null;
-    return { text: `Millä alalla ${p[0]} ${p[2] ? 'tuli' : 'on tullut'} tunnetuksi?`, ...r, ans: oc, fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
+    const r = three(oc, ammatit(p)); if (!r) return null;
+    return { text: `Mistä ${p[0]} ${p[2] ? 'tuli' : 'on tullut'} tunnetuksi? Hän ${p[2] ? 'oli' : 'on'}…`, ...r, ans: oc, fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('laji', ['Urheilu'], 3, () => {
-    const p = wqRnd(people(p => p[7] && !p[7].includes(' '), 60));
-    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(s => s && !s.includes(' ')))].filter(s => s !== p[7])); if (!r) return null;
+    const p = wqRnd(people(p => p[7], 60));
+    const r = three(p[7], [...new Set(W.ihmiset.map(x => x[7]).filter(Boolean))]); if (!r) return null;
     return { text: `Mitä urheilulajia ${p[0]} ${p[2] ? 'edusti' : 'edustaa'}?`, ...r, ans: p[7], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
   add('kasvot', ['Musiikki', 'Elokuvat', 'Urheilu', 'Historia', 'Kulttuuri'], 1.2, (topic) => {
