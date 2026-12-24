@@ -8,7 +8,7 @@
     function accept(id,text){
       const key=idOf(id);
       if(!key||typeof text!=='string')return false;
-      const m=/^!(?:juoma|drink)\s+(.+)$/iu.exec(text.trim());
+      const m=/^!\s*(?:juoma|drink)[\s:]+(.+)$/iu.exec(text.trim());
       if(!m)return false;
       const input=m[1].trim();
       if(/^(?:pois|reset|auto)$/i.test(input)){
