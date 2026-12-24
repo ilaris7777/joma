@@ -4,7 +4,7 @@ Twitch-striimiin tehtyjä juomapelejä, joissa chat vaikuttaa pelin kulkuun. Juo
 
 ## Alkuvalikko
 
-`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla, Labyrintti, Zoomikuva, Hinta oikein tai Nirmopelit (näppäimet 1–7). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin.
+`index.html` (verkossa https://ilaris7777.github.io/joma/) on alkuvalikko, jossa valitaan pelimuoto: Biisivisa, Wiki-visa, Ristinolla, Labyrintti, Zoomikuva, Hinta oikein tai Nirmopelit (näppäimet 1–7). `Kaynnista.bat` avaa sen. Jokaisessa pelissä on koko ajan näkyvä Valikko-nappi (vasen yläkulma), joka palaa tänne. Kesken pelin nappi kysyy varmistuksen (toinen klikkaus). Valikko muistaa viimeksi pelatun pelin. Kanava, chat-tilit ja striimin viive asetetaan valikon Studiossa (S), ja chat voi äänestää seuraavan pelin kirjoittamalla 1–7 tai pelin nimen (V käynnistää chatin valinnan).
 
 **Twitch, Kick ja YouTube:** jokaisen pelin alkuruudussa kirjoitetaan kanavan nimi (pikanapit ilaris, omaquu, nirmo, OfficialPappaPelaa). Sen alla on **Chat-tilit**-laatikko, jossa on kolme ruutua: Twitch, Kick ja YouTube. Peli seuraa kaikkia täytettyjä ruutuja yhtä aikaa; tyhjä ruutu = sieltä ei seurata. Oletuksena Twitch ja Kick = kanavan nimi ja YouTube tyhjä (OfficialPappaPelaalla valmiina `@OfficialPappaPelaa`). Muutokset muistetaan kanavakohtaisesti (`joma_tilit`), "Oletukset" palauttaa ne. Kanavan omistaja tunnistetaan juontajaksi kaikilla kolmella. Yhteinen koodi on tiedostossa `js/yhteiset/chat.js` (`JomaChat`, pikanappien lista `STREAMERS`).
 
@@ -213,7 +213,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit); tyylit `css/biisivisa.css`
 - `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
 
-**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko.js` ja `css/valikko.css`.
+**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/` (`1-areena.js` kortit ja näppäimet, `2-studio.js` Studio, chat ja pelin äänestys, `3-halli.js` Hall of Fame), tyylit `css/valikko.css` ja `css/valikko-efektit.css`.
 
 **Data** (`data/`)
 - `data/biisit/biisit-1…13.js` – Biisivisan biisit harhautuksineen (1–4: alkuperäiset 1 928; 5–13: Trance, 303 sekä Hardstyle/Hardcore vuosittain 2000–2026) (`globalThis.BIISIT`, järjestys säilyy osien välillä)

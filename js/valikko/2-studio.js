@@ -33,7 +33,7 @@ const Studio = (() => {
   $('stVote').onchange = () => { set('joma_valikko_aanestys', $('stVote').checked ? '1' : '0'); Votes.enable($('stVote').checked); };
   $('stIntro').checked = ls('joma_valikko_intro', '1') === '1';
   $('stIntro').onchange = () => { set('joma_valikko_intro', $('stIntro').checked ? '1' : '0'); if ($('stIntro').checked) Areena.Intro.play(); };
-  const rb = $('stReset'); let rbT = 0;
+  const rb = $('stReset'); let rbT = 0; rb.disabled = true; // ei kanavaa = ei nollattavaa; Chat.connect avaa napin
   rb.onclick = () => {
     if (!rb.classList.contains('sure')) { rb.classList.add('sure'); rb.textContent = 'Varmasti? Klikkaa uudelleen'; clearTimeout(rbT); rbT = setTimeout(() => { rb.classList.remove('sure'); rb.textContent = 'Nollaa illan tilastot'; }, 3500); return; }
     clearTimeout(rbT); rb.classList.remove('sure'); rb.textContent = 'Illan tilastot nollattu'; Halli.resetNight(); rbT = setTimeout(() => { rb.textContent = 'Nollaa illan tilastot'; }, 2500);
@@ -44,7 +44,8 @@ const Studio = (() => {
 /* ---------- chat: yhteys, LIVE-rivi, tervehdykset, !juoma ---------- */
 const Chat = (() => {
   const $ = id => document.getElementById(id), { esc } = Areena;
-  let ws = null, ch = '';
+  let ws = null, ch = '', key = '', tila = null;
+  const tilit = c => c + JSON.stringify(JomaChat.accounts(c));
   const seen = new Set(), PICK_T = new Map();
   const COLORS = ['#42f3ff', '#ff72be', '#aa83ff', '#ffc94a', '#5dffb0', '#ff9b5c', '#7fb2ff'];
   const color = u => { let h = 0; for (const c of u) h = (h * 31 + c.charCodeAt(0)) | 0; return COLORS[Math.abs(h) % COLORS.length]; };
@@ -66,22 +67,30 @@ const Chat = (() => {
     const v = JomaChat.parse ? JomaChat.parse(name ?? $('channel').value) : String(name ?? $('channel').value);
     const c = String((v && v.ch) || v || '').trim().toLowerCase();
     if (!/^[a-z0-9_-]{2,25}$/.test(c)) { $('stStatus').textContent = 'Kirjoita kanavan nimi (esim. ilaris) tai valitse pikanapista.'; $('stStatus').className = 'st-status'; Studio.toggle(true); return; }
-    if (ws && c === ch) return;
-    ws?.close(); ch = c; $('channel').value = c; JomaNav.setChannel(c); Studio.markStream(c);
+    if (ws && tilit(c) === key) return; // sama kanava ja samat chat-tilit
+    ws?.close(); ch = c; key = tilit(c); $('stReset').disabled = false; $('channel').value = c; JomaNav.setChannel(c); Studio.markStream(c);
     $('lvCh').textContent = '#' + c; avatar(); seen.clear(); Votes.reset();
     $('ticker').innerHTML = ''; line(`Yhdistetään kanavaan <b>#${esc(c)}</b>…`, 'sys'); state('Yhdistetään', 'wait');
     ws = JomaChat.open(c, {
       chat: onChat,
-      status: (text, ok) => { $('stStatus').textContent = text; $('stStatus').className = 'st-status' + (ok ? ' ok' : ''); if (ok) state('Live', 'on'); },
+      status: (text, ok) => {
+        tila = [text, ok]; naytaTila();
+        if (ok) state('Live', 'on'); else if (Object.values(JomaChat.accounts(c)).some(Boolean)) state('Yhdistetään', 'wait'); else state('Ei yhdistetty', ''); // yhteys poikki: LIVE ei saa jäädä palamaan
+      },
       joined: () => { state('Live', 'on'); line(`Chat yhdistetty: <b>#${esc(c)}</b>. Areena on auki.`, 'sys'); },
       phase: () => 'lobby'
     });
     Halli.draw(c);
   }
+  function naytaTila() { // Studion tilarivi: muutetut chat-tilit tulevat voimaan vasta Yhdistä-napista
+    const uusi = ws && ch && tilit(ch) !== key, s = $('stStatus'); if (!tila) return;
+    s.textContent = uusi ? 'Chat-tilit muuttuivat. Ota ne käyttöön painamalla Yhdistä.' : tila[0]; s.className = 'st-status' + (tila[1] && !uusi ? ' ok' : '');
+  }
+  JomaChat.onAccounts(naytaTila);
   function onChat(user, name, text, uid) {
     const raw = (JomaChat.clean ? JomaChat.clean(text) : String(text)).trim(); if (!raw) return;
     const nm = name || user;
-    if (!seen.has(user)) { seen.add(user); if (user !== ch) line(`Tervetuloa areenalle, <b>${esc(nm)}</b>`, 'hi'); }
+    if (!seen.has(user)) { seen.add(user); if (user !== ch) line(`<b>${esc(nm)}</b> tuli areenalle`, 'hi'); }
     const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
     if (dm) { JomaChat.ok?.('!juoma'); return drink(user, nm, (dm[1] || '').trim(), uid); }
     const v = Votes.chat(user, nm, raw);

@@ -17,17 +17,18 @@
 .bg-beams .b3{right:4%;--w:20vw;--t:19s;--dl:-9s;--r1:-24deg;--r2:-12deg}
 @keyframes beam{from{transform:rotate(var(--r1,0deg))}to{transform:rotate(var(--r2,8deg))}}
 /* kipinät kahdessa kerroksessa eri nopeuksilla */
-.bg-spark{inset:-50% 0 0;background:url("../kuvat/index/15-kipinat.webp") center/var(--z,100%) auto repeat-y;mix-blend-mode:screen;opacity:var(--o,.5);animation:rise var(--t,60s) linear infinite;will-change:transform}
-.bg-spark.s1{--z:100%;--t:70s}
-.bg-spark.s2{--z:160%;--t:38s;--o:.35;background-image:url("../kuvat/index/15-kipinat-s2.webp")}
-@keyframes rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-33.333%,0)}}
+/* laatan korkeus --th = leveys × 2/3; kerros nousee täsmälleen yhden laatan, joten kierto ei hyppää. Kuva jatkuu saumatta ylä- ja alareunasta */
+.bg-spark{--th:calc(var(--z,100) * 2vw / 3);left:0;right:0;top:0;height:calc(100% + var(--th));background:url("../kuvat/index/15-kipinat.webp") center top/calc(var(--z,100) * 1vw) var(--th) repeat-y;mix-blend-mode:screen;opacity:var(--o,.5);animation:rise var(--t,60s) linear infinite;will-change:transform}
+.bg-spark.s1{--z:100;--t:165s}
+.bg-spark.s2{--z:160;--t:145s;--o:.35;background-image:url("../kuvat/index/15-kipinat-s2.webp")}
+@keyframes rise{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,calc(-1 * var(--th)),0)}}
 .bg-shade{inset:0;background:radial-gradient(ellipse 80% 65% at 50% 52%,transparent 40%,rgba(5,8,15,.65) 100%),linear-gradient(180deg,rgba(5,8,15,.35),rgba(5,8,15,.05) 28%,rgba(5,8,15,.25) 62%,rgba(5,8,15,.8))}
-/* lavasavu alhaalla */
-.bg-smoke{left:-25%;right:-25%;bottom:-4%;height:42vh;background:url("../kuvat/index/16-savu.webp") center bottom/50% 100% repeat-x;mix-blend-mode:screen;opacity:var(--o,.55);animation:smoke var(--t,60s) linear infinite;will-change:transform}
-.bg-smoke.m1{--t:80s}
-.bg-smoke.m2{--t:50s;--o:.35;bottom:-10%;transform:scaleX(-1);animation-direction:reverse;background-image:url("../kuvat/index/16-savu-m2.webp")}
-@keyframes smoke{from{transform:translate3d(0,0,0)}to{transform:translate3d(-33.333%,0,0)}}
-/* valokeila valitun kortin takana kannessa */
+/* lavasavu alhaalla: laatta on 75 % ruudun leveydestä ja siirto täsmälleen yksi laatta (75/175). Kuvien vasen ja oikea reuna on leivottu saumattomiksi */
+.bg-smoke{left:0;width:175%;bottom:-4%;height:42vh;background:url("../kuvat/index/16-savu.webp") left bottom/42.857% 100% repeat-x;mix-blend-mode:screen;opacity:var(--o,.55);animation:smoke var(--t,60s) linear infinite;will-change:transform}
+.bg-smoke.m1{--t:120s}
+.bg-smoke.m2{--t:75s;--o:.35;bottom:-10%;animation-direction:reverse;background-image:url("../kuvat/index/16-savu-m2.webp")}
+@keyframes smoke{from{transform:translate3d(0,0,0)}to{transform:translate3d(-42.857%,0,0)}}
+/* valokeila valitun kortin takana kannessa; yläpään häivytys on leivottu kuvaan (ei maskia) */
 .spot{position:absolute;left:0;top:-30%;bottom:-6%;width:calc(var(--cw,300px) * 1.9);background:url("../kuvat/index/14-valokeila-spot.webp") top center/100% 100% no-repeat;opacity:.55;
   transform:translateX(calc(var(--sx,50%) - 50%));transition:transform .7s var(--ease);pointer-events:none;z-index:0}
 
