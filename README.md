@@ -130,6 +130,13 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
 - Asetuksissa siirtoaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
+- **Ottelun kesto:** 2,5 min jälkeen loppukiri (siirtoaika 10 s) ja 3 min 45 s jälkeen kolme viimeistä siirtoa kummallekin. Jos viiden suoraa ei synny, pisin suora ratkaisee (tasan: kummalla niitä on enemmän, lopuksi arpa). Rajat (`RAJAT`, `1-saannot.js`) on valittu simuloimalla: ottelu tyypillisesti 3–5,5 min, enintään noin 6 min, 20 pelaajan turnaus reilu tunti (`node tyokalut/ristinolla/kesto_simulointi.cjs`).
+- **Iso turnaus (11+ pelaajaa):** alkukierrosten ottelut pelataan kaksi rinnakkain, veikkausnumerot `1/2` ja `3/4` (myös samassa viestissä `1 3`). Välierät ja finaali pelataan yksitellen, finaali on paras kolmesta.
+- **Erikoisottelut:** välierissä ja joka kolmannessa ottelussa chat valitsee säännön: Pikaottelu, Valmis alku tai Tuplavastaus. Lauta ja viiden suora eivät muutu.
+- **Poissaolijat:** `!luovuta` luovuttaa ottelun. Juontajalle tulee *Ohita vuoro* -nappi (tai välilyönti), kun vuorossa oleva on ollut hiljaa viiveen + 10 s. Jos molemmat jättävät vuoron väliin, ensimmäinen siirto jatkaa ottelua, ja muuten se ratkeaa heti.
+- **Yleisö ottelun aikana:** veikkausnumero siirtää voittajamittaria, ja ruutu (esim. `j10`) veikkaa seuraavaa siirtoa. Yleisön suosikki näkyy haamuna vasta siirron ja viiveen jälkeen. Näistä ei juoda.
+- **Seuraava turnaus:** `!pelaa1` kesken turnauksen vie jonoon, ja aula täyttyy siitä. Turnaus on selaimen muistissa (`ristinolla_kesken`): F5 jatkaa samasta asemasta, muuten alkuruudussa on Jatka-nappi 3 tunnin ajan.
+- Koodi `js/ristinolla/`: `1-saannot.js` (säännöt ilman ruutua), `2-ottelu.js` (laudat, vuorot, kesto), `3-yleiso.js` (mittari ja siirtoveikkaus), `4-muisti.js` (F5), `peli.js` (aula, kaavio, veikkaus, tulos). Testi: `node tyokalut/ristinolla/sisalto_testi.cjs`.
 
 ## Labyrintti
 
@@ -198,7 +205,7 @@ Koodi `js/hinta/` (`1-tila-ja-chat.js`, `2-kierros.js`, `3-tulos-ja-juomat.js`, 
 Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. Juontaja voi silti viedä peliä heti eteenpäin isolla napilla tai välilyönnillä, ja Biisivisassa ja Wiki-visassa P pysäyttää ajastimen puhumisen ajaksi.
 
 - Biisivisa ja Wiki-visa: asetus "Etene itsestään" on poistettu, eteneminen on aina päällä. Biisivisassa STOP tulee itsestään, kun biisiä on kuunneltu 60 s (juontaja voi painaa STOPia jo 30 s:n jälkeen).
-- Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai juoma-ajan jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
+- Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen (sääntöäänestyksessä viive + 9 s). Veikkaus päättyy etuajassa, kun turnauslaiset ja viimeksi veikanneet ovat veikanneet. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai juoma-ajan jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
 - Megaruksi: tulos siirtyy aulaan samoin, ja aulasta seuraava matsi alkaa 15 s:n jälkeen, kun molemmissa tiimeissä on pelaaja. Illan ensimmäinen matsi aloitetaan napilla.
 - Labyrintti: tulos siirtyy 7 s:n jälkeen aina eteenpäin. Juomatauko on joka viidennen kierroksen jälkeen ja jatkuu itsestään juoma-ajan jälkeen.
 - Napilla aloitetaan edelleen: pelin aloitus, ensimmäinen turnaus- tai matsiaula ja uusi peli lopputulosten jälkeen.
