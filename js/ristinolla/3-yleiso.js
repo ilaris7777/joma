@@ -30,7 +30,7 @@ window.RistiYleiso = (R, O) => {
     }
     if (ok) arvaukset(O().pelit[0]); return ok;
   }
-  function vaihda(G, ed) { const Y = tila[G.i]; if (Y.haamu >= 0) O().ui.cell(G, Y.haamu)?.classList.remove('haamu', 'hX', 'hO'); Y.haamu = -1; Y.ed = ed; Y.g = new Map(); Y.t = nyt(); const id = ++Y.id; if (ed && !S.toka) R.later(() => { if (Y.id === id && S.phase === 'play' && !G.tauko) paljasta(G); }, (R.viive() + 1) * 1000); arvaukset(G); }
+  function vaihda(G, ed) { const Y = tila[G.i]; if (Y.haamu >= 0) O().ui.cell(G, Y.haamu)?.classList.remove('haamu', 'hX', 'hO'); Y.haamu = -1; Y.tulos = ''; Y.ed = ed; Y.g = new Map(); Y.t = nyt(); const id = ++Y.id; if (ed && !S.toka) R.later(() => { if (Y.id === id && S.phase === 'play' && !G.tauko) paljasta(G); }, (R.viive() + 1) * 1000); arvaukset(G); }
   function siirto(G, k, p) { // palauttaa selosteeseen osuneet veikkaajat
     const Y = tila[G.i], osui = [...Y.g].filter(([, x]) => x.k === k);
     for (const [u, x] of osui) { const o = S.osumat.get(u) ?? { name: x.name, n: 0 }; o.n++; S.osumat.set(u, o); }

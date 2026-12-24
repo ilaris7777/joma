@@ -51,7 +51,7 @@ window.RistiOttelu = R => {
     if (S.toka) duo(G).querySelector('.ring').style.visibility = G.done || S.phase !== 'play' ? 'hidden' : '';
   }
   function feed(G, html) { G.selos = html ?? G.selos;
-    const t = G.done ? '' : G.viim != null ? `<span class="tahti kova">Viimeiset siirrot: ${Math.ceil(G.viim / 2)} / pelaaja</span>` : G.kiri ? `<span class="tahti">${S.saanto === 'pika' ? 'Pikaottelu' : 'Loppukiri'} ${Math.min(R.turnSec(), KIRI_AIKA)} s</span>` : '';
+    const t = G.done || G.tauko ? '' : G.viim != null ? `<span class="tahti kova">Viimeiset siirrot: ${Math.ceil(G.viim / 2)} / pelaaja</span>` : G.kiri ? `<span class="tahti">${S.saanto === 'pika' ? 'Pikaottelu' : 'Loppukiri'} ${Math.min(R.turnSec(), KIRI_AIKA)} s</span>` : '';
     ui.feed(G).innerHTML = t + `<span>${G.selos}</span>`; }
   function banneri(G) { if (S.toka || G.done || G.tauko || nyt() < G.ilmo) return; $('banner').innerHTML = G.kumpi ? 'Kumpi ehtii ensin? Kirjoita ruutu, esim. <code>j10</code>' : vuoroHtml(G, G.turn); }
   function ilmoita(G, t, ms = 5000) { if (S.toka) return feed(G, `<b class="huom">${t}</b>`); G.ilmo = nyt() + ms; $('banner').innerHTML = `<span class="pieni">${t}</span>`; R.later(() => banneri(G), ms + 30); }
