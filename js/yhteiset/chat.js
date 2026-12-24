@@ -44,6 +44,8 @@
   }
 
   const vieras = (u, ch) => u === ch ? u + '_' : u; // katsoja, jonka nimi on sama kuin pelin kanava, ei ole juontaja (juontajan tili tunnistetaan erikseen)
+  // kuollut yhteys: selain odottaisi sulkemisen vahvistusta vielä jopa minuutin ennen close-tapahtumaa, joten uusi yhteys avataan heti
+  function katkaise(ws, dog) { clearInterval(dog); const f = ws.onclose; ws.onclose = ws.onmessage = null; try { ws.close(); } catch {} f?.(); }
   function twitch(acct, ch, h) { // acct = Twitch-tili, ch = pelin kanava (juontajan viestit kirjataan sillä nimellä)
     let ws, retry, stop = false;
     const go = () => {
@@ -53,7 +55,7 @@
       ws.addEventListener('close', () => clearInterval(dog));
       dog = setInterval(() => { // vahtikoira: hiljaa kuollut yhteys avataan uudelleen, ettei viestejä katoa kesken pelin
         if (ws.readyState !== 1) return;
-        if (Date.now() - alive > 75000) { h.log?.('Twitch-yhteys ei vastannut 75 s, avataan uudelleen'); try { ws.close(); } catch {} return; }
+        if (Date.now() - alive > 75000) { h.log?.('Twitch-yhteys ei vastannut 75 s, avataan uudelleen'); return katkaise(ws, dog); }
         try { ws.send('PING :joma'); } catch {}
       }, 30000);
       ws.onopen = () => { ws.send('CAP REQ :twitch.tv/tags'); ws.send('PASS SCHMOOPIIE'); ws.send('NICK justinfan' + (10000 + Math.floor(Math.random() * 80000))); ws.send('JOIN #' + acct.replace(/-/g, '_')); };
@@ -63,7 +65,7 @@
         const cmd = (line.match(/^(?:@\S+ )?(?::\S+ )?([A-Z]+|\d{3})(?= |$)/) || [])[1]; // komento vain rivin alusta: katsojan teksti "RECONNECT" tai " 366 " ei saa katkaista yhteyttä
         if (cmd === '366') return h.ok();
         if (cmd === 'NOTICE' || cmd === 'RECONNECT') { h.log?.('Twitch: ' + line.replace(/^@\S+ /, '').slice(0, 160)); if (cmd === 'RECONNECT') try { ws.close(); } catch {} return; }
-        const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :(.*)$/);
+        const m = line.match(/^(?:@(\S+) )?:(\w+)!\S+ PRIVMSG #\S+ :([^]*)$/); // [^]: piste ei kelpaa rivinvaihtomerkille U+2028, ja viesti katoaisi
         if (!m) return;
         const tags = Object.fromEntries((m[1] || '').split(';').map(t => t.split('=')));
         const login = m[2].toLowerCase(), own = login === acct.replace(/-/g, '_') || /(?:^|,)broadcaster\//.test(tags.badges || '');
@@ -85,7 +87,7 @@
       const j = await r.json(), id = j?.chatroom?.id;
       if (id) { try { localStorage.setItem(ck, String(id)); } catch {} return { id, owner: String(j?.user_id || '') }; }
     } catch {}
-    const c = KICK_ROOMS[ch] || +(localStorage.getItem(ck) || 0);
+    let c = KICK_ROOMS[ch]; try { c ||= +(localStorage.getItem(ck) || 0); } catch {} // selainmuisti voi olla estetty
     return c ? { id: c, owner: '' } : undefined;
   }
   function kick(acct, ch, h) {
@@ -101,7 +103,7 @@
       ws.addEventListener('close', () => clearInterval(dog));
       dog = setInterval(() => {
         if (ws.readyState !== 1) return;
-        if (Date.now() - alive > 75000) { h.log?.('Kick-yhteys ei vastannut 75 s, avataan uudelleen'); try { ws.close(); } catch {} return; }
+        if (Date.now() - alive > 75000) { h.log?.('Kick-yhteys ei vastannut 75 s, avataan uudelleen'); return katkaise(ws, dog); }
         try { ws.send(JSON.stringify({ event: 'pusher:ping', data: {} })); } catch {}
       }, 30000);
       ws.onmessage = e => {
@@ -255,7 +257,7 @@
   const Log = (() => {
     const KEY = 'joma_chatloki', MAX = 1500, DBG = /[?&]debug\b/.test(location.search);
     let list = [], cur = null, n = 0, saveT = 0, panel = null, drawT = 0, filt = '';
-    try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); if (!Array.isArray(list)) list = []; } catch { list = []; }
+    try { list = JSON.parse(localStorage.getItem(KEY) || '[]'); list = Array.isArray(list) ? list.filter(e => e && typeof e === 'object') : []; } catch { list = []; }
     const game = (location.pathname.match(/([^/]+)\.html$/i) || [, 'peli'])[1];
     const save = () => { clearTimeout(saveT); saveT = setTimeout(() => { try { localStorage.setItem(KEY, JSON.stringify(list.slice(-MAX))); } catch {} }, 1500); };
     const push = e => { list.push(e); if (list.length > MAX + 200) list = list.slice(-MAX); save(); if (panel) { clearTimeout(drawT); drawT = setTimeout(draw, 120); } };
@@ -273,7 +275,7 @@
       t = t.normalize('NFKC').replace(/[\u00ad\u034f\u061c\u115f\u1160\u17b4\u17b5\u180e\u200b-\u200f\u202a-\u202e\u2060-\u206f\u3164\ufeff\uffa0]|[\u{E0000}-\u{E007F}]/gu, '');
       t = t.replace(/\ud83c\udd70/g, 'a').replace(/\ud83c\udd71/g, 'b').replace(/([0-9#*])\ufe0f?\u20e3/g, '$1').replace(/(?:[\u{1F1E6}-\u{1F1FF}]{2})+/gu, ' ').replace(/[\ud83c][\udde6-\uddff]/g, c => String.fromCharCode(97 + c.codePointAt(0) - 0x1f1e6)).replace(/[\ufe0e\ufe0f]/g, '');
       if (meta?.reply) t = t.replace(new RegExp('^@' + meta.reply.replace(/[^\w]/g, '') + '\\b[,:]?\\s*', 'i'), '');
-      t = t.replace(/^(?:@\w+[,:]?\s+)+(?=\S)/, ''); // "@kaveri b" → "b"
+      t = t.replace(/^(?:@[^\s,:]+[,:]?\s+)+(?=\S)/, ''); // "@kaveri b" → "b", myös "@liisa-k b", "@Äijä b" (YouTube) ja "@リサ b"
       t = t.replace(/^[\p{Extended_Pictographic}\p{Emoji_Modifier}\ufe0f\u200d\s]+(?=[\p{L}\p{N}!])/u, ''); // huom. ei Emoji_Component: siihen kuuluvat numerot // "🍺 b" → "b"
       t = t.replace(/^!\s*(juoma|drink)(?:\s*[:=]\s*|\s+)(?=\S)/i, '!$1 '); // "!juoma: lonkero", "! juoma lonkero"
       return t.replace(/\s+/g, ' ').trim();
@@ -347,7 +349,7 @@
     let first = true;
     const where = () => want.map(p => LABEL[p]).join(' + ') + (want.length > 1 ? ' -chatteihin' : '-chattiin');
     const show = () => {
-      if (want.every(p => st[p] === true)) return g.status?.('Yhdistetty ' + where() + ' #' + ch, true);
+      if (want.every(p => st[p] === true)) return g.status?.('Yhdistetty ' + where() + ' #' + ch, true, true); // kolmas: kaikki tilit yhdistetty
       g.status?.(want.map(p => LABEL[p] + tag(p) + ': ' + (st[p] === true ? 'yhdistetty' : st[p] || 'yhdistetään…')).join(' · ') + ' (#' + ch + ')', want.some(p => st[p] === true));
     };
     const hooks = p => ({

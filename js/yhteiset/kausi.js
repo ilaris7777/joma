@@ -16,9 +16,26 @@ window.JomaKausi = (() => {
   const edellinen = k => { let [y, m] = k.split('-').map(Number); m--; if (!m) { m = 12; y--; } return y + '-' + p2(m); };
   const nimi = k => { const [y, m] = k.split('-').map(Number); return KK[m - 1] + ' ' + y; };
   const jaljella = () => { const d = day(), end = new Date(d.getFullYear(), d.getMonth() + 1, 1); return Math.max(0, Math.ceil((end - d) / 864e5)); };
+  /* rikkinäinen tai vanhanmuotoinen kohta (null-rivi, puuttuva g, luku tekstinä) korjataan luettaessa: muuten joka kierroksen kirjaus kaatuisi eikä mitään tallentuisi */
+  const olio = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  const pois = o => { for (const k in o) if (!olio(o[k])) delete o[k]; };
+  const luvut = (x, kentat) => { for (const f of kentat) if (!Number.isFinite(x[f])) x[f] = +x[f] || 0; };
+  function siisti(d) {
+    pois(d);
+    for (const ch in d) {
+      const c = d[ch], rivit = o => { pois(o); for (const n in o) luvut(o[n], PDA); };
+      for (const f of ['all', 'nights', 'games', 'kausi', 'picks']) if (f in c) { if (olio(c[f])) pois(c[f]); else delete c[f]; }
+      if ('played' in c && !Array.isArray(c.played)) delete c.played;
+      if (c.all) rivit(c.all); for (const i in c.nights) rivit(c.nights[i]);
+      for (const g in c.games) { const x = c.games[g]; if (olio(x.all)) rivit(x.all); else x.all = {}; }
+      for (const k in c.kausi) { const s = c.kausi[k]; pois(s); for (const n in s) { const x = s[n]; luvut(x, LAC); for (const f of ['g', 'n']) if (olio(x[f])) luvut(x[f], Object.keys(x[f])); else x[f] = {}; } }
+    }
+    return d;
+  }
+  const PDA = ['p', 'd', 'a'], LAC = ['lp', 'a', 'c'];
   // koko tietokanta: vioittunut sisältö kopioidaan talteen ennen kuin peli tallentaa sen päälle
   const db = () => {
-    let raw = null; try { raw = localStorage.getItem(KEY); const d = JSON.parse(raw); return d && typeof d === 'object' && !Array.isArray(d) ? d : {}; }
+    let raw = null; try { raw = localStorage.getItem(KEY); if (raw == null) return {}; const d = JSON.parse(raw); if (!olio(d)) throw 0; return siisti(d); }
     catch { try { if (raw && localStorage.getItem(KEY + '_rikki') !== raw) localStorage.setItem(KEY + '_rikki', raw); } catch {} return {}; }
   };
   // kanavan tietue kaikkine kenttineen: valikko tai toinen peli on voinut luoda sen vajaana
