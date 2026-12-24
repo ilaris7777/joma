@@ -182,7 +182,7 @@ setInterval(() => {
   if (S.phase !== 'listen' || !player?.getCurrentTime) return;
   if (Mainos.on()) { S.lastCt = Infinity; $('skipBtn').disabled = true; $('vinyl').classList.remove('spin'); $('idleBtn').textContent = 'Mainos…'; return; } // kuunteluaika ei käy
   const ct = player.getCurrentTime() || 0, dur = player.getDuration() || 0, st = player.getPlayerState();
-  if (st === 1) { const d = ct - S.lastCt; if (d > 0 && d < 1.5) S.listened += d; }
+  if (st === 1) { const d = ct - S.lastCt, r = S.eri?.nopeus || 1; if (d > 0 && d < 1.5) S.listened += d / r; soittonopeus(r); } // hidastettu biisi: kuunteluaika on silti oikeita sekunteja
   S.lastCt = ct;
   if (!S.durOk && dur > 0) { S.durOk = true; if (dur < (S.song?.n ? 58 : 120)) { toast('Kappale on liian lyhyt, vaihdetaan'); return loadSong(); } } // ei ylärajaa (Ilari 2026-12-19): biisiä ei kuunnella loppuun
   const rg = Math.min(1, S.listened / MIN_LISTEN); $('ring').style.setProperty('--ring', rg.toFixed(3)); $('ring').classList.toggle('ready', rg >= 1);
@@ -195,11 +195,12 @@ setInterval(() => {
   $('stopBtn').classList.toggle('hidden', !canStop);
   $('hint').textContent = ''; $('idleBtn').textContent = canStop ? 'Odota…' : 'STOP avautuu ' + Math.ceil(MIN_LISTEN - S.listened) + ' s';
   if (canStop) $('heard').innerHTML = fmt(S.listened) + '<br>' + (S.stopAt === Infinity ? 'loppuun asti' : 'STOP ' + Math.max(0, Math.ceil(S.stopAt - S.listened)) + ' s');
+  if (onLyhyt()) { $('idleBtn').textContent = 'Odota…'; if (S.listened >= LYHYT_S) lyhytSeis(); return; }
   if (!S.shown && S.listened >= OPEN_AT) showOpts();
   if (S.listened >= S.stopAt) stop(false); // JOUHEVA: juontajan ei ole pakko painaa STOPia
 }, 250);
 function skip() {
-  if (S.phase !== 'listen' || $('skipBtn').disabled) return;
+  if (S.phase !== 'listen' || onLyhyt() || $('skipBtn').disabled) return;
   const ct = player.getCurrentTime(), dur = player.getDuration();
   const nt = Math.min(ct + 15, dur - MIN_LISTEN);
   if (nt > ct) { player.seekTo(nt, true); S.lastCt = nt; }
@@ -208,11 +209,11 @@ $('skipBtn').onclick = skip;
 // Soita pidempään (Ilari 2026-12-24): 1. painallus siirtää itsestään tulevan STOPin 2 minuuttiin, 2. painallus soittaa biisin loppuun.
 // STOP-nappi toimii koko ajan ja vie seuraavaan vaiheeseen.
 function drawLong() {
-  $('longBtn').classList.toggle('hidden', S.phase !== 'listen' || S.stopAt === Infinity);
+  $('longBtn').classList.toggle('hidden', S.phase !== 'listen' || S.stopAt === Infinity || onLyhyt());
   $('longLbl').textContent = S.stopAt === AUTO_STOP ? 'Soita 2 min' : 'Soita loppuun';
 }
 function longer() {
-  if (S.phase !== 'listen' || S.stopAt === Infinity) return;
+  if (S.phase !== 'listen' || S.stopAt === Infinity || onLyhyt()) return;
   S.stopAt = S.stopAt === AUTO_STOP ? LONG_STOP : Infinity; drawLong(); $('longBtn').blur(); // välilyönti jää STOPille
 }
 $('longBtn').onclick = longer;
@@ -249,7 +250,7 @@ function start() {
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin genre.'; return; }
   S.total = +$('count').value; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = 0; setTimeout(() => drinkTip('Valitse oma juomasi', TIP_TXT, 13000), 3500); Nirmo.gameStart(); // pelin alku
-  GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
+  huikatAlku(); GenreInfo.stop(); scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();
   if (S.genre === CHATVOTE) genreVote(); else begin(S.genre);
 }
