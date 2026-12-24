@@ -1,0 +1,18 @@
+/* Shakkikello (js/yhteiset/kello.js): aikojen valinta ja pelaajien kellot */
+.aika{display:grid;gap:7px;width:100%}
+.aikaRivi{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
+.aikaNimi{flex:0 0 100%;font:700 15px/1.1 var(--fd);text-transform:uppercase;letter-spacing:.05em;color:#d7e1f2}
+.aikaNimi small{font-size:.85em;color:var(--mute)}
+.aikaRivi button{padding:5px 9px;border:1px solid var(--line);border-radius:8px 3px 8px 3px;corner-shape:bevel;background:rgba(255,255,255,.06);font:700 15px/1.2 var(--fd);letter-spacing:.02em;white-space:nowrap}
+.aikaRivi button:hover{border-color:var(--gold)}
+.aikaRivi button:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.aikaRivi button.sel{background:var(--gold);border-color:var(--gold);color:#120b00}
+.aikaRivi input{flex:1 1 76px;min-width:76px;max-width:120px;padding:5px 9px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--ink);font-size:14px;line-height:1.2}
+.aikaRivi input.sel{border-color:var(--gold);color:var(--gold)}
+#lobby .aika{margin:0 0 14px}
+.kello{font-family:var(--fd);font-weight:800;font-variant-numeric:tabular-nums;color:#d7e1f2;line-height:1;white-space:nowrap}
+.kello.kay{color:#fff}
+.kello.low{color:var(--bad)}
+.pcard .kello{display:block;margin-top:8px;font-size:clamp(34px,3.6vw,54px)}
+.plr .kello{margin-left:auto;font-size:24px}
+.plr small~.kello{margin-left:6px}
