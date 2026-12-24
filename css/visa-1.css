@@ -26,7 +26,6 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 .wv.sm{height:14px;gap:2px}.wv.sm i{width:3px}
 @keyframes wv{to{transform:scaleY(.45)}}
 @keyframes float{50%{transform:translateY(-12px) rotate(-2deg)}}
-/* sama kellunta noin 10 askeleella sekunnissa (ease-in-out avainkohtina): sumennettu lasikortti lasketaan uudelleen jokaisesta askeleesta */
 @keyframes pop{from{transform:scale(.4);opacity:0}}
 @keyframes slide{from{transform:translateX(30px);opacity:0}}
 @keyframes rise{from{transform:translateY(24px);opacity:0}}
