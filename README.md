@@ -302,5 +302,10 @@ Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
 - Pisteet: oikea 12 000 + nopeus enintään 8 000. Nimi ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplana.
 - Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan.
 - `!valitus`-kaksintaistelu odottaa kuvan loppuun: peli asettaa `JomaDuel.esta`-funktion, ja `JomaDuel.auki()` pysäyttää automaattisen etenemisen.
+- Huikat: väärästä vastauksesta kertyy huikka. Ne juodaan yhdessä joka viidennen kuvan jälkeen ja lopussa, enintään 3 tauolla (`kerryta`, `isBreak`).
+- Chat vastaan juontaja (`otteluKierros`): chatin vastaus on yleisin valinta. Häviäjä saa viimeiselle tauolle yhden huikan lisää, samaan 3 huikan kattoon.
+- Erikoiskuvat (`1-erikoiset.js`), 3 kymmenestä, ei ensimmäinen eikä viimeinen: Kaksoiskuva, Silmät kiinni, Väärin päin, Baarin peili, Tuopin pohja. Liput eivät koskaan ole väärin päin tai peilattuina. Kaksoiskuvassa pelkkä toinen kohde ei ole vastaus, molempien nimeäminen kelpaa. Testi: `?testi&erikois=peili` (0 = ei yhtään).
+- `!huikka` (`1-huikkamittari.js`): kerran katsojaa ja kuvaa kohden. Mittari täyttyy, kun noin kolmannes katsojista osallistuu, ja kuva humaltuu 5 sekunniksi, enintään kahdesti kuvaa kohden. Viiveen takia myöhästyneet huikat siirtyvät seuraavaan kuvaan.
 - Kuvapankki: `tyokalut/humalazoom/kohteet.txt` → `python3 tyokalut/humalazoom/kohteet.py` → `data/humalazoom/kohteet.js`. Ei alastomuutta (striimialustat).
-- Testit: `node tyokalut/humalazoom/smoke.cjs` ja `node tyokalut/humalazoom/korjaus_testi.cjs`.
+- Silmällä tarkistettavat tarkennuskohdat: `tyokalut/humalazoom/tarkista.txt`.
+- Testit: `smoke.cjs`, `korjaus_testi.cjs` ja `sisalto_testi.cjs` kansiossa `tyokalut/humalazoom/`.
