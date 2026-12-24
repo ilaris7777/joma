@@ -7,7 +7,17 @@
   const km2 = n => fmtN(n) + ' km²';
   let DIFF = 2; // 1 helppo, 2 normaali, 3 vaikea
   // pankin kärki vaikeuden mukaan: pankit on järjestetty tunnettuuden mukaan
-  const wqTop = (arr, min = 24) => { const f = [0, .3, .6, 1][DIFF]; return arr.slice(0, Math.max(min, Math.round(arr.length * f))); };
+  const wqTop = (arr, min = 24) => { const f = [0, .3, .6, 1][DIFF], a = arr.slice(0, Math.max(min, Math.round(arr.length * f)));
+    if (DIFF > 1) return a; const t = a.filter(tunnettu); return t.length >= 12 ? t : a; };
+  // Helpolla tasolla kysytään vain tunnetuista kohteista. Mittari on Wikipedian kieliversioiden määrä, raja pankeittain: [indeksi, qid-indeksi, raja]
+  const SUOSIO = { seurat: [5, 6, 55], kielet: [4, 5, 100], avaruuslennot: [3, 4, 32], keksinnot: [3, 4, 70], yritykset: [4, 5, 60], kirjat: [3, 4, 50], elokuvat: [4, 5, 65], bandit: [3, 5, 60], ihmiset: [9, 11, 75], elaimet: [5, 6, 85], joet: [3, 5, 60], vuoret: [3, 5, 55], jarvet: [3, 5, 55], saaret: [3, 4, 75], tapahtumat: [3, 4, 65], kuninkaalliset: [4, 6, 90], automallit: [4, 6, 28], syritykset: [2, 3, 15], salbumit: [3, 4, 8], sbandit: [2, 4, 14], albumit: [3, 4, 25], pelit2: [4, 3, 40] };
+  let vieraat = null; // tuntemattomat rivit ja niiden qid:t
+  function vierasLista() {
+    if (vieraat) return vieraat; vieraat = new Set();
+    for (const [k, [si, qi, raja]] of Object.entries(SUOSIO)) for (const r of W[k] || []) { const suomi = k === 'ihmiset' && r[10]; if ((r[si] || 0) < (suomi ? 25 : raja)) { vieraat.add(r); if (r[qi]) vieraat.add(r[qi]); } }
+    return vieraat;
+  }
+  const tunnettu = r => !vierasLista().has(r);
   const hasYearIn = (name, y) => y && String(name).includes(String(Math.abs(y)));
   const digits = s => /\d{3,4}/.test(s);
   // neljä vaihtoehtoa (Ilari 2026-12-18): oikea + kolme harhautusta. Ovelat harhautukset: suositaan näköisiä
