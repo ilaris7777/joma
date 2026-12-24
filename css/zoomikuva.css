@@ -143,7 +143,6 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .ring circle{fill:none;stroke-width:9}
 .ring .bg{stroke:rgba(255,255,255,.1)}.ring .fg{stroke:var(--cy);stroke-linecap:round;transition:stroke .3s}
 .ring.low .fg{stroke:var(--bad)}.ring.low span{color:var(--bad);animation:tick 1s infinite}
-.ring.cut .fg{stroke:var(--gold)}
 @keyframes tick{0%{transform:scale(1.25)}100%{transform:scale(1)}}
 .ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:34px}
 .ring.off{opacity:.25}
@@ -191,6 +190,11 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
 #vlist li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #vlist li em{font-style:normal;font-size:12.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 #vlist li b{color:var(--ok);font-variant-numeric:tabular-nums}
+#vlist li.arv{background:rgba(255,255,255,.06);border-color:var(--line)}
+#vlist li.arv:before{content:none}
+#vlist li small{flex:0 0 100%;margin:-4px 0 0 30px;font-size:12px;font-weight:600;color:#d7e1f2;font-variant-numeric:tabular-nums}
+#vlist li:has(small){flex-wrap:wrap}
+#vlist.tiivis small,#votes.kesken .vico{display:none}
 #tries{margin-top:auto;font-size:13px;color:var(--mute)}
 #tries i{font-style:normal;display:inline-block;margin:2px 6px 0 0;padding:2px 8px;border-radius:8px;background:rgba(255,255,255,.06);animation:pop .3s both}
 #verdict{margin-bottom:64px;padding:12px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line);font-size:15px;line-height:1.45;animation:up .5s both}
