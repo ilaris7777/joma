@@ -1,6 +1,6 @@
 # Käsin tehdyt korjaukset Wikidatasta haettuihin pankkeihin (2026-12-24). Avaimena Q-tunnus tai nimi; menevät aina haetun arvon edelle.
 POIS = set(); NIMI = {}; ARVO = {}; MAA_ALA = {'Tanska': 43000}; KORKEIN = {}; KUNTA_ALA = {}
-VUORI_MAAT = {'Kazbek': ['Georgia', 'Venäjä'], 'Beluha': ['Venäjä', 'Kazakstan'], 'Monte San Giorgio': ['Sveitsi', 'Italia'], 'Hkakabo Razi': ['Myanmar', 'Kiina', 'Intia'], 'Piz Bernina': ['Sveitsi', 'Italia'], 'Siinainvuori': ['Egypti'], 'Weisshorn': ['Sveitsi'], 'Mount Erebus': [], 'Kanchenjunga': ['Intia', 'Nepal'], 'Monte Pissis': ['Argentiina', 'Chile'], 'Kinabalu': ['Malesia']}
+VUORI_MAAT = {'K2': ['Pakistan', 'Kiina'], 'Kazbek': ['Georgia', 'Venäjä'], 'Beluha': ['Venäjä', 'Kazakstan'], 'Monte San Giorgio': ['Sveitsi', 'Italia'], 'Hkakabo Razi': ['Myanmar', 'Kiina', 'Intia'], 'Piz Bernina': ['Sveitsi', 'Italia'], 'Siinainvuori': ['Egypti'], 'Weisshorn': ['Sveitsi'], 'Mount Erebus': [], 'Kanchenjunga': ['Intia', 'Nepal'], 'Monte Pissis': ['Argentiina', 'Chile'], 'Kinabalu': ['Malesia']}
 SYVYYS = {'Kaspianmeri': 1025, 'Kuollutmeri': 298, 'Tanganjikajärvi': 1470, 'Titicaca': 281, 'Vanjärvi': 451, 'Genevenjärvi': 310, 'Bodenjärvi': 251, 'Balkašjärvi': 26, 'Comojärvi': 410, 'Qinghaijärvi': 32, 'Nasserjärvi': 0, 'Winnipegjärvi': 36, 'Pangongjärvi': 0, 'Athabascajärvi': 0, 'Qarunjärvi': 0, 'Managuajärvi': 0, 'Nicaraguajärvi': 0, 'Loch Ness': 230, 'Mjøsa': 453, 'Taupōjärvi': 186, 'Peipsijärvi': 15, 'Lac d’Annecy': 82, 'Tonle Sap': 0, 'Inarijärvi': 92, 'Volta': 75, 'Malebon allas': 0, 'Dongtingjärvi': 0, 'IJsselmeer': 0}
 EI_SAARI = set()
 OHJAAJA = {}; VUOSI = {}; EI_BANDI = set(); BANDI_VUOSI = {}; BANDI_MAA = {}; SEURA_VUOSI = {}; SEURA_KAUP = {}
@@ -29,7 +29,7 @@ ELAIN_NIMI = {}; ELAIN_KUVA = {}; MUUT_MERKIT = ['Austin', 'Morris', 'Triumph', 
 N_ = ['Nintendo Entertainment Analysis and Development', 'Nintendo Research & Development 1', 'EAD Tokyo Group No. 2', 'Nintendo Entertainment Planning & Development']
 KEHITTAJA = {'Atari, Inc.': 'Atari', **{n: 'Nintendo' for n in N_}, 'Digital Illusions CE': 'DICE', 'Bioware': 'BioWare', 'Bungie Studios': 'Bungie', 'EA Jawbreaker': 'EA Black Box', 'Id Software': 'id Software', 'Disney Online Studios Canada': 'New Horizon Interactive'}
 PELI_KEH = {'Minecraft': 'Mojang', 'Grand Theft Auto V': 'Rockstar North', 'Grand Theft Auto IV': 'Rockstar North', 'Grand Theft Auto': 'DMA Design', 'Tetris': '', 'Pokémon GO': 'Niantic', 'Red Dead Redemption 2': 'Rockstar Games', 'Call of Duty 4: Modern Warfare': 'Infinity Ward', 'Call of Duty: Modern Warfare 2': 'Infinity Ward', 'Call of Duty 2': 'Infinity Ward', 'Call of Duty: World at War': 'Treyarch', 'Call of Duty 3': 'Treyarch', 'Call of Duty: Advanced Warfare': 'Sledgehammer Games', 'Call of Duty: WWII': 'Sledgehammer Games', 'Call of Duty: Modern Warfare 3': '', 'Undertale': 'Toby Fox', 'Deltarune': 'Toby Fox', 'Doom': 'id Software', 'Doom 3': 'id Software', 'Quake': 'id Software', 'Wolfenstein 3D': 'id Software', 'The Sims 3': 'Maxis', 'The Sims 4': 'Maxis', 'Age of Empires II: The Age of Kings': 'Ensemble Studios', 'Age of Empires III': 'Ensemble Studios', 'Age of Mythology': 'Ensemble Studios', 'Far Cry 3': 'Ubisoft Montreal', 'Far Cry 4': 'Ubisoft Montreal', 'Far Cry 5': 'Ubisoft Montreal', 'Assassin’s Creed III': 'Ubisoft Montreal', 'Assassin’s Creed IV: Black Flag': 'Ubisoft Montreal', 'Assassin’s Creed Origins': 'Ubisoft Montreal', 'Tom Clancy’s Rainbow Six: Siege': 'Ubisoft Montreal', 'The Legend of Zelda': 'Nintendo', 'The Legend of Zelda: Breath of the Wild': 'Nintendo', 'The Legend of Zelda: Ocarina of Time': 'Nintendo', 'Donkey Kong': 'Nintendo', 'Terraria': 'Re-Logic', 'Left 4 Dead': '', 'Halo: Combat Evolved': 'Bungie', 'Stardew Valley': 'ConcernedApe', 'Civilization IV': 'Firaxis Games', 'The Elder Scrolls IV: Oblivion': 'Bethesda Game Studios', 'God of War': 'Santa Monica Studio', 'God of War II': 'Santa Monica Studio', 'God of War III': 'Santa Monica Studio', 'Apex Legends': 'Respawn Entertainment', 'Star Wars Jedi: Fallen Order': 'Respawn Entertainment', 'Mass Effect': 'BioWare', 'Horizon Zero Dawn': 'Guerrilla Games', 'Resident Evil 2': 'Capcom', 'Sonic the Hedgehog': 'Sega', 'Rome: Total War': 'Creative Assembly', 'Hogwarts Legacy': 'Avalanche Software', 'Silent Hill': 'Team Silent', 'Max Payne 3': 'Rockstar Games', 'Heavy Rain': 'Quantic Dream', 'EVE Online': 'CCP Games', 'Death Stranding': 'Kojima Productions', 'Batman: Arkham City': 'Rocksteady Studios', 'BioShock Infinite': 'Irrational Games', 'Bloodborne': 'FromSoftware', 'Mafia III': 'Hangar 13', 'Tomb Raider II': 'Core Design', 'Need for Speed: Underground 2': 'EA Black Box', 'Need for Speed: Carbon': 'EA Black Box', 'Need for Speed: ProStreet': 'EA Black Box', 'Need for Speed: Most Wanted': 'EA Black Box', 'Prince of Persia': 'Jordan Mechner', 'Harry Potter ja viisasten kivi': '', 'FIFA 18': 'EA Vancouver', 'FIFA 20': 'EA Vancouver', 'FIFA 23': 'EA Vancouver', 'Spacewar': '', 'Mafia': 'Illusion Softworks', 'Uncharted 4: A Thief’s End': 'Naughty Dog', 'Roblox': 'Roblox Corporation'}
-PELI_VUOSI = {'Grand Theft Auto': 1997, 'Tetris': 0, 'Factorio': 0}
+PELI_VUOSI = {'Mario Bros.': 1983, 'Grand Theft Auto': 1997, 'Tetris': 0, 'Factorio': 0}
 EI_PELI = {'Grand Theft Auto VI', 'Chess.com', 'Kakuro', 'Taistelu Wesnothista', 'Tamagotchi', 'Miinaharava', 'Hattrick', 'GeoGuessr'}
 # valmistajan rajoitin tai useita versioita: ei yhtä oikeaa huippunopeutta
 EI_NOPEUTTA = {'Lamborghini Sián FKP 37', 'Lamborghini Aventador', 'Nissan Juke', 'Mercedes-Benz EQC'}
@@ -72,6 +72,7 @@ JOET = {'Chenab': 974, 'Fraser': 1375, 'Kuban': 870}; VUORET = {'Fuji': 3776, 'M
 KORK_POIS = J('Australia|Alankomaat|Tanska|Bahrain|Senegal|Kuwait|Mali|Bahama|Antigua ja Barbuda|Kiribati|Tuvalu|Marshallinsaaret|Kosovo|Nauru|Guinea-Bissau|Mikronesia|Vatikaani')
 SAARET = 'Islanti|102775|Q189;Madagaskar|587041|Q1019;Kuuba|105806|Q241;Sri Lanka|65610|Q854;Jamaika|10991|Q766;Kypros|9251|Q229;Malta|246|Q233;Sisilia|25711|Q1460;Sardinia|24090|Q1462;Korsika|8680|Q14112;Tasmania|68401|Q34366;Hispaniola|76192|Q1165;Seram|17100|Q239113'
 POISTETUT = []
+PLANEETTA_SADE = {'Maa': 6378100, 'Mars': 3396200, 'Saturnus': 60268000, 'Neptunus': 24764000, 'Pluto': 1188300} # päiväntasaajalta kaikille, Wikidatassa sekaisin keski- ja napasäteitä
 def lopuksi(W, liita, arvot, nimet, ren):
     pois = lambda k, r: r[0] in EI.get(k, ())
     for k in EI: POISTETUT.extend(f'{k}: {r[0]}' for r in W[k] if pois(k, r)); W[k] = [r for r in W[k] if not pois(k, r)]
@@ -89,6 +90,9 @@ def lopuksi(W, liita, arvot, nimet, ren):
         if r[0] in KORK_POIS: r[7] = ''
         if r[0] == 'Vatikaani': r[4] = .44
         if r[0] == 'Kreikka': r[7] = 'Olympos'
+    for r in W.get('planeetat', []): r[3] = PLANEETTA_SADE.get(r[0], r[3])
+    for r in W['ihmiset']: # yhdistetty ei ole maastohiihtoa
+        if r[11] in ('Q738922', 'Q711167'): r[7], r[12] = 'yhdistetty', 0
     for r in W['kunnat']:
         if r[0] == 'Vöyri' and r[2] < 3000: r[2] = 6300
     for r in W['kaupungit']:
@@ -155,7 +159,7 @@ def lopuksi(W, liita, arvot, nimet, ren):
     M += [[t[0], t[1], im, sl, q] for t, q, sl, im in liita(u, 2, 'maalaukset') if q and im and t[0] not in KL.EI_MAALAUS]; W['maalaukset'] = eka(sorted(M, key=lambda m: -m[3]), 'x')
     for k, i in (('kirjat', 3), ('yritykset', 4), ('syritykset', 2), ('rakennukset', 6)): W[k] = eka(sorted(W[k], key=lambda r: -r[i]), 'x')
 KAUP_VAKI = {'Bryssel': 1235192, 'Kuala Lumpur': 1982112, 'Dhaka': 10278882, 'Beirut': 433000, 'Nairobi': 4397073}
-MYOS_POIS = {'ihmiset': {'Antti Niemi', 'Elisabet', 'Anna', 'William', 'Kaarle I', 'Leopold I', 'Albert II', 'Henrik IV', 'Joseph Goebbels', 'Josef Mengele', 'Reinhard Heydrich', 'Rudolf Höss', 'Rudolf Hess', 'Eva Braun', 'Martin Bormann', 'Albert Speer', 'Pol Pot', 'Idi Amin', 'Osama bin Laden'}}
+MYOS_POIS = {'ihmiset': {'Margaret', 'Antti Niemi', 'Elisabet', 'Anna', 'William', 'Kaarle I', 'Leopold I', 'Albert II', 'Henrik IV', 'Joseph Goebbels', 'Josef Mengele', 'Reinhard Heydrich', 'Rudolf Höss', 'Rudolf Hess', 'Eva Braun', 'Martin Bormann', 'Albert Speer', 'Pol Pot', 'Idi Amin', 'Osama bin Laden'}}
 def eka(L, tapa):
     """samannimiset: 'x' jättää ensimmäisen (tunnetuimman), 'kaikki' poistaa molemmat, 'nimi+vuosi' vertaa myös vuotta"""
     n = {}; av = (lambda r: (nz(r[0]), r[1])) if tapa == 'nimi+vuosi' else (lambda r: nz(r[0]))

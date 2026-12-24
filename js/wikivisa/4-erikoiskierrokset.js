@@ -145,11 +145,11 @@ function revealOrder() {
   }, 900 + 4 * 900 + 600);
 }
 // Arvaa artikkeli: johdanto lause kerrallaan, ensimmäiset oikeat chatissa ja juontajan aika
-function introClues(text, ans) {
+function introClues(text, ans, alts = [ans]) {
   if (!text) return null; const t = text.replace(/\s*\([^)]*\)/g, '').replace(/\s+/g, ' ').trim();
   const sents = lauseet(t).filter(s => s.length > 20).slice(0, 5); if (sents.length < 2) return null;
-  const words = String(ans).split(/[\s\-–,:]+/).filter(w => w.length >= 3);
-  return sents.map(s => { for (const w of words) { const stem = w.slice(0, Math.max(3, w.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&'); s = s.replace(new RegExp(stem + '[\\p{L}]*', 'giu'), '▇▇▇'); } return s; });
+  const piilo = sents.map(s => alts.reduce((x, a) => peita(x, a), s)); // myös lyhyet nimet (U2) ja rinnakkaisnimet (USA)
+  return piilo.some(s => alts.some(a => nakyy(s, a))) ? null : piilo;
 }
 function showTallyFree() {
   S.phase = 'counting'; $('afmt').classList.add('hidden'); const q = S.q;
@@ -222,7 +222,7 @@ function raceOpts() {
   return shuffle(pick);
 }
 function raceStep() {
-  const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map();
+  const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map(); R.kiinni = false;
   if (!R.opts.length) return raceEnd(false, 'Umpikuja: artikkelista ei päässyt eteenpäin.'); // yksikin linkki riittää jatkamaan
   let left = 15 + streamDelay();
   const draw = full => { const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length);
@@ -232,7 +232,7 @@ function raceStep() {
       <div class="sub">Mihin artikkeliin mennään? Kirjoita chattiin !1, !2 tai !3 · <b id="rtime">${left}</b> s</div>
       <div class="gopts rgo" style="width:min(900px,100%)">${R.opts.map((o, i) => `<div class="opt"><div class="fill" style="width:${S.rv.size ? 100 * c[i] / S.rv.size : 0}%"></div><div class="l">${i + 1}</div><span>${esc(o)}</span><span class="pct">${c[i]}</span></div>`).join('')}</div>`); };
   S.raceDraw = () => draw(); draw(true); bots('rvote'); Beat.play(100, .5);
-  clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left); if (left > 0) return; clearInterval(iv); Beat.stop();
+  clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left); if (left > 0) return; clearInterval(iv); Beat.stop(); R.kiinni = true; // myöhässä tullut ääni ei enää muuta näkyvää tulosta
     const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length); const max = Math.max(...c); const win = shuffle(R.opts.map((_, i) => i).filter(i => c[i] === max))[0];
     S.rv.forEach((_, u) => R.voters.set(u, (R.voters.get(u) || 0) + 1));
     [...document.querySelectorAll('#ov .gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
@@ -246,7 +246,7 @@ function raceStep() {
     }).catch(() => { if (!loppui()) later(() => raceEnd(false, R.step >= R.max ? '' : 'Wikipedia ei vastannut.'), 800); });
   }, 1000);
 }
-function raceVote(user, t, name) { if (name) (S.race.names ??= new Map()).set(user, name); const v = aani123(t); if (v < 0) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (v >= S.race.opts.length) return JNO('linkkiä ' + (v + 1) + ' ei ole'); S.rv.set(user, v); S.raceDraw?.(); JOK('kilpajuoksuääni ' + (v + 1)); }
+function raceVote(user, t, name) { if (S.race.kiinni) return JNO('askeleen äänestys on jo päättynyt'); if (name) (S.race.names ??= new Map()).set(user, name); const v = aani123(t); if (v < 0) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (v >= S.race.opts.length) return JNO('linkkiä ' + (v + 1) + ' ei ole'); S.rv.set(user, v); S.raceDraw?.(); JOK('kilpajuoksuääni ' + (v + 1)); }
 function raceEnd(ok, why) {
   const R = S.race, q = S.q, final = S.qi + 1 === S.total;
   const osuus = n => ok ? Math.round(100 * n / Math.max(1, R.step)) : 0, ch = String(S.channel || '').toLowerCase(), hn = R.voters.get(ch) || 0; // pisteet sen mukaan, monellako askeleella äänesti

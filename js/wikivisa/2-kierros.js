@@ -50,7 +50,7 @@ async function taydenna(P, g, aika) {
   let q = P.q; const haku = p => Promise.race([p.catch(() => null), aika]);
   const helppo = () => { for (let k = 0; k < 200; k++) { const n = WQ.make(k < 40 ? g : MIX); if (n && !hasImg(n) && !n.needLause && !n.needIntro && n.kind !== 'race') return n; } return q; };
   if (q.needLause) { const s = await haku(wikiSummary(q)), l = s && maskLause(s.extract, q.ans); if (l) { q.lause = l; P.sum = s; } else q = WQ.make(g, 'suosio') || helppo(); }
-  if (q.needIntro) { const s = await haku(wikiSummary(q)), c = s && introClues(s.extract, q.ans); if (c) { q.clues = c; q.clueSrc = 'wiki'; P.sum = s; } }
+  if (q.needIntro) { const s = await haku(wikiSummary(q)), c = s && introClues(s.extract, q.ans, q.alts); if (c) { q.clues = c; q.clueSrc = 'wiki'; P.sum = s; } }
   if (q.kind === 'race' && !(P.race = await haku(raceStart(q)))) q = WQ.make(g, 'kartta') || helppo();
   if (hasImg(q)) { // kuvakysymys ilman kuvaa on mahdoton: jos jokin kuva ei lataudu, tilalle kysymys ilman kuvaa
     const R = [q.img, ...(q.optImgs || [])].filter(Boolean).map(u => lataaWiki(u, 1));
@@ -63,7 +63,7 @@ async function taydenna(P, g, aika) {
 async function loadQuestion() {
   cancelWait(); clearLater(); Beat.stop();
   if (S.qi >= S.total) return end();
-  if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
+  if (S.qi > 0 && S.qi % 4 === 0) later(freeTip, 2500); // välillä vapaa hetki: muistutus
   const P = S.seur?.avain === S.qi + '|' + S.playGenre ? S.seur : valmistele(S.qi), sp = P.sp;
   S.vanhat?.forEach(JomaLataa.vapauta); S.vanhat = S.nyk?.recs; S.nyk = P; S.seur = null; // edellisen kysymyksen kuvat voivat näkyä vielä taustalla
   S.ask = null; S.phase = 'intro'; S.votes = new Map(); S.host = null; S.hostY = ''; S.sum = null; S.factHtml = ''; S.hostOk = null; S.hostGuess = 0; S.jno = 0; S.readAt = 0; S.race = null; S.voteStart = 0;
@@ -119,7 +119,7 @@ function readQ() {
 function vote() {
   const q = S.q; S.phase = 'vote'; S.voteStart = performance.now(); S.voteS = q.special === 'kuka' ? Math.max(28, VOTE_BASE() + 8) : q.kind === 'free' ? Math.max(40, VOTE_BASE() + 20) : q.kind === 'order' ? VOTE_BASE() + 10 : q.zoom ? VOTE_BASE() + 4 : q.kind === 'year' ? VOTE_BASE() + 5 : VOTE_BASE();
   setP('Äänestys käynnissä', null, null);
-  if (S.host === null && !rushOver() && !S.hostGuess && !S.hostY) $('lock').textContent = hostOhje(q);
+  if (S.host === null && !rushOver() && !S.hostGuess && !S.hostY && !S.sabo?.kiire) $('lock').textContent = hostOhje(q);
   if (S.hidden != null) { $('opts').children[S.hidden]?.classList.remove('sabhide'); S.hidden = null; }
   if (q.zoom) requestAnimationFrame(() => { $('qimg').style.transition = `transform ${S.voteS * .85}s cubic-bezier(.3,0,.4,1), filter 4s`; $('qimg').style.transform = 'scale(1)'; $('qimg').style.filter = 'none'; });
   drawVoters(); bots('vote'); Beat.play(q.special === 'kuka' ? 92 : 104, .55);
@@ -168,8 +168,9 @@ function hostChat(raw) {
 function hostYearKey(k) { // vuosilukuarvaus: numerot, askelpalautin ja Enter
   if (!['read', 'vote'].includes(S.phase) || S.q?.kind !== 'year' || S.host !== null || rushOver()) return false;
   if (/^[0-9]$/.test(k) && S.hostY.length < (S.q.num ? 9 : 4)) S.hostY += k;
+  else if (/^[.,]$/.test(k) && S.q.num && /^\d{1,8}$/.test(S.hostY)) S.hostY += ','; // desimaalit: 5,5 miljoonaa
   else if (k === 'Backspace') S.hostY = S.hostY.slice(0, -1);
-  else if (k === 'Enter' && S.hostY) { if (!S.q.num && parseYear(S.hostY) == null) { S.hostY = ''; $('lock').textContent = 'Juontajan vuosi ei kelpaa, näppäile uudelleen'; return true; } S.host = +S.hostY; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000; $('lock').textContent = `✓ Juontajan ${S.q.num ? 'luku' : 'vuosi'} lukittu`; $('lock').classList.add('on'); return true; }
+  else if (k === 'Enter' && S.hostY) { const y = S.q.num ? parseNum(S.hostY, S.q.unit) : parseYear(S.hostY); if (y == null) { S.hostY = ''; $('lock').textContent = `Juontajan ${S.q.num ? 'luku' : 'vuosi'} ei kelpaa, näppäile uudelleen`; return true; } S.host = y; S.hostT = S.phase === 'read' ? 0 : (performance.now() - S.voteStart) / 1000; $('lock').textContent = `✓ Juontajan ${S.q.num ? 'luku' : 'vuosi'} lukittu`; $('lock').classList.add('on'); return true; }
   else return false;
   $('lock').textContent = `Juontajan ${S.q.num ? 'luku' : 'vuosi'}: ` + ('•'.repeat(S.hostY.length) || '_') + ' · Enter lukitsee'; return true;
 }
