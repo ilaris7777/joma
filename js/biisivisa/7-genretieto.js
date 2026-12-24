@@ -4,23 +4,35 @@
 const GenreInfo = (() => {
   const INFO = globalThis.GENRETIETO || {}, SIG = globalThis.GENRE_TUNNUS || {};
   const PREV_VOL = 12, PREV_START = 45;
-  let yp = null, ready = null, cur = null, off = false;
+  const HUTI_MAX = 3; // näin monta toimimatonta biisiä peräkkäin: syy on YouTubessa, esikuuntelu luovuttaa
+  let yp = null, ready = null, cur = null, off = false, hudit = [];
   const box = document.createElement('div'); box.id = 'gprev'; box.className = 'hidden';
   box.innerHTML = `<div class="gp-vid"><div id="gpYt"></div></div><div class="gp-meta"><small>Genren esimakua</small><b class="gp-t"></b></div>
     <button type="button" class="gp-x" title="Lopeta esikuuntelu" aria-label="Lopeta esikuuntelu"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M2 2l10 10M12 2 2 12"/></svg></button>`;
   $('setup').append(box);
   box.querySelector('.gp-x').addEventListener('click', () => { off = true; stop(); });
   // Tunnusmerkintä voi sisältää oman videon (esim. 303: Bladen Blood Rave -kohtaus, Ilari 2026-12-19); jos se ei toimi, käytetään listan biisiä.
-  const sig = g => { const s = SIG[g], v = s && s[2]; if (v && typeof v === 'object' && !BAD.has(v.id)) return v; const L = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g).filter(o => !BAD.has(o.id));
+  const sig = g => { const s = SIG[g], v = s && s[2]; if (v && typeof v === 'object' && !BAD.has(v.id)) return v; const kaikki = SONGS.filter(o => g === 'Suomi' ? o.fi : o.g === g), ehjat = kaikki.filter(o => !BAD.has(o.id)), L = ehjat.length ? ehjat : kaikki;
     const o = s && L.find(o => nz(mainA(o.a)) === nz(s[0]) && nz(o.t) === nz(s[1])); if (o && typeof v === 'number') return { ...o, alku: v }; return o || L[0] || null; }; // 3. kenttä numerona = aloituskohta sekunteina
+  // Soitin luodaan ensimmäisestä pyydetystä pätkästä. Jos se on ehditty pysäyttää tai vaihtaa ennen kuin soitin on valmis, se ei saa alkaa soida.
+  function luo(s, vol, vars) {
+    ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, ...vars },
+      events: { onReady: e => { JomaVol.wrapYT(e.target); r(); if (cur !== s) return e.target.stopVideo(); e.target.setVolume(vol); e.target.playVideo(); },
+        onStateChange: e => { if (e.data === 1) hudit = []; }, onError: e => virhe(e?.data) } }); });
+  }
+  function virhe(koodi) {
+    if (!cur) return; if (clipBtn) return endClip(true); // tietoruudun näyte ei toimi: vain se lopetetaan
+    markBad(cur.id, koodi); hudit.push(cur); stop();
+    if (hudit.length >= HUTI_MAX) { vapauta(hudit); hudit = []; return; }
+    playSig(S.genre);
+  }
   async function playSig(g) {
     const s = sig(g); if (!s) return stop(); const st = s.alku ?? PREV_START;
     cur = s; S.prevId = s.id;
     box.querySelector('.gp-t').textContent = disp(s); box.classList.remove('hidden');
     await ytApi;
     if (cur !== s) return;
-    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: s.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: st },
-      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(PREV_VOL); e.target.playVideo(); r(); }, onError: () => { markBad(cur ? cur.id : s.id); const g2 = S.genre; stop(); if (sig(g2)) playSig(g2); } } }); }); return; }
+    if (!yp) return luo(s, PREV_VOL, { start: st });
     await ready; if (cur !== s) return;
     try { yp.setVolume(PREV_VOL); yp.loadVideoById({ videoId: s.id, startSeconds: st }); } catch {}
   }
@@ -49,8 +61,7 @@ const GenreInfo = (() => {
     cur = x; box.querySelector('.gp-t').textContent = x.a + ' – ' + x.t; box.classList.remove('hidden');
     await ytApi; if (clipBtn !== btn) return;
     const go = () => { try { yp.setVolume(40); yp.loadVideoById({ videoId: x.id, startSeconds: x.alku, endSeconds: x.alku + CLIP }); } catch {} };
-    if (!yp) { ready = new Promise(r => { yp = new YT.Player('gpYt', { videoId: x.id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1, start: x.alku, end: x.alku + CLIP },
-      events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(40); e.target.playVideo(); r(); } } }); }); }
+    if (!yp) luo(x, 40, { start: x.alku, end: x.alku + CLIP });
     else { await ready; if (clipBtn === btn) go(); }
     clipT = setTimeout(() => endClip(false), (CLIP + 2.5) * 1000);
   }
@@ -74,7 +85,7 @@ const GenreInfo = (() => {
     const d = INFO[g]; ib.classList.toggle('hidden', !d);
     if (d) { ib.querySelector('.gi-short').textContent = d.lyhyt || d.otsikko; ib.querySelector('.gi-more').textContent = 'ⓘ Lisätietoa: ' + d.otsikko; }
     if (!user) return;
-    if (!off && g !== MIX && g !== CHATVOTE) playSig(g); else stop();
+    hudit = []; if (!off && g !== MIX && g !== CHATVOTE) playSig(g); else stop();
   }
   onGenre(S.genre, false);
   return { onGenre, stop, openInfo };
