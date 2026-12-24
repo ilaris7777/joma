@@ -51,11 +51,18 @@
     piece('right', end, false);
     return rail;
   }
+  const valmiit = new Map(); // lasikuvat valmiiksi purettuina: sivu vaihtuu ilman tyhjiä paikkoja
+  function esilataa(list) {
+    for (const p of list) { const u = kuva(p.drink[0]); if (valmiit.has(u)) continue;
+      const n = new Image(); n.src = u; n.decode?.().catch(() => {}); valmiit.set(u, n);
+      if (valmiit.size > 40) valmiit.delete(valmiit.keys().next().value); }
+  }
   function luo(host, opt = {}) {
     const api = globalThis.BiisiSeats;
     if (!api) throw Error('Lataa juomatiedostot ennen pöytää.');
     let cap = 6, people = [], byId = new Map(), page = 0, groups = [], rows = 1, pageCount = 1, first = 0, shown = [];
-    let lastW = 0, lastH = 0, tulo = false, tuloT = 0, kiertoT = 0, kiertoMs = 0, lastKey = '';
+    let lastW = 0, lastH = 0, tulo = false, tuloT = 0, lasit = new Map(), kiertoT = 0, kiertoMs = 0, lastKey = '';
+    const ennen = new Map(); // pöytien paikat ennen koon muutosta
     const txt = { line: opt.line || '', title: opt.title ?? 'Baaripöytä', sub: opt.sub || '' };
     const room = el('section', 'room' + (opt.hero === false ? ' bare' : ''));
     vars(room);
@@ -117,7 +124,8 @@
       const coaster = el('div', 'coaster');
       coaster.style.width = Math.round(Math.min(width * .80, size * .93, deck * 1.28)) + 'px';
       const glow = el('div', 'glow');
-      const glass = img(kuva(p.drink[0]), 'glass');
+      const url = kuva(p.drink[0]), vanha = lasit.get(p.id);
+      const glass = vanha?.src === url ? vanha : img(url, 'glass'); // koon muutoksessa sama kuva jatkaa, ettei lasi välähdä pois
       glassSize(glass, p, size, deck);
       entry.append(glow, coaster);
       if (opt.hahmo) { // Omaquun hahmo oikean pelaajan lasin taakse: vain piirto, tila on pelin
@@ -182,15 +190,28 @@
       room.classList.toggle('jp-anim', tulo);
       room.classList.toggle('jp-tyhja', !people.length);
       const box = Math.floor(h / Math.max(1, shown.length));
+      const samat = !force && !tulo; lasit = new Map(); ennen.clear();
+      if (!force) for (const e of tables.querySelectorAll('.jp-seat')) lasit.set(e.dataset.id, e.querySelector('.jp-glass'));
+      if (samat) for (const row of tables.children) ennen.set(row.querySelector('.jp-seat')?.dataset.id, row.getBoundingClientRect());
       let k = 0;
       tables.replaceChildren(...shown.map((g, i) => { const row = table(g, w, box, k); k += g.length; row.style.setProperty('--r', i); row.setAttribute('aria-label', 'Pöytä ' + (first + i + 1)); return row; }));
+      lasit = new Map();
       fit();
+      if (samat) liu();
       nav.hidden = pageCount < 2;
       back.disabled = page === 0; next.disabled = page === pageCount - 1;
       pages.textContent = (page + 1) + ' / ' + pageCount;
       heroText();
       const key = page + ':' + groups.length + ':' + people.length;
       if (key !== lastKey) { lastKey = key; try { opt.onPage?.(tieto()); } catch {} }
+    }
+    function liu() { // tila pöydälle muuttui (esim. ajastin tuli otsikkoon): pöytä liukuu uuteen kokoonsa eikä hyppää
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      for (const row of tables.children) {
+        const a = ennen.get(row.querySelector('.jp-seat')?.dataset.id), b = row.getBoundingClientRect();
+        if (!a || !b.width || !b.height || Math.abs(a.height - b.height) + Math.abs(a.top - b.top) < 3) continue;
+        row.animate([{ transformOrigin: '0 0', transform: `translate(${a.left - b.left}px,${a.top - b.top}px) scale(${a.width / b.width},${a.height / b.height})` }, { transformOrigin: '0 0', transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.2,.8,.2,1)' });
+      }
     }
     function fit() { // pitkät nimet pienenevät mahtumaan kokonaan nimikylttiin
       for (const n of tables.querySelectorAll('.jp-name,.jp-drink')) {
@@ -249,7 +270,7 @@
       aseta(list, o = {}) {
         cap = clamp(1, Math.floor(Number(o.cap) || 6), 12);
         people = resolve(list || [], Math.trunc(Number(o.round) || 0));
-        byId = new Map(people.map(p => [p.id, p]));
+        byId = new Map(people.map(p => [p.id, p])); esilataa(people);
         page = clamp(0, Math.floor(Number(o.page) || 0), 9999); lastKey = '';
         if (o.anim !== false) arrive(); else tulo = false;
         draw(true);

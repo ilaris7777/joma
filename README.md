@@ -246,7 +246,7 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 **Yhteiset kaikille peleille** (`js/yhteiset/`)
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
 - `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
-- `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
+- `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`); arvauskysymykset lähteineen `data/kaksintaistelu.js` (105 kpl, sama kysymys palaa vasta kun kaikki on käyty läpi)
 - `pisteet.js` – yhteinen pistesääntö (`JomaPisteet`): nopeuslisä, viiveen vähennys, viivevara
 - `vastakkain.js` – chat vastaan juontaja -ottelu (`JomaVastakkain`): piste sille, kumpi osui; tilanne yläpalkissa, häviäjäpuoli juo huikan viimeisellä tauolla
 - `kausi.js` – kausi ja liigataulukko (`JomaKausi`): kuukauden liigapisteet kaikista peleistä, `!sija` ja `!liiga` chatissa. Koko taulukko `liiga.html`

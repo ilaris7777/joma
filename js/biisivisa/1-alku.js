@@ -134,8 +134,8 @@ async function play(id) { // ladataan hiljaisena, ääni nousee kun lähtölaske
   await ytApi;
   if (player) { if (player.loadVideoById) { clearInterval(fadeIv); player.mute?.(); player.setVolume(0); player.loadVideoById(id, 0); } return; }
   player = new YT.Player('yt', { videoId: id, playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, iv_load_policy: 3, rel: 0, playsinline: 1 },
-    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(S.phase === 'listen' ? 100 : 0); if (S.phase !== 'listen') e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
-      onStateChange: e => { Mainos.tila(); if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
+    events: { onReady: e => { JomaVol.wrapYT(e.target); e.target.setVolume(0); S.phase === 'listen' ? fade(0, 100, 1.5) : e.target.mute?.(); if (S.song && e.target.getVideoData?.().video_id !== S.song.id) e.target.loadVideoById(S.song.id, 0); else e.target.playVideo(); },
+      onStateChange: e => { Mainos.tila(); if (e.data === 1 && S.phase === 'listen' && S.listened < .3) fade(0, 100, 1.5); /* biisi alkoi vasta nyt (hidas lataus tai mainos): ääni nousee eikä hyppää täysille */ if (e.data === 0) S.phase === 'listen' ? stop(true) : filmLoop(); },
       onError: () => { if (!S.song || !['listen', 'countdown', 'intro'].includes(S.phase)) return; markBad(S.song.id); clearInterval(S.cdIv); clearInterval(fadeIv); toast('Kappale ei toimi, vaihdetaan toiseen'); S.queue.length ? loadSong() : end(); } } });
 }
 /* Mainokset (Ilari 2026-12-24): YouTube voi näyttää mainoksen aina, kun uusi video ladataan. Mainoksen aikana soittimen tila on -1 ja
@@ -175,8 +175,11 @@ setInterval(() => {
 }, 500);
 let fadeIv;
 function fade(from, to, secs, done) {
-  clearInterval(fadeIv); const steps = Math.max(1, Math.round(secs * 20)); let k = 0;
-  fadeIv = setInterval(() => { k++; player?.setVolume?.(Math.round(from + (to - from) * k / steps)); if (k >= steps) { clearInterval(fadeIv); done && done(); } }, 50);
+  // kesto kellosta eikä askelista: häivytys valmistuu ajallaan, vaikka selain hidastaisi ajastimia. Neliöllinen käyrä kuulostaa tasaiselta.
+  clearInterval(fadeIv); let t0 = performance.now(); const a = Math.sqrt(Math.max(0, from)), b = Math.sqrt(to);
+  player?.setVolume?.(Math.round(from));
+  const lataa = () => S.phase === 'listen' && S.listened < .3 && player?.getPlayerState?.() !== 1 && !Mainos.on(); // biisi ei vielä soi: nousu odottaa sen alkua
+  fadeIv = setInterval(() => { if (lataa()) { t0 = performance.now(); return; } const p = Math.min(1, (performance.now() - t0) / (secs * 1000)); player?.setVolume?.(Math.round((a + (b - a) * p) ** 2)); if (p >= 1) { clearInterval(fadeIv); done && done(); } }, 50);
 }
 setInterval(() => {
   if (S.phase !== 'listen' || !player?.getCurrentTime) return;
@@ -203,7 +206,7 @@ function skip() {
   if (S.phase !== 'listen' || onLyhyt() || $('skipBtn').disabled) return;
   const ct = player.getCurrentTime(), dur = player.getDuration();
   const nt = Math.min(ct + 15, dur - MIN_LISTEN);
-  if (nt > ct) { player.seekTo(nt, true); S.lastCt = nt; }
+  if (nt > ct) { player.setVolume(0); player.seekTo(nt, true); S.lastCt = nt; fade(0, 100, .5); } // hyppy ilman napsahdusta
 }
 $('skipBtn').onclick = skip;
 // Soita pidempään (Ilari 2026-12-24): 1. painallus siirtää itsestään tulevan STOPin 2 minuuttiin, 2. painallus soittaa biisin loppuun.
