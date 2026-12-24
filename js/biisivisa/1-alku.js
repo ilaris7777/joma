@@ -29,7 +29,7 @@ const GAME_ID = 'biisivisa', GAME_NAME = 'Biisivisa', GAME_GEN = 'Biisivisan'; /
 const PREF_KEY = 'biisivisa_asetukset';
 const PREFS = Object.assign({ bar: true, own: true, tAuto: true, tSecs: 8, tMax: 6, rot: true, soft: false }, (() => { try { return JSON.parse(localStorage.getItem(PREF_KEY)) || {}; } catch { return {}; } })());
 const drinkChoices = JuomaChat.create(); // !juoma / !drink -valinnat, avaimena Twitchin pysyvä käyttäjä-id
-const SOFT_IDS = [67, 68, 69, 70, 71, 72, 74, 73, 11, 75]; // alkoholittomat kuvat
+const SOFT_IDS = [67, 68, 69, 70, 71, 72, 74, 73, 11, 75, 77]; // alkoholittomat kuvat
 const MIN_KIP = 1.5; // nopeampi kippis ei kelpaa ennätykseksi
 const LOOP_IDLE = 40, LOOP_EACH = 14; // taustakierto pelin jälkeen
 const BOTS = ['Pekka_92','kaljakoira','Mirja','TuopinTeemu','huurteinen','SaunaSami','DJ_Rauha','hevi_heikki','Liisa87','Ronja','kossu_kalle','Jaana','pirkko_pop','Masa','Ville_V','tanssiTiina','Esa','Mökki_Make','neon_nina','Kari'];

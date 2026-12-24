@@ -62,5 +62,6 @@ globalThis.JuomaData = [
   ["73-Energiajuoma","Energiajuoma",1.03,0.0247],
   ["74-Marjasmoothie","Marjasmoothie",1.1,0.0319],
   ["75-Piimä-v2","Piimä",0.94,0.0638],
-  ["76-Piimäkossu","Piimäkossu",0.58,0.0446]
+  ["76-Piimäkossu","Piimäkossu",0.58,0.0446],
+  ["77-Tissi","Tissi",0.94,0.0638]
 ];
