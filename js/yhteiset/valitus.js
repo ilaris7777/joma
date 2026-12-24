@@ -63,7 +63,7 @@
     chip = document.createElement('div'); chip.id = 'jdChip'; chip.setAttribute('role', 'status');
     ov = document.createElement('div'); ov.id = 'jdOv'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Kaksintaistelu');
     document.body.append(chip, ov);
-    chip.addEventListener('click', () => { if (S.phase === 'later' && !estetty()) showReady(); });
+    chip.addEventListener('click', () => { if (S.phase !== 'later') return; if (!estetty()) showReady(); else if (!S.d.odota) { S.d.odota = true; drawChip(); } }); // kierros kesken: aukeaa itsestään, kun peli sallii
     ov.addEventListener('click', e => { const b = e.target.closest('button[data-a]'); if (b) act(b.dataset.a); });
     addEventListener('keydown', e => {
       if (!ov.classList.contains('on') || e.target.closest?.('input,textarea,select,#jomaLog')) return;
@@ -159,7 +159,7 @@
     clearInterval(S.tick);
     S.tick = setInterval(() => {
       const left = Math.max(0, d.end - now());
-      bar.style.transform = `scaleX(${left / (ANSWER_S * 1000)})`; sec.textContent = Math.ceil(left / 1000);
+      bar.style.transform = `scaleX(${left / (ANSWER_S * 1000)})`; { const t = left ? String(Math.ceil(left / 1000)) : 'Odotetaan haastajaa…'; if (sec.textContent !== t) sec.textContent = t; }
       if (!left && (d.chal != null || now() >= d.end + d.vara)) finish(); // haastaja näkee laskun viiveellä: häntä odotetaan sen verran
     }, 100);
   }
@@ -190,9 +190,9 @@
     const host = user === ch, t = String(text || '').trim();
     if (!host) S.seen.set(user, { name: name || user, t: now() });
     if (S.phase === 'q' && (host || user === S.d.u)) {
-      const m = t.match(/^-?\d[\d\s.\u202f]*$/);
+      const m = t.match(/^[-−–]?\d[\d\s.\u202f]*$/);
       if (m) {
-        const v = parseInt(t.replace(/[\s.\u202f]/g, ''), 10), k = host ? 'host' : 'chal';
+        const v = parseInt(t.replace(/^[−–]/, '-').replace(/[\s.\u202f]/g, ''), 10), k = host ? 'host' : 'chal';
         if (host ? now() > S.d.end : now() < S.d.t0 + S.d.viive / 2) return true; // juontajan aika loppui, tai numero on lähetetty ennen kuin lasku näkyi haastajalle
         if (Math.abs(v) < 1e12 && S.d[k] == null) { S.d[k] = v; answered(k); if (S.d.host != null && S.d.chal != null) setTimeout(finish, 900); }
         return true;

@@ -25,7 +25,7 @@ const Areena = (() => {
   };
   function cfgHtml(c) {
     let rows = []; try { rows = CFG[c.dataset.g]?.() || []; } catch {}
-    if (c.dataset.g !== 'ristinolla') rows.push(['Viive', ls('joma_viive', '8') + ' s']);
+    rows.push(['Viive', ls('joma_viive', '8') + ' s']);
     return rows.map(([k, v]) => `<span>${esc(k)} <b>${esc(v)}</b></span>`).join('');
   }
 
