@@ -2,23 +2,25 @@
 /* ---------- pelin kulku ---------- */
 const VOTE_BASE = () => +($('voteS')?.value || 20);
 const SPECIALS = ['vuosiluku', 'kuka olen', 'suosio', 'lause'];
+// Chat äänestää aiheen (js/yhteiset/aanestys.js): kaksi aihetta + Sekalainen, joka on aina tarjolla. Aiheen saa sanoa myös lyhyemmin.
+const AIHESANAT = { [MIX]: ['mix', 'seka', 'sekoitus'], 'Maantiede': ['mantsa', 'maantieto'], 'Musiikki': ['musa'], 'Elokuvat': ['leffat', 'leffa', 'elokuva'], 'Historia': ['hissa'], 'Eläimet': ['eläin'], 'Keksinnöt': ['keksintö'],
+  'Ruoka ja juoma': ['ruoka', 'juoma'], 'Liput ja vaakunat': ['liput', 'lippu', 'vaakunat'], 'Ihmiskeho': ['keho'], 'Kielet': ['kieli'], 'Autot': ['auto'], 'Pelit': ['videopelit'], 'Kirjat': ['kirja'], 'Euroviisut': ['viisut'],
+  'Kuninkaalliset ja presidentit': ['kuninkaalliset', 'kuninkaat', 'presidentit'], 'Suomen kunnat': ['kunnat', 'kunta'] };
 function genreVote(after) {
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen kysymyksen juontajarivi pois
-  S.phase = 'gvote'; S.gvotes = new Map(); S.gopts = [...shuffle(TOPICS.filter(t => t !== MIX && t !== S.playGenre)).slice(0, 2), MIX]; // Sekalainen on aina tarjolla
-  let left = 15 + streamDelay(); drawGVote(left); bots('gvote'); Beat.play(96, .45);
-  clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('gtime'); if (el) el.textContent = Math.max(0, left); if (left <= 0) { clearInterval(iv);
-    const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++); const max = Math.max(...c); const win = shuffle([0, 1, 2].filter(i => c[i] === max))[0];
-    S.phase = 'gdone'; Beat.stop();
-    [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
-    $('gsub').textContent = (!max ? 'Ei ääniä, arpa valitsi: ' : c.filter(x => x === max).length > 1 ? 'Tasapeli, arpa ratkaisi: ' : 'Chat valitsi: ') + S.gopts[win]; S.playGenre = S.gopts[win]; setScene(S.playGenre);
-    wait(5, after, S.qi < 0 ? 'Aloita peli' : 'Seuraava kysymys'); } }, 1000);
-}
-function drawGVote(left) {
-  const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++);
-  const t = left ?? $('gtime')?.textContent ?? '';
-  if (!document.querySelector('.gopts')) showOv('gvote', `<h2 style="font-size:clamp(40px,6vw,90px)">Chat valitsee aiheen</h2><div class="sub" id="gsub">Kirjoita chattiin !1, !2 tai !3 · <span id="gtime">${t}</span> s</div>
-    <div class="gopts" style="width:min(900px,100%)">${S.gopts.map((g, i) => `<div class="opt" style="animation-delay:${.3 + i * .35}s"><div class="thumb ticon" style="--ta:${th(g).a};--tl:${th(g).l}">${ic(th(g).i)}</div><div class="fill"></div><div class="l">${i + 1}</div><span>${esc(g)}</span><span class="pct">0</span></div>`).join('')}</div>`);
-  [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => { el.querySelector('.pct').textContent = c[i]; el.querySelector('.fill').style.width = (S.gvotes.size ? 100 * c[i] / S.gvotes.size : 0) + '%'; });
+  const G = [...shuffle(TOPICS.filter(t => t !== MIX && t !== S.playGenre && !S.havisi?.includes(t))).slice(0, 2), MIX]; // ei nykyistä aihetta eikä edellisen äänestyksen hävinneitä
+  S.phase = 'gvote'; showOv('gvote', '<div id="aani"></div>'); Beat.play(96, .45);
+  S.aani = JomaAani.avaa($('aani'), { otsikko: 'Chat valitsee aiheen', vaihdot: G.map(g => ({ nimi: g, sanat: AIHESANAT[g], kuva: `kuvat/wiki/pienet/${th(g).f}.webp`, vari: th(g).a })), kesto: 12, viive: streamDelay(),
+    onTila: s => { if (s === 'viive') S.aaniRaja = performance.now() + JomaPisteet.vara(streamDelay()) * 1000; },
+    elossa: () => S.phase === 'gvote', // lopetus (Aiheet) peruu äänestyksen
+    tulos: t => {
+      S.phase = 'gdone'; Beat.stop(); S.havisi = G.filter((g, i) => i !== t.voittaja && g !== MIX); S.playGenre = G[t.voittaja]; setScene(S.playGenre);
+      const qi = S.qi + 1, vanha = S.seur; // seuraava kysymys uudesta aiheesta latautuu jo tuloksen aikana
+      if (qi < S.total && vanha?.avain !== qi + '|' + S.playGenre) { S.seur = valmistele(qi); vanha?.valmis.then(() => vanha.recs.forEach(JomaLataa.vapauta)); }
+      wait(3.5, after, S.qi < 0 ? 'Aloita peli' : 'Seuraava kysymys');
+    } });
+  S.aani.el.querySelectorAll('.jav-kuva img').forEach((m, i) => { m.onerror = () => { const k = m.parentNode; k.classList.add('ik'); k.innerHTML = ic(th(G[i]).i); }; }); // kuva puuttuu: aiheen kuvake
+  S.gvotes = S.aani.aanet; bots('gvote');
 }
 function begin(topic) { S.playGenre = topic; S.qi++; loadQuestion(); }
 // erikoiskierrokset: noin joka neljäs kysymys, ei finaalissa
@@ -185,8 +187,8 @@ function setP(label, head, sub) {
 $('quitBtn').onclick = () => {
   const b = $('quitBtn'), tx = b.querySelector('span');
   if (!b.classList.contains('sure')) { b.classList.add('sure'); tx.textContent = 'Lopeta peli?'; clearTimeout(b._t); return b._t = setTimeout(() => { b.classList.remove('sure'); tx.textContent = 'Aiheet'; }, 3000); }
-  clearTimeout(b._t); b.classList.remove('sure'); tx.textContent = 'Aiheet'; Beat.stop(); clearInterval(S.vIv); clearInterval(S.gIv);
+  clearTimeout(b._t); b.classList.remove('sure'); tx.textContent = 'Aiheet'; Beat.stop(); clearInterval(S.vIv);
   S.total = 0; newGame();
 };
-// !valitus-kaksintaistelu avautuu vain vaiheiden välissä: ei kysymyksen, äänestyksen, laskennan, kilpajuoksun, paljastuksen eikä juomisen päälle
-if (window.JomaDuel) JomaDuel.esta = () => !['setup', 'intro', 'gdone', 'board', 'mentions', 'end', 'loop'].includes(S.phase);
+// !valitus-kaksintaistelu avautuu vain vaiheiden välissä: ei kysymyksen, äänestyksen tai sen tuloksen, laskennan, kilpajuoksun, paljastuksen eikä juomisen päälle
+if (window.JomaDuel) JomaDuel.esta = () => !['setup', 'intro', 'board', 'mentions', 'end', 'loop'].includes(S.phase);

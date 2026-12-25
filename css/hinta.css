@@ -214,17 +214,8 @@ html[data-peli=hinta] #opts{--acc:93,255,176}
 #fast div{display:flex;gap:8px;align-items:center;padding:4px 8px;border-radius:8px;background:rgba(77,255,160,.1);animation:up .4s both}
 #fast div b{margin-left:auto;color:var(--ok)}
 #fast .fn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#fast small{flex:none;white-space:nowrap}
-#catVote{position:absolute;inset:0;z-index:7;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:20px;background:#05080f;border-radius:18px}
-#catVote h2{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-transform:uppercase;letter-spacing:.015em;font-size:clamp(30px,3.6vw,58px);letter-spacing:.01em}
-#catVote .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;width:min(1100px,100%)}
-#catVote .c{border-radius:18px;border:2px solid var(--c);background:var(--panel);padding:18px 14px;text-align:center;transition:all .4s}
-#catVote .c .L{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--c);color:#06101c;font-weight:900;font-size:24px}
-#catVote .c .e{font-size:54px;line-height:1.2;margin-top:6px}
-#catVote .c b{display:block;font-size:clamp(18px,1.6vw,26px);font-weight:900}
-#catVote .c i{display:block;font-style:normal;font-size:30px;font-weight:900;color:var(--cy);margin-top:4px}
-#catVote .c.win{background:rgba(93,255,176,.18);transform:scale(1.06);box-shadow:0 0 40px rgba(93,255,176,.45)}
-#catVote .c.lose{opacity:.35}
-#catVote p{margin:0;color:var(--mute);font-weight:700}
+/* chat äänestää: koko ruudun leveys (css/aanestys.css), tuote ja sivupaneeli piilossa */
+#catVote{position:absolute;inset:0;z-index:7;padding:1.5vh 1.6vw 2vh;background:rgba(5,8,15,.6)}#catVote:not(.hidden)~.pbody{visibility:hidden}
 /* loppu: voittaja ja tulostaulu */
 #winner{display:flex;align-items:center;gap:18px;padding:12px 26px;border-radius:22px;background:linear-gradient(110deg,rgba(255,201,74,.2),rgba(93,255,176,.12));border:1px solid var(--gold);animation:zoom .7s cubic-bezier(.2,1.3,.4,1) both}
 #winner .cup{font-size:clamp(46px,5vw,76px);line-height:1}
@@ -252,7 +243,6 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .hico{height:1.05em;vertical-align:-.16em;filter:drop-shadow(0 6px 14px rgba(0,0,0,.6))}
 .cat .e .ico{width:46px;height:46px;object-fit:contain;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
 .cat.on .e .ico{animation:bob 1.6s ease-in-out infinite alternate}
-#catVote .c .e .ico{width:min(100%,clamp(80px,8vw,128px));height:auto;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))}
 #pimg .src{display:flex;align-items:center;gap:6px;z-index:2}
 #pimg .src .ico{position:static;width:22px;height:22px;object-fit:contain;animation:none}
 #pimg img.ph{position:static;width:min(60%,280px);max-height:70%;object-fit:contain}
@@ -261,13 +251,6 @@ body:after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;back
 #winner .cup .ico{position:relative;z-index:1;width:78%;margin-bottom:-14%;filter:drop-shadow(0 10px 24px rgba(255,200,80,.35));animation:bob 2.4s ease-in-out infinite alternate}
 #winner .cup .ped{width:100%}
 @keyframes bob{from{transform:translateY(0)}to{transform:translateY(-6px)}}
-/* chat äänestää: 7 vaihtoehtoa kerran alussa */
-#catVote .row.seven{grid-template-columns:repeat(7,minmax(0,1fr));gap:10px;width:min(1500px,100%)}
-#catVote .row.seven .c{padding:12px 8px}
-#catVote .row.seven .c b{font-size:clamp(14px,1.2vw,20px)}
-#catVote .c u{display:block;text-decoration:none;font-size:14px;font-weight:800;color:var(--mute)}
-#catVote .c em{display:block;font-style:normal;margin-top:6px;padding:3px 6px;border-radius:999px;background:rgba(255,255,255,.08);font-weight:900;font-size:clamp(13px,1vw,17px);color:var(--gold)}
-#catVote .c.win em{background:var(--gold);color:#06101c}
 @media (max-height:820px){#end{gap:8px}#winner{padding:6px 20px}#winner .cup{width:clamp(70px,7vw,100px)}#winner b{font-size:clamp(28px,3vw,44px)}
   .endGrid{gap:10px}.award{padding:8px 12px}.award .ic{font-size:26px}.board{padding:10px 16px}.board h3{margin-bottom:4px}.board li{padding:3px 0;font-size:14px}.board.prods li{font-size:13px;padding:2px 0}.board.prods li span.nm{display:block;white-space:nowrap;text-overflow:ellipsis}}
 
@@ -281,4 +264,3 @@ aside #question{font-size:clamp(26px,2.7vw,54px)}
 @media (max-height:820px){#play.closed .phead{display:none}#play.closed .opt{min-height:0!important;height:42px!important}} /* tuloksessa tila vastaajille ja nopeimmille */
 #play.closed #hostPick{display:none}
 @media (max-height:1100px){#play.closed #verdict .big{display:none}} /* hinta näkyy jo isolla ja vihreällä rivillä */
-@media (max-width:1500px){#catVote .row.seven .c{padding:12px 3px}#catVote .row.seven .c b{font-size:13px}}

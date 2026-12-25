@@ -17,9 +17,16 @@ const odota = ms => new Promise(r => setTimeout(r, ms));
     // kategoriaäänestys
     await p.click('.cat[data-k=chat]'); await p.evaluate(() => HV.advance()); await vaihe('catvote');
     await p.evaluate(() => { ['1', 'alko', 'ikea', '5'].forEach((a, i) => HV.chat('v' + i, a)); }); await odota(600);
-    ok(await p.evaluate(() => $('vTitle').textContent === 'Äänestäneet' && !document.querySelector('#catVote em')), 'äänestyksessä ei tuotemääriä kesken'); await ota('1aanestys');
-    await p.evaluate(() => { const S = HV.S; HV.advance(); HV.advance(); S.plan = Array(10).fill('alko'); tyhjennaTuotteet(); }); await odota(600); await ota('2aanestys_tulos');
-    await vaihe('play'); await odota(300);
+    ok(await p.evaluate(() => document.querySelectorAll('#catVote .jav-nimet li').length === 4 && [...document.querySelectorAll('#catVote .jav-nauha')].every(x => x.hidden && !x.textContent)), 'äänestyksessä äänestäneet näkyvät, ei tuotemääriä kesken');
+    let k = await p.evaluate(() => { const v = $('catVote').getBoundingClientRect(), s = $('play').getBoundingClientRect(); return [v.width === s.width, getComputedStyle(document.querySelector('aside')).visibility, [...document.querySelectorAll('.jav-k')].every(x => x.getBoundingClientRect().right <= innerWidth && x.getBoundingClientRect().bottom <= innerHeight)]; });
+    ok(k[0] && k[1] === 'hidden' && k[2], 'äänestys on koko ruudun levyinen, sivupaneeli piilossa', k);
+    k = await p.evaluate(() => ['kaikki', 'kaikki juo', 'peli', 'peli seis', '3 min', '!7', 'Tori.fi', 's-kaupat', '8'].map(parseCat)); ok(k.join() === '6,-1,4,-1,-1,6,5,1,-1', 'kategorian tulkinta: yleinen sana vain koko viestinä', k);
+    await p.evaluate(() => HV.chat('v0', 'tori')); ok(await p.evaluate(() => HV.S.cv.get('v0') === 5 && HV.S.cv.size === 4), 'viimeisin ääni on voimassa'); await ota('1aanestys');
+    await p.evaluate(() => HV.advance()); ok(await p.evaluate(() => HV.S.phase === 'catgrace'), 'painallus sulkee kellon, viimeiset äänet ehtivät'); await odota(450);
+    await p.evaluate(() => HV.advance()); k = await p.evaluate(() => { const n = [...document.querySelectorAll('#catVote .jav-nauha')].map(x => x.hidden ? 0 : parseInt(x.textContent)); return [HV.S.phase, n, HV.S.plan.length, HV.S.paikat.filter(Boolean).length, document.querySelectorAll('#catVote .havisi').length]; });
+    ok(k[0] === 'loading' && k[1].reduce((a, b) => a + b, 0) === 10 && k[1].every((v, i) => (v > 0) === [0, 3, 4, 5].includes(i)) && k[2] === 10 && k[3] > 0 && k[4] === 3, 'tulos jakaa 10 tuotetta ja lataa ne heti', k);
+    await odota(600); await ota('2aanestys_tulos'); await p.evaluate(() => { HV.S.plan = Array(10).fill('alko'); tyhjennaTuotteet(); }); await p.keyboard.press(' ');
+    await vaihe('play', 3000); ok(await p.evaluate(() => HV.S.round === 0 && $('catVote').classList.contains('hidden')), 'tulos väistyy, ensimmäinen tuote alkaa'); await odota(300);
     // vastaukset
     let r = await p.evaluate(() => { ['3,99', '3,99 €', '2 euroo', '4real', 'D:', '1 000', 'aika kallis'].forEach((t, i) => HV.chat('x' + i, t)); const n = HV.S.ans.size; HV.chat('eka', 'b'); const t = HV.S.ans.get('eka').t; return { n, t }; });
     ok(r.n === 0, 'kirjoitettu hinta ei ole vastaus', r); await odota(500);

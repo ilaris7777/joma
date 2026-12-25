@@ -40,7 +40,7 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
     luku: [['150.000', 'asukasta'], ['150,000', 'asukasta'], ['1.500.000', 'asukasta'], ['150k', 'asukasta'], ['veikkaan 150 tuhatta', 'asukasta'], ['1,5 milj', 'asukasta'], ['5,5', 'milj.'], ['1.234', 'milj.'], ['5500000', 'milj.'], ['5 500 000', 'milj.'], ['8848,86', 'm'], ['8,8 km', 'm'], ['200 km/h', 'km/h'], ['300 m', 'm'], ['-5', 'm'], ['9'.repeat(400), 'm'], ['moi', 'm']].map(a => parseNum(...a)),
     vuosi: ['1987', '1.5.1987', '5 veikkaan 1987', '-500', '500 eaa', '9999', '12', '19877', '1914-1918'].map(parseYear),
     jarj: ['BDAC!', 'B D A C?', 'bdac 😀', 'vastaus bdac', '2-4-1-3', 'bbac', 'abc', 'moi kaikki'].map(ordP),
-    ykk: ['!1', '2', '3!', '!2 historia', '3 min', '1,50', '4'].map(aani123),
+    ykk: ['!1', '2', '3!', '!2 historia', '3 min', '1,50', '4'].map(t => JomaAani.tulkitse(t, [{ nimi: 'Maantiede' }, { nimi: 'Historia' }, { nimi: MIX }])),
     iran: ['Iran', 'iran', 'onko Iran?', 'veikkaan Iran', '!Iran', 'Irak', 'Iraq', 'onko Irak?', 'lol'].map(t => arvausOsuu(t, ['Iran'])),
     muut: [arvausOsuu('Slovakia', ['Slovenia']), arvausOsuu('Iron Man 2', ['Iron Man 3']), arvausOsuu('Iron Man 2', ['Iron Man']), arvausOsuu('slovena', ['Slovenia']), arvausOsuu('beatles', ['The Beatles']), arvausOsuu('Yhdysvalat', ['Yhdysvallat'])],
     puhe: ['lol', 'moi kaikki', 'Moi Masa', '😀😀', 'Mikä', 'en tiedä', 'En tiiä', 'Helppo', 'KEKW', 'hahahaha', '!juotu', '!ruotsi', '@masa ruotsi', 'olin viime kesänä lomalla siellä Ruotsissa', 'tää on vaikee', 'mitä ihmettä', 'kahvia lisää', 'onko?', 'No niin', '2 pistettä mulle'].filter(onVeikkaus),
@@ -87,10 +87,27 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   on('nastan väri = kuka juo', V, { h: true, pin: ['__host-', 'aa-', 'bb+'], w: ['Aapo'] }); await pg.context().close();
   // --- kilpajuoksu: ohjauslinkki maaliin, juontaja kerran taulukossa, lopetus kesken haun
   linkit = t => ({ title: t, links: ['Ohjaus 1a', 'Ohjaus 2a', 'Ohjaus 3a'] }); pg = await peli(['kilpa']); await pg.vaihe('rvote'); const maali = await pg.evaluate(() => S.q.target); linkit = () => ({ title: maali, links: ['Jokin'] });
-  await pg.evaluate(() => { onChat('juontsu', 'juontsu', '!1'); onChat('masa', 'Masa', '1'); onChat('mm', 'Minna', '3 min'); }); await pg.vaihe('reveal');
+  await pg.evaluate(() => { onChat('juontsu', 'juontsu', '!1'); onChat('masa', 'Masa', '1'); onChat('mm', 'Minna', '3 min'); onChat('masa', 'Masa', '2'); });
+  on('kilpajuoksu: viimeisin ääni voimassa, kortti per linkki', await pg.evaluate(() => [[...S.rv], document.querySelectorAll('#ov .jav .jav-k').length]), [[['juontsu', 0], ['masa', 1]], 3]); await pg.vaihe('reveal');
   const K = await pg.evaluate(() => ({ t: $('ov').innerText, g: Object.keys(S.game) })); check('ohjauslinkki vie maaliin', /maalissa/i.test(K.t), K.t); on('juontaja kerran, 3 min ei ole ääni', K.g.sort(), ['Masa', 'juontsu (juontaja)']);
-  linkit = t => ({ title: t, links: ['Aa b', 'Bb c', 'Cc d'] }); await pg.evaluate(() => { cancelWait(); clearLater(); next2(); }); await pg.vaihe('rvote'); viive = 900; await pg.odota(() => S.race.step === 1); check('myöhästynyt ääni ei muuta askeleen tulosta', await pg.evaluate(() => { const n = S.rv.size; onChat('zz', 'Zz', '!1'); return S.rv.size === n; }));
-  await pg.click('#quitBtn'); await pg.click('#quitBtn'); await pg.waitForTimeout(1600); check('lopetettu kilpajuoksu ei palaa valikkoon', await pg.evaluate(() => S.phase === 'setup' && !document.querySelector('#ov .rgo') && !A.fn));
+  linkit = t => ({ title: t, links: ['Aa b', 'Bb c', 'Cc d'] }); await pg.evaluate(() => { cancelWait(); clearLater(); next2(); }); await pg.vaihe('rvote'); viive = 900; await pg.odota(() => S.race.step === 1); check('myöhästynyt ääni ei muuta askeleen tulosta', await pg.evaluate(() => { const n = S.rv.size; onChat('zz', 'Zz', '!1'); return S.rv.size === n && !S.race.voters.has('zz'); }));
+  await pg.click('#quitBtn'); await pg.click('#quitBtn'); await pg.waitForTimeout(1600); check('lopetettu kilpajuoksu ei palaa valikkoon', await pg.evaluate(() => S.phase === 'setup' && !document.querySelector('#ov .jav') && !A.fn));
+  await pg.context().close(); viive = 0;
+  // --- kilpajuoksu: kun kaikki edellisen askeleen äänestäjät ovat äänestäneet, askel sulkeutuu 5 s kohdalla; kaksi linkkiä riittää
+  linkit = t => ({ title: t, links: ['Aa b', 'Bb c'] }); pg = await peli(['kilpa']); await pg.vaihe('rvote'); const aanet = () => pg.evaluate(() => { for (const u of ['x1', 'x2', 'x3']) onChat(u, u, '1'); });
+  check('kaksi linkkiä, kaksi korttia', await pg.evaluate(() => S.race.opts.length === 2 && document.querySelectorAll('#ov .jav-k').length === 2 && /1 tai 2/.test($('ov').innerText)));
+  await aanet(); await pg.odota(() => S.race.step === 1 && S.aani.auki()); const a0 = await pg.evaluate(() => performance.now()); await aanet(); check('askel ei sulkeudu ennen 5 sekuntia', await pg.evaluate(() => S.aani.auki()));
+  await pg.odota(() => S.race.step === 2); const a1 = await pg.evaluate(() => performance.now()) - a0; check('askel sulkeutuu, kun kaikki ovat äänestäneet', a1 > 4000 && a1 < 8500, a1); await pg.context().close();
+  // --- aiheäänestys: aiheen nimi kelpaa, tulos valmistelee uuden aiheen kysymyksen, hävinneet eivät palaa heti
+  linkit = t => ({ title: t, links: ['Ruotsi'] }); pg = await peli(null, 10); await pg.vaihe('intro');
+  await pg.evaluate(() => { cancelWait(); clearLater(); S.lq = null; S.voteTopic = true; genreVote(next2); });
+  const G = await pg.evaluate(() => { const n = S.aani.o.vaihdot.map(v => v.nimi); onChat('a', 'Aa', '3'); onChat('a', 'Aa', '!1'); onChat('b', 'Bee', n[0].toUpperCase()); onChat('juontsu', 'juontsu', '3'); onChat('c', 'Cee', '3 min'); return { n, aanet: [...S.gvotes.values()] }; });
+  check('aiheissa kaksi + Sekalainen', G.n.length === 3 && G.n[2] === 'Sekalainen' && new Set(G.n).size === 3, G.n); on('aiheääni: vaihto, nimi ja juontaja', G.aanet, [0, 0, 2]);
+  await pg.vaihe('gdone'); const g1 = await pg.evaluate(() => ({ g: S.playGenre, seur: S.seur?.avain, qi: S.qi, esta: JomaDuel.esta() })); on('voittaja ja valmisteltu kysymys', g1, { g: G.n[0], seur: g1.qi + 1 + '|' + G.n[0], qi: g1.qi, esta: true });
+  await pg.vaihe('intro'); check('valmisteltu kysymys käytössä', await pg.evaluate(a => S.nyk.avain === a, g1.seur));
+  const uudet = await pg.evaluate(() => { cancelWait(); clearLater(); S.lq = null; const h = [...S.havisi], p = S.playGenre, r = []; for (let i = 0; i < 60; i++) { S.havisi = h; genreVote(() => {}); r.push(...S.aani.o.vaihdot.slice(0, 2).map(v => v.nimi)); } return { h, vaarin: r.filter(x => h.includes(x) || x === p) }; });
+  check('nykyinen ja juuri hävinnyt aihe eivät palaa heti', uudet.h.length === 1 && !uudet.vaarin.length, uudet);
+  await pg.click('#quitBtn'); await pg.click('#quitBtn'); await pg.waitForTimeout(1200); check('lopetettu aiheäänestys ei palaa', await pg.evaluate(() => S.phase === 'setup' && !JomaAani.nyt && !A.fn));
   check('ei JS-virheitä', !errs.length, errs);
   await b.close(); srv.close(); console.log(`${ok} ok, ${fail} virhettä`); process.exit(fail ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });

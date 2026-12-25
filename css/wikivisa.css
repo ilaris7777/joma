@@ -37,8 +37,6 @@
 .tcard::before{background:none!important}
 .tcard>svg{width:clamp(26px,2.4vw,36px);height:clamp(26px,2.4vw,36px);color:var(--ta);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ta) 60%,transparent));position:relative}
 .tcard.wide{flex-direction:row;align-items:center;justify-content:flex-start;gap:14px;padding:14px 16px}
-.gopts .thumb.ticon{display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--ta) 35%,#0a1020),#0a1020)}
-.gopts .thumb.ticon svg{width:60%;height:60%;color:var(--ta)}
 .iemb{width:clamp(90px,12vw,150px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle,color-mix(in srgb,var(--ta) 30%,#05080f),#05080f 70%);border:2px solid color-mix(in srgb,var(--ta) 60%,transparent);box-shadow:0 0 50px color-mix(in srgb,var(--ta) 45%,transparent);animation:pop .6s cubic-bezier(.2,1.4,.4,1) both}
 .iemb svg{width:55%;height:55%;color:var(--ta)}
 #emblem{position:absolute;left:22%;top:22%;width:56%;height:56%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 40% 35%,color-mix(in srgb,var(--ta,#5fd3ff) 28%,#0b1324),#05080f 75%);border:2px solid color-mix(in srgb,var(--ta,#5fd3ff) 55%,transparent);box-shadow:0 0 calc(20px + var(--beat)*40px) color-mix(in srgb,var(--ta,#5fd3ff) 45%,transparent),inset 0 0 40px rgba(0,0,0,.6);transform:scale(calc(1 + var(--beat)*.035));will-change:transform}
@@ -111,11 +109,12 @@
 .oitem em{margin-left:auto;font-style:normal;color:var(--mute);font-size:14px}
 .oitem.on b{background:var(--ok);color:#04121a}.oitem.on em{color:var(--ok)}
 .tcols.two{grid-template-columns:repeat(2,minmax(0,1fr))}
-#ov.race{gap:18px}
-#ov .arrow{color:var(--mute);margin:0 8px}#ov .tgt{color:var(--gold)}
+#ov.race:not(.vote){gap:18px}
 .rpath{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;max-width:1100px;color:var(--mute);font-weight:700}
 .rpath span{padding:5px 12px;border-radius:999px;background:rgba(var(--acc),.12);border:1px solid rgba(var(--acc),.3);color:#e9f3ff}
-.rpath i{font-style:normal;color:var(--cy)}.rpath.big span{font-size:18px;padding:8px 16px}
+.rpath b{color:#fff;margin-right:8px}.rpath i{font-style:normal;color:var(--cy)}.rpath.big span{font-size:18px;padding:8px 16px}
+/* äänestys (css/aanestys.css): Nirmo pienenä alarivissä, ei korttien eikä otsikon päällä */
+body:has(#ov:is(.gvote,.race.vote)) #nirmo{top:auto;bottom:max(8px,.9vh);left:calc(2.5vw + 432px);right:auto;padding:3px 10px 3px 3px;gap:8px;& .nm-face{width:48px;height:48px}& .nm-say{display:none}}
 #ov h2.okt{color:var(--ok)}#ov h2.badt{color:var(--red)}
 #qpic.zoom{overflow:hidden}#qpic.zoom img{will-change:transform}
 .opt.oimg img{display:block;height:clamp(44px,8vh,86px);max-width:100%;object-fit:contain;object-position:left;filter:drop-shadow(0 4px 12px rgba(0,0,0,.5))}
@@ -143,8 +142,8 @@
 #afmt code{font:900 20px var(--font);color:#05080f;background:var(--cy);padding:3px 12px;border-radius:9px;white-space:nowrap}
 #afmt i{font-style:normal;font-size:12px;color:var(--mute);font-weight:700}
 #afmt .af-t{font-size:14px;font-weight:600;color:#dfe8f5;line-height:1.35}
-#ov.race{background:rgba(5,8,15,.96)}
-#ov.race h2{font-size:clamp(32px,4.2vw,62px)}
+#ov.race:not(.vote){background:rgba(5,8,15,.96)}
+#ov.race:not(.vote) h2{font-size:clamp(32px,4.2vw,62px)}
 @media (max-width:900px){#afmt{grid-template-columns:1fr}}
 
 #voters .hostv{background:var(--cy);color:#04121a;font-weight:800}
