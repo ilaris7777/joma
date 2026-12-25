@@ -6,7 +6,7 @@
 const Nirmo = (() => {
   const DATA = globalThis.NIRMO_DATA, LINES = DATA.lines, WAV = DATA.wav;
   const TTS = 'http://127.0.0.1:8643';
-  const QUIET = new Set(['countdown', 'listen', 'fade', 'pre', 'vote', 'grace', 'gvote']);
+  const QUIET = new Set(['countdown', 'listen', 'fade', 'pre', 'vote', 'grace', 'gvote', 'gdone']);
   const TABLE = new Set(['named', 'solo', 'general', 'group']);
   const BAG_KEY = 'nirmo_pussit', NONAME_KEY = 'nirmo_einimea', GAP = 6000;
   const BADW = /(vittu|perkel|saatan|helvet|paska|huora|homo|neek|nig+|fag|fuck|shit|cunt|bitch|kyrp|mulk|pillu|kikkel|natsi|nazi|hitler|porn|sex)/i;

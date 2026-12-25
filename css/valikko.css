@@ -29,6 +29,16 @@ html{transition:--a .7s,--b .7s}
 @keyframes logoSweep{0%,70%{background-position:150% 0}100%{background-position:-50% 0}}
 .divider{display:block;width:clamp(340px,34vw,680px);height:clamp(14px,2.2vh,28px);object-fit:cover;margin-top:clamp(0px,.4vh,6px)}
 .pick{margin:clamp(2px,.4vh,6px) 0 0;font-family:var(--fd);font-weight:800;font-size:clamp(15px,2.1vh,24px);letter-spacing:.5em;padding-left:.5em;text-transform:uppercase;color:#fff;text-shadow:0 0 18px color-mix(in srgb,var(--a) 60%,transparent)}
+/* chat päättää: laskuri ja tulos nousevat .pick-rivin paikalta logon alle. Logo väistyy pienemmäksi, mikään ei siirry eikä peity */
+.brand{position:relative}.pick{min-height:1.2em;line-height:1.2}
+.brand>:is(.kick,.logo,.divider){transition:transform .45s var(--ease),opacity .3s}.logo{transform-origin:50% 0}
+.brand.paattaa>:is(.kick,.divider){opacity:0}.brand.paattaa>.logo{transform:translateY(-2.2vh) scale(.5)}
+.brand.paattaa .pick{letter-spacing:0;padding:0;text-shadow:none}
+.pt{position:absolute;left:50%;bottom:0;transform:translateX(-50%);height:15.5vh;display:flex;align-items:center;justify-content:center;gap:1.8vh;white-space:nowrap;text-shadow:0 2px 10px rgba(0,0,0,.85)}
+.pt>div{display:grid;gap:.7vh;text-align:left;animation:tin .35s var(--ease)}
+.pt b{font-weight:900;font-size:max(28px,5.6vh);line-height:1;letter-spacing:.02em}.pt small{font-weight:700;font-size:max(17px,2.9vh);line-height:1.05;letter-spacing:.03em;color:#dbe5f8;text-transform:none}
+.pt .luku{flex:none;width:1.55em;font-size:14vh;line-height:1;height:1em;text-align:right;letter-spacing:0}
+.pt.yksi>div{text-align:center;justify-items:center}.pt.voitto b{font-size:max(36px,7.6vh);color:var(--gold)}.pt.voitto small{font-size:max(20px,3.4vh);color:#fff}
 
 /* HUD-laatikot (LIVE, Hall of Fame): tumma lasi + kulmakoristeet */
 .hud{position:relative;align-self:center;padding:14px 18px;min-height:clamp(120px,15vh,170px);border-radius:14px 4px 14px 4px;corner-shape:bevel;
@@ -112,16 +122,26 @@ html{transition:--a .7s,--b .7s}
 .card h2:after{content:"";display:block;width:34%;height:3px;margin:.32em auto 0;background:linear-gradient(90deg,transparent,var(--a),transparent);opacity:.8}
 html .card .key{position:absolute;top:5.5%;right:8%;min-width:1.9em;text-align:center;font-size:calc(var(--h) * .042)!important;padding:.15em .45em!important;background:rgba(5,8,15,.78);border-color:color-mix(in srgb,var(--a) 70%,transparent)!important;color:#fff;box-shadow:0 0 14px -2px var(--a);z-index:2}
 .last{position:absolute;top:5.5%;left:9%;padding:3px 9px;border-radius:7px 2px 7px 2px;font-family:var(--fd);font-weight:700;font-size:max(11px,calc(var(--h) * .03));letter-spacing:.16em;text-transform:uppercase;background:rgba(0,0,0,.6);border:1px solid var(--line);color:#dbe4f2}
-/* äänet eivät ole .tilt-elementin sisällä: valitsemattoman kortin tummennus himmentäisi ne. Valitulla kortilla sama nosto ja suurennos kuin julisteella */
-.votes{position:absolute;top:13.5%;left:8%;right:8%;z-index:2;display:flex;align-items:center;gap:8px;padding:3px 8px;border-radius:7px 2px;background:rgba(5,8,15,.72);opacity:0;transition:opacity .3s,transform .5s var(--ease);pointer-events:none}
-.card.sel .votes{transform:translateY(calc(-12px - var(--h) * .024)) scale(1.07)}
+/* chatin äänet kortilla (js/valikko/4-aanestys.js): valo nousee julisteen päällä, luku ja äänestäjien nimet. Ei .tilt-elementin sisällä,
+   koska valitsemattoman kortin tummennus himmentäisi ne; siksi sama nosto, suurennos ja kallistus kuin julisteella. Vain transform/opacity */
+.votes{position:absolute;inset:0;z-index:2;opacity:0;transition:opacity .3s,transform .5s var(--ease);pointer-events:none;transform:translateY(var(--ty,0px)) scale(var(--sc,1)) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.card.sel .votes{--ty:-12px;--sc:1.07}
 .voting .votes{opacity:1}.card.launch .votes{opacity:0}
-.votes i{flex:1;height:6px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
-.votes i:after{content:"";position:absolute;inset:0;width:var(--p,0%);background:linear-gradient(90deg,var(--a),var(--b));box-shadow:0 0 12px var(--a);transition:width .5s var(--ease)}
-.votes b{font-family:var(--fd);font-weight:800;font-size:18px;min-width:2ch;text-align:right;text-shadow:0 2px 8px #000}
-.card.lead .votes b{color:var(--gold)}
-.vpop{position:absolute;left:0;right:0;top:29%;z-index:3;width:fit-content;max-width:92%;margin:0 auto;overflow:hidden;text-overflow:ellipsis;padding:3px 10px;border-radius:6px 2px 6px 2px;font-weight:800;font-size:13px;white-space:nowrap;background:rgba(5,8,15,.85);border:1px solid var(--a);color:#fff;pointer-events:none;animation:vpop 1.8s ease-out forwards}
-@keyframes vpop{0%{opacity:0;transform:translateY(10px)}15%{opacity:1;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(-12px)}}
+.votes>i{position:absolute;inset:1.4% 1.8% 19%;clip-path:polygon(7.5% 0,100% 0,100% 100%,0 100%,0 6.2%);transition:opacity .3s} /* valo loppuu pelin nimen yläpuolelle: nimi näkyy aina */
+.votes>i:after{content:"";position:absolute;inset:0;border-top:3px solid color-mix(in srgb,var(--a) 55%,#fff);background:linear-gradient(color-mix(in srgb,var(--a) 66%,transparent),color-mix(in srgb,var(--a) 22%,transparent) 70%,transparent);transform:translateY(calc(102% - var(--p,0) * 100%));transition:transform .5s var(--ease)}
+.votes>em{position:absolute;inset:0;opacity:0;transition:opacity .3s;filter:drop-shadow(0 0 5px #ffb400) drop-shadow(0 0 16px rgba(255,180,0,.75))} /* kultakehys: yksin johtava, arvonnan valo ja voittaja */
+.votes>em:after{content:"";position:absolute;inset:-1% -1.5%;background:linear-gradient(160deg,#fff3c4,#ffc94a 35%,#e09a10 70%,#ffe28a);-webkit-mask:url("../kuvat/index/10-korttikehys.webp") center/100% 100% no-repeat;mask:url("../kuvat/index/10-korttikehys.webp") center/100% 100% no-repeat}
+.votes>b{position:absolute;left:0;right:0;top:11.5%;display:grid;place-items:center;height:1em;font-size:calc(var(--h) * .19);line-height:1;transition:opacity .3s}
+.votes ul{position:absolute;left:5%;right:5%;top:33%;margin:0;padding:0;list-style:none;display:grid;justify-items:center;gap:calc(var(--h) * .012)}
+.votes li{padding:.1em .5em;border-radius:6px 2px;corner-shape:bevel;font-family:var(--fd);font-weight:700;font-size:calc(var(--h) * .062);line-height:1.25;white-space:nowrap;background:rgba(5,8,15,.86);border:1px solid var(--a);color:#fff;animation:vpop 4s ease-out forwards}
+@keyframes vpop{0%{opacity:0;transform:translateY(10px)}5%{opacity:1;transform:none}92%{opacity:1}100%{opacity:0}}
+.card.lead .votes em,.card.arpa .votes em,.card.voitti .votes em{opacity:1}
+.card.arpa .votes em{transition:none}
+.deck.peite .votes>:is(i,b,em){opacity:0} /* viimeiset äänet: tilanne selviää vasta tuloksessa */
+.card{transition:opacity .35s}
+.deck.arvonta .card.ulkona{opacity:.35}
+.deck.ratkesi .card:not(.voitti){opacity:.3}
+.deck.ratkesi .card.voitti{z-index:4}.deck.ratkesi .card.voitti:not(.launch) :is(.tilt,.votes){--ty:-10px;--sc:1.13;--rx:0deg;--ry:0deg}
 .card.launch .tilt{transition:transform .32s cubic-bezier(.5,0,.3,1),filter .32s;--sc:1.18;--ty:-20px;filter:brightness(1.6)}
 
 /* ---------- valitun pelin tietopaneeli (paneelikehys) ---------- */

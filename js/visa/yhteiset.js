@@ -405,10 +405,10 @@ function noteNew(id, name) { // katsojan ensimmäinen viesti tässä pelissä: u
   const d = db(), c = chanDb(d), known = c.all[name] || c.seen?.[id]; (c.seen ??= {})[id] = 1; dbSave(d);
   if (known || S.picks?.has(id)) return;
   S.newbies.push(name); if (S.tipT) return;
-  const wait = Math.max(0, (S.lastTip || 0) + 20000 - Date.now()) + 1500; // vähintään 20 s edellisestä vinkistä, uudet kootaan yhteen
-  S.tipT = setTimeout(() => { S.tipT = null; const n = S.newbies.splice(0, 3), more = S.newbies.length; S.newbies = [];
+  const wait = () => Math.max(0, (S.lastTip || 0) + 20000 - Date.now()) + 1500; // vähintään 20 s edellisestä vinkistä, uudet kootaan yhteen
+  S.tipT = setTimeout(function tip() { if (['gvote', 'gdone', 'rvote'].includes(S.phase)) return S.tipT = setTimeout(tip, wait()); /* ei äänestyksen päälle */ S.tipT = null; const n = S.newbies.splice(0, 3), more = S.newbies.length; S.newbies = [];
     if (n.length) Nirmo.newPlayers(n);
-    if (n.length) drinkTip('Tervetuloa ' + (more ? n.join(', ') + ' ja muut uudet' : joinNames(n)) + '!', 'valitse oma juomasi: ' + TIP_TXT.replace('kirjoita chattiin ', ''), 12000); }, wait);
+    if (n.length) drinkTip('Tervetuloa ' + (more ? n.join(', ') + ' ja muut uudet' : joinNames(n)) + '!', 'valitse oma juomasi: ' + TIP_TXT.replace('kirjoita chattiin ', ''), 12000); }, wait());
 }
 function freeTip() { // vapaa hetki: muistutus, jos joku pelaaja juo vielä pelin valitsemaa juomaa
   if (!S.tipSeen || Date.now() - (S.lastTip || 0) < 45000) return;
@@ -487,7 +487,6 @@ function askAnswer(u, name, v) {
 
 /* ---------- juontajan hiirivastaus (Ilari 2026-12-19): klikkaus = sama teksti chattiin juontajan nimellä ---------- */
 if (window.JomaHiiri) {
-  JomaHiiri.on('#ov .gopts .opt', el => String(JomaHiiri.idx(el) + 1)); // aihe-/genreäänestys ja kilpajuoksu: 1–3
   const ORD = { q: null, seq: [] }; // järjestyskysymys (Wiki-visa): klikkaa neljä kohtaa järjestyksessä, uusi klikkaus poistaa
   JomaHiiri.on('#opts .opt', el => {
     if (el.classList.contains('locked')) return null;

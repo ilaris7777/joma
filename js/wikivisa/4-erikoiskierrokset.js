@@ -198,7 +198,7 @@ function saboCmd(user, name, raw) {
 const mul = final => (final ? 2 : 1) * (S.sabo?.tuplaa && !final ? 2 : 1);
 const rushMs = () => 6000 + (['abc', 'order', 'pika'].includes(S.q?.kind) ? JomaVaihto.KESTO * 1000 : 0); // 6 s siitä, kun vaihtoehdot ovat kokonaan näkyvissä
 const rushOver = () => S.sabo?.kiire && ['abc', 'order', 'pika', 'year'].includes(S.q?.kind) && S.readAt && performance.now() - S.readAt > rushMs();
-// Wiki-kilpajuoksu: linkit haetaan suomenkielisestä Wikipediasta, chat äänestää !1/!2/!3
+// Wiki-kilpajuoksu: linkit haetaan suomenkielisestä Wikipediasta, chat äänestää 1, 2 tai 3 (js/yhteiset/aanestys.js)
 const WAPI = p => fetch('https://fi.wikipedia.org/w/api.php?' + new URLSearchParams(Object.assign({ format: 'json', origin: '*', formatversion: 2 }, p)), { signal: AbortSignal.timeout(7000) }).then(r => r.json());
 async function wikiLinks(title) {
   const r = await WAPI({ action: 'query', prop: 'links', titles: title, plnamespace: 0, pllimit: 'max', redirects: 1 });
@@ -219,32 +219,32 @@ function raceOpts() {
   return shuffle(pick);
 }
 function raceStep() {
-  const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map(); R.kiinni = false;
+  const R = S.race, q = S.q; R.opts = raceOpts(); S.phase = 'rvote'; S.rv = new Map();
   if (!R.opts.length) return raceEnd(false, 'Umpikuja: artikkelista ei päässyt eteenpäin.'); // yksikin linkki riittää jatkamaan
-  const vara = streamDelay(); let left = 8 + vara; // katsoja näkee kellon viiveellä: ääniä otetaan vastaan viiveen verran nollan jälkeen, joten askeleen viimeisetkin äänet ehtivät
-  const draw = full => { const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length);
-    if (!full && document.querySelector('#ov .rgo')) { [...document.querySelectorAll('#ov .rgo .opt')].forEach((el, i) => { el.querySelector('.fill').style.width = (S.rv.size ? 100 * c[i] / S.rv.size : 0) + '%'; el.querySelector('.pct').textContent = c[i]; }); return; } // äänet päivittyvät paikallaan, ettei liukuanimaatio ala alusta joka äänellä
-    showOv('race', `<div class="kick">Wiki-kilpajuoksu · askel ${R.step + 1} / ${R.max}</div><h2>${esc(R.at)} <span class="arrow">→</span> <span class="tgt">${esc(q.target)}</span></h2>
-      <div class="rpath">${R.path.map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>
-      <div class="sub">Mihin artikkeliin mennään? Kirjoita chattiin !1, !2 tai !3 · <b id="rtime">${Math.max(0, left - vara)}</b> s</div>
-      <div class="gopts rgo" style="width:min(900px,100%)">${R.opts.map((o, i) => `<div class="opt"><div class="fill" style="width:${S.rv.size ? 100 * c[i] / S.rv.size : 0}%"></div><div class="l">${i + 1}</div><span>${esc(o)}</span><span class="pct">${c[i]}</span></div>`).join('')}</div>`); };
-  S.raceDraw = () => draw(); draw(true); bots('rvote'); Beat.play(100, .5);
-  clearInterval(S.gIv); const iv = S.gIv = setInterval(() => { left--; const el = $('rtime'); if (el) el.textContent = Math.max(0, left - vara); if (left > 0) return; clearInterval(iv); Beat.stop(); R.kiinni = true; // myöhässä tullut ääni ei enää muuta näkyvää tulosta
-    const c = R.opts.map((_, i) => [...S.rv.values()].filter(v => v === i).length); const max = Math.max(...c); const win = shuffle(R.opts.map((_, i) => i).filter(i => c[i] === max))[0];
-    S.rv.forEach((_, u) => { R.voters.set(u, (R.voters.get(u) || 0) + 1); if (u !== S.channel && u !== '__h') S.pelaajat.set(u, { u, id: R.ids?.get(u) || u, name: R.names?.get(u) || u }); });
-    R.havinneet = [...S.rv].filter(([u, v]) => v !== win && u !== S.channel && u !== '__h').map(([u]) => ({ u, id: R.ids?.get(u), name: R.names?.get(u) || u })); // viimeisen askeleen hävinneet linkit
-    [...document.querySelectorAll('#ov .gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
-    const go = R.opts[win]; R.path.push(go); R.step++;
-    const maalissa = t => t === q.target || t === R.goal, loppui = () => S.race !== R || S.phase !== 'rvote'; // loppui: peli lopetettiin haun aikana
-    if (maalissa(go)) return later(() => raceEnd(true), 1600);
-    wikiLinks(go).then(r => { if (loppui()) return;
-      if (maalissa(r.title)) { R.path[R.path.length - 1] = r.title; return later(() => raceEnd(true), 1600); } // linkki oli ohjaus maaliartikkeliin
-      if (R.step >= R.max) return later(() => raceEnd(false), 1600);
-      R.at = r.title; R.links = r.links; wait(2.5, raceStep, 'Seuraava askel');
-    }).catch(() => { if (!loppui()) later(() => raceEnd(false, R.step >= R.max ? '' : 'Wikipedia ei vastannut.'), 800); });
-  }, 1000);
+  const alku = performance.now(), edelliset = R.edelliset || [], vahin = 5000 + streamDelay() * 1000;
+  // edellisen askeleen äänestäjät (väh. 3) ovat kaikki äänestäneet ja muutkin ovat ehtineet nähdä askeleen 5 s (viive huomioon): askel sulkeutuu heti
+  const kaikki = () => { if (S.race === R && S.aani === a && a.auki() && edelliset.length >= 3 && performance.now() - alku >= vahin && edelliset.every(u => S.rv.has(u))) a.ratkaise(); };
+  showOv('race vote', '<div id="aani"></div>'); Beat.play(100, .5);
+  const a = S.aani = JomaAani.avaa($('aani'), { otsikko: `${R.at} → ${q.target}`, vaihdot: R.opts.map(nimi => ({ nimi })), nimella: false, peite: false, arvonta: 900, kesto: 10, viive: streamDelay(),
+    ylaHtml: `<div class="rpath"><b>Askel ${R.step + 1} / ${R.max}</b>${R.path.slice(0, -1).map(p => `<span>${esc(p)}</span>`).join('<i>›</i>')}</div>`, // nykyinen artikkeli on jo otsikossa
+    elossa: () => S.race === R && S.phase === 'rvote', onAani: kaikki, tulos: t => raceTulos(t.voittaja) });
+  S.rv = a.aanet; if (edelliset.length >= 3) later(kaikki, vahin + 50); bots('rvote');
 }
-function raceVote(user, t, name, uid) { if (S.race.kiinni) return JNO('askeleen äänestys on jo päättynyt'); if (name) (S.race.names ??= new Map()).set(user, name); if (uid) (S.race.ids ??= new Map()).set(user, uid); const v = aani123(t); if (v < 0) return JNO('kilpajuoksussa vain !1, !2 tai !3'); if (S.rv.has(user)) return JNO('on jo äänestänyt tällä askeleella'); if (v >= S.race.opts.length) return JNO('linkkiä ' + (v + 1) + ' ei ole'); S.rv.set(user, v); S.raceDraw?.(); JOK('kilpajuoksuääni ' + (v + 1)); }
+function raceTulos(win) {
+  const R = S.race, q = S.q, t0 = performance.now(); Beat.stop(); R.edelliset = [...S.rv.keys()];
+  S.rv.forEach((_, u) => { R.voters.set(u, (R.voters.get(u) || 0) + 1); if (u !== S.channel && u !== '__h') S.pelaajat.set(u, { u, id: R.ids?.get(u) || u, name: R.names?.get(u) || u }); });
+  R.havinneet = [...S.rv].filter(([u, v]) => v !== win && u !== S.channel && u !== '__h').map(([u]) => ({ u, id: R.ids?.get(u), name: R.names?.get(u) || u })); // viimeisen askeleen hävinneet linkit
+  const go = R.opts[win]; R.path.push(go); R.step++;
+  const maalissa = t => t === q.target || t === R.goal, loppui = () => S.race !== R || S.phase !== 'rvote'; // loppui: peli lopetettiin haun aikana
+  const jatka = (f, teksti) => wait(Math.max(.5, 3.5 - (performance.now() - t0) / 1000), f, teksti); // tulos näkyy 3,5 s, linkkien haku mukaan lukien
+  if (maalissa(go)) return jatka(() => raceEnd(true), 'Kilpajuoksun tulos');
+  wikiLinks(go).then(r => { if (loppui()) return;
+    if (maalissa(r.title)) { R.path[R.path.length - 1] = r.title; return jatka(() => raceEnd(true), 'Kilpajuoksun tulos'); } // linkki oli ohjaus maaliartikkeliin
+    if (R.step >= R.max) return jatka(() => raceEnd(false), 'Kilpajuoksun tulos');
+    R.at = r.title; R.links = r.links; jatka(raceStep, 'Seuraava askel');
+  }).catch(() => { if (!loppui()) jatka(() => raceEnd(false, R.step >= R.max ? '' : 'Wikipedia ei vastannut.'), 'Kilpajuoksun tulos'); });
+}
+function raceVote(user, raw, name, uid) { (S.race.names ??= new Map()).set(user, name || user); if (uid) (S.race.ids ??= new Map()).set(user, uid); const r = S.aani.chat(user, name, raw); r.syy ? JNO(r.syy) : JOK('kilpajuoksuääni ' + (r.i + 1)); }
 function raceEnd(ok, why) {
   const R = S.race, q = S.q, final = S.qi + 1 === S.total;
   const osuus = n => ok ? Math.round(100 * n / Math.max(1, R.step)) : 0, ch = String(S.channel || '').toLowerCase(), hn = R.voters.get(ch) || 0; // pisteet sen mukaan, monellako askeleella äänesti

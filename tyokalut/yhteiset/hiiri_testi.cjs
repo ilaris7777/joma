@@ -35,8 +35,8 @@ async function until(pg, expr, ms = 20000, step) {
 
   { // Hinta oikein: kategoriaäänestys ja hintavaihtoehto
     const pg = await page('hinta.html?testi&nopea=4&aika=30&viive=0');
-    await pg.evaluate(`document.getElementById('channel').value='${CH}'; HV.connect(); ${openChat}; HV.S.mode='mix'; HV.advance()`);
-    if (await until(pg, `HV.S.phase==='catvote'`, 6000)) { await pg.click('#catVote .c[data-i="1"]'); check('Hinta: kategoriaääni klikkaamalla', await pg.evaluate(`HV.S.cv.get('${CH}')===1`)); }
+    await pg.evaluate(`document.getElementById('channel').value='${CH}'; HV.connect(); ${openChat}; HV.S.mode='chat'; HV.advance()`);
+    { check('Hinta: kategoriaäänestys alkaa', await until(pg, `HV.S.phase==='catvote'`, 6000)); await pg.click('#catVote .jav-k[data-i="1"]'); check('Hinta: kategoriaääni klikkaamalla', await pg.evaluate(`HV.S.cv.get('${CH}')===1`)); }
     check('Hinta: hintakysymys alkaa', await until(pg, `HV.S.phase==='play' && document.querySelector('#opts .opt')`, 20000));
     await pg.click('#opts .opt[data-i="2"]');
     check('Hinta: klikkaus = juontajan vastaus C', await pg.evaluate(`HV.S.ans.get('${CH}')?.pick===2 && HV.S.ans.get('${CH}').host`));
@@ -115,8 +115,8 @@ async function until(pg, expr, ms = 20000, step) {
       document.getElementById('opts').innerHTML = S.opts.map((o,i) => '<div class="opt"><div class="l">'+'ABCD'[i]+'</div><span>'+o+'</span></div>').join(''); return typeof canVote === 'function' && canVote(); })()`);
     if (r) { await pg.evaluate(`document.querySelector('#opts .opt:nth-child(3)').click()`); check('Biisivisa: klikkaus = juontajan vastaus C', await pg.evaluate(`__bv.S.host===2`)); }
     else check('Biisivisa: vastausvaihetta ei saatu käsin päälle (ohitettu)', true);
-    const r2 = await pg.evaluate(`(() => { const S = __bv.S; S.phase = 'gvote'; S.gvotes = new Map(); S.gopts = ['Pop','Rock','Sekoitus']; document.getElementById('ov').innerHTML = '<div class="gopts">' + S.gopts.map(g => '<div class="opt"><span>'+g+'</span></div>').join('') + '</div>'; document.getElementById('ov').classList.remove('hidden'); return true; })()`);
-    if (r2) { await pg.evaluate(`document.querySelector('#ov .gopts .opt:nth-child(2)').click()`); check('Biisivisa: genreääni klikkaamalla', await pg.evaluate(`__bv.S.gvotes.get('${CH}')===1`)); }
+    await pg.evaluate(`genreVote()`); await sleep(700); await pg.click('#ov .jav-k:nth-child(2)'); check('Biisivisa: genreääni klikkaamalla', await pg.evaluate(`S.gvotes.get('${CH}')===1`));
+    await pg.keyboard.press('3'); check('Biisivisa: genreääni vaihtuu numeronäppäimellä', await pg.evaluate(`S.gvotes.get('${CH}')===2 && S.gvotes.size===1`));
     check('Biisivisa: ei JS-virheitä', !pg.errs.length, pg.errs.join(' | '));
     await pg.context().close();
   }

@@ -1,21 +1,19 @@
 /* Biisivisa: 2-kierros.js (pelin osat ladataan järjestyksessä, ks. README "Tiedostorakenne"). */
 /* ---------- pelin kulku ---------- */
-function genreVote() {
-  S.phase = 'gvote'; S.gvotes = new Map(); S.gopts = shuffle([...GENRES, MIX]).slice(0, 3);
-  let left = 20 + streamDelay(); drawGVote(left); bots('gvote');
-  const iv = setInterval(() => { if (S.phase !== 'gvote') return clearInterval(iv); left--; const el = $('gtime'); if (el) el.textContent = Math.max(0, left); if (left <= 0) { clearInterval(iv);
-    const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++); const max = Math.max(...c); const win = shuffle([0, 1, 2].filter(i => c[i] === max))[0];
-    S.phase = 'gdone';
-    [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => el.classList.add(i === win ? 'right' : 'wrong'));
-    $('gsub').textContent = (S.gvotes.size ? 'Chat valitsi: ' : 'Ei ääniä, arpa valitsi: ') + S.gopts[win];
-    wait(5, () => begin(S.gopts[win]), 'Aloita peli'); } }, 1000); S.timers.push(iv); // lopetus (Genret) pysäyttää
+// Chat äänestää (js/yhteiset/aanestys.js): kaksi eri tyylistä genreä + Sekoitus. Edellisen pelin genre ei ole heti uudestaan tarjolla.
+const TYYLIT = [['Pop', '2000-luvun hitit', 'Hip hop', 'R&B'], ['Rock', 'Metal', 'Heavy', 'Suomirock 80–90'], ['Suomi', 'Suomalainen iskelmä', 'Suomirock 80–90'],
+  ['EDM', 'Hardstyle', 'Hardcore', 'Trance', '303', 'Dubstep'], ["90's dance", "80's disco", 'Synthwave']]; // Elokuvat ja Sarjat on oma tyylinsä
+const AANISANAT = { 'Hip hop': ['räp', 'rap'], "90's dance": ['90-luku', 'ysäri'], "80's disco": ['80-luku', 'disko', 'disco'], 'Suomalainen iskelmä': ['iskelmä'], 'Elokuvat ja Sarjat': ['leffat', 'sarjat'], [MIX]: ['mix'] };
+function voteGenres() {
+  const g = shuffle(GENRES.filter(x => x !== S.playGenre)), sama = (a, b) => TYYLIT.some(t => t.includes(a) && t.includes(b));
+  return [g[0], g.find(x => x !== g[0] && !sama(x, g[0])), MIX];
 }
-function drawGVote(left) {
-  const c = [0, 0, 0]; S.gvotes.forEach(v => c[v]++);
-  const t = left ?? $('gtime')?.textContent ?? '';
-  if (!document.querySelector('.gopts')) showOv('gvote', `<h2 style="font-size:clamp(40px,6vw,90px)">Chat valitsee genren</h2><div class="sub" id="gsub">Kirjoita chattiin !1, !2 tai !3 · <span id="gtime">${t}</span> s</div>
-    <div class="gopts" style="width:min(900px,100%)">${S.gopts.map((g, i) => `<div class="opt" style="animation-delay:${.3 + i * .35}s"><div class="thumb" style="background-image:url('${img(g, 1)}')"></div><div class="fill"></div><div class="l">${i + 1}</div><span>${esc(g)}</span><span class="pct">0</span></div>`).join('')}</div>`);
-  [...document.querySelectorAll('.gopts .opt')].forEach((el, i) => { el.querySelector('.pct').textContent = c[i]; el.querySelector('.fill').style.width = (S.gvotes.size ? 100 * c[i] / S.gvotes.size : 0) + '%'; });
+function genreVote() {
+  const G = voteGenres(); S.phase = 'gvote'; showOv('gvote', '<div id="aani"></div>');
+  S.aani = JomaAani.avaa($('aani'), { otsikko: 'Chat valitsee genren', vaihdot: G.map(g => ({ nimi: g, sanat: AANISANAT[g], kuva: img(g, 1) })), kesto: 15, viive: streamDelay(),
+    elossa: () => S.phase === 'gvote', // lopetus (Genret) peruu äänestyksen
+    tulos: t => { S.phase = 'gdone'; wait(3.5, () => { S.lastTip = Date.now(); begin(G[t.voittaja]); }, 'Aloita peli'); } }); // seuraavassa ruudussa on jo !juoma-ohje
+  S.gvotes = S.aani.aanet; bots('gvote');
 }
 function begin(genre) {
   S.playGenre = genre; virheet = []; hairiot = 0;

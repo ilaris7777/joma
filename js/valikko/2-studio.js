@@ -1,5 +1,5 @@
 /* JOMA ARENA – alkuvalikko, osa 2: Studio (kanava, chat-tilit, viive, valikon asetukset), chat-yhteys,
-   LIVE-rivi, chatin pelin äänestys ja !juoma (Ilari 2026-12-19). Valikko ei jaa juomia. */
+   LIVE-rivi ja !juoma (Ilari 2026-12-19). Valikko ei jaa juomia. Pelin äänestys: 4-aanestys.js. */
 const Studio = (() => {
   const $ = id => document.getElementById(id), { esc, ls } = Areena;
   const el = $('studio'), inp = $('channel');
@@ -92,7 +92,7 @@ const Chat = (() => {
   JomaChat.onAccounts(naytaTila);
   function onChat(user, name, text, uid) {
     const raw = (JomaChat.clean ? JomaChat.clean(text) : String(text)).trim(); if (!raw) return;
-    const nm = name || user;
+    const nm = name || user; Votes.elossa(user);
     if (!seen.has(user)) { seen.add(user); if (user !== ch) line(`<b>${esc(nm)}</b> tuli areenalle`, 'hi'); }
     const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
     if (dm) { JomaChat.ok?.('!juoma'); return drink(user, nm, (dm[1] || '').trim(), uid); }
@@ -120,41 +120,6 @@ const Chat = (() => {
     Halli.draw(ch);
   }
   return { connect, channel: () => ch };
-})();
-
-/* ---------- chat äänestää seuraavan pelin: 1–7 tai pelin nimi, viimeisin ääni jää voimaan ---------- */
-const Votes = (() => {
-  const { cards } = Areena, deck = document.getElementById('deck'), btn = document.getElementById('voteGo');
-  const NAMES = [/^(biisi|biisi[ -]?visa|musa|musavisa)$/, /^(wiki|wiki[ -]?visa)$/, /^(risti|risti[ -]?nolla|ruksi|megaruksi)$/, /^(laby|labyrintti|sokkelo)$/, /^(zoomi|zoomikuva|zoom)$/, /^(hinta|hinta oikein|hintaoikein)$/, /^(nirmo|nirmopelit|humala|humalazoom)$/];
-  let on = Areena.ls('joma_valikko_aanestys', '1') === '1';
-  const votes = new Map();
-  function chat(user, name, raw) {
-    if (!on) return null;
-    const t = raw.toLowerCase().replace(/^!(peli|vote)\s*/, '').replace(/[\s.!]+$/, '');
-    let i = /^[1-7]$/.test(t) ? +t - 1 : NAMES.findIndex(r => r.test(t));
-    if (i < 0 || !cards[i]) return null;
-    if (votes.get(user) === i) return i;
-    votes.set(user, i); draw();
-    const p = document.createElement('div'); p.className = 'vpop'; p.textContent = name; cards[i].append(p); setTimeout(() => p.remove(), 1900);
-    return i;
-  }
-  function count() { const n = cards.map(() => 0); votes.forEach(i => n[i]++); return n; }
-  function leaders() { if (!on || !votes.size) return []; const n = count(), m = Math.max(...n); return cards.map((_, i) => i).filter(i => m && n[i] === m); }
-  const leader = () => leaders()[0] ?? null;
-  function start() { const l = leaders(); if (!l.length) return; const w = l[Math.floor(Math.random() * l.length)]; Areena.select(w); Areena.go(w); } // tasatilanteessa peli arvotaan johtavista
-  function kehote() { document.querySelector('.pick').textContent = on && document.getElementById('live').classList.contains('on') ? `Chat: äänestä peli 1–${cards.length}` : 'Valitse pelimuoto'; }
-  function draw() {
-    const n = count(), tot = votes.size, l = leaders(), w = l[0];
-    deck.classList.toggle('voting', on && tot > 0);
-    cards.forEach((c, i) => { c.querySelector('.votes b').textContent = n[i]; c.querySelector('.votes i').style.setProperty('--p', tot ? Math.round(n[i] / tot * 100) + '%' : '0%'); c.classList.toggle('lead', l.includes(i)); });
-    btn.hidden = w == null;
-    if (w != null) { btn.style.setProperty('--vc', cards[w].style.getPropertyValue('--a')); const nimi = i => cards[i].querySelector('h2').textContent;
-      btn.querySelector('small').textContent = l.length > 1 ? 'Tasan · arvotaan' : 'Chatin valinta';
-      btn.querySelector('b').textContent = l.length > 2 ? l.length + ' peliä' : l.length > 1 ? l.map(nimi).join(' / ') : nimi(w) + ' · ' + n[w] + (n[w] === 1 ? ' ääni' : ' ääntä'); btn.parentNode.style.setProperty('--vgw', btn.offsetWidth + 'px'); }
-  }
-  btn.innerHTML = '<span><small>Chatin valinta</small><b></b></span><kbd>V</kbd>';
-  btn.onclick = start;
-  return { chat, leader, start, kehote, reset() { votes.clear(); draw(); }, enable(v) { on = v; if (!v) votes.clear(); draw(); kehote(); } };
 })();
 
 /* käynnistys: muistettu kanava yhdistetään heti, muuten Studio auki */

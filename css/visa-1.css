@@ -126,7 +126,6 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #plabel{display:flex;align-items:center;gap:10px}
 #prompt{font-size:clamp(30px,3.3vw,54px)}
 #answer{color:var(--mute);font-size:18px;font-weight:600;margin:0}
-.gopts{display:flex;flex-direction:column;gap:12px}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 #timer{font-weight:900;font-size:52px;line-height:1;color:var(--cy);text-shadow:0 0 24px rgba(var(--acc),.5)}
 #vcount{font-weight:700;color:var(--mute)}
@@ -161,11 +160,14 @@ kbd{background:rgba(0,0,0,.22);border-radius:6px;padding:2px 7px;font:600 12px v
 #ov.intro.final h2{background:linear-gradient(180deg,#fff 30%,#ffd36b);-webkit-background-clip:text;background-clip:text}
 #ov.count{background:radial-gradient(circle,rgba(var(--acc),.16),rgba(5,8,15,.96) 60%)}
 #ov .num{font-weight:900;font-size:clamp(150px,28vw,320px);line-height:1;color:var(--cy);text-shadow:0 0 60px rgba(var(--acc),.6);animation:pop .5s both}
-#ov.board,#ov.end,#ov.gvote,#ov.mentions,#ov.loop{background:linear-gradient(rgba(5,8,15,.84),rgba(5,8,15,.96)),var(--scene) center/cover no-repeat,var(--bg)}
+#ov.board,#ov.end,#ov.gvote,#ov.race.vote,#ov.mentions,#ov.loop{background:linear-gradient(rgba(5,8,15,.84),rgba(5,8,15,.96)),var(--scene) center/cover no-repeat,var(--bg)}
+/* chat äänestää (css/aanestys.css): näyttämö täyttää tilan yläpalkin alla, alareunassa vain kapea rivi jatkonapille ja juomalapulle */
+#ov:is(.gvote,.race.vote){--ala:max(76px,8vh);padding:calc(var(--jbh,0px) + 1vh) 2.5vw var(--ala);overflow:hidden;gap:0}
+html.jbar-pad #ov:is(.gvote,.race.vote){padding-top:1vh}
+#ov:is(.gvote,.race.vote)>*{flex:1 1 0;min-height:0;width:100%}
+body:has(#ov:is(.gvote,.race.vote)){& #host{padding-block:0 max(9px,1vh);width:min(560px,50%);background:none}& :is(#hinfo,#idleBtn){display:none}& #mainSlot>button{min-height:58px}
+  &&& #picks[data-at=game]{top:auto;bottom:max(12px,1.2vh);left:2.5vw}& :is(#toast,.pick.tip,.pick:nth-child(n+2)){display:none}}
 #ov.safe{background:radial-gradient(circle at 50% 40%,rgba(46,232,143,.25),rgba(5,8,15,.96) 70%)}
-.gopts{width:min(900px,100%)}
-.gopts .opt{animation:slide .6s both}
-.gopts .opt .thumb{position:absolute;inset:0;background:center/cover no-repeat;opacity:.28}
 
 /* äänten laskenta */
 #ov.tally{justify-content:flex-start;gap:18px;background:radial-gradient(900px 500px at 50% 0%,rgba(var(--acc),.1),transparent 70%),linear-gradient(rgba(5,8,15,.9),rgba(5,8,15,.97)),var(--scene) center/cover no-repeat,var(--bg)}
