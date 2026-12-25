@@ -1,7 +1,8 @@
 /* Joma: !valitus → kaksintaistelu juontajaa vastaan (Ilari 2026-12-18), kaikissa peleissä.
    Katsoja kirjoittaa !valitus. Kun valittajia on yli puolet pelaajista (= eri katsojat, jotka ovat kirjoittaneet chattiin viimeisen 10 min aikana,
    juontajaa ei lasketa), chat haastaa juontajan kaksintaisteluun. Valittajista arvotaan haastaja. Juontaja aloittaa kaksintaistelun napista,
-   kun peli sen sallii (tai siirtää sen myöhemmäksi). Laskukisa: molemmat vastaavat chattiin pelkällä numerolla, lähempänä oikeaa voittaa,
+   kun peli sen sallii (tai siirtää sen myöhemmäksi). Numerokisa: ruudulle tulee arvauskysymys (data/kaksintaistelu.js) tai päässälasku,
+   molemmat vastaavat chattiin pelkällä numerolla, lähempänä oikeaa voittaa,
    häviäjä juo (tasapeli: molemmat juovat). Valitukset vanhenevat 5 min:ssa, kaksintaistelun jälkeen 3 min tauko.
    Kaksintaistelun vastausaikana haastajan ja juontajan numeroviestit eivät mene peliin. Testit: JomaDuel.chat(kanava, käyttäjä, nimi, teksti). */
 (() => {
@@ -19,6 +20,18 @@
     () => { const a = R(12, 29), b = R(11, 19), c = R(40, 300); return { q: `${a} × ${b} − ${c}`, a: a * b - c }; },
     () => { const a = R(1200, 4800), b = R(300, 1100); return { q: `${a} − ${b}`, a: a - b }; },
   ];
+
+  // Noin kolme neljästä on arvauskysymyksiä: niissä taskulaskin ei auta. Sama kysymys palaa vasta, kun kaikki on käyty läpi (myös eri iltoina).
+  const TIETO = globalThis.KAKSINTAISTELU || [], KAYTETYT = 'joma_kaksintaistelu';
+  function uusiKysymys() {
+    if (!TIETO.length || Math.random() < .25) return pick(QS)();
+    let ed = []; try { ed = JSON.parse(localStorage.getItem(KAYTETYT)) || []; } catch {}
+    if (!Array.isArray(ed)) ed = [];
+    let vapaat = TIETO.filter(k => !ed.includes(k[0])); if (!vapaat.length) { ed = []; vapaat = TIETO; }
+    const [q, a, y] = pick(vapaat); try { localStorage.setItem(KAYTETYT, JSON.stringify([...ed, q])); } catch {}
+    return { q, a, tieto: true, vuosi: y === 'vuosi', y: y === 'vuosi' ? '' : y };
+  }
+  const luku = (v, q, yks) => (q.vuosi ? String(v) : fmt(v)) + (yks && q.y ? ' ' + q.y : ''); // vuosiluku ilman tuhaterotinta
 
   const css = `
 #jdChip{position:fixed;top:7px;left:50%;transform:translateX(-50%);z-index:2147483001;display:none;align-items:center;gap:8px;padding:6px 14px;border-radius:999px;
@@ -44,6 +57,7 @@
 #jdOv .pl.lose .dr{display:block}@keyframes jdPulse2{50%{transform:scale(1.1)}}
 #jdOv .x{align-self:center;font:900 clamp(30px,4vw,60px)/1 var(--fd);color:#ff2d55}
 #jdOv .q{margin:1vh 0;font:900 clamp(52px,9vw,140px)/1 var(--fd);letter-spacing:.005em;color:#fff;text-shadow:0 0 40px rgba(255,140,160,.5)}
+#jdOv .q.tieto{margin:1vh auto;max-width:1100px;font-size:clamp(34px,5vw,80px);line-height:1.05;text-wrap:balance}
 #jdOv .how{display:inline-block;margin-top:.6em;padding:.55em 1.1em;border-radius:14px;background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.35);font-size:clamp(15px,1.6vw,22px);font-weight:700}
 #jdOv .how code{font:900 1.1em ui-monospace,Consolas,monospace;color:#ffcf4a}
 #jdOv .tm{width:min(70vw,700px);height:12px;margin:2vh auto 0;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
@@ -112,7 +126,7 @@
 
   function trigger() {
     const list = [...S.comp.entries()].map(([u, v]) => ({ u, name: v.name }));
-    const c = pick(list), q = pick(QS)();
+    const c = pick(list), q = uusiKysymys();
     S.d = { u: c.u, name: c.name, list, p: players(), q, host: null, chal: null };
     S.comp.clear();
     if (!estetty()) return showReady(true);
@@ -128,7 +142,7 @@
       <h2>Chat haastaa juontajan!</h2>
       <p>Haastaja arvotaan valittajista: <span class="roll" id="jdRoll">${roll ? '…' : esc(d.name)}</span></p>
       <div class="vs"><div class="pl"><div class="r">Haastaja</div><div class="n" id="jdCh">${roll ? '?' : esc(d.name)}</div></div><div class="x">VS</div><div class="pl"><div class="r">Juontaja</div><div class="n">${esc(S.ch)}</div></div></div>
-      <p><b>Laskukisa:</b> ruudulle tulee lasku. Haastaja ja juontaja vastaavat chattiin pelkällä numerolla, ${ANSWER_S} s aikaa. Lähempänä oikeaa voittaa. <b>Häviäjä juo!</b></p>
+      <p><b>Numerokisa:</b> haastaja ja juontaja vastaavat chattiin pelkällä numerolla, ${ANSWER_S} s aikaa. Lähempänä oikeaa voittaa. <b>Häviäjä juo!</b></p>
       <div class="btns"><button data-a="start">Aloita kaksintaistelu</button><button data-a="later" class="sec2">Myöhemmin</button></div></div>`;
     ov.classList.add('on');
     if (roll && d.list.length > 1) {
@@ -148,9 +162,9 @@
   }
   function startQ() {
     clearTimeout(S.timer); const d = S.d; S.phase = 'q'; d.t0 = now(); d.end = d.t0 + ANSWER_S * 1000; d.viive = (window.JomaPisteet?.viive() || 0) * 1000; d.vara = (window.JomaPisteet?.vara(d.viive / 1000) || 0) * 1000; drawChip();
-    ov.innerHTML = `<div><div class="k">Kaksintaistelu · laske päässä</div>
-      <div class="q">${esc(d.q.q)} = ?</div>
-      <div class="how">Vastaa chattiin pelkällä numerolla, esim. <code>${fmt(d.q.a > 999 ? 1234 : 123).replace(/\u202f/g, '')}</code> · vain ensimmäinen vastaus lasketaan</div>
+    ov.innerHTML = `<div><div class="k">Kaksintaistelu · ${d.q.tieto ? 'arvaa luku' : 'laske päässä'}</div>
+      <div class="q${d.q.tieto ? ' tieto' : ''}">${esc(d.q.q)}${d.q.tieto ? '' : ' = ?'}</div>
+      <div class="how">Vastaa chattiin pelkällä numerolla, esim. <code>123</code> · vain ensimmäinen vastaus lasketaan</div>
       <div class="tm"><i id="jdBar"></i></div><div class="sec" id="jdSec">${ANSWER_S}</div>
       <div class="vs"><div class="pl" id="jdPc"><div class="r">Haastaja</div><div class="n">${esc(d.name)}</div><div class="s">odottaa vastausta…</div></div><div class="x">VS</div>
       <div class="pl" id="jdPh"><div class="r">Juontaja</div><div class="n">${esc(S.ch)}</div><div class="s">odottaa vastausta…</div></div></div></div>`;
@@ -169,10 +183,10 @@
     const d = S.d, A = d.q.a; S.phase = 'res'; S.cool = now() + COOL;
     const dist = v => v == null ? Infinity : Math.abs(v - A), dh = dist(d.host), dc = dist(d.chal);
     const hostLoses = dh >= dc, chalLoses = dc >= dh; // tasan: molemmat juovat
-    const line = (v, dd) => v == null ? 'ei vastausta' : `<span class="ans">${fmt(v)}</span><br>${dd === 0 ? 'täsmälleen oikein!' : 'heittoa ' + fmt(dd)}`;
+    const line = (v, dd) => v == null ? 'ei vastausta' : `<span class="ans">${luku(v, d.q)}</span><br>${dd === 0 ? 'täsmälleen oikein!' : 'heittoa ' + fmt(dd)}`;
     const head = hostLoses && chalLoses ? 'Tasapeli – molemmat juovat!' : hostLoses ? 'Juontaja hävisi ja juo!' : `${esc(d.name)} hävisi ja juo!`;
     ov.innerHTML = `<div><div class="k">Kaksintaistelu · ${esc(d.q.q)}</div>
-      <p style="margin:.2em auto">Oikea vastaus</p><div class="q" style="font-size:clamp(48px,7vw,110px)">${fmt(A)}</div>
+      ${d.q.tieto ? '' : '<p style="margin:.2em auto">Oikea vastaus</p>'}<div class="q" style="font-size:clamp(48px,7vw,110px)">${esc(luku(A, d.q, true))}</div>
       <div class="vs"><div class="pl ${chalLoses ? 'lose' : 'win'}"><div class="r">Haastaja</div><div class="n">${esc(d.name)}</div><div class="s">${line(d.chal, dc)}</div><div class="dr">JUO!</div></div><div class="x">VS</div>
       <div class="pl ${hostLoses ? 'lose' : 'win'}"><div class="r">Juontaja</div><div class="n">${esc(S.ch)}</div><div class="s">${line(d.host, dh)}</div><div class="dr">JUO!</div></div></div>
       <h2 style="font-size:clamp(30px,4.6vw,66px)">${head}</h2>
@@ -206,5 +220,6 @@
   }
   setInterval(() => { if (!S.phase && S.comp.size) drawChip(); else place(); }, 5000);
   addEventListener('resize', () => place());
+  if (window.ResizeObserver) addEventListener('load', () => { const sp = document.querySelector('#jbar .jb-sp'); if (sp) new ResizeObserver(() => place()).observe(sp); }); // palkin sisältö muuttui (ottelutilanne, Kooste-nappi): siru ei jää sen päälle
   window.JomaDuel = { chat, auki: () => !!ov?.classList.contains('on'), state: () => S, players, need };
 })();

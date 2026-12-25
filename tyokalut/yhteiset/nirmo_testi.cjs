@@ -1,4 +1,4 @@
-// Nirmo AI -juontajan testi (Ilari 2026-12-23): Nirmo reagoi joka kierroksen tulokseen, jokaiseen baaripöytään sekä pelin alkuun ja loppuun.
+// Nirmo AI -juontajan testi (Ilari 2026-12-23): Nirmo reagoi joka kierroksen tulokseen, jokaiseen juomatauon pöytään sekä pelin alkuun ja loppuun.
 // Pelaa oikean pelin alusta loppuun nelinkertaisella nopeudella (YouTube ja puhepalvelu korvattu) ja vaihtelee, ketkä vastaavat oikein.
 // node tyokalut/yhteiset/nirmo_testi.cjs [bv|wv|aani] [repon kansio]     (ilman valintaa kaikki rinnakkain)
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -17,13 +17,16 @@ const wav = s => { const n = Math.round(8000 * s), b = Buffer.alloc(44 + n * 2);
 const TILANTEET = [
   { n: 'osa oikein (enemmistö)', oikein: 4, vaarin: 2, juontaja: true, kat: ['most', 'streak', 'close'] },
   { n: 'osa oikein (vähemmistö)', oikein: 1, vaarin: 5, juontaja: true, kat: ['few', 'close'] },
-  { n: 'kaikki oikein', oikein: 5, vaarin: 0, juontaja: true, kat: ['all'], poyta: false },
-  { n: 'vain juontaja väärin', oikein: 5, vaarin: 0, juontaja: false, kat: ['hostOnly'], poyta: ['solo'] },
+  { n: 'kaikki oikein', oikein: 5, vaarin: 0, juontaja: true, kat: ['all'] },
+  { n: 'vain juontaja väärin', oikein: 5, vaarin: 0, juontaja: false, kat: ['hostOnly'] },
   { n: 'kukaan ei oikein', oikein: 0, vaarin: 5, juontaja: false, kat: ['none'] },
-  { n: 'kukaan ei vastannut', oikein: 0, vaarin: 0, juontaja: null, kat: ['noVotes'], poyta: ['solo'] },
+  { n: 'kukaan ei vastannut', oikein: 0, vaarin: 0, juontaja: null, kat: ['noVotes'] },
   { n: 'uusi katsoja juuri ennen tulosta', oikein: 4, vaarin: 1, juontaja: true, kat: ['most', 'streak', 'close'], uusi: true },
   { n: 'yksi väärin', oikein: 3, vaarin: 1, juontaja: true, kat: ['most', 'streak', 'close'] },
 ];
+
+// huikat kerätään ja juodaan tauoilla (kysymyksen numero nollasta): Biisivisa puolivälissä ja lopussa, Wiki-visa alle 10 kysymyksen pelissä vain lopussa
+const TAUOT = { bv: [3, 7], wv: [7] };
 
 async function peli(b, base, G) {
   const bv = G === 'bv', ctx = await b.newContext({ viewport: { width: 1600, height: 900 } }), pg = await ctx.newPage(), errs = [];
@@ -40,13 +43,14 @@ async function peli(b, base, G) {
   await pg.click(bv ? '[data-g="Pop"]' : '.gcard[data-g="Sekalainen"]');
   await pg.evaluate(([T, bv]) => {
     const B = window.__bv, S = B.S, $ = id => document.getElementById(id);
-    const loki = window.__loki = { rivit: [], vaiheet: [], alku: null, loppu: null, katko: [] };
+    const loki = window.__loki = { rivit: [], vaiheet: [], poydat: {}, katko: [] };
     $('bots').value = 0; const c = $('count'), o = document.createElement('option'); o.value = o.textContent = String(T.length); c.append(o); c.value = o.value;
-    let ed = null, edV = '', tehty = -1;
+    let ed = null, edV = '', tehty = -1, puheT = 0;
     setInterval(() => {
       const q = B.Nirmo._q().cur, ph = S.phase;
-      if (q && q.text !== ed?.text) { loki.rivit.push({ qi: S.qi, ph, cat: q.cat, text: q.text }); }
-      if (ed && !q && ph === 'countdown') loki.katko.push(ed.cat);
+      if (q && q.text !== ed?.text) { loki.rivit.push({ qi: S.qi, ph, cat: q.cat, text: q.text }); puheT = performance.now(); }
+      if (ed && !q && ph === 'countdown' && performance.now() - puheT < 1200 + ed.text.length * 60) loki.katko.push(ed.cat); // loppuun puhuttu repliikki (1,6 s + 60 ms merkiltä) ei ole katko, vaikka laskenta alkaa heti sen jälkeen
+      if (ph === 'drinkers' && B.Bar.visible()) loki.poydat[S.qi + ':' + B.Bar.page()] ??= B.Bar.current().filter(p => !p.host).length; // katsojia tällä pöytäsivulla
       ed = q; if (ph !== edV) { loki.vaiheet.push([S.qi, ph]); edV = ph; }
       if (ph === 'vote' && tehty !== S.qi) { tehty = S.qi; // vastaukset katsojilta ja juontajalta
         const t = T[S.qi], k = bv ? 'abc' : S.q.kind; if (!t || k === 'race') return;
@@ -68,15 +72,20 @@ async function peli(b, base, G) {
     await sleep(200);
   }
   await sleep(3500);
-  const L = await pg.evaluate('__loki'), poytia = new Set(L.vaiheet.filter(v => v[1] === 'drinkers').map(v => v[0]));
+  const L = await pg.evaluate('__loki'), poytia = [...new Set(L.vaiheet.filter(v => v[1] === 'drinkers').map(v => v[0]))], TAUKO = TAUOT[G];
   if (process.env.DBG) console.log(JSON.stringify(L, null, 0));
   check(G, 'peli loppuun asti', valmis);
   check(G, 'tervetuliaiset alussa', L.rivit.some(r => r.cat === 'welcome'));
   check(G, 'puhe ei katkea lähtölaskentaan', !L.katko.length, L.katko.join(','));
   TILANTEET.forEach((t, i) => {
-    const r = L.rivit.filter(x => x.qi === i), tul = r.find(x => t.kat.includes(x.cat)), p = r.find(x => (t.poyta || ['named', 'solo', 'general', 'group']).includes(x.cat));
+    const r = L.rivit.filter(x => x.qi === i), tul = r.find(x => t.kat.includes(x.cat));
     check(G, `${i + 1}. ${t.n}: tulos`, tul, tul ? `[${tul.cat}] ${tul.text}` : 'EI REAKTIOTA, sanoi: ' + (r.map(x => x.cat).join(',') || '–'));
-    if (t.poyta !== false) check(G, `${i + 1}. ${t.n}: baaripöytä`, !poytia.has(i) ? false : p, p ? `[${p.cat}] ${p.text}` : poytia.has(i) ? 'EI REAKTIOTA' : 'ei pöytää');
+  });
+  check(G, 'juomatauot oikeilla paikoilla', String(poytia) === String(TAUKO), `${poytia.map(i => i + 1)} (odotus ${TAUKO.map(i => i + 1)})`);
+  TAUKO.forEach(i => { // joka pöytäsivulla repliikki, joka sopii istujien määrään
+    const sivut = Object.entries(L.poydat).filter(([k]) => k.startsWith(i + ':')), rep = L.rivit.filter(x => x.qi === i && ['named', 'solo', 'general', 'group'].includes(x.cat));
+    const n = sivut.map(([, k]) => k), sopii = x => x.cat === 'named' ? n.some(k => k > 0) : n.some(k => x.cat === (k <= 1 ? 'solo' : k >= 4 ? 'group' : 'general'));
+    check(G, `tauko ${i + 1}: baaripöytä`, sivut.length && rep.length >= sivut.length && rep.every(sopii), `katsojia ${n} · ` + (rep.map(x => `[${x.cat}] ${x.text}`).join(' | ') || 'EI REAKTIOTA'));
   });
   const hiljaa = L.rivit.filter(r => ['countdown', 'listen', 'fade', 'vote', 'grace', 'gvote'].includes(r.ph));
   check(G, 'hiljaa biisin ja äänestyksen aikana', !hiljaa.length, hiljaa.map(r => r.ph + ':' + r.cat).join(','));

@@ -9,7 +9,7 @@ const open=async(q,vp={width:1600,height:900},hang)=>{const pg=await b.newPage({
 const ph=pg=>pg.evaluate(()=>HZ.S.phase),W=async(pg,p,ms=60000)=>{const t=Date.now();while(await ph(pg)!==p){if(Date.now()-t>ms)throw Error('odotus '+p+' nyt '+await ph(pg));await pg.waitForTimeout(50)}};
 const ok=(n,v,x='')=>console.log(v?'OK  ':'FAIL',n,x);
 const go=async(pg,d='0')=>{await pg.evaluate(d=>{document.getElementById('setDelay').value=d;HZ.connect();HZ.advance();HZ.advance()},d);await W(pg,'play')};
-let pg=await open('?testi&kanava=ilaris&aika=10');
+let pg=await open('?testi&kanava=ilaris&aika=10&erikois=0&tauko=1');
 // tunnistus
 const r=await pg.evaluate(()=>{const S=HZ.S,out={};const I=n=>HZ.ITEMS.find(i=>i.name===n);const set=n=>{S.item=I(n);Object.assign(S,HZ.makeOpts(S.item))};
  set('Kettu');out.kirj=['a','a?','A)','!a','aaa','a a','a 😂','a varmaan','vastaus b','onko se c','1','(a)','a vai b','ahma','en tiedä','b susi','a mikä toi on oikein','D:','C-kasetti','6','olisko c'].map(x=>x+'='+HZ.kirjain(x)).join(' | ');
@@ -33,13 +33,13 @@ await pg.waitForTimeout(700);ok('duelli odottaa',await pg.evaluate(()=>JomaDuel.
 await W(pg,'grace',15000);ok('aika loppuu ilman piirtoa',true);await W(pg,'reveal',12000);
 await pg.waitForTimeout(6000);ok('duelli auki paljastuksessa',await pg.evaluate(()=>JomaDuel.auki()));await pg.waitForTimeout(4000);ok('peli odottaa',await ph(pg)==='reveal');console.log('virheet',pg.errs);await pg.close();
 // ohitus kesken pyyhkäisyn, juoma kesken esittelyn
-pg=await open('?testi&kanava=ilaris&aika=10&kohde=Kettu,Suomi,Karhu',{width:1366,height:768});await go(pg);await pg.waitForFunction(()=>HZ.S.shown);await pg.waitForTimeout(800);
+pg=await open('?testi&kanava=ilaris&aika=10&erikois=0&tauko=1&kohde=Kettu,Suomi,Karhu',{width:1366,height:768});await go(pg);await pg.waitForFunction(()=>HZ.S.shown);await pg.waitForTimeout(800);
 await pg.evaluate(()=>{const S=HZ.S;for(let i=0;i<24;i++)HZ.chat('Katsoja_pitkänimi'+i,'ABCD'[(S.correct+(i%3?0:1))%4])});await pg.screenshot({path:'/tmp/hz_play.png'});await pg.evaluate(()=>HZ.paina());await pg.waitForTimeout(1800);await pg.screenshot({path:'/tmp/hz_reveal.png'});
 ok('S.lastP',await pg.evaluate(()=>HZ.S.lastP>0.3));await W(pg,'bar',12000);await pg.waitForTimeout(700);await pg.evaluate(()=>HZ.chat(HZ.S.drinkers[0].name,'!juoma lonkero'));
 await pg.waitForFunction(()=>HZ.S.drinkStart,null,{timeout:28000}).then(()=>ok('lähtölaskenta alkoi',true),()=>ok('lähtölaskenta alkoi',false));await pg.screenshot({path:'/tmp/hz_bar.png'});
 await pg.evaluate(()=>HZ.advance());await pg.waitForTimeout(500);await pg.screenshot({path:'/tmp/hz_back.png'});await pg.evaluate(()=>HZ.advance());await W(pg,'play');await pg.waitForTimeout(600);await pg.screenshot({path:'/tmp/hz_next.png'});
 await pg.evaluate(()=>{HZ.chat('Yksi',HZ.S.item.name);HZ.toEnd()});await pg.setViewportSize({width:1600,height:900});await pg.waitForTimeout(1000);await pg.screenshot({path:'/tmp/hz_end.png'});console.log('virheet',pg.errs);await pg.close();
 // roikkuva palvelin
-pg=await open('?testi&kanava=ilaris&aika=10',undefined,true);const t0=Date.now();await pg.evaluate(()=>{HZ.connect();HZ.advance();HZ.advance()});await W(pg,'play',30000);ok('roikkuva palvelin',Date.now()-t0<6000,Date.now()-t0+' ms');await pg.close();
+pg=await open('?testi&kanava=ilaris&aika=10&erikois=0&tauko=1',undefined,true);const t0=Date.now();await pg.evaluate(()=>{HZ.connect();HZ.advance();HZ.advance()});await W(pg,'play',30000);ok('roikkuva palvelin',Date.now()-t0<6000,Date.now()-t0+' ms');await pg.close();
 pg=await open('');await pg.screenshot({path:'/tmp/hz_connect.png'});console.log('virheet',pg.errs);
 await b.close();srv.close()})().catch(e=>{console.error(e);process.exit(1)});

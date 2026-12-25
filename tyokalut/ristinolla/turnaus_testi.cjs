@@ -20,7 +20,8 @@ const KELLO = () => { // __step(ms) kuluttaa ajan; __piilossa pysäyttää ruudu
 const APU = () => {
   window.S = RN.S; window.go = ph => { let g = 0; while (S.phase !== ph && g++ < 4000) __step(100); return S.phase; };
   window.vuoro = () => [S.cur.a, S.cur.b][S.turn]; window.ruutu = k => 'abcdefghijklmnopqrst'[k % 20] + (Math.floor(k / 20) + 1);
-  window.voita = id => { let x = 0; while (S.phase === 'play' && x < 200) { const w = vuoro(); RN.chat(w, ruutu(w === id ? 20 + x : 200 + (x % 2) * 60 + x)); if (w === id || S.turn) x++; if (x > 30) break; } };
+  window.voita = id => { let g = 0; while (S.phase === 'play' && g++ < 400) { const G = RN.O.pelit[0]; if (G.tauko) { __step(500); continue; } // finaali: paras kolmesta
+    const w = vuoro(); let k = w === id ? 20 : 340; while (S.board[k]) k += w === id ? 1 : 2; RN.chat(w, ruutu(k)); } };
   window.alusta = ns => { RN.connect(); ns.forEach(n => RN.chat(n, '!pelaa1')); RN.advance(); };
   window.lp = () => Object.fromEntries(Object.entries(Object.values(JSON.parse(localStorage.juomapelit_v1).ilaris.kausi)[0]).map(([n, v]) => [n, v.lp]));
 };
@@ -47,9 +48,9 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
     ok('finaalin jälkeen nappi vie lopputuloksiin', r.napit.join() === 'Kaavioon,Kaavioon,Lopputulokset' && r.ph === 'end', r); ok('tuplapainallus ei pyyhi lopputuloksia', r.heti === 'end' && r.sitten === 'lobby', r);
     ok('ei virheitä', !p.errs.length, p.errs); await p.context().close(); }
   { // siirtomuodot, juoma, kuittaus
-    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); go('play'); const o = {}, siirto = t => { const n = S.moves; RN.chat(vuoro(), t); const k = S.moves > n; if (k) S.board.fill(0); return k; };
+    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); go('play'); S.board.fill(0); /* arvottu Valmis alku voi varata ruudun j10 */ const o = {}, siirto = t => { const n = S.moves; RN.chat(vuoro(), t); const k = S.moves > n; if (k) S.board.fill(0); return k; };
       o.ei = ['j10', 'J10', '10j', 'j 10', 'j-10', '10:d', 'j10!', '!j10', 'j,10', 'j.10', '(j10)', 'j10 :D', 'j10 xD', 'siirto j10'].filter(t => !siirto(t)); o.turha = ['j10 k11', 'j100', 'k21', 'z5', 'moi', 'j10 vai ei', '5'].filter(siirto);
-      siirto('k21'); o.feed = document.getElementById('feed').textContent; const t = () => document.getElementById('toast').lastChild?.textContent || ''; const w = vuoro();
+      siirto('k21'); o.feed = document.querySelector('#feed > span:last-child').textContent; const t = () => document.getElementById('toast').lastChild?.textContent || ''; const w = vuoro();
       RN.chat(w, '!juoma lonkero'); o.j1 = t(); __step(2000); RN.chat(w, '!juoma ' + 'x'.repeat(80)); o.j2 = t(); o.pit = S.juomat.get(w).length; o.kortti = document.querySelector('.pcard.turn .wr').textContent;
       const h = S.turn ? S.cur.a : S.cur.b; voita(w); go('result'); let g = 0; while (!S.drinkStart && g++ < 300) __step(100); __step(3000); const d = S.drinkers.find(x => x.id === h); RN.chat(h, 'en oo vielä juotu'); o.kielto = d.done; RN.chat(h, '!juotu'); o.kuittaus = d.done; return o; });
     ok('siirtomuodot', !r.ei.length && !r.turha.length, r); ok('laudan ulkopuolinen ruutu kerrotaan', r.feed === 'k21 ei ole laudalla. Sarakkeet a–t, rivit 1–20.', r.feed);
@@ -59,8 +60,12 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
       o.valitettu = JomaDuel.state().phase; const nakyi = []; let g = 0; while (g++ < 3000 && !JomaDuel.auki()) { __step(200); if (S.phase === 'play') voita(S.cur.a); if (JomaDuel.auki()) nakyi.push(S.phase); if (S.phase === 'result' && S.drinkStart && performance.now() - S.drinkStart > 3000 && !S.kuitattu) { S.kuitattu = 1; o.juodessa = JomaDuel.auki(); S.drinkers.forEach(d => RN.chat(d.id, '!juotu')); } }
       o.nakyi = nakyi; o.ph = S.phase; __step(20000); o.odottaa = S.phase; o.auki = JomaDuel.auki(); __step(12000); o.siruna = JomaDuel.state().phase; __step(1500); o.jatkui = S.phase; return o; });
     ok('kaksintaistelu avautuu vasta juomisen jälkeen ja peli odottaa sitä', r.valitettu === 'later' && r.juodessa === false && r.nakyi.join() === 'result' && r.odottaa === 'result' && r.auki && r.jatkui !== 'result', r); await p.context().close(); }
+  { // kaksintaistelu ottelun päällä (esto ohitettu): kellot seisovat ja jatkuvat samasta
+    const p = await sivu(), r = await p.evaluate(() => { const o = {}; alusta(['Aku', 'Beni', 'Cilla']); S.aanestys = null; go('play'); const G = RN.O.pelit[0]; __step(5000); JomaDuel.esta = null; const ennen = G.turnEnd - performance.now(), id = G.turnId, pankki = G.kello.jaljella(vuoro()); ['aku', 'beni', 'cilla'].forEach(u => JomaDuel.chat('ilaris', u, u, '!valitus'));
+      o.auki = JomaDuel.auki(); __step(28000); o.auki2 = JomaDuel.auki(); o.sama = G.turnId === id && Math.abs(G.turnEnd - performance.now() - ennen) < 300; o.kello = Math.abs(G.kello.jaljella(S.cur.a === vuoro() ? S.cur.a : S.cur.b) - pankki) < .3 && pankki < 176; __step(5000); o.kiinni = !JomaDuel.auki(); __step(ennen); o.jatkui = G.turnId === id + 1; return o; });
+    ok('kaksintaistelu pysäyttää ottelun kellot', r.auki && r.auki2 && r.sama && r.kello && r.kiinni && r.jatkui, r); await p.context().close(); }
   { // piilossa oleva ikkuna: ruudunpäivitys seisoo, kello käy
-    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); go('bet'); window.__piilossa = true; const o = {}, w0 = () => [...S.players.values()].reduce((a, x) => a + x.warn, 0); __step(26000); o.ph = S.phase; const t = S.turn, n = w0(); __step(26000); o.vaihtui = S.turn !== t && w0() === n + 1; window.__piilossa = false; __step(26000); o.kaksi = w0() === n + 2; return o; });
+    const p = await sivu(), r = await p.evaluate(() => { alusta(['Aku', 'Beni', 'Cilla']); S.aanestys = null; go('bet'); window.__piilossa = true; const o = {}, w0 = () => [...S.players.values()].reduce((a, x) => a + x.warn, 0); __step(26000); o.ph = S.phase; const t = S.turn, n = w0(); __step(26000); o.vaihtui = S.turn !== t && w0() === n + 1; window.__piilossa = false; __step(10000); /* väliin jääneen vuoron jälkeen siirtoaika on 10 s */ o.kaksi = w0() === n + 2; return o; });
     ok('kello käy piilossa olevassa ikkunassa', r.ph === 'play' && r.vaihtui && r.kaksi, r); await p.context().close(); }
   { // kokonaiset turnaukset
     for (const PROF of [['aktiivi', 0, 0], ['normaali', .1, .05], ['usein poissa', .3, .3], ['kaikki poissa', 1, 1]]) {
@@ -72,12 +77,15 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
         const eka = S.rounds[0].flatMap(m => [m.a, m.b]).filter(Boolean); if (eka.length !== n || new Set(eka).size !== n) bad('kaavio', n);
         const lp0 = Object.values(localStorage.juomapelit_v1 && JSON.parse(localStorage.juomapelit_v1).ilaris?.kausi ? lp() : {}).reduce((a, x) => a + x, 0); let odota = 0, step = 0, prev = '', viime = null;
         while (S.phase !== 'end' && step++ < 60000) {
-          const ph = S.phase, m = S.cur;
-          if (ph === 'bracket' && [m.a, m.b].some(u => !u || S.players.get(u).out || S.players.get(u).lost)) bad('väärä pari', n);
-          if (ph === 'bet' && m !== viime) { viime = m; S.order.concat('k0', 'k1', 'k2').forEach(u => { if (R() >= ohi) RN.chat(u.toUpperCase(), String(S.betPair[+(R() < .5)])); }); if (S.bets.has(m.a) || S.bets.has(m.b)) bad('ottelija veikkasi', n); }
-          if (ph === 'play') { if (R() >= uni) { let k = -1; if (R() < .6) for (let x = 0; x < 20; x++) if (!S.board[(S.turn * 2 + 1) * 20 + x]) { k = (S.turn * 2 + 1) * 20 + x; break; } while (k < 0 || S.board[k]) k = Math.floor(R() * 400); RN.chat(vuoro().toUpperCase(), ruutu(k)); if (!S.board[k]) bad('siirto ei mennyt', k); } else __step(26000); }
-          if (ph === 'result') { if (prev !== 'result') { out.otteluita++; const w = m.w, l = m.a === w ? m.b : m.a, ids = S.drinkers.map(d => d.id); odota += 10 + (m.how === 'pudotus' ? 0 : 2) + [...S.bets.values()].reduce((a, x) => a + ([m.a, m.b][x.pick] === w ? 4 : 1), 0);
-              if (ids[0] !== l || new Set(ids).size !== ids.length) bad('juojat', n); S.bets.forEach((x, u) => { if (([m.a, m.b][x.pick] === w) === ids.includes(u)) bad('veikkaaja', n); }); }
+          const ph = S.phase, m = S.cur, parit = [{ m, nro: S.betPair, bets: S.bets }, ...(S.toka ? [{ m: S.toka, nro: S.betPair2, bets: S.bets2 }] : [])]; if (S.toka) out.pareja = 1;
+          if (ph === 'bracket' && parit.some(x => [x.m.a, x.m.b].some(u => !u || S.players.get(u).out || S.players.get(u).lost))) bad('väärä pari', n);
+          if (ph === 'bet' && m !== viime) { viime = m; S.order.concat('k0', 'k1', 'k2').forEach(u => { if (R() >= ohi) RN.chat(u.toUpperCase(), parit.map(x => x.nro[+(R() < .5)]).join(' ')); }); if (parit.some(x => x.bets.has(x.m.a) || x.bets.has(x.m.b))) bad('ottelija veikkasi', n); }
+          if (ph === 'play') { let siirtyi = false; for (const G of RN.O.kaynnissa()) { if (S.phase !== 'play') break; if (G.done || G.tauko) { siirtyi = true; continue; } if (R() < uni) continue; siirtyi = true;
+              let k = -1; const y = G.turn * 2 + 1, l = G.moves; if (R() < .6) for (let x = 0; x < 20; x++) if (!G.board[y * 20 + x]) { k = y * 20 + x; break; } while (k < 0 || G.board[k]) k = Math.floor(R() * 400); RN.chat(RN.O.pelaajat(G)[G.turn].toUpperCase(), ruutu(k)); if (!G.board[k] || G.moves !== l + 1) bad('siirto ei mennyt', k); }
+            if (!siirtyi) __step(26000); }
+          if (ph === 'result') { if (prev !== 'result') { const juo = new Map(), lisaa = u => juo.set(u, (juo.get(u) || 0) + 1);
+              for (const { m, bets } of parit) { out.otteluita++; const w = m.w, l = m.a === w ? m.b : m.a; lisaa(l); odota += 10 + (['pudotus', 'luovutus', 'molemmat poissa'].includes(m.how) ? 0 : 2) + [...bets.values()].reduce((a, x) => a + ([m.a, m.b][x.pick] === w ? 4 : 1), 0); bets.forEach((x, u) => { if ([m.a, m.b][x.pick] !== w) lisaa(u); }); }
+              if (S.drinkers.length !== juo.size || S.drinkers.some(d => juo.get(d.id) !== d.n)) bad('juojat', n); }
             if (S.drinkStart && R() < .7) S.drinkers.forEach(d => RN.chat(d.id.toUpperCase(), '!juotu')); }
           prev = ph; __step(1000);
         }

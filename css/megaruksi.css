@@ -106,22 +106,18 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .bag span{padding:4px 8px;border-radius:8px;background:rgba(170,131,255,.16);border:1px solid rgba(170,131,255,.4);font-weight:800}
 .bag code{color:var(--gold)}
 .bag .empty{color:var(--mute);font-weight:600;background:none;border:0;padding:4px 0}
-.cheer{height:7px;border-radius:7px;background:rgba(255,255,255,.08);overflow:hidden}
-.cheer i{display:block;height:100%;background:var(--ok);transition:width .3s}
 /* laudan leveys on 21 ruutua + reunat: keskipalsta ei saa venyä siitä, ettei pitkä nimi työnnä tiimikortteja */
 .center{flex:none;width:calc(var(--c)*21 + 12px);display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 #banner{font-size:clamp(18px,1.8vw,28px);font-weight:900;height:44px;width:100%;display:flex;align-items:center;justify-content:center;gap:12px}
 #banner>div:last-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #banner .ring{width:44px;height:44px;flex:none}#banner .ring span{font-size:19px}#banner .ring circle{stroke-width:10}
 #banner .t0{color:var(--cy)}#banner .t1{color:var(--pink)}#banner code{color:var(--gold)}
-#rrow{display:flex;align-items:center;gap:14px;max-width:100%}
-#rules{font-size:clamp(13px,1.4vh,16px);color:var(--mute);text-align:center}
-#stopMatch{flex:none;padding:1px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--mute);font-weight:700;font-size:12px;line-height:1.4}
+#ylar{position:relative;width:100%;flex:none}
+#stopMatch{position:absolute;right:0;top:50%;translate:0 -50%;padding:1px 9px;border-radius:7px;border:1px solid var(--line);background:rgba(20,26,46,.9);color:var(--mute);font-weight:700;font-size:12px;line-height:1.4}
 #stopMatch.varma{background:var(--bad);color:#fff;border-color:var(--bad)}
-#rules b{color:var(--gold)}
 #bw{position:relative}
-/* ruutu mahdollisimman suuri: koodit (Ko, Is…) on luettava striimistä. 150px + 3vh = palkki, otsikko, alarivit ja välit; kirjainrivi on 0,7 ruutua */
-#play{--c:calc(min((97vh - 150px) / 20.7,(100vw - 2 * clamp(230px,21vw,340px) - 90px) / 21))}
+/* ruutu mahdollisimman suuri: 140px = yläpalkki, vuororivi, välit ja reunat, sen alle vaikutusrivi ja chatin rivi; kirjainrivi on 0,7 ruutua */
+#play{--c:calc(min((100vh - 140px - max(72px,8.9vh)) / 20.7,(100vw - 2 * clamp(230px,21vw,340px) - 90px) / 21))}
 #board{display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:calc(var(--c)*.7) repeat(20,var(--c));background:rgba(8,12,24,.92);border:1px solid var(--line);border-radius:12px;padding:5px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
 #board .lb{display:grid;place-items:center;font-size:calc(var(--c) * .5);font-weight:800;color:var(--mute)}
 #board .lb.hot{color:var(--gold)}
@@ -135,11 +131,6 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .c .ic.b{width:calc(var(--c)*.94);height:calc(var(--c)*.94);font-size:calc(var(--c)*.6);box-shadow:0 0 calc(var(--c)*.3) currentColor}
 .c .ic.fv{color:var(--red)}.c .ic.ft{color:var(--blue)}.c .ic.fo{color:var(--gold)}
 .c .ic.m.fv,.c .ic.b.fv{background:var(--red);color:#0a1024}.c .ic.m.ft,.c .ic.b.ft{background:var(--blue);color:#0a1024}.c .ic.m.fo,.c .ic.b.fo{background:var(--gold);color:#0a1024}
-/* suunta: kolmio sillä reunalla, johon vaikutus osuu */
-.c .dir{position:absolute;width:calc(var(--c)*.34);height:calc(var(--c)*.2);filter:drop-shadow(0 0 1px #0a1024) drop-shadow(0 0 1px #0a1024);clip-path:polygon(50% 0,100% 100%,0 100%);background:var(--blue)}
-.c .dir.fv{background:var(--red)}.c .ic.m~.dir,.c .ic.b~.dir{background:#fff}
-.c .dir.d3{top:0;left:33%}.c .dir.d1{bottom:0;left:33%;rotate:180deg}
-.c .dir.d0{right:calc(var(--c)*-.05);top:40%;rotate:90deg}.c .dir.d2{left:calc(var(--c)*-.05);top:40%;rotate:-90deg}
 .c .mk{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:calc(var(--c)*.78);line-height:1}
 .c.o1 .mk{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
 .c.o2 .mk{font-size:calc(var(--c)*.56);color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
@@ -163,8 +154,8 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .c.split .q.fv{color:var(--red)}.c.split .q.ft{color:var(--blue)}.c.split .q.fo{color:var(--gold)}
 .c.split .q.o1{background:rgba(66,243,255,.55);color:#06101c}.c.split .q.o2{background:rgba(255,114,190,.55);color:#06101c}
 .fog .c:not(.vis){filter:brightness(.12)}
-#feed{font-size:clamp(15px,1.9vh,20px);line-height:1.3;color:#d7e1f2;min-height:1.3em;text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#feed b{color:var(--gold)}#feed b.fv{color:var(--red)}#feed b.ft{color:var(--blue)}
+#feed{text-align:center;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#feed b{color:var(--gold)}
 /* valintaikkuna */
 #choice{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:25;width:min(760px,92vw);padding:24px;display:flex;flex-direction:column;gap:14px;align-items:center;border-color:var(--gold);box-shadow:0 0 0 2px var(--gold),0 30px 90px rgba(0,0,0,.8)}
 #choice h2{margin:0;font-size:clamp(22px,2.4vw,32px);font-weight:900;text-align:center}
@@ -220,3 +211,53 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .abil div{padding:3px 7px;line-height:1.22}
 .bag span{padding:2px 6px}
 }
+/* ---------- ruutujen kuvakkeet, vaikutusrivi ja chatin rivi (4-ruudut.js, 5-chat-ja-teemat.js) ---------- */
+.mi{display:block;width:100%;height:100%;background:center/contain no-repeat}
+.c .ic{opacity:1;width:calc(var(--c)*.6);height:calc(var(--c)*.6)}
+.c .ic.m,.c .ic.b{padding:calc(var(--c)*.1);box-shadow:none}
+.c .ic.m{width:calc(var(--c)*.78);height:calc(var(--c)*.78)}
+.c .ic.b{width:calc(var(--c)*.92);height:calc(var(--c)*.92);border-radius:22%}
+.c .ic.s .mi{opacity:.8}
+.c.split .q .mi{width:calc(var(--c)*.34);height:calc(var(--c)*.34)}
+/* nuoli ruudun reunassa: suunta, johon vaikutus osuu */
+.c .dir{position:absolute;width:0;height:0;border:calc(var(--c)*.13) solid transparent}
+.c .dir.d0{right:0;top:50%;margin-top:calc(var(--c)*-.13);border-right-width:0;border-left-color:currentColor}
+.c .dir.d1{bottom:0;left:50%;margin-left:calc(var(--c)*-.13);border-bottom-width:0;border-top-color:currentColor}
+.c .dir.d2{left:0;top:50%;margin-top:calc(var(--c)*-.13);border-left-width:0;border-right-color:currentColor}
+.c .dir.d3{top:0;left:50%;margin-left:calc(var(--c)*-.13);border-top-width:0;border-bottom-color:currentColor}
+.c .dir.fv{color:#ff9aa6}.c .dir.ft{color:#a9d2ff}.c .dir.fo{color:var(--gold)}
+.kulta .c{background:#3a3010}.kulta .c.o1,.kulta .c.o2,.kulta .c.split{background:#111a38}.kulta .c.big{background:#1a2350}.kulta .c.rock{background:#3a3f52}
+.c.osui{outline:calc(var(--c)*.1) solid var(--gold);outline-offset:-1px;z-index:2}
+.c.osui.fv{outline-color:var(--red)}.c.osui.ft{outline-color:var(--blue)}
+.c.siemen0{background:rgba(66,243,255,.28)}.c.siemen1{background:rgba(255,114,190,.28)}
+.c.siemen0 .ic,.c.siemen1 .ic,.c.siemen0 .dir,.c.siemen1 .dir{visibility:hidden}
+.c .lask{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--fd);font-weight:800;font-size:calc(var(--c)*.72);line-height:1;color:#fff}
+.c .lask.pm{inset:auto 0 0 auto;width:calc(var(--c)*.46);height:calc(var(--c)*.46);font-size:calc(var(--c)*.42);background:var(--red);color:#0a1024;border-radius:4px 0 0 0}
+.c.aarre{background:var(--gold)}
+.c.aarre .ic,.c.aarre .dir{visibility:hidden}
+.c.aarre:before{content:"";position:absolute;inset:14%;background:#0a1024;clip-path:polygon(25% 10%,75% 10%,100% 38%,50% 95%,0 38%)}
+#viiva{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3;overflow:visible}
+#viiva line{stroke-width:4;stroke-linecap:round;stroke-dasharray:2 9}
+#feed,#chatti{position:relative}/* laudan varjo ei himmennä tekstiä */
+#feed{font-family:var(--fd);font-weight:700;font-size:clamp(20px,2.7vh,32px);line-height:1.15;min-height:1.15em;white-space:nowrap;color:var(--ink)}
+#feed .mi{display:inline-block;width:1.05em;height:1.05em;vertical-align:-.17em;margin:0 .22em 0 .3em}
+#feed .vr{color:var(--ink)}
+#chatti{display:flex;gap:8px;width:100%;height:clamp(47px,5.6vh,60px);flex:none}
+#chatti .kysy{flex:none;font-size:clamp(11px,1.5vh,15px);line-height:1.12;font-weight:700;color:var(--mute)}
+#chatti .kysy b{color:var(--gold);font-size:1.15em}
+#chatti .tap{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;gap:8px;padding:0 9px;border-radius:10px;background:rgba(255,255,255,.07);border:1px solid var(--gold);overflow:hidden}
+#chatti .tap>i{position:absolute;inset:0 auto 0 0;background:rgba(255,201,74,.24)}
+#chatti .tap>b{position:relative;font-family:var(--fd);font-weight:800;font-size:clamp(26px,3.8vh,40px);line-height:1;color:var(--gold)}
+#chatti .tap span{position:relative;flex:1;min-width:0;font-size:clamp(12px,1.55vh,16px);line-height:1.12;color:#d7e1f2}
+#chatti .tap em{display:block;font-style:normal;font-weight:800;font-size:1.22em;color:var(--ink)}
+#chatti .tap u{position:absolute;right:7px;top:3px;text-decoration:none;font-weight:800;font-size:clamp(14px,2vh,20px);line-height:1;color:var(--gold)}
+#chatti .tse{flex:1 1 0;min-width:0;display:flex;flex-direction:column;justify-content:center;gap:4px}
+#chatti .tse code{font-weight:800;font-size:clamp(13px,1.8vh,18px)}
+#chatti .t0 code{color:var(--cy)}#chatti .t1 code{color:var(--pink)}
+#chatti .mit{position:relative;height:clamp(18px,2.6vh,26px);border-radius:7px;background:rgba(255,255,255,.1);overflow:hidden}
+#chatti .mit i{position:absolute;inset:0 auto 0 0;transition:width .3s}
+#chatti .t0 .mit i{background:rgba(66,243,255,.38)}#chatti .t1 .mit i{background:rgba(255,114,190,.42)}
+#chatti .tse.ok .mit{outline:2px solid var(--gold)}
+#chatti .mit span{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;font-size:clamp(12px,1.7vh,17px)}
+.teema{font-size:clamp(18px,2vw,26px);font-weight:700;text-align:center;color:var(--gold);min-height:1.3em}
+.teema:empty{display:none}

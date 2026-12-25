@@ -47,7 +47,8 @@ const check = (n, c, x = '') => { c ? ok++ : fail++; console.log(c ? '✓' : '�
   const f = await p.evaluate(() => S.fast.map(x => [x.name, x.t, x.p]));
   check('katsoja viive vähennettynä ensin, juontaja ilman vähennystä', f.length === 2 && f[0][0] === 'Katsoja' && f[0][1] === 0 && f[0][2] === 300 && Math.abs(f[1][1] - ht) < .01 && f[1][2] === 200 + Math.round(100 * Math.min(1, 1 - (ht - 3) / 42)), f);
   await p.run(20000); check('peli odottaa kaksintaistelun ajan', await p.evaluate(() => S.phase === 'reveal' && JomaDuel.auki()));
-  await p.evaluate(() => document.querySelector('#jdOv [data-a=later]').click()); await p.run(11000); check('ja jatkuu sen jälkeen', await p.evaluate(() => S.phase === 'drinkers'));
+  await p.evaluate(() => document.querySelector('#jdOv [data-a=later]').click()); await p.run(11000); check('ja jatkuu sen jälkeen suoraan seuraavaan biisiin', await p.evaluate(() => S.phase === 'intro' && S.qi === 1), await p.evaluate(() => [S.phase, S.qi]));
+  check('huikka on kerätty taukoa varten', await p.evaluate(() => S.owe.get('vaarassa')?.n === 1 && !S.owe.has('katsoja')));
 
   // esikuuntelu ei jää soimaan pelin päälle
   p = await avaa({ readyMs: 3000 }); await p.genre('Pop'); await p.evaluate(() => start()); await p.kunnes("S.phase === 'listen'");

@@ -73,7 +73,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .round .ms{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:4px;min-height:0}
 .round .ms.multi{display:grid;grid-auto-flow:column;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-template-rows:repeat(var(--rr),auto);align-content:space-around;column-gap:8px}
 .m{border-radius:10px;border:1px solid var(--line);background:rgba(12,17,32,.85);overflow:hidden;font-size:var(--fs,15px)}
-.m div{padding:3px 9px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
+.m div{padding:3px 9px;white-space:nowrap;overflow:hidden;font-weight:700}
 .m div+div{border-top:1px solid var(--line)}
 .m .w{color:var(--ok)}.m .l{color:#6f7a8e;text-decoration:line-through}.m .bye{color:#4a5468;font-style:italic;font-weight:400}.m .tbd{color:#4a5468}
 .m.now{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy),0 0 26px rgba(66,243,255,.35)}
@@ -93,7 +93,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .ask{font-size:clamp(20px,2.4vw,32px);font-weight:800;text-align:center}
 .ask code{color:var(--gold);font-size:1.1em}
 .must{font-size:15px;color:var(--mute);text-align:center;max-width:1000px}
-.must b{color:#fff}
+.must b{color:#fff}.must.monta{font-size:13px;line-height:1.2;max-width:1220px}
 .ring{width:96px;height:96px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:8}
@@ -103,7 +103,7 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 /* ottelu */
 #play{flex-direction:row;align-items:stretch;gap:clamp(12px,2vw,28px);justify-content:center}
 .pside{width:clamp(200px,20vw,320px);display:flex;flex-direction:column;gap:14px;justify-content:center}
-.pcard{padding:18px;text-align:center;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s,opacity .3s;opacity:.55}
+.pcard{padding:18px;text-align:center;position:relative;transition:transform .3s,box-shadow .3s,border-color .3s,opacity .3s;opacity:.72}
 .pcard.turn{opacity:1;transform:scale(1.04)}
 .pcard.x.turn{border-color:var(--cy);box-shadow:0 0 0 2px var(--cy),0 0 50px rgba(66,243,255,.35)}
 .pcard.o.turn{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink),0 0 50px rgba(255,114,190,.35)}
@@ -124,18 +124,19 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .center{display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 #banner{font-size:clamp(18px,2vw,28px);font-weight:900;text-align:center;min-height:1.3em}
 #banner .x{color:var(--cy)}#banner .o{color:var(--pink)}#banner code{color:var(--gold)}
-#boardWrap{--c:calc(min((100vh - 154px - var(--bh, 36px)) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21));display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-#boardWrap .lb{display:grid;place-items:center;font-size:calc(var(--c) * .6);line-height:1;font-weight:800;color:#d7e1f2}
-#boardWrap .c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c) * .78);line-height:1}
-#boardWrap .c.v5{border-right-color:rgba(255,255,255,.22)}#boardWrap .c.h5{border-bottom-color:rgba(255,255,255,.22)} /* joka viides viiva: ruudun löytää nopeammin */
-#boardWrap .c.X{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
-#boardWrap .c.O{color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
-#boardWrap .c.O{font-size:calc(var(--c) * .5)} /* ◯ on fonteissa n. 1,4 em korkea: muuten ympyrä vuotaa ruudun yli */
-#boardWrap .c.last{background:rgba(255,201,74,.18);animation:land .5s cubic-bezier(.2,1.5,.4,1)}
+#boardWrap{--c:calc(min((100vh - 154px - var(--bh, 36px)) / 21,(100vw - 2 * clamp(200px,20vw,320px) - 120px) / 21))}
+#boardWrap,.lauta{display:grid;grid-template-columns:repeat(21,var(--c));grid-template-rows:repeat(21,var(--c));background:rgba(8,12,24,.9);border:1px solid var(--line);border-radius:12px;padding:6px;box-shadow:0 24px 60px rgba(0,0,0,.55)}
+:is(#boardWrap,.lauta) .lb{display:grid;place-items:center;font-size:calc(var(--c) * .6);line-height:1;font-weight:800;color:#d7e1f2}
+:is(#boardWrap,.lauta) .c{position:relative;border-right:1px solid rgba(255,255,255,.07);border-bottom:1px solid rgba(255,255,255,.07);display:grid;place-items:center;font-weight:900;font-size:calc(var(--c) * .78);line-height:1}
+:is(#boardWrap,.lauta) .c.v5{border-right-color:rgba(255,255,255,.22)}:is(#boardWrap,.lauta) .c.h5{border-bottom-color:rgba(255,255,255,.22)} /* joka viides viiva: ruudun löytää nopeammin */
+:is(#boardWrap,.lauta) .c.X{color:var(--cy);text-shadow:0 0 calc(var(--c)*.35) rgba(66,243,255,.7)}
+:is(#boardWrap,.lauta) .c.O{color:var(--pink);text-shadow:0 0 calc(var(--c)*.35) rgba(255,114,190,.7)}
+:is(#boardWrap,.lauta) .c.O{font-size:calc(var(--c) * .5)} /* ◯ on fonteissa n. 1,4 em korkea: muuten ympyrä vuotaa ruudun yli */
+:is(#boardWrap,.lauta) .c.last{background:rgba(255,201,74,.18);animation:land .5s cubic-bezier(.2,1.5,.4,1)}
 @keyframes land{from{transform:scale(1.8);opacity:0}}
-#boardWrap .c.win{background:rgba(77,255,160,.28);animation:winb .6s ease-in-out infinite alternate}
+:is(#boardWrap,.lauta) .c.win{background:rgba(77,255,160,.28);animation:winb .6s ease-in-out infinite alternate}
 @keyframes winb{to{background:rgba(77,255,160,.5)}}
-#boardWrap .c.hl{background:rgba(255,255,255,.04)}
+:is(#boardWrap,.lauta) .c.hl{background:rgba(255,255,255,.04)}
 #feed{font-size:14px;color:var(--mute);min-height:1.4em;text-align:center}
 #feed b{color:var(--bad)}
 /* tulos ja juomat */
@@ -155,6 +156,11 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 #toast{position:fixed;left:20px;bottom:20px;z-index:30;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 #toast div{padding:10px 18px;border-radius:12px;background:rgba(10,14,26,.92);border:1px solid var(--line);font-weight:800;font-size:17px;animation:pop .4s both;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #play:not(.hidden)~#toast{max-width:max(230px,calc(50vw - (100vh - 190px) / 2 - 36px))} /* ilmoitukset eivät yllä laudan rivinumeroihin */
+/* kaksi lautaa: ilmoitus ohjerivin paikalle ylös, ei lautojen päälle. Juomapöytä: kuittaukset yhteen riviin pöydän alle */
+#duo:not(.hidden)~#toast{top:calc(var(--jbh,52px) + 4px);bottom:auto;left:50%;transform:translateX(-50%);width:max-content;max-width:94vw}
+#duo:not(.hidden)~#toast div{padding:5px 16px;font-size:16px;line-height:1.25;text-align:center}#duo:not(.hidden)~#toast div:not(:last-child){display:none}
+#result:not(.hidden)~#toast{flex-direction:row-reverse;justify-content:flex-end;max-width:calc(100vw - 290px);overflow:hidden;bottom:14px}
+#result:not(.hidden)~#toast div{padding:8px 12px;font-size:15px;white-space:nowrap}
 /* loppu */
 #end{gap:16px}
 .podium{display:flex;gap:20px;align-items:center;justify-content:center;flex-wrap:wrap}
@@ -174,3 +180,48 @@ h1.big{margin:0;font-family:var(--fd);font-weight:800;font-style:normal;text-tra
 .pubHost .jp-room{flex:1;height:auto;border-radius:18px}
 @media(max-height:860px){.pubHost{margin-bottom:58px}}
 #drinkPop img{height:1.9em;vertical-align:-.55em;margin-right:.3em;filter:drop-shadow(0 4px 8px #000)}
+/* ---------- kesto, yleisö ja rinnakkaiset ottelut (2-ottelu.js, 3-yleiso.js) ---------- */
+#jatka{width:100%;justify-content:center}
+.ja{color:var(--mute);font-weight:600}
+#saanto{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 14px;width:min(1080px,100%);padding-right:0}
+#saanto h3{grid-column:1/-1;margin:0;text-align:center;font-family:var(--fd);font-size:24px;font-weight:800;text-transform:uppercase;letter-spacing:.03em;color:var(--gold)}
+.sk{display:flex;align-items:center;gap:14px;padding:9px 16px;border-radius:12px 4px;border:1px solid var(--line);background:rgba(12,17,32,.88)}
+.sk code{font-size:34px;font-weight:900;color:var(--cy)}.sk b{display:block;font-size:19px}.sk span{display:block;font-size:15px;color:#d7e1f2;line-height:1.25}
+.sk div{flex:1;min-width:0}.sk em{font-style:normal;font-weight:900;font-size:26px;color:var(--gold)}.sk.joht{border-color:var(--gold)}
+#banner .pieni{font-size:.8em;color:var(--gold)}
+#feed{font-size:16px;color:#d7e1f2}#feed .huom,.dfeed .huom{color:var(--gold)}
+.tahti{display:inline-block;margin-right:10px;padding:1px 10px;border-radius:7px 3px;background:var(--gold);color:#120b00;font-weight:900}
+:is(#boardWrap,.lauta) .c.haamu:before,.lauta .c.haamu:before{content:"✕";opacity:.55;font-size:calc(var(--c) * .62);color:var(--cy)}
+:is(#boardWrap,.lauta) .c.haamu.hO:before,.lauta .c.haamu.hO:before{content:"◯";font-size:calc(var(--c) * .42);color:var(--pink)}
+:is(#boardWrap,.lauta) .c.haamu,.lauta .c.haamu{outline:2px dashed rgba(255,255,255,.5);outline-offset:-2px}
+.ypan{padding:12px 14px}.ypan h4{margin:0 0 8px;font-size:15px;font-weight:800;text-align:center;color:#fff}
+.mp{display:flex;align-items:center;gap:9px}.mp code{font-size:20px;font-weight:900;color:var(--cy)}.mp code:last-child{color:var(--pink)}
+.palkki{flex:1;height:12px;border-radius:6px;overflow:hidden;background:var(--pink)}.palkki i{display:block;height:100%;background:var(--cy);border-right:3px solid #05080f;transition:width .4s}
+.palkki.tyhja{background:rgba(255,255,255,.14)}.palkki.tyhja i{background:none;border:0}
+.mt{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 10px;margin-top:6px;min-height:1.3em;font-size:14px;font-weight:700;color:#d7e1f2}
+.sv{text-align:center;font-size:16px;font-weight:700;line-height:1.3;min-height:2.6em}.sv b{color:var(--gold);font-size:1.25em}.sv small{color:var(--mute)}
+.pcard .era,.dp .era{color:#fff;font-weight:900;font-size:1.25em}
+.ohita{align-self:center;padding:6px 14px;border-radius:9px 3px;border:1px solid var(--bad);background:rgba(60,10,20,.85);color:#fff;font-weight:800;font-size:15px}
+.pside .ohita{position:absolute;bottom:14px}
+/* kaksi lautaa vierekkäin: ruutu on yhtä iso kuin yhden laudan näkymässä */
+#duo{gap:8px;padding-top:10px;padding-bottom:8px}
+#duo>.kick{letter-spacing:.06em;padding-left:0;text-transform:none;font-size:15px}
+.duot{--c:calc(min((100vh - 236px) / 21,(50vw - 56px) / 21));flex:1;min-height:0;display:flex;justify-content:center;gap:clamp(20px,4vw,90px)}
+.duo{width:calc(var(--c) * 21 + 14px);display:flex;flex-direction:column;gap:6px;min-width:0}
+.dhead{height:88px;padding:6px 12px;display:grid;grid-template-columns:minmax(0,1fr) 50px minmax(0,1fr);grid-template-rows:1fr 16px;gap:2px 10px;align-items:center}
+.dhead .ring{width:48px;height:48px}.dhead .ring span{font-size:18px}.dhead .ring .fg{stroke:var(--gold)}
+.dp{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 8px;align-items:center;opacity:.75;border-radius:8px;padding:2px 8px;border:2px solid transparent}
+.dp.o{grid-template-columns:minmax(0,1fr) auto;text-align:right}
+.dp .mark{grid-area:2/1;font-size:24px;font-weight:900;color:var(--cy);line-height:24px}.dp.o .mark{color:var(--pink);font-size:17px;grid-area:2/2}
+.dp .nm{font-family:var(--fd);font-weight:800;font-size:23px;line-height:26px;height:26px;white-space:nowrap;overflow:hidden;grid-area:1/1/2/3} /* nimi saa koko leveyden: 25 merkin nimi mahtuu, teema.js pienentää tarvittaessa */
+.dp .wr{display:flex;align-items:center;gap:9px;flex-direction:row-reverse;justify-content:flex-end;font-size:12px;line-height:24px;height:24px;color:var(--mute);white-space:nowrap;overflow:hidden}.dp.o .wr{flex-direction:row}.dp .kello{font-size:27px}.dp .wr b{color:var(--gold)}.dp .wr{grid-area:2/2}.dp.o .wr{grid-area:2/1}
+.dp.x.turn{opacity:1;border-color:var(--cy);background:rgba(66,243,255,.13)}.dp.o.turn{opacity:1;border-color:var(--pink);background:rgba(255,114,190,.13)}
+.dp .tag{display:none}.dp.havisi .nm{text-decoration:line-through}
+.dhead .mittari{grid-column:1/-1}.dhead .mp code{font-size:15px;line-height:16px}.dhead .palkki{height:8px}
+.dfoot{height:30px;display:flex;align-items:center;justify-content:space-between;gap:10px}.dfeed{flex:1;min-width:0;font-size:16px;font-weight:600;color:#d7e1f2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dfeed.pitka{white-space:normal;font-size:14px;line-height:15px;overflow-wrap:anywhere} /* pitkä seloste kahdelle riville */
+.dfeed .x{color:var(--cy)}.dfeed .o{color:var(--pink)}.dfeed .huom{color:var(--gold)}
+/* kahden ottelun veikkaus */
+#bet.kaksi .side{padding:12px 18px;gap:5px}#bet.kaksi .side .num{font-size:clamp(38px,5vw,70px)}#bet.kaksi .side .nm{font-size:clamp(20px,2.3vw,34px)}
+#bet.kaksi .side .vlist{max-height:12vh}#bet.kaksi .vsmid{font-size:26px;gap:4px}#bet.kaksi .vsmid .ring{width:68px;height:68px}#bet.kaksi .vsmid .ring span{font-size:24px}#bet.kaksi .side .mk{display:none}#bet.kaksi{gap:12px}
+#jono{font-size:17px;font-weight:600;color:#d7e1f2;text-align:center;max-width:min(1000px,70vw)}#jono code{color:var(--gold);font-weight:900}

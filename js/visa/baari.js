@@ -6,17 +6,17 @@
 function visaBaari(peli, omaHost) {
   const el = $('bar');
   el.innerHTML = `<div class="pub" id="pub"><div class="pub-jp" id="pubJp"></div><div class="pub-fx" aria-hidden="true"><i class="light"></i></div>
-  <div class="pub-title"><div class="pub-line" id="pubLine">${peli}</div><h2>Väärin vastanneet</h2>
+  <div class="pub-title"><div class="pub-line" id="pubLine">${peli}</div><h2 id="pubTitle">Väärin vastanneet</h2>
    <div class="pub-timer hidden" id="pubTimer"><div class="pt-lbl" id="ptLbl"></div><div class="pt-num" id="dtNum"></div><div id="dtTrack"><b id="dtBar"></b></div></div>
    <p id="pubInfo" aria-live="polite"></p><p id="pubDone" class="hidden"></p></div>
   <div class="pub-tv tvslot" id="barTv"></div><div id="bonusArea"></div>
   </div><div id="feed"></div><div id="pubSay" class="hidden"></div><button type="button" id="barClose" class="cta">${ic('close')}Sulje esikatselu</button>`;
   const pub = $('pub');
-  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0;
-  const jp = JomaPoyta.luo($('pubJp'), { hero: false, onPage: () => { drawDots(); onPage?.(); }, hahmo });
+  let people = [], byU = new Map(), round = 0, fin = false, preview = false, hideT = null, onPage = null, grp = false, leadT = 0, autoMs = 0, kierto = 0, sivuja = null;
+  const jp = JomaPoyta.luo($('pubJp'), { hero: false, onPage: () => { drawDots(); if (autoMs) askel(); onPage?.(); }, hahmo });
   const stateOf = u => (!preview && S.dk?.get(u)) || {};
-  const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin ? ' ×2' : '');
-  const row = p => { const s = stateOf(p.u); return { id: p.u, name: p.name, drink: p.drink, drinkId: p.drinkId, drinkName: p.drinkName, token: p.answer, host: !!p.host, label: label(p),
+  const label = p => (p.host ? 'Juontaja · ' : '') + (p.auto ? p.drinkName : cap1(p.drinkName)) + (fin && !p.n ? ' ×2' : ''); // p.n = kerätyt huikat (juomatauko), näkyy kyltissä erikseen
+  const row = p => { const s = stateOf(p.u); return { id: p.u, name: p.name, drink: p.drink, drinkId: p.drinkId, drinkName: p.drinkName, token: p.answer, n: p.n || 0, host: !!p.host, label: label(p),
     done: !!s.done, late: !!s.late, bonus: !!s.bonus, said: !!s.said, rank: s.rank || 0, t: s.t }; };
   function hahmo(r, box) { // Omaquun hahmo juontajan lasin taakse, vain kanavalla omaquu. visit() ei edistä tilaa uudelleenpiirrossa.
     const p = byU.get(r.id);
@@ -35,14 +35,18 @@ function visaBaari(peli, omaHost) {
   }
   function startAuto(lead = 0) { // sivujen kierto alkaa vasta, kun lasit ovat laskeutuneet
     stopAuto(); if (!PREFS.tAuto || !PREFS.bar || jp.tieto().pages < 2) return;
-    const secs = Math.max(3, PREFS.tSecs) * 1000 + 900;
-    leadT = setTimeout(() => { jp.seuraava(1); jp.kierto(secs); }, lead + secs);
+    autoMs = sivuS() * 1000 + 900; askel(lead);
   }
-  function stopAuto() { clearTimeout(leadT); jp.kierto(0); }
+  function askel(lead = 0) { // juuri ennen "Juoma käteen" -hetkeä sivu ei enää vaihdu: lasit putoaisivat silloin tyhjälle pöydälle
+    clearTimeout(leadT);
+    leadT = setTimeout(() => { if (!preview && S.phase === 'drinkers' && A.fn && !A.paused && A.left < 2.5) return askel(); jp.seuraava(1); }, lead + autoMs);
+  }
+  const sivuS = () => sivuja ? sivuja(jp.tieto().pages) : Math.max(3, Math.min(PREFS.tSecs, kierto ? kierto / jp.tieto().pages : 99)); // juomatauko: koko kierros enintään noin kierto s, ettei iso porukka venytä esittelyä
+  function stopAuto() { clearTimeout(leadT); autoMs = 0; jp.kierto(0); }
   // juomisen ajaksi: kaikki juojat näkyvät sivu kerrallaan (enintään kolme pöytää), sivut vaihtuvat itsestään
   function group() {
     if (!people.length || grp) return; grp = true; stopAuto();
-    if (jp.tieto().pages > 1) { jp.sivulle(0); jp.kierto(7000); }
+    if (jp.tieto().pages > 1) jp.kierto(7000); // näkyvä pöytä jää paikalleen, seuraavat vaihtuvat siitä eteenpäin
     drawDots();
   }
   function ranking(list, late, valmis) { // juomisen jälkeen: nopeusjärjestys !juotu-kuittausten mukaan; valmis = myöhässä olevat on jo ratkaistu
@@ -72,7 +76,8 @@ function visaBaari(peli, omaHost) {
   function show(list, o = {}) {
     clearTimeout(hideT); stopAuto();
     grp = false; pub.classList.remove('grp', 'ranked'); $('rankBox')?.remove(); $('pubLine').dataset.tour = '';
-    preview = !!o.preview; fin = !!o.final; round = o.round || 0; onPage = o.onPage || null;
+    preview = !!o.preview; fin = !!o.final; round = o.round || 0; onPage = o.onPage || null; // valinnaiset: title = otsikko, sivuS(sivuja) = pöydän näyttöaika s, kierto = koko kierroksen enimmäisaika s
+    sivuja = o.sivuS || null; kierto = o.kierto || 0; $('pubTitle').textContent = o.title || 'Väärin vastanneet';
     // juomat valitaan kerran kierrokselle (omat !juoma-valinnat, kierto, alkoholiton tila); pöytäjako ja sivut tekee JomaPoyta
     people = (list.length ? planTables(list.slice(), Math.max(1, PREFS.tMax || 6), round, true).flat() : []);
     byU = new Map(people.map(p => [p.u, p]));
@@ -95,7 +100,7 @@ function visaBaari(peli, omaHost) {
   }
   const settleMs = n => 1300 + Math.max(0, Math.min(n, 18) - 1) * 90 + 600;
   $('barClose').onclick = () => hide();
-  return { show, hide, step, focus, repaint, setDrink, group, ranking, isGroup: () => grp,
+  return { show, hide, sivuS, step, focus, repaint, setDrink, group, ranking, isGroup: () => grp,
     current: () => map(jp.tieto().current), tables: () => jp.tieto().tables.map(map), people: () => people, page: () => jp.tieto().page, pages: () => jp.tieto().pages,
     visible: () => el.classList.contains('on') && !el.classList.contains('out'), isPreview: () => preview && el.classList.contains('on') && !el.classList.contains('out'),
     settleMs,

@@ -10,8 +10,10 @@
 <script src="js/yhteiset/lataaja.js"></script>
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/pisteet.js"></script>
+<script src="js/yhteiset/vastakkain.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
+<script src="data/kaksintaistelu.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
 <script src="js/yhteiset/kooste.js"></script>
 <script src="js/yhteiset/juomat.js"></script>
@@ -70,7 +72,7 @@
       <table>
         <tr><td><code class="cmd">(nimi)</code></td><td>Arvaus suomeksi, esim. <code>vapaudenpatsas</code>. Pienet kirjoitusvirheet sallitaan</td></tr>
         <tr><td><code class="cmd">!juoma …</code></td><td>Oma juoma, esim. <code>!juoma lonkero</code></td></tr>
-        <tr><td><code class="cmd">!juotu</code></td><td>Lasi on tyhjä</td></tr>
+        <tr><td><code class="cmd">!juotu</code></td><td>Huikat on otettu</td></tr>
         <tr><td><code class="cmd">!valitus</code></td><td>Valita juontajasta. Yli puolet → kaksintaistelu, häviäjä juo</td></tr>
       </table>
       <div id="lobbyTop" class="board" style="padding:0"></div>
@@ -84,9 +86,11 @@
     <div class="ring" id="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>40</span></div>
   </div>
   <div class="pbody">
-    <div id="ph"><img id="zimg" alt=""><div id="zoomTag"></div><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
+    <div id="ph"><img id="zimg" alt=""><canvas id="zkan"></canvas><div id="zoomTag"></div><div id="flash"></div><div id="answer" class="hidden"></div><div id="cd" class="hidden"></div><div id="loading" class="hidden">Ladataan kuvaa…</div></div>
     <aside>
       <div class="fmt"><h3>Aihe</h3><div id="catNow"></div><div id="hintBox" class="hidden"></div></div>
+      <div id="lahella" class="hidden"></div>
+      <div id="hudit" class="hidden"><h3>Viimeisimmät hudit</h3><ol></ol></div>
       <div id="votes"><h3><img src="kuvat/zoomikuva/oikein.webp" alt="" class="vico"><span id="vTitle">Arvanneet</span><b id="vCount">0</b></h3><ol id="vlist"></ol><div id="tries"></div></div>
       <div id="verdict" class="hidden"></div>
     </aside>
@@ -103,7 +107,7 @@
 
 <section id="end" class="stage hidden">
   <div class="kick">Sarja päättyi · Tulostaulu ja erityismaininnat</div>
-  <img src="kuvat/zoomikuva/pokaali.webp" alt="" class="endCup"><h1 class="big" style="font-size:clamp(34px,4.4vw,60px)" id="endTitle">Tulostaulu</h1>
+  <img src="kuvat/zoomikuva/pokaali.webp" alt="" class="endCup"><h1 class="big" style="font-size:clamp(34px,4.4vw,60px)" id="endTitle">Tulostaulu</h1><div id="endVs"></div>
   <div class="endGrid" id="awards"></div>
   <div class="boards" id="boards"></div>
 </section>
@@ -115,6 +119,9 @@
 <script src="data/zoomikuva/kohteet.js"></script>
 <script src="data/zoomikuva/harhat.js"></script>
 <script src="js/zoomikuva/1-tunnistus.js"></script>
+<script src="data/zoomikuva/lisat.js"></script>
+<script src="js/zoomikuva/3-paljastustavat.js"></script>
+<script src="js/zoomikuva/4-arvaukset.js"></script>
 <script src="js/zoomikuva/2-peli.js"></script>
 </body>
 </html>

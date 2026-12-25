@@ -42,10 +42,10 @@ function maskLause(text, ans) {
 }
 function factHtml(q, sum) {
   const im = sum?.img || q.img2 || q.img || '';
-  const list = q.facts ? `<ul class="flist">${q.facts.map(([n, v]) => `<li class="${n === q.ans ? 'ok' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></li>`).join('')}</ul>` : '';
+  const list = q.facts ? `<ul class="flist">${q.facts.map(([n, v]) => `<li class="${n === q.ans || String(q.ans).startsWith(n + ' (') /* "Måneskin (Italia)" */ ? 'ok' : ''}"><span>${esc(n)}</span><b>${esc(v)}</b></li>`).join('')}</ul>` : '';
   let txt = sum?.extract || q.fact || '';
   if (txt.length > 330) txt = txt.slice(0, 330).replace(/\s+\S*$/, '') + '…';
-  return `<div class="fcard">${im ? `<div class="fimg${q.flag ? ' flag' : ''}"><img src="${esc(im)}" alt=""></div>` : ''}<div class="ftxt"><small>${sum ? 'Wikipedia · ' + esc(sum.title) : 'Wikidata'}</small>${list}<p>${esc(txt)}</p></div></div>`;
+  return `<div class="fcard${q.map ? ' kartalla' : ''}">${q.map ? `<div class="fimg fmap">${karttaPalj(q)}</div>` : im ? `<div class="fimg${q.flag ? ' flag' : ''}"><img src="${esc(im)}" alt=""></div>` : ''}<div class="ftxt"><small>${sum ? 'Wikipedia · ' + esc(sum.title) : 'Wikidata'}</small>${list}<p>${esc(txt)}</p></div></div>`;
 }
 /* Nimilaput eivät saa valua juontajan palkin alle: ylimenevät piiloon ja "+N muuta" tilalle. Lasketaan aina alusta, joten saa kutsua kun asettelu muuttuu.
    Piilotetulta lapulta otetaan data-u pois, ettei baaripöydän siirtymä lähde näkymättömästä paikasta. */
@@ -53,11 +53,10 @@ function puraTiivistys(box) { const m = box.querySelector('.chip.more'); if (m?.
 function tiivista(...boxit) {
   for (const box of boxit) {
     if (!box) continue; puraTiivistys(box);
-    const raja = Math.min($('host').getBoundingClientRect().top - 8, innerHeight - 150), y0 = box.getBoundingClientRect().top - box.offsetTop, C = [...box.querySelectorAll('.chip')], mahtuu = c => y0 + c.offsetTop + c.offsetHeight <= raja; // offsetTop: tuloanimaation siirto ei sotke
-    yli = +box.dataset.yli || 0;
+    const raja = Math.min($('host').getBoundingClientRect().top - 8, innerHeight - 150), y0 = box.getBoundingClientRect().top - box.offsetTop, C = [...box.querySelectorAll('.chip')], mahtuu = c => y0 + c.offsetTop + c.offsetHeight <= raja, yli = +box.dataset.yli || 0; // offsetTop: tuloanimaation siirto ei sotke
     if (!C.length || (!yli && mahtuu(C[C.length - 1]))) continue;
     const m = document.createElement('span'); m.className = 'chip more'; box.append(m); let k = yli; if (yli) { m.textContent = `+${yli} muuta`; if (mahtuu(m)) continue; }
-    while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} muuta`; if (mahtuu(m)) break; }
+    while (C.length) { const c = C.pop(); c.style.display = 'none'; c.dataset.pu = c.dataset.u; delete c.dataset.u; m.textContent = `+${++k} ${k === 1 ? 'muu' : 'muuta'}`; if (mahtuu(m)) break; }
     if (!C.length) m.remove(); // yksikään nimi ei mahdu: pelkkä "+50 muuta" ei kerro mitään
   }
 }
@@ -69,16 +68,16 @@ function showTally() {
   showOv('tally', `<div class="thead"><div><div class="kick">Äänten laskenta</div><h2>${esc(S.q.text)}</h2><div class="sub" id="tsub">Nimet tulevat yksi kerrallaan…</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols c${S.opts.length}" style="--tc:${S.opts.length}">${S.opts.map((o, i) => `<div class="tcol" data-i="${i}"><div class="th"><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="n">0</span></div><div class="stamp">${S.q.special === 'valhe' ? 'VALHE LÖYTYI ✓' : 'OIKEIN ✓'}</div><div class="chips"></div></div>`).join('')}</div>`);
   const total = cols.reduce((n, c) => n + c.length, 0);
-  const step = total ? Math.max(170, Math.min(450, 8000 / total)) : 0;
-  let t = 900;
+  const step = total ? Math.max(60, Math.min(240, 3500 / total)) : 0; // nimet yksi kerrallaan, yhteensä enintään noin 3,5 s
+  let t = 500;
   cols.forEach((c, i) => {
-    later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
-    if (!c.length) { later(() => colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', '<span class="chip none">ei ääniä</span>'), t); t += 400; }
+    later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 180;
+    if (!c.length) { later(() => colEl(i).querySelector('.chips').insertAdjacentHTML('beforeend', '<span class="chip none">ei ääniä</span>'), t); t += 150; }
     let n = 0;
     c.forEach(p => { const k = p.host ? n : ++n; later(() => { addChip(i, `<span class="chip ${p.host ? 'host' : ''}" data-u="${esc(p.u)}">${p.host ? '🎙 ' : ''}${esc(p.name)}</span>`); colEl(i).querySelector('.n').textContent = k; }, t); t += step; });
-    t += 500;
+    t += 220;
   });
-  later(() => { document.querySelectorAll('.tcol').forEach(el => el.classList.remove('on')); $('tsub').textContent = `Äänet laskettu! ${S.votes.size} vastasi chatissa.`; setP('Laskenta', null, 'Äänet laskettu!'); wait(4, revealTally, 'Paljasta oikea vastaus'); }, t + 200);
+  later(() => { document.querySelectorAll('.tcol').forEach(el => el.classList.remove('on')); $('tsub').textContent = `Äänet laskettu! ${S.votes.size} vastasi chatissa.`; setP('Laskenta', null, 'Äänet laskettu!'); wait(2, revealTally, 'Paljasta oikea vastaus'); }, t + 200);
 }
 // vuosilukuarvaus: arvaukset aikajanalle, lähin voittaa
 function showTallyYear() {
@@ -97,30 +96,30 @@ function showTallyYear() {
     <div class="yline"><div class="yaxis"><span>${axl(S.yr.lo)}</span><span>${axl(S.yr.hi)}</span></div><div class="ypins${gs.length > 20 ? ' tiivis' : ''}" id="ypins"></div><div class="ytrue hidden" id="ytrue" style="left:${pos(q.y)}"><b>${esc(q.ans)}</b></div></div>
     <div class="ychips" id="ychips"></div>`);
   const sorted = gs.slice().sort((a, b) => a.y - b.y);
-  const step = sorted.length ? Math.max(150, Math.min(420, 7000 / sorted.length)) : 0; let t = 700;
+  const step = sorted.length ? Math.max(60, Math.min(260, 3500 / sorted.length)) : 0; let t = 500;
   sorted.forEach((g, k) => later(() => { $('ypins').insertAdjacentHTML('beforeend', `<i class="${g.host ? 'host' : ''}" data-u="${esc(g.u)}" style="left:${pos(g.y)};--row:${k % 4}"><em>${esc(g.name)} ${yfmt(g.y)}</em></i>`); }, t += step));
   const cg = gs.filter(g => !g.host).map(g => g.y).sort((a, b) => a - b);
   const avg = cg.length ? cg[Math.floor(cg.length / 2)] : null; // mediaani: yksi villi arvaus ei vie chatin tulosta
   S.yAvg = avg;
-  later(() => { if (avg != null) $('ypins').insertAdjacentHTML('beforeend', `<i class="avg" style="left:${pos(avg)}"><em>Chatin mediaani ${yfmt(avg)}</em></i>`); $('tsub').textContent = `${S.votes.size} arvausta. ${avg != null ? 'Chatin mediaani: ' + yfmt(avg) + '.' : ''}`; setP('Laskenta', null, 'Arvaukset laskettu!'); wait(4, revealYear, q.num ? 'Paljasta oikea luku' : 'Paljasta oikea vuosi'); }, t + 600);
+  later(() => { if (avg != null) $('ypins').insertAdjacentHTML('beforeend', `<i class="avg" style="left:${pos(avg)}"><em>Chatin mediaani ${yfmt(avg)}</em></i>`); $('tsub').textContent = `${S.votes.size} arvausta. ${avg != null ? 'Chatin mediaani: ' + yfmt(avg) + '.' : ''}`; setP('Laskenta', null, 'Arvaukset laskettu!'); wait(2, revealYear, q.num ? 'Paljasta oikea luku' : 'Paljasta oikea vuosi'); }, t + 600);
 }
 // pisteet ja juomat lasketaan ja tallennetaan
 function results() {
-  const final = S.qi + 1 === S.total, mult = mul(final);
+  const final = S.qi + 1 === S.total;
   const counts = S.opts.map(() => 0); S.votes.forEach(v => counts[v.i]++);
   const n = S.votes.size, right = counts[S.correct];
   const rows = [], wrong = [];
-  S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
+  S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
   const hostOk = S.host === S.correct;
-  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
+  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: 0, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
   let bonus = null;
-  if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
+  if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; }
   record(rows); bank(rows);
-  S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
+  S.drinkers = kerays({ wrong, host: !hostOk, hostNone: S.host === null, bonus, final });
   return { counts, n, hostOk };
 }
 function resultsYear() {
-  const q = S.q, final = S.qi + 1 === S.total, mult = mul(final), rows = [], wrong = [];
+  const q = S.q, final = S.qi + 1 === S.total, rows = [], wrong = [];
   // tarkkuus: täsmälleen 130, rajalla noin 100, siitä tasaisesti nollaan kolminkertaisella rajalla; lähin (myös juontaja) +20
   const hd = S.host === null ? Infinity : Math.abs(S.host - q.y);
   const tark = d => { const p = d <= q.tol ? 100 + Math.round(30 * (1 - d / (q.tol + 1))) : Math.round(100 * Math.max(0, 1 - (d - q.tol) / (2 * q.tol + 1))); return p && p + (d === best ? 20 : 0); };
@@ -128,50 +127,48 @@ function resultsYear() {
   let within = 0;
   let lahin = Infinity; S.votes.forEach(v => { lahin = Math.min(lahin, Math.abs(v.y - q.y)); });
   S.votes.forEach((v, u) => { const d = Math.abs(v.y - q.y), lahella = d <= q.tol, ok = lahella || d === lahin; if (lahella) within++; // chatin lähin ei juo, vaikka raja ylittyisi
-    rows.push({ name: v.name, p: tark(d), d: ok ? 0 : mult, a: 1, c: lahella ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
+    rows.push({ name: v.name, p: tark(d), d: 0, a: 1, c: lahella ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name, d }); });
   const hostOk = S.host !== null && (S.yAvg != null ? hd <= Math.abs(S.yAvg - q.y) : hd <= q.tol);
-  rows.push({ name: hostName(), p: tark(hd), d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hd <= q.tol ? 1 : 0 });
+  rows.push({ name: hostName(), p: tark(hd), d: 0, a: S.host === null ? 0 : 1, c: hd <= q.tol ? 1 : 0 });
   let bonus = null;
-  if (hostOk && hd <= q.tol && S.votes.size > 0 && within / S.votes.size < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
+  if (hostOk && hd <= q.tol && S.votes.size > 0 && within / S.votes.size < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; }
   record(rows); bank(rows);
   const winners = [...S.votes.values()].filter(v => Math.abs(v.y - q.y) === best).map(v => v.name); if (hd === best && hd < Infinity) winners.unshift(hostName());
-  S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
+  S.drinkers = kerays({ wrong, host: !hostOk, hostNone: S.host === null, bonus, final });
   return { hostOk, winners, best, lahin, within, hd };
 }
 function revealTally() {
   S.phase = 'reveal'; const R = results();
   $('tsub').textContent = 'Ja oikea vastaus on…'; setP('Paljastus', null, 'Ja oikea vastaus on…');
   const wrongIdx = shuffle(S.opts.map((_, i) => i).filter(i => i !== S.correct));
-  wrongIdx.forEach((i, j) => later(() => { colEl(i).classList.add('wrong'); }, 2200 + j * 1200));
+  wrongIdx.forEach((i, j) => later(() => { colEl(i).classList.add('wrong'); }, 1200 + j * 700));
   later(() => {
     colEl(S.correct).classList.add('right'); Nirmo.result();
+    { const e = JomaVastakkain.enemmisto([...S.votes.values()].map(v => v.i)); ottelu(e === null ? null : e === S.correct, S.host === null ? null : R.hostOk); }
     S.opts.forEach((_, i) => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
     const valhe = S.q.special === 'valhe'; // valhetta ei näytetä oikeana tietona: totuus heti alle samankokoisena
     $('tsub').innerHTML = valhe ? `<div class="valhe">Valhe: ${esc(S.q.ans)}</div><div class="totuus">${esc(S.q.fact)}</div>` : `<span id="tsong">${esc(S.q.ans)}</span>`;
     revealStage(R); later(() => tvTo(valhe ? null : $('tvSlot')), 300);
-    const D = S.drinkers, nd = D.wrong.length + (D.host ? 1 : 0);
-    if (!nd) $('tsub').insertAdjacentHTML('beforeend', '<div style="color:var(--ok);font-weight:800;margin-top:6px">Kaikki osasivat! Kukaan ei juo tällä kierroksella.</div>');
-    wait(10, nd ? toTable : () => next(), nd ? 'Juojat pöytään' : nextLbl());
-  }, 2200 + wrongIdx.length * 1200 + 700);
+    afterReveal('Kaikki osasivat!');
+  }, 1200 + wrongIdx.length * 700 + 500);
 }
 function revealYear() {
   S.phase = 'reveal'; const q = S.q, R = resultsYear();
   $('tsub').textContent = q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…'; setP('Paljastus', null, q.num ? 'Ja oikea luku on…' : 'Ja oikea vuosi on…');
   later(() => {
-    $('ytrue').classList.remove('hidden'); Nirmo.result();
+    $('ytrue').classList.remove('hidden'); $('ypins').classList.add('ohi'); Nirmo.result(); // nimet näkyvät alla lappuina, joten janan kyltit väistävät tekstiä
+    { const c = S.yAvg == null ? null : Math.abs(S.yAvg - q.y), h = S.host === null ? null : R.hd; ottelu(c === null ? null : h === null ? c <= q.tol : c <= h, h === null ? null : c === null ? h <= q.tol : h <= c); } // piste sille, joka oli lähempänä (chatin yhteinen arvaus tai juontaja)
     document.querySelectorAll('#ypins i[data-u]').forEach(el => { const u = el.dataset.u, v = u === '__host' ? { y: S.host } : S.votes.get(u); if (!v) return; const d = Math.abs(v.y - q.y); el.classList.add((u === '__host' ? R.hostOk : d <= q.tol || d === R.lahin) ? 'ok' : 'bad'); /* vihreä = ei juo */ if (d === R.best) el.classList.add('best'); });
     const tops = R.winners.length ? `Lähimpänä: <b>${esc(joinNames(R.winners.slice(0, 4)))}</b> (${R.best ? '±' + yfmt(R.best) : 'täsmälleen oikein!'})` : 'Kukaan ei arvannut.';
-    $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${tops} · ${q.num ? rajaNum(q) : `yli ${q.tol} vuotta`} pieleen mennyt juo${S.yAvg != null && S.host !== null ? ` · juontaja ${R.hostOk ? 'voitti chatin mediaanin' : 'hävisi chatin mediaanille'}` : ''}</div>`;
+    $('tsub').innerHTML = `<span id="tsong">${esc(q.ans)}</span><div>${tops} · ${q.num ? rajaNum(q) : `yli ${q.tol} vuotta`} pieleen mennyt kerää huikan${S.yAvg != null && S.host !== null ? ` · juontaja ${R.hostOk ? 'voitti chatin mediaanin' : 'hävisi chatin mediaanille'}` : ''}</div>`;
     $('ychips').innerHTML = [...S.votes.entries()].map(([u, v]) => ({ u, v, d: Math.abs(v.y - q.y) })).sort((a, b) => a.d - b.d).map(x => `<span class="chip ${x.d <= q.tol || x.d === R.lahin ? 'okc' : ''}" data-u="${esc(x.u)}">${esc(x.v.name)} <small>${yfmt(x.v.y)}</small></span>`).join('');
     tiivista($('ychips'));
     $('opts').innerHTML = `<div class="yearbox right"><span>${q.num ? 'Oikea luku' : 'Oikea vuosi'}</span><b${q.num ? ' class="txt"' : ''}>${esc(q.ans)}</b></div>`;
     setP('Oikea vastaus', q.ans, q.fact || '');
     $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : `Juontaja: ${yfmt(S.host)} (${S.yAvg == null ? (R.hostOk ? 'riittävän lähellä' : 'liian kaukana') : R.hostOk ? 'voitti chatin' : 'chat oli lähempänä'})`; $('lock').classList.toggle('on', R.hostOk);
     showFact(); later(() => { tvTo($('tvSlot')); tiivista($('ychips')); }, 300);
-    const D = S.drinkers, nd = D.wrong.length + (D.host ? 1 : 0);
-    if (!nd) $('tsub').insertAdjacentHTML('beforeend', '<div style="color:var(--ok);font-weight:800;margin-top:6px">Kaikki osuivat lähelle! Kukaan ei juo.</div>');
-    wait(10, nd ? toTable : () => next(), nd ? 'Juojat pöytään' : nextLbl());
-  }, 2300);
+    afterReveal('Kaikki osuivat lähelle!');
+  }, 1500);
 }
 function revealStage(R) {
   const els = [...$('opts').children];
@@ -185,7 +182,7 @@ function revealStage(R) {
 // paljastuksessa mediaruutuun Wikipedia-kortti: kuva + tiivistelmä (tai Wikidatan fakta, jos verkko ei vastaa)
 function showFact() {
   const q = S.q;
-  const draw = sum => { S.factHtml = factHtml(q, sum); $('fact').innerHTML = S.factHtml; $('fact').classList.remove('hidden'); ['qpic', 'clues', 'lause'].forEach(id => $(id).classList.add('hidden')); $('disc').classList.add('hidden'); $('cover').classList.remove('img');
+  const draw = sum => { S.factHtml = factHtml(q, sum); $('fact').innerHTML = S.factHtml; $('fact').classList.remove('hidden'); ['qpic', 'clues', 'lause', 'qmap'].forEach(id => $(id).classList.add('hidden')); $('disc').classList.add('hidden'); $('cover').classList.remove('img');
     const im = sum?.img || q.img2; if (im) document.documentElement.style.setProperty('--scene', `url("${im}")`);
     if (S.tvSlot && document.contains(S.tvSlot)) { S.tvSlot.innerHTML = S.factHtml; mahduta(); } };
   draw(S.sum);

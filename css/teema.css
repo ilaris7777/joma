@@ -197,3 +197,7 @@ html jb-plate{min-width:0;max-width:100%;border-radius:10px 3px!important;corner
 html jb-plate>*{max-width:100%;min-width:0}
 /* Pelaajan nimi sivupaneelissa (Ristinolla/Megaruksi) ja turnauskortit: ei katkaista sanan keskeltä, JomaSovita pienentää */
 html :is(.side .nm,.pcard .nm){word-break:normal;overflow-wrap:normal;max-width:100%;overflow:hidden}
+/* Näkymän vaihto (aula, kierros, juomapöytä, loppu): uusi näkymä häivytetään esiin, ei leikata. Vain läpinäkyvyys, joten mitat ja paikat ovat heti oikein.
+   :where = pelin oma animaatio voittaa. */
+@keyframes jvaihe{from{opacity:0}}
+@media(prefers-reduced-motion:no-preference){:where(section.stage:not(.hidden)){animation:jvaihe .32s ease-out}}

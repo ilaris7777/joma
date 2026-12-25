@@ -19,6 +19,7 @@
 <script src="js/yhteiset/kello.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
+<script src="data/kaksintaistelu.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
 <script src="js/yhteiset/kooste.js"></script>
 <script src="js/yhteiset/juomat.js"></script>
@@ -48,6 +49,7 @@
     <button class="mode" data-m="megaruksi"><b>Megaruksi</b><span>2 vs 2. Erikoisruudut, hahmot ja kyvyt.</span></button>
   </div>
   <div class="card">
+    <button class="btn hidden" id="jatka"></button>
     <h2 class="ask-ch">Mihin chattiin yhdistetään?</h2>
     <input id="channel" placeholder="kanavan nimi tai twitch.tv- / kick.com-osoite" autocomplete="off" spellcheck="false">
     <div class="streams" id="streamers"></div>
@@ -82,6 +84,7 @@
 
 <section id="bracket" class="stage hidden">
   <div class="head"><h1 class="big" style="font-size:clamp(30px,3.6vw,52px)" id="bTitle">Turnauskaavio</h1><div class="nextm" id="nextm"></div></div>
+  <div id="saanto" class="hidden"></div>
   <div id="tree"></div>
 </section>
 
@@ -93,17 +96,27 @@
     <div class="vsmid">VS<div class="ring" id="betRing"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
     <div class="card side o"><div class="num" id="numB">2</div><div class="nm" id="betB"></div><div class="cnt" id="cB"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vB"></div></div>
   </div>
+  <div class="vs hidden" id="vs2">
+    <div class="card side x"><div class="num" id="numC">3</div><div class="nm" id="betC"></div><div class="cnt" id="cC"></div><div class="mk">Aloittaa · ✕</div><div class="vlist" id="vC"></div></div>
+    <div class="vsmid">VS<div class="ring" id="betRing2"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span>15</span></div></div>
+    <div class="card side o"><div class="num" id="numD">4</div><div class="nm" id="betD"></div><div class="cnt" id="cD"></div><div class="mk">Toisena · ◯</div><div class="vlist" id="vD"></div></div>
+  </div>
   <div class="must" id="must"></div>
 </section>
 
 <section id="play" class="stage hidden">
-  <div class="pside"><div class="card pcard x" id="pcX"><div class="tag">Sinun vuorosi</div><div class="mark">✕</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div></div>
+  <div class="pside"><div class="card pcard x" id="pcX"><div class="tag">Sinun vuorosi</div><div class="mark">✕</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div><div class="card ypan" id="mittari"></div></div>
   <div class="center">
     <div id="banner"></div>
     <div id="boardWrap"></div>
     <div id="feed"></div>
   </div>
-  <div class="pside"><div class="card pcard o" id="pcO"><div class="tag">Sinun vuorosi</div><div class="mark">◯</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div></div>
+  <div class="pside"><div class="card pcard o" id="pcO"><div class="tag">Sinun vuorosi</div><div class="mark">◯</div><div class="nm"></div><div class="wr"></div><div class="ring"><svg viewBox="0 0 100 100"><circle class="bg" cx="50" cy="50" r="44"/><circle class="fg" cx="50" cy="50" r="44"/></svg><span></span></div></div><div class="card ypan" id="siirtoveikkaus"></div><button class="ohita hidden" id="ohita">Ohita vuoro</button></div>
+</section>
+
+<section id="duo" class="stage hidden">
+  <div class="kick">Kaksi ottelua yhtä aikaa · vuorossa oleva kirjoittaa ruudun, esim. j10</div>
+  <div class="duot"></div>
 </section>
 
 <section id="result" class="stage hidden">
@@ -116,11 +129,16 @@
   <div class="kick">Turnaus on päättynyt</div>
   <div class="podium"><span class="pok"><img src="kuvat/pokaali.webp" alt=""><svg viewBox="0 0 560 560" aria-hidden="true"><circle cx="286" cy="156" r="66" fill="#0c0c10"/><path d="M238 134l42 44m0-44l-42 44" stroke="#42f3ff"/><circle cx="314" cy="156" r="21" stroke="#ff72be" fill="none"/></svg></span><div class="winner" id="champ"></div></div>
   <div class="endGrid" id="endGrid"></div>
+  <div id="jono"></div>
 </section>
 
 <button class="btn hidden" id="next">Seuraava <kbd>Välilyönti</kbd><i class="auto"></i></button>
 <div id="toast"></div>
 
+<script src="js/ristinolla/1-saannot.js"></script>
+<script src="js/ristinolla/2-ottelu.js"></script>
+<script src="js/ristinolla/3-yleiso.js"></script>
+<script src="js/ristinolla/4-muisti.js"></script>
 <script src="js/ristinolla/peli.js"></script>
 </body>
 </html>

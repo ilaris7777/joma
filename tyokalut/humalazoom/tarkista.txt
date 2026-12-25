@@ -1,0 +1,18 @@
+# Humalazoom: kuvat, joiden zoomin aloituskohta kannattaa katsoa silmällä (2026-12-24).
+# Perustuu vain kuvan tiedostonimeen ja aiheeseen, kuvia EI ole nähty. Kohta korjataan kohteet.txt:n neljänteen sarakkeeseen (x,y).
+# Automaatti valitsee yksityiskohtaisimman ruudun, joten se osuu helposti taustaan, tekstiin tai väärään yksilöön.
+
+[Kuvassa ehkä ihminen, käsi tai muu kohde]
+Kirjolohi (Female Rainbow Trout in hand), Koikarppi (Ojiya Nishikigoi no Sato), Marsu (Conill porquí gàbia: häkki), Minidisc (MiniDisc and Duracell: kaksi esinettä)
+
+[Monta yksilöä tai esinettä: zoomi voi alkaa niiden välistä]
+Halli (Two seals in the water), Leijona (lion pride), Miekkavalas (Killerwhales jumping), Ryhävalas (Humpback whales in singing position), Keisaripingviini (adults and juvenile), Sika (Sow with piglet), Gnuu (female and calf), Okapi (Okapi and son), Riikinkukko (Indian peafowls), Chihuahua (kolme koiraa), Ranskanbulldoggi (monikko), Dobermanni (Father-and-son), Lehtokotilo (Paarung: pari), VHS-kasetti (Videobanden)
+
+[Tiheä tausta tai laaja maisema: yksityiskohtaisin ruutu on todennäköisesti lehtiä, ruohoa tai runkoja]
+Punkki (on dry grass), Tarsieri (mossy branch), Vesimeloni (Watermelon-garden), Karpalo (Cranberry bog), Pyökki (Grib skov), Visakoivu (Grove of Karelian birch trees), Haapa (Ospeholt), Hevoskastanja, Omenapuu, Merihevonen (on Ascophyllum nodosum)
+
+[Tekstiä tai kartta kuvassa: zoomi voi alkaa tekstistä ja paljastaa vastauksen]
+C-kasetti, Levyke, Lankapuhelin (Waehlscheibe-kurzwahlnummern), View-Master, Game Boy, Nokia 3310, Nokia 5110, NES, PlayStation, Mikrosiru
+
+[Pieni kohde laajassa kuvassa tai tumma tausta]
+Voyager 1, Kansainvälinen avaruusasema, Avaruussukkula, Saturn V (launches: kuvasarja), Halleyn komeetta

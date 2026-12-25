@@ -43,7 +43,7 @@ for (const s of BIISIT) if (!s.n) for (const a of [mainRaw(s.a)]) PERHE.set(K.aK
 for (const g of genret) {
   const L = BIISIT.filter(s => s.g === g); let vieras = 0, kys = 0;
   for (let i = 0; i < N; i++) {
-    if (i % 10 === 0) { S.cuse = {}; S.lastCodes = null; }
+    if (i % 10 === 0) { S.cuse = {}; S.lastCodes = null; JomaEsittaja.uusiPeli(); } // uusi peli, 10 kysymystä
     const s = L[Math.floor(Math.random() * L.length)], on = s.n ? null : K.onBy(s), A = s.n ? 0 : K.nz(mainRaw(s.a));
     for (const tila of s.n ? ['teos'] : ['biisi', 'esittäjä']) {
       const oikea = tila === 'teos' ? s.n : tila === 'biisi' ? mainRaw(s.a) + ' – ' + s.t : mainRaw(s.a);

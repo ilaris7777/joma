@@ -22,6 +22,9 @@ let fail = 0; const check = (n, ok, x = '') => { if (!ok) fail++; console.log(ok
       S.channel = 'nirmo'; $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('delay').value = '3'; S.q ??= { kind: 'abc' };
       Object.assign(S, { total: 5, qi: 0, correct: 0, host: 1, votes: new Map(), game: {}, kip: new Map(), said: new Set(), drinkers: { wrong: [], host: true, final: false } });
       ['Aatu', 'Bertta', 'Celia', 'Daavid', 'Eetu'].forEach((n, i) => { S.votes.set('u' + i, { name: n, i: 1, t: i, id: 'u' + i }); S.drinkers.wrong.push({ u: 'u' + i, name: n }); });
+      // juomat tulevat pöytään tauolla kerätyistä huikoista (viimeinen kierros = tauko)
+      if (typeof nollaaTauot === 'function') nollaaTauot(); else huikatTyhjaksi(); S.qi = S.total - 1;
+      S.owe.set('__host', { u: '__host', id: '__host', name: 'nirmo (juontaja)', n: 1, host: true }); S.votes.forEach((v, u) => S.owe.set(u, { u, id: u, name: v.name, n: 1, host: false }));
       const iv = setInterval(() => { const e = document.querySelector('.jp-seat.nirmo-hl'); if (e) o.hl = e.dataset.id; }, 50);
       toTable(); Nirmo.table(); await uni(6000); clearInterval(iv); clearLater(); cancelWait();
       onChat('u0', 'Aatu', '!juotu'); // etuajassa

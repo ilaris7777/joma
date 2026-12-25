@@ -26,6 +26,11 @@ const THEMES = {
   'Euroviisut': { f: 'euroviisut', a: '#ff5fd2', l: '#5fe3ff', k: '#200a22', s: 'disco', z: 110, i: 'micst', d: 'Euroviisuvoittajat, maat ja Suomen edustajat.' },
   'Kuninkaalliset ja presidentit': { f: 'kuninkaat', a: '#ffcf5a', l: '#b28bff', k: '#1c1408', s: 'soul', z: 110, i: 'crown', d: 'Hallitsijat, kuningashuoneet ja presidentit.' },
   'Suomen kunnat': { f: 'kunnat', a: '#7fc8ff', l: '#b8ff8a', k: '#0a1a2a', s: 'nordic', z: 110, i: 'house', d: 'Kuntien asukasluvut, naapurit ja vaakunat.' },
+  // neljällä uudella aiheella on toistaiseksi lähimmän vanhan aiheen kuva (f)
+  'Suomalainen arki': { f: 'fi', a: '#ffd36b', l: '#8cd6ff', k: '#1d1608', s: 'folk', z: 110, i: 'house', d: 'Sanonnat, ruoat, televisio, merkit ja juhlapäivät.' },
+  'Pelit ja striimit': { f: 'pelit', a: '#a98bff', l: '#7cff6b', k: '#140c2a', s: 'pulse', z: 110, i: 'pad', d: 'Pelien tekijät, hahmot, konsolit ja Twitch.' },
+  'Uudet Euroviisut': { f: 'euroviisut', a: '#6fe7ff', l: '#ff5fd2', k: '#0a1526', s: 'disco', z: 110, i: 'micst', d: 'Vuodesta 2000 alkaen: kappaleet, sijoitukset ja Suomen edustajat.' },
+  'Suomen historia': { f: 'hist', a: '#8cc6ff', l: '#ffc98a', k: '#0d1626', s: 'folk', z: 110, i: 'column', d: 'Rauhat, presidentit, kaupungit ja suurmiehet.' },
   'Chat äänestää': { f: 'vote', a: '#c0a3ff', l: '#57f4f4', k: '#1a102a', s: 'bubble', z: 110, i: 'chat', d: 'Chat valitsee aiheen alussa ja aina tilannekatsauksen jälkeen. Sekalainen on aina vaihtoehtona.' },
 };
 const th = g => THEMES[g] || THEMES['Sekalainen'];
@@ -111,15 +116,15 @@ function onChat(user, name, text, uid) {
   if (am) { JOK('!vastaa (Nirmon kysymys)'); return askAnswer(user, name, am[1]); }
   const nmm = raw.match(/^!nimi\s+(pois|päälle|paalle|on|off)\s*$/i); // Nirmon nimikuittausten esto omalle nimelle
   if (nmm) { JOK('!nimi'); return Nirmo.nameOpt(uid || user, /pois|off/i.test(nmm[1])); }
+  if (saboCmd(user, name, raw)) return JOK('sabotaasikomento'); // myös paljastuksessa ja juomatauolla: pankki kasvaa juuri silloin
   if (['drinkers', 'drinkwarn', 'drinking', 'drinkdone', 'reveal'].includes(S.phase)) {
     if (S.phase === 'reveal') return JNO('vastausaika on jo päättynyt (paljastus)');
     JOK('juomapöydän viesti (!juotu / kommentti)'); drinkChat(user, name, raw); return;
   }
-  if (saboCmd(user, name, raw)) return JOK('sabotaasikomento');
   if (hostU && !['gvote', 'rvote'].includes(S.phase)) { hostChat(raw); return; } // juontaja: chattivastaus = juontajan vastaus; aihe- ja kilpajuoksuäänestys kuten muilla
   const t = raw.toLowerCase();
   if (S.phase === 'gvote') { const r = S.aani.chat(user, hostU ? hostName() : name, raw); return r.syy ? JNO(r.syy) : JOK('aiheääni ' + (r.i + 1)); }
-  if (S.phase === 'rvote') { raceVote(user, raw, hostU ? hostName() : name); return; }
+  if (S.phase === 'rvote') { raceVote(user, raw, hostU ? hostName() : name, uid); return; }
   if (performance.now() < (S.aaniRaja || 0) && /^!?\s*[1-3][\s.!)]*$/.test(raw)) return JNO('myöhästynyt aiheääni'); // juontaja ohitti loppuodotuksen: numero ei saa kirjautua uuden kysymyksen vastaukseksi
   const early = S.phase === 'read' && S.q && S.q.kind !== 'race'; // vastaus jo kysymyksen luvun aikana (pieni striimiviive): lasketaan, aika 0
   if (!early && S.phase !== 'vote' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')');
@@ -137,12 +142,13 @@ function bots(kind) {
   const NB = window.__botNames || BOTS, n = Math.min(+$('bots').value || 0, NB.length);
   shuffle(NB).slice(0, n).forEach(b => later(() => {
     if (kind === 'gvote') onChat('b_' + b, b, '!' + (1 + Math.floor(Math.random() * 3)));
+    else if (S.q?.kind === 'pika') onChat('b_' + b, b, [...S.q.order].map(c => Math.random() < (window.__okP ?? .6) ? c : c === 't' ? 'v' : 't').join(''));
     else if (kind === 'rvote') onChat('b_' + b, b, '!' + (1 + Math.floor(Math.random() * (S.race?.opts?.length || 3))));
     else if (S.q?.kind === 'order') { const ok = Math.random() < (window.__okP ?? .35); onChat('b_' + b, b, ok ? S.q.order : shuffle([...'abcd']).join('')); }
     else if (S.q?.kind === 'free') { const ok = Math.random() < (window.__okP ?? .45); onChat('b_' + b, b, ok ? S.q.alts[0] : shuffle(['en tiedä', 'Ruotsi', 'Helsinki', 'Queen', 'Casablanca'])[0]); }
     else if (S.q?.kind === 'year' && S.q.num) { onChat('b_' + b, b, String(Math.round(S.q.y * (0.4 + Math.random() * 1.3)))); }
     else if (S.q?.kind === 'year') { const s = Math.max(2, S.q.tol * 3); onChat('b_' + b, b, (Math.random() < .2 ? 'veikkaan ' : '') + Math.round(S.q.y + (Math.random() - .5) * 2 * s * (Math.random() < .3 ? 3 : 1))); }
-    else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle([...Array(S.q?.opts?.length || 4).keys()].filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); if (Math.random() < .04 && (S.bank || 0) > 3) later(() => onChat('b_' + b, b, shuffle(['!tuplaa', '!piilota', '!kiire'])[0]), 3000); }
+    else { const ok = Math.random() < (window.__okP ?? .55); const i = ok ? S.correct : shuffle([...Array(S.q?.opts?.length || 4).keys()].filter(x => x !== S.correct))[0]; onChat('b_' + b, b, 'abcd'[i]); if (Math.random() < .04 && (S.bank || 0) > 3) later(() => onChat('b_' + b, b, shuffle(['!tuplaa', '!piilota', '!kiire', '!laske', '!sekoita'])[0]), 3000); }
   }, 800 + Math.random() * (kind === 'gvote' ? 9000 : kind === 'rvote' ? 7000 : 16000)));
 }
 
@@ -168,7 +174,7 @@ function drawAuto() {
   if (!on) { $('pauseBtn').classList.add('invis'); return; }
   const auto = !A.hold;
   $('nextLbl').textContent = A.label;
-  $('autoLbl').textContent = !auto ? 'Odottaa juontajaa' : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
+  $('autoLbl').textContent = !auto ? (S.phase === 'vote' ? 'Äänestys sulkeutuu itsestään' : 'Odottaa juontajaa') : A.paused ? 'Tauko, P jatkaa ajastinta' : 'Itsestään ' + Math.ceil(A.left) + ' s kuluttua';
   $('autoTrack').classList.toggle('hidden', !auto);
   $('pauseBtn').classList.toggle('invis', !auto);
   $('autoBar').style.width = (100 * (1 - A.left / A.total)) + '%';
@@ -185,13 +191,13 @@ $('nextBtn').onclick = go;
 function start() {
   if (!isTest() && !S.channel) { $('startMsg').textContent = 'Yhdistä ensin chat-kanava.'; return; }
   if (!S.genre) { $('startMsg').textContent = 'Valitse ensin aihe.'; return; }
-  S.total = +$('count').value; S.seur = null; S.game = {}; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
+  S.total = +$('count').value; S.seur = null; S.game = Object.create(null) /* avaimina katsojien nimet */; S.kip = new Map(); window.JomaKooste?.nollaa(); S.qi = -1; S.said = new Set(); S.qUsed = new Set(); S.cuse = {}; S.lastCodes = null; S.lastAsk = -9; S.answers = []; S.ask = null; stopLoop(); bots('pick');
   S.tipSeen = new Set(); S.newbies = []; clearTimeout(S.tipT); S.tipT = null; S.lastTip = Date.now(); /* !juoma-ohje on 1. kysymyksen alkuruudussa */ Nirmo.gameStart(); // pelin alku
-  WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE; S.havisi = [];
+  WQ.reset(); WQ.setDiff(+PREFS.diff || 2); S.specials = shuffle(SPECIALS_ALL); S.bank = 0; S.saboNext = null; S.sabo = null; S.saboVotes = {}; nollaaTauot(); setTimeout(drawBank, 50); S.voteTopic = S.genre === CHATVOTE; S.havisi = [];
   $('lock').textContent = ''; $('lock').classList.remove('on'); $('hint').textContent = ''; // edellisen pelin juontajarivi ei jää aiheäänestykseen
   scrollTo(0, 0); $('setup').classList.add('hidden'); $('game').classList.remove('hidden'); $('chTagT').textContent = S.channel ? '#' + S.channel : 'testitila';
   JomaLataa.poyta();
   if (S.voteTopic) genreVote(() => { S.qi++; loadQuestion(); }); else begin(S.genre);
 }
 function drawBank() { const el = $('sabo'); if (!el) return; el.classList.toggle('hidden', PREFS.sabo === false || !S.total); const bk = S.bank || 0, muutos = el.dataset.b !== undefined && +el.dataset.b !== bk; el.dataset.b = bk;
-  el.innerHTML = `${ic('star')}<b>${JomaNum.html(bk, { vari: 'kulta', koko: '1.3em', efekti: muutos ? 'veny' : '' })}</b><span>chatin pankki</span>${S.saboNext ? `<em>${esc(Object.keys(S.saboNext).map(k => '!' + k).join(' '))} tulossa</em>` : ''}`; }
+  el.innerHTML = `${ic('star')}<b>${JomaNum.html(bk, { vari: 'kulta', koko: '1.3em', efekti: muutos ? 'veny' : '' })}</b><span>chatin pankki</span>${S.saboNext ? `<em>${esc(Object.keys(S.saboNext).map(k => '!' + k).join(' '))} tulossa</em>` : S.phase !== 'setup' && saboTarjous() ? `<em class="tarjous">${saboTarjous()}</em>` : ''}`; }

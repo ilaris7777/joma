@@ -6,7 +6,7 @@
 4. `wiki_game.js`, `wiki.css`, `wiki_icons.svg`, `nirmo_wiki.json`: pelin kulku ja ulkoasu.
 5. `wikivisa.py`: muokkaa biisivisa.html:stä (biisilista tyhjennettynä) tiedoston wikivisa.html.
 
-Testit: `node test_q.cjs` (kaikki tyypit ja aiheet), `node smoke.cjs <leveys> <aihe> <määrä> [erikoiskierrokset]` (Playwright, testitila boteilla).
+Testit: `node sisalto_testi.cjs` (yli 20 000 kysymystä: vaihtoehdot, tyhjät, paikkajakauma, toistot), `node test_q.cjs` (kaikki tyypit ja aiheet), `node smoke.cjs <leveys> <aihe> <määrä> [erikoiskierrokset]` (Playwright, testitila boteilla).
 Polut viittaavat rakennusympäristöön (/tmp/wv, /tmp/wvs).
 
 ## Neljä vaihtoehtoa (2026-12-18)

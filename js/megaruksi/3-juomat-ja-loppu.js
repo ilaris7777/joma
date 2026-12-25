@@ -89,16 +89,16 @@ function toEnd() {
   const list = (arr, f, empty) => arr.length ? `<ol>${arr.map(f).join('')}</ol>` : `<div class="empty">${empty}</div>`;
   $('endGrid').innerHTML =
     `<div class="card"><h3>Illan voittajat</h3>${list(tonight, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? 'pomppu' : 'pomppu hehku' })}</b></li>`, '–')}<h3 style="margin-top:14px">Paras veikkaaja</h3>${list(bets, b => `<li>${esc(b.name)} <b>${JomaNum.html(b.c + '/' + b.a, { koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Kukaan ei veikannut oikein.')}</div>` +
-    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein party drinker: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fi(fastest.f)} s</p>` : ''}</div>` +
+    `<div class="card"><h3>Illan juojat</h3>${list(drinks, ([n, v]) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'punainen', koko: '1.3em', efekti: 'pomppu' })}</b></li>`, 'Ei juomia.')}${fastest.name ? `<p style="margin:10px 0 0">Nopein juoja: <b style="color:var(--gold)">${esc(fastest.name)}</b> ${fi(fastest.f)} s</p>` : ''}</div>` +
     `<div class="card"><h3>Kaikkien aikojen voitot</h3>${list(wins, ([n, v], i) => `<li>${esc(n)} <b>${JomaNum.html(v, { vari: 'kulta', koko: '1.3em', efekti: i ? '' : 'hehku' })}</b></li>`, '–')}${fast.length ? `<h3 style="margin-top:14px">Nopeimmat juojat</h3>${list(fast, ([n, v]) => `<li>${esc(n)} <b>${fi(v.f)} s</b></li>`, '')}` : ''}</div>`;
   if (window.JomaKooste) { const pal = [], th = drinks[0], b = bets[0], w = tonight[0], juotuja = Object.values(S.drinks).reduce((s, v) => s + v, 0); // illan kooste -kortti
     if (b) pal.push({ ic: '🔮', t: 'Paras veikkaaja', n: b.name, s: `${b.c}/${b.a} veikkausta oikein` });
     if (th) pal.push({ ic: '🍺', t: 'Illan janoisin', n: th[0], s: kpl(th[1], 'juoma', 'juomaa') });
-    if (fastest.name) pal.push({ ic: '⚡', t: 'Nopein party drinker', n: fastest.name, s: `kippis ${fi(fastest.f)} sekunnissa` });
+    if (fastest.name) pal.push({ ic: '⚡', t: 'Nopein juoja', n: fastest.name, s: `kippis ${fi(fastest.f)} sekunnissa` });
     JomaKooste.valmis({ kanava: S.channel, voittaja: w ? { n: w[0], v: kpl(w[1], 'voitto', 'voittoa'), s: 'eniten matsivoittoja' } : null, top: tonight.slice(1, 3).map(([n, v]) => ({ n, v: kpl(v, 'voitto', 'voittoa') })), palkinnot: pal,
       luvut: [[S.matchNo, S.matchNo === 1 ? 'matsi' : 'matsia'], [juotuja, juotuja === 1 ? 'juoma' : 'juomaa'], [fastest.name ? fi(fastest.f) + ' s' : '', 'nopein kippis']] }); }
 }
-function resetNight() { window.JomaKooste?.nollaa(); clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = {}; S.betStats = new Map(); S.game = {}; S.wins = {}; S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
+function resetNight() { window.JomaKooste?.nollaa(); clearTimers(); S.teams = [[], []]; S.queue = [[], []]; S.matchNo = 0; S.drinks = Object.create(null); S.betStats = new Map(); S.game = Object.create(null); S.wins = Object.create(null); S.drinkers = []; S.warn = new Map(); fastest.name = ''; fastest.f = Infinity; toLobby(); }
 
 /* ---------- juontaja ---------- */
 function advance() {

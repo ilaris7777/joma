@@ -48,19 +48,19 @@ function artistDecoys(s) {
   const vuodet = artistDecoys.vuodet ||= SONGS.reduce((m, o) => { if (!o.n && o.y) { const k = mainA(o.a), v = m.get(k); if (v) { v[0] = Math.min(v[0], o.y); v[1] = Math.max(v[1], o.y); } else m.set(k, [o.y, o.y]); } return m; }, new Map());
   const aika = a => { const v = vuodet.get(a); return !v || !s.y ? 1 : Math.exp(-Math.max(0, v[0] - s.y, s.y - v[1]) / 10); };
   const out = [], on = onBy(s), ok = a => !onSong(a, on) && !kielletyt.some(k => sama(k, a)) && !out.some(o => sama(o, a));
-  const ota = (ehd, paino) => { while (out.length < 3) { const a = wpick(ehd, x => ok(x) ? paino(x) : 0); if (!a) break; out.push(a); } };
+  // ehdokkaat funktiona: laajat listat kootaan vain, jos edellinen ei riittänyt (muuten Trance-kierroksen alku pysäytti sivun sekunniksi)
+  const ota = (tee, paino) => { if (out.length >= 3) return; const ehd = tee(); while (out.length < 3) { const a = wpick(ehd, x => ok(x) ? paino(x) : 0); if (!a) break; out.push(a); } };
   const vapaa = a => !nahty(a) && !tulossa.some(t => sama(t, a));
-  const genre = [...new Set(SONGS.filter(o => !o.n && o.g === s.g && !!o.fi === !!s.fi).map(o => mainA(o.a)))];
+  const genre = () => [...new Set(SONGS.filter(o => !o.n && o.g === s.g && !!o.fi === !!s.fi).map(o => mainA(o.a)))];
   // Laulajan ääni ei saa paljastaa vastausta: varalla olevistakin ensin samanlainen ääni.
   const naiset = artistDecoys.naiset ||= new Set(globalThis.ESITTAJA_NAISET || []), aani = a => naiset.has(a) === naiset.has(oikea);
-  const samat = SONGS.filter(o => !o.n && !!o.fi === !!s.fi && JomaEsittaja.kone(o.g) === JomaEsittaja.kone(s.g)).map(o => mainA(o.a));
-  const kaikki = [...new Set(samat)].filter(a => aani(a) && aika(a) > .5);
-  ota(lista.filter(vapaa), a => .82 ** lista.indexOf(a) * aika(a));       // vaikeimmat, joita ei ole vielä nähty
-  ota(genre.filter(a => vapaa(a) && aani(a) && aika(a) > .5), aika);      // sama genre, aikakausi ja ääni
-  ota(kaikki.filter(vapaa), aika);                                        // sama ääni ja aikakausi muista genreistä
-  ota(lista, a => .82 ** lista.indexOf(a) * aika(a));                     // vasta nyt toisto, vaikein ensin
+  const samat = () => [...new Set(SONGS.filter(o => !o.n && !!o.fi === !!s.fi && JomaEsittaja.kone(o.g) === JomaEsittaja.kone(s.g)).map(o => mainA(o.a)))];
+  ota(() => lista.filter(vapaa), a => .82 ** lista.indexOf(a) * aika(a));       // vaikeimmat, joita ei ole vielä nähty
+  ota(() => genre().filter(a => aani(a) && aika(a) > .5 && vapaa(a)), aika); // sama genre, aikakausi ja ääni
+  ota(() => samat().filter(a => aani(a) && aika(a) > .5 && vapaa(a)), aika); // sama ääni ja aikakausi muista genreistä
+  ota(() => lista, a => .82 ** lista.indexOf(a) * aika(a));                     // vasta nyt toisto, vaikein ensin
   ota(genre, a => aani(a) ? 1 : .2);
-  ota([...new Set(samat)], () => 1);
+  ota(samat, () => 1);
   merkitse([oikea, ...out]);
   return out;
 }

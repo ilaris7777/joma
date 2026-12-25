@@ -29,7 +29,6 @@ const TYPES = {
   wires: { n: 'Langat', q: 'Mikä lanka johtaa lamppuun?', r: () => 'Vain <b>yksi langoista A–D</b> päättyy lamppuun. Risteyksessä lanka jatkaa suoraan.' },
   mirror: { n: 'Käännetty reitti', q: 'Mikä reitti on sama kuin malli?', r: () => 'Mallia on <b>käännetty</b>, mutta ei peilattu. Kolmessa muussa on virhe.' }
 };
-const EASY = ['reach', 'shortest', 'wires', 'traps', 'coins'], FINALS = ['race', 'keys', 'portals', 'shift'];
 const THEMES = {
   neon: { n: 'Neon-luola', geos: ['square', 'hex'], render: ['walls'], bg: ['#070b1a', '#101a3c'], floor: '#0a1024', wall: '#42f3ff', glow: '#42f3ff', pipe: '#1b2f57', pipeEdge: '#42f3ff', pipeIn: '#28457a', goal: '💎', trap: '⚡', coin: '🔹', deco: 'grid', th: '#42f3ff' },
   baari: { n: 'Baarikierros', geos: ['square'], render: ['pipes'], bg: ['#08090f', '#161a2a'], floor: '#0c0e16', wall: '#ff72be', glow: '#ff72be', pipe: '#343a4c', pipeEdge: '#0b0d14', pipeIn: '#ffc94a', lane: true, goal: '🥙', trap: '🚫', coin: '🍺', deco: 'city', th: '#ff72be' },
@@ -46,14 +45,15 @@ const RACER = ['🐌', '🚶', '🏃', '🚗'], RACEIMG = ['hahmo-etana', 'hahmo
 const IMG = {};
 // Kuvat ladataan vasta tarvittaessa (Pagesin latausraja): yleiset pelin alussa, teeman kuvat kierrosta ennen.
 const IMG_L = new Set();
-function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); JomaLataa.kuva(['kuvat/labyrintti/' + n + '.webp'], { prio: 1, yritykset: 2 }).valmis.then(r => { if (!r.ok) return IMG_L.delete(n); IMG[n] = r.img; if (n === 'tausta-' + S.R?.themeId && typeof paintStatic === 'function') paintStatic(); }); }
+function lataaKuva(n) { if (IMG_L.has(n) || !KUVAT.includes(n)) return; IMG_L.add(n); JomaLataa.kuva(['kuvat/labyrintti/' + n + '.webp'], { prio: 1, yritykset: 2 }).valmis.then(r => { if (!r.ok) return IMG_L.delete(n); IMG[n] = r.img; if ((n.endsWith('-' + S.R?.themeId) || ['seikkailija', 'lamppu-pois'].includes(n)) && typeof paintStatic === 'function') paintStatic(); }); // myös myöhässä tullut ansa tai maali vaihtuu varamerkin tilalle
+  }
 const lataaTeema = id => id && ['tausta', 'ansa', 'kerattava', 'maali'].forEach(k => lataaKuva(k + '-' + id));
 const lataaYleiset = () => ['seikkailija', 'lamppu', 'lamppu-pois', 'kyltti-juoma', ...RACEIMG, ...KUVAT.filter(n => n.startsWith('tyyppi-'))].forEach(lataaKuva);
 if (KUVAT.includes('aloitus')) $('connect').style.backgroundImage = 'linear-gradient(rgba(5,8,15,.55),rgba(5,8,15,.8)),url("kuvat/labyrintti/aloitus.webp")'; else $('connect').style.background = 'none';
 
 const S = {
   channel: '', phase: 'connect', round: -1, plan: [], players: new Map(), ans: new Map(), seen: new Map(), timers: [], game: {},
-  drinkers: [], owe: new Map(), kaikkiT: 0, drinkStart: 0, lowStreak: 0, sab: new Set(), sabUsed: false, fogNext: false, fastest: { name: '', f: Infinity }, hintAt: 0
+  drinkers: [], owe: new Map(), kaikkiT: 0, drinkStart: 0, lowStreak: 0, sab: new Set(), sabUsed: false, sabNext: '', sabOsa: 0, sabJarj: ['sumu'], fastest: { name: '', f: Infinity }, hintAt: 0
 };
 const later = (f, ms) => { const id = setTimeout(f, ms / SP); S.timers.push(id); return id; };
 const clearTimers = () => { S.timers.forEach(clearTimeout); S.timers = []; };
@@ -64,20 +64,21 @@ const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: Object.create(null) }; return c; }
+const rivi = (o, n, uusi) => Object.hasOwn(o, n) ? o[n] : (o[n] = uusi); // nimi voi olla myös "constructor"
 function record(rows) { // rows: [{name,p,d,a,c}] p = pisteet, d = juomat, a = vastauksia, c = oikein
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {}, gm = c.games[GAME_ID].all;
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null), gm = c.games[GAME_ID].all;
   for (const r of rows) {
-    for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
-    if (r.a || r.p) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
+    for (const b of [S.game, c.all, n]) { const x = rivi(b, r.name, { p: 0, d: 0, a: 0 }); x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
+    if (r.a || r.p) { const y = rivi(gm, r.name, { p: 0, c: 0, a: 0 }); y.p += r.p; y.c += r.c || 0; y.a += r.a; }
   }
   window.JomaKausi?.lisaa(c, GAME_ID, rows); // kauden liigapisteet (js/yhteiset/kausi.js)
   dbSave(d);
 }
 function recordKip(name, f) {
-  const d = db(), c = chanDb(d), n = c.nights[night()] ??= {};
+  const d = db(), c = chanDb(d), n = c.nights[night()] ??= Object.create(null);
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity));
-  for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
+  for (const b of [S.game, c.all, n]) { const x = rivi(b, name, { p: 0, d: 0, a: 0 }); x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
   const rec = best < Infinity && f < best; if (rec) window.JomaKooste?.ennatys(name, f); // illan kooste
   return rec;
@@ -155,10 +156,11 @@ function onChat(user, name, text, uid) {
   const dm = raw.match(/^!(?:drink|juoma)(?:\s+(.*))?$/i);
   if (dm) { JOK('!juoma'); return drinkCmd(user, name, (dm[1] || '').trim()); }
   if (JomaChat.juotu(raw)) { return drank(user); }
-  if (/^!sumu\b/i.test(raw)) { JOK('!sumu'); return sabotage(user, name); }
+  if (SAB_RE.test(raw)) return sabotage(user, name);
   if (S.phase !== 'play' && S.phase !== 'grace') return JNO('ei vastausaikaa nyt (' + (S.phase || '–') + ')'); // grace: striimin viiveellä tulevat vastaukset
   const p = JomaChat.kirjain(raw); if (p < 0) return JNO('ei reittivastaus A–D');
   if (S.phase === 'grace' && isHost(user)) return JNO('juontajan aika loppui (viivevara on vain katsojille)');
+  if (!kysymysAuki()) return JNO('kysymystä ei ole vielä näytetty');
   answer(user, name, p); JOK((isHost(user) ? 'JUONTAJAN ' : '') + 'reitti ' + 'ABCD'[p]);
   if (S.phase === 'grace') viimeinenVastasi();
 }
@@ -179,22 +181,10 @@ function drinkCmd(user, name, rest) {
   else { const m = BiisiSeats.matchDrink(rest); Picks.set(user, name, m); toast(`<img src="baari/${encodeURI(m.file)}.webp" alt="" style="height:26px;vertical-align:-7px;margin-right:6px">${esc(name)}: <b>${esc(m.name)}</b>${m.reason === 'fallback' ? ' · tuntematon juoma, saat vesilasin 💧' : ''}`); }
   if (S.phase === 'lobby') drawHere(); if (S.phase === 'bar') drawSeats(false);
 }
-function sabotage(user, name) {
-  if (S.sabUsed || S.phase === 'connect' || S.phase === 'lobby' || S.phase === 'end' || S.round >= ROUNDS - 1) return;
-  S.sab.add(user); const need = S.players.size < 6 ? 2 : 3;
-  if (S.sab.size >= need) { S.sabUsed = true; S.fogNext = true; toast(`🌫️ <b>Sabotaasi!</b> Seuraava kartta peittyy sumuun (${[...S.sab].map(u => esc(S.seen.get(u) || u)).join(', ')})`, 5000); }
-  else toast(`🌫️ ${esc(name)} haluaa sumua: ${S.sab.size}/${need}`);
-  drawSabo();
-}
-function drawSabo() {
-  const el = $('sabo'), need = S.players.size < 6 ? 2 : 3;
-  el.classList.toggle('hidden', S.sabUsed && !S.fogNext || S.round >= ROUNDS - 1);
-  el.innerHTML = S.fogNext ? '🌫️ Sabotaasi onnistui: seuraava kartta on sumussa' : `Sabotaasi: kirjoita <code>!sumu</code>, niin seuraava kartta peittyy sumuun (${S.sab.size}/${need})`;
-}
 
 /* ---------- aula ---------- */
 function toLobby() {
-  window.JomaKooste?.piilota(); S.phase = 'lobby'; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
+  window.JomaKooste?.piilota(); S.phase = 'lobby'; JomaVastakkain.piiloon(); sabAlku(); $('sabCmd').textContent = '!' + sabNyt(); $('sabTxt').textContent = 'Sabotaasi: ' + SABOT[sabNyt()].t; show('lobby'); $('roundTag').textContent = ''; drawHere(); nextBtn('Aloita peli');
   const all = Object.entries((db()[chKey()] || {}).games?.[GAME_ID]?.all || {}).filter(([, v]) => v.p).sort((a, b) => b[1].p - a[1].p).slice(0, 5);
   $('lobbyTop').innerHTML = all.length ? '<h2>Kaikkien aikojen suunnistajat</h2><ol>' + all.map(([n, v]) => `<li>${esc(n)} <b>${v.p}</b></li>`).join('') + '</ol>' : '';
 }
@@ -206,20 +196,10 @@ function drawHere() {
   const yli = () => el.getBoundingClientRect().bottom > box.getBoundingClientRect().bottom - 16, more = () => { const n = S.seen.size - el.querySelectorAll('.pchip:not(.more)').length; if (!n) return; let m = el.querySelector('.more'); if (!m) { m = document.createElement('span'); m.className = 'pchip more'; el.prepend(m); } m.textContent = '+' + n; };
   more(); while (yli() && el.querySelectorAll('.pchip:not(.more)').length > 1) { el.querySelector('.pchip:not(.more)').remove(); more(); }
 }
-function makePlan() {
-  const easy = shuffle(EASY.slice()).slice(0, 3), fin = pick(FINALS), rest = Object.keys(TYPES).filter(k => !easy.includes(k) && k !== fin);
-  const extra = shuffle(Object.keys(TYPES).filter(k => k !== 'mirror' && k !== fin)).slice(0, ROUNDS - 4 - rest.length);
-  let mid; for (let t = 0; t < 200; t++) { mid = shuffle([...rest, ...extra]); const all = [...easy, ...mid, fin]; if (all.every((k, i) => !i || k !== all[i - 1])) break; }
-  const kinds = [...easy, ...mid, fin]; let th = null, left = 0; const order = shuffle(Object.keys(THEMES)); let ti = 0;
-  return kinds.map((kind, i) => {
-    if (left-- <= 0) { th = order[ti++ % order.length]; left = 1; } // teema vaihtuu kahden kierroksen välein, kaikki kahdeksan ehtivät mukaan
-    return { kind, tier: i < 3 ? 0 : i < 9 ? 1 : 2, theme: th, final: i === ROUNDS - 1 };
-  });
-}
 function startGame() {
-  clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.owe = new Map(); S.drinkers = []; S.game = {}; S.lowStreak = 0; S.sab = new Set(); S.sabUsed = false; S.fogNext = false; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
+  clearTimers(); S.round = -1; S.plan = makePlan(); S.players = new Map(); S.owe = new Map(); S.drinkers = []; S.game = Object.create(null); S.lowStreak = 0; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa(); JomaVastakkain.alku(vsNimi());
   if (QS.get('tyyppi')) S.plan.forEach(p => p.kind = QS.get('tyyppi')); if (QS.get('teema')) S.plan.forEach(p => p.theme = QS.get('teema')); if (QS.get('taso')) S.plan.forEach(p => p.tier = +QS.get('taso'));
-  lataaYleiset(); lataaTeema(S.plan[0]?.theme);
+  lataaYleiset(); lataaTeema(S.plan[0]?.theme); lataaTyyppi(S.plan[0]?.kind);
   JomaLataa.poyta(); nextRound();
 }
 
@@ -228,31 +208,32 @@ function buildRound(pl) {
   const th = THEMES[pl.theme]; let R = null, geo;
   for (let t = 0; t < 8 && !R; t++) { geo = QS.get('muoto') || pick(th.geos); R = LabGen.make(t < 6 ? pl.kind : 'reach', { tier: pl.tier, geo }); }
   R.render = R.mode === 'maze' ? pick(th.render) : 'walls'; R.themeId = pl.theme; R.final = pl.final;
-  if (S.fogNext && R.kind !== 'fog') { R.fog = true; R.sabotaged = true; S.fogNext = false; } // jos kartta on jo valmiiksi sumussa, sabotaasi siirtyy seuraavaan
+  sabKierrokseen(R);
   return R;
 }
 function nextRound() {
   clearTimers(); S.round++;
   if (S.round >= ROUNDS) return toEnd();
+  sabOsa(BREAKS.filter(b => b < S.round).length);
   const pl = S.plan[S.round], R = buildRound(pl), th = THEMES[R.themeId], ty = TYPES[R.kind];
-  lataaTeema(R.themeId); lataaTeema(S.plan[S.round + 1]?.theme); // seuraavan kierroksen kuvat valmiiksi
+  lataaTeema(R.themeId); lataaTeema(S.plan[S.round + 1]?.theme); lataaTyyppi(R.kind); lataaTyyppi(S.plan[S.round + 1]?.kind); // seuraavan kierroksen kuvat valmiiksi
   S.R = R; S.ans = new Map(); S.kaikkiT = 0; S.phase = 'intro';
   document.documentElement.style.setProperty('--th', th.th);
   $('roundTag').textContent = `Kierros ${S.round + 1}/${ROUNDS}`;
-  $('kick').textContent = `Kierros ${S.round + 1}/${ROUNDS} · ${ty.n} · ${th.n}${R.final ? ' · Tuplafinaali' : BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
-  const ico = (name, ch) => KUVAT.includes(name) ? `<img src="kuvat/labyrintti/${name}.webp" alt="" style="height:1.5em;vertical-align:-.4em">` : (ch === 'ink' ? '⚫' : ch);
+  $('kick').textContent = `Kierros ${S.round + 1}/${ROUNDS} · ${ty.n} · ${th.n}${R.final ? ' · pisteet ja huikat tuplana' : BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
+  const ico = (name, ch) => KUVAT.includes(name) ? `<img src="kuvat/labyrintti/${name}.webp" alt="" style="height:1.5em;margin:-.3em 0;vertical-align:middle${name === 'ansa-vihko' ? ';background:#fbf8ee;border-radius:50%' : ''}">` : (ch === 'ink' ? '⚫' : ch);
   $('question').textContent = ty.q; $('rule').innerHTML = ty.r({ trap: ico('ansa-' + R.themeId, th.trap), coin: ico('kerattava-' + R.themeId, th.coin), racer: RACER.map((e, k) => ico(RACEIMG[k], e)) });
   $('keys').innerHTML = [0, 1, 2, 3].map(i => `<div class="o${i}">${LET[i]}<small>tai ${i + 1}</small></div>`).join('');
   $('hostPick').classList.add('hidden');
-  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; $('vlist').classList.remove('hidden');
+  $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; drawVotes.n = 0; $('vlist').classList.remove('hidden');
   $('toast').classList.add('peli'); $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('verdict').classList.add('hidden'); $('ring').classList.add('off'); setRing(TIME);
   V.R = R; V.th = th; V.hide = true; V.piir = 0; V.rev = null; V.elim = -1; V.mark = [null, null, null, null]; V.val = ['', '', '', '']; V.fogA = R.fog ? 1 : 0; V.gatePh = 0; V.done = false;
   V.lights = [0, 1, 2].map(() => ({ wx: .45 + rnd() * .5, wy: .4 + rnd() * .5, px: rnd() * 7, py: rnd() * 7 }));
-  (R.gates || []).forEach(g => g.f = g.st[0] ? 1 : 0);
+  uusiAlku(R); (R.gates || []).forEach(g => g.f = g.st[0] ? 1 : 0);
   S.hint = S.lowStreak >= 2 && !R.final; if (S.hint) S.lowStreak = 0;
   $('play').classList.remove('closed'); show('play'); nextBtn(null); layout(); paintStatic();
   const it = $('intro');
-  it.innerHTML = `<div class="n">Kierros ${S.round + 1} / ${ROUNDS}${R.final ? ' · Tuplafinaali: väärästä kaksi huikkaa' : ''}</div>${IMG['tyyppi-' + R.kind] ? `<img class="tyi" src="kuvat/labyrintti/tyyppi-${R.kind}.webp" alt="">` : ''}<div class="ty" style="color:${th.th}">${ty.n}</div><div class="qq">${ty.q}</div><div class="tm">${th.n} · ${['Lämmittely', 'Kova', 'Lähes mahdoton'][pl.tier]}</div>${R.sabotaged ? '<div class="sab">🌫️ Chatin sabotaasi: kartta on sumussa</div>' : ''}${S.hint ? '<div class="sab" style="background:rgba(77,255,160,.14);border-color:var(--ok);color:#d6ffe9">💡 Vihje tulossa: yksi väärä reitti poistetaan kesken kierroksen</div>' : ''}<div class="bar"><i></i></div>`;
+  it.innerHTML = `<div class="n">Kierros ${S.round + 1} / ${ROUNDS}${R.final ? ' · Tuplafinaali: väärästä kaksi huikkaa' : ''}</div>${TYYPPI_SVG[R.kind] || ''}${IMG['tyyppi-' + R.kind] ? `<img class="tyi" src="kuvat/labyrintti/tyyppi-${R.kind}.webp" alt="">` : ''}<div class="ty" style="color:${th.th}">${ty.n}</div><div class="qq">${ty.q}</div><div class="tm">${th.n} · ${['Lämmittely', 'Kova', 'Lähes mahdoton'][pl.tier]}</div>${R.sabotaged ? `<div class="sab">Chatin sabotaasi: ${SABOT[R.sab].nyt}</div>` : ''}${S.hint ? '<div class="sab" style="background:rgba(77,255,160,.14);border-color:var(--ok);color:#d6ffe9">💡 Vihje tulossa: yksi väärä reitti poistetaan kesken kierroksen</div>' : ''}<div class="bar"><i></i></div>`;
   it.classList.remove('out'); const bar = it.querySelector('.bar i'); requestAnimationFrame(() => { bar.style.transition = `width ${3400 / SP}ms linear`; bar.style.width = '100%'; });
   later(beginPlay, 3500);
 }
@@ -260,26 +241,27 @@ function beginPlay() {
   S.phase = 'play'; $('intro').classList.add('out'); V.hide = false; V.t0 = performance.now(); $('ring').classList.remove('off');
   if (S.R.fog) flash('🌫️ Sumu: seuraa valokeiloja', 'cy', 2200);
 }
-function drawVotes() {
-  const a = [...S.ans.values()]; $('vCount').textContent = a.length;
-  $('vlist').innerHTML = a.map(v => `<span class="${v.host ? 'host' : ''}">${v.host ? '👑 ' : ''}${esc(v.name)}</span>`).join('');
+function drawVotes() { // uusin ensin ja vain se ponnahtaa: muuten lista vilkkuu joka viestillä eikä viimeisin vastaaja mahdu näkyviin
+  const a = [...S.ans.values()], uusi = a.length > drawVotes.n; drawVotes.n = a.length; $('vCount').textContent = a.length;
+  $('vlist').innerHTML = a.reverse().map((v, i) => `<span class="${v.host ? 'host' : ''}${uusi && !i ? ' uusi' : ''}">${v.host ? '👑 ' : ''}${esc(v.name)}</span>`).join('');
 }
 /* Kaikki mukana olevat ovat vastanneet: vastausaikaa ei istuta loppuun. Mukana = viimeisillä kahdella kierroksella vastanneet (1. kierroksella ei vielä tiedetä).
    Vastausta ehtii vielä vaihtaa 3 s. Siirtyvissä seinissä odotetaan viimeistä asentoa, koska vasta se ratkaisee. */
 const KAIKKI_MIN = 8, KAIKKI_S = 3;
 function kaikkiVastanneet(el) {
-  if (S.round < 1 || el < KAIKKI_MIN + streamDelay() || S.R.gates && V.gatePh < 2) return false;
-  const mukana = [...S.players.values()].filter(p => p.miss < 2); // yhden kierroksen väliin jättänyttä odotetaan, koska väliin jäämisestä saa vielä huikan
-  return mukana.length > 1 && mukana.every(p => S.ans.has(p.user) || p.host && S.phase === 'grace'); // juontajan aika loppuu ajastimeen, joten viivevaralla häntä ei odoteta
+  if (S.round < 1 || el < Math.max(KAIKKI_MIN, muistiS(S.R) + 5) + streamDelay() || S.R.gates && V.gatePh < 2) return false;
+  const mukana = [...S.players.values()].filter(p => p.miss < 2 && !(p.host && S.phase === 'grace')); // yhden kierroksen väliin jättänyttä odotetaan, koska väliin jäämisestä saa vielä huikan; juontajan aika loppuu ajastimeen, joten viivevaralla häntä ei odoteta
+  return mukana.length > (S.phase === 'grace' ? 0 : 1) && mukana.every(p => S.ans.has(p.user));
 }
 function viimeinenVastasi() { // viivevaralla: kun viimeinenkin mukana oleva on vastannut, loppuvaraa ei istuta (sama 3 s vaihtamiseen)
-  if (S.kaikkiT || !kaikkiVastanneet(TIME)) return; S.kaikkiT = TIME; clearTimeout(S.varaT);
+  if (S.kaikkiT || !kaikkiVastanneet(Infinity)) return; S.kaikkiT = TIME; clearTimeout(S.varaT);
   later(closeVotes, clamp(S.varaEnd - performance.now(), 0, KAIKKI_S * 1000 / SP) * SP);
 }
 function tick(now) { // kutsutaan joka ruudulla pelin aikana
   if (S.phase !== 'play') return;
   const el = (now - V.t0) / 1000 * SP, left = TIME - el, R = S.R; setRing(left);
   if (R.gates) { const ph = Math.min(2, Math.floor(el / (TIME / 3))); if (ph !== V.gatePh) { V.gatePh = ph; flash(ph === 2 ? '⚠️ Viimeinen asento: tämä ratkaisee' : 'Seinät siirtyvät!', '', 2000); } }
+  uusiTick(el);
   if (S.hint && V.elim < 0 && left <= 7) { const w = [0, 1, 2, 3].filter(i => i !== R.correct); V.elim = pick(w); flash(`💡 Vihje: ${LET[V.elim]} ei ole oikea`, 'cy', 2600); }
   if (!S.kaikkiT && left > KAIKKI_S && kaikkiVastanneet(el)) { S.kaikkiT = el; flash('✅ Kaikki ovat vastanneet!', 'cy', KAIKKI_S * 1000 / SP); }
   if (S.kaikkiT && el >= S.kaikkiT + KAIKKI_S) { setRing(0); $('ring').classList.add('off'); return closeVotes(); } // myöhästyneitä ei ole, joten viivettä ei odoteta

@@ -154,7 +154,7 @@
     const g = a[1].split(' ')[0];
     const same = W.elaimet.filter(x => x !== a && x[1].startsWith(g + ' ')).map(x => x[1]);
     const r = three(a[1], (same.length >= 2 ? same : W.elaimet.filter(x => x[2] === a[2]).map(x => x[1])).filter(s => s !== a[1])); if (!r) return null;
-    return { text: `Mikä on eläimen ${a[0]} tieteellinen nimi?`, ...r, ans: a[1], fact: `${cap(a[0])} = ${a[1]}.`, q: a[6], wiki: a[0], img2: img(a[3]) };
+    return { text: `Mikä näistä on ${a[0]} tieteelliseltä nimeltään?`, ...r, ans: a[1], fact: `${cap(a[0])} = ${a[1]}.`, q: a[6], wiki: a[0], img2: img(a[3]) };
   });
 
   /* ===== TIEDE ===== */
@@ -203,7 +203,7 @@
     return { text: 'Kuka maalasi tämän teoksen?', sub: m[0], ...r, ans: m[1], img: img(m[2]), fact: `${m[0]}, maalari ${m[1]}.`, q: m[4], wiki: m[0] };
   });
   add('säveltäjä', ['Kulttuuri', 'Musiikki'], .8, () => {
-    const p = wqRnd(people(p => onAmm(p, 'säveltäjä') && p[1] < 1900, 40));
+    const p = wqRnd(people(p => onAmm(p, 'säveltäjä') && p[1] < 1900 && varmaSynty(p), 40));
     const r = years(p[1], 30); if (!r) return null;
     return { text: `Minä vuonna säveltäjä ${p[0]} syntyi?`, ...r, ans: String(p[1]), y: p[1], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });

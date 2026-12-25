@@ -51,7 +51,8 @@
 .modepick button.on{background:var(--grad);color:#04121a;border-color:transparent;box-shadow:0 0 18px rgba(var(--acc),.35)}
 .chip .ct{opacity:.7;font-weight:600;font-size:.8em;margin-left:4px}
 .fastest{margin-top:8px;font-weight:700;font-size:clamp(14px,1.5vw,19px)}
-.fastest span{color:var(--ok,#5dff9a);font-weight:900}
+.fastest span span{color:var(--ok,#5dff9a);font-weight:900}
+.fastest .nop{display:inline-block;white-space:nowrap;margin-right:12px} /* nimi, aika ja pisteet samalla rivillä */
 .filmsong{margin-top:4px;font-weight:700;font-size:clamp(16px,1.9vw,26px);color:var(--ink,#fff);opacity:.92}
 
 /* Genren esikuuntelu ja tietoruutu (7-genretieto.js) */
@@ -159,3 +160,15 @@
 #ytBox.mainos.keski{position:fixed;z-index:26;top:auto;right:auto;bottom:140px;left:50%;transform:translateX(-50%);width:min(92vw,max(356px,(100vh - 470px)*16/9),960px)}
 #ov.mainos{justify-content:flex-start}
 #ov.mainos :is(.hp,.tip,.num),#ov.count.mainos>*{display:none}
+/* Kerätyt huikat, putket ja ottelu (10-huikat.js) */
+.putket{display:flex;flex-wrap:wrap;gap:2px 16px;margin-top:6px;font-weight:600;font-size:clamp(14px,1.4vw,18px);color:var(--ink,#fff)}
+.putket b{color:var(--gold,#ffc94a)}
+.huikat{margin-top:6px;font-weight:600;font-size:clamp(14px,1.4vw,18px);color:#ffcfc7}
+.huikat b{color:#fff}.huikat.hyva{color:var(--ok,#5dff9a);font-weight:800}
+#ov.end .sub.ottelu{color:#fff;margin:-10px 0 -4px}
+@media (max-height:820px){#ov.end h2{font-size:46px!important;margin:0}#ov.end .sub.ottelu{margin:0;font-size:20px;line-height:1}#ov.end .lb li:nth-child(n+4){display:none}} /* Uusi peli -nappi ei peitä listan loppua */
+.thead.paljas :is(.kick,h2){display:none}
+.thead.paljas #tsong{font-size:clamp(24px,2.5vw,40px);line-height:1.15}
+.putket .eripois,.putket .eripois b{color:var(--ok,#5dff9a)}
+#pubJp .jp-x{left:-.9em;top:-1em} /* ei pitkän nimimerkin päällä */
+.thead.paljas .filmsong{margin-top:1px;font-size:clamp(15px,1.45vw,22px)} /* tulosrivit eivät työnnä sarakkeita juontajan palkin alle */

@@ -43,25 +43,31 @@ function pickItem(cat, skip) {
   if (pool.length < 5) pool = L.filter(x => !skip.has(x[0]));
   return pick(pool);
 }
-function mixCat(last = S.hist.length ? S.hist[S.hist.length - 1].cat : '') { const ks = catKeys(); const c = ks.filter(k => k !== last); return pick(c.length ? c : ks); }
+// sekoitus jaetaan pakasta, jossa on joka kategoria kerran, joten kaikki tulevat mukaan yhtä usein; ei samaa kahdesti peräkkäin
+function mixCat(last = S.hist.length ? S.hist[S.hist.length - 1].cat : '') {
+  if (!S.pakka?.length) S.pakka = shuffle(catKeys());
+  let i = S.pakka.findIndex(k => k !== last); if (i < 0) { S.pakka.push(...shuffle(catKeys())); i = Math.max(0, S.pakka.findIndex(k => k !== last)); }
+  return S.pakka.splice(i, 1)[0];
+}
 
 /* ---------- kierroksen kulku ---------- */
 function startGame() {
-  clearTimers(); S.round = -1; S.players = new Map(); S.game = {}; S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
+  clearTimers(); S.round = -1; S.players = new Map(); S.game = Object.create(null); S.owe = new Map(); S.hist = []; S.fastest = { name: '', f: Infinity }; window.JomaKooste?.nollaa();
   if (!catKeys().length) return toast('Tuotedataa ei löytynyt (data/hinta).', 6000);
   if (!S.mode) return toast('Valitse ensin tuotteet.', 3000);
-  JomaLataa.poyta(); S.plan = null; if (S.mode === 'chat') { tyhjennaTuotteet(); return startCatVote(); }
+  JomaLataa.poyta(); nollaaValta(); S.plan = null; if (S.mode === 'chat') { tyhjennaTuotteet(); return startCatVote(); }
   if (S.arvottu !== S.mode) tyhjennaTuotteet(); S.arvottu = '';
   nextRound();
 }
 function nextRound() {
-  clearTimers(); S.round++; 
+  clearTimers(); S.round++; uusiSabo();
   if (S.round >= ROUNDS) return toEnd();
   $('roundTag').textContent = `Tuote ${S.round + 1}/${ROUNDS}`;
   show('play'); nextBtn(null); clearProduct();
   otaTuote();
 }
 function clearProduct() {
+  piilotaErik();
   $('pimg').innerHTML = '<span class="src" id="psrc"></span>'; $('pname').textContent = ''; $('specs').innerHTML = ''; $('hintNo').textContent = ''; $('opts').innerHTML = '';
   $('vTitle').textContent = 'Vastanneet'; $('vCount').textContent = '0'; $('vlist').innerHTML = ''; nimilista.n = 0; $('vlist').classList.remove('hidden');
   $('groups').classList.add('hidden'); $('groups').innerHTML = ''; $('fast').innerHTML = ''; $('verdict').classList.add('hidden'); $('hostPick').classList.add('hidden');
@@ -100,29 +106,32 @@ const imgUrl = (cat, u) => u && u[0] === '~' ? (globalThis.HINTA_IMG?.[cat] || '
    valitaan taustalla toinen tuote. Jos vuorossa oleva on yhä kesken, otetaan seuraava valmis, joten peli ei jää odottamaan. */
 const EDELLA = 4;
 function varaaTuotteet() {
-  S.paikat ??= [];
+  S.paikat ??= []; if (!S.erik) S.erik = arvoErikoiset();
   for (let r = Math.max(0, S.round); r < Math.min(ROUNDS, Math.max(0, S.round) + EDELLA); r++) if (!S.paikat[r]) {
     const k = S.mode === 'chat' ? S.plan?.[r] : S.mode, ed = S.paikat[r - 1]?.cat;
-    S.paikat[r] = { cat: k && k !== 'mix' && DATA[k]?.length ? k : mixCat(ed), n: 0 }; haeTuote(S.paikat[r], r - Math.max(0, S.round)); setTimeout(hinnat, 0, S.paikat[r].cat); // hintojen painot valmiiksi ennen tuotetta
+    const seka = !(k && k !== 'mix' && DATA[k]?.length), er = S.erik[r]; // seka: kategorioita saa yhdistellä (erikoiskierrokset)
+    S.paikat[r] = { cat: !seka ? k : er && er !== 'kori' ? pick(catKeys()) : mixCat(ed), n: 0, er, seka }; haeTuote(S.paikat[r], r - Math.max(0, S.round)); setTimeout(hinnat, 0, S.paikat[r].cat); // hintojen painot valmiiksi ennen tuotetta
   }
 }
 function haeTuote(p, prio) {
-  const skip = new Set([...S.hist.map(h => h.name), ...S.paikat.filter(x => x?.it).map(x => x.it[0]), ...(S.bad ??= new Set())]); // S.bad: kuva ei latautunut
+  if (p.er) return haeErik(p, prio);
+  const skip = new Set([...S.hist.flatMap(h => h.nimet || [h.name]), ...S.paikat.flatMap(erNimet), ...(S.bad ??= new Set())]); // S.bad: kuva ei latautunut
   if (p.n > 3) p.cat = mixCat(p.cat);
   p.it = pickItem(p.cat, skip); if (!p.it) return;
   const rec = p.rec = JomaLataa.kuva([imgUrl(p.cat, p.it[2])], { prio, aika: 8000, yritykset: 1 });
   rec.valmis.then(() => { if (p.rec !== rec || p.pois || rec.ok && rec.img.naturalWidth >= 40) return; rec.ok = false; S.bad.add(p.it[0]); if (++p.n < 7) haeTuote(p, prio); else p.loppu = true; });
 }
-function tyhjennaTuotteet() { for (const p of S.paikat || []) if (p) { p.pois = true; JomaLataa.peru(p.rec); } S.paikat = []; }
+function tyhjennaTuotteet() { for (const p of S.paikat || []) if (p) { p.pois = true; JomaLataa.peru(p.rec); erPeru(p); } S.paikat = []; S.erik = null; S.pakka = null; }
 function valitseTuotteet() { // kuvien lataus alkaa jo aulassa, kun juontaja valitsee tuotteet
   if (S.phase !== 'lobby' || S.arvottu === S.mode) return;
   tyhjennaTuotteet(); S.round = -1; S.hist = []; S.arvottu = S.mode; if (S.mode !== 'chat') varaaTuotteet();
 }
 function otaTuote() {
-  S.phase = 'loading'; varaaTuotteet(); const r = S.round, P = S.paikat, t0 = performance.now(), valmis = p => p?.rec?.ok && p.rec.img?.naturalWidth >= 40;
+  S.phase = 'loading'; varaaTuotteet(); const r = S.round, P = S.paikat, t0 = performance.now(), valmis = p => p?.er ? erValmis(p) : p?.rec?.ok && p.rec.img?.naturalWidth >= 40;
   const koe = () => {
     if (S.phase !== 'loading' || S.round !== r || S.paikat !== P) return;
-    if (!valmis(P[r])) { const k = P.findIndex((p, i) => i > r && valmis(p)); if (k > 0) [P[r], P[k]] = [P[k], P[r]]; }
+    if (!valmis(P[r])) { const k = P.findIndex((p, i) => i > r && valmis(p) && !(p.er && (!r || S.hist[r - 1]?.er))); if (k > 0) [P[r], P[k]] = [P[k], P[r]]; }
+    if (P[r].er && (valmis(P[r]) || P[r].loppu || performance.now() - t0 > 6000)) { P[r].pois = true; return beginErik(P[r]); } // puuttuvan kuvan tilalla kategorian kuvake
     if (valmis(P[r])) return beginItem(P[r].cat, P[r].it, P[r].rec.img);
     if ((P[r].loppu || performance.now() - t0 > 6000) && P[r].it) { P[r].pois = true; return beginItem(P[r].cat, P[r].it, null); } // verkko poikki: tuote ilman kuvaa, peli jatkuu
     setTimeout(koe, 100);
@@ -131,8 +140,8 @@ function otaTuote() {
 }
 function beginItem(cat, it, im) {
   clearTimers(); suljeCatVote(); /* äänestyksen tulos väistyy vasta, kun ensimmäinen tuote on valmis */ const [name, price, , specs] = it, o = makeOptions(price, cat), c = CATS[cat];
-  S.item = { cat, name, price, specs: specs || [], opts: o.opts, correct: o.correct, shown: 0, int: o.opts.every(Number.isInteger) }; S.ans = new Map();
-  S.hist.push({ cat, name, price }); markUsed(cat + ':' + name);
+  S.item = { cat, name, price, img: im?.src || '', specs: specs || [], opts: o.opts, correct: o.correct, shown: 0, int: o.opts.every(Number.isInteger) }; S.ans = new Map();
+  S.hist.push({ cat, name, price, int: S.item.int }); markUsed(cat + ':' + name);
   $('kick').textContent = `Tuote ${S.round + 1}/${ROUNDS} · ${c.n}${BREAKS.includes(S.round) ? ' · juomatauko tämän jälkeen' : ''}`;
   $('question').textContent = 'Mikä on oikea hinta?';
   $('rule').innerHTML = cat === 'steam' ? 'Pelin <b>normaalihinta</b> Steamissa ilman alennusta.' : cat === 'tori' ? 'Myyjän <b>pyytämä hinta</b> ilmoituksessa.' : cat === 'alko' ? 'Hinta <b>Alkon</b> hinnastossa.' : `Hinta kaupassa <b>${globalThis.HINTA_PVM || 'keruuhetkellä'}</b>.`;
@@ -162,7 +171,8 @@ function nimilista(L) { // uusin ensin ja vain se ponnahtaa: ennen koko lista h�
 setInterval(() => { if (S.phase === 'play') aikaKuluu(performance.now()); }, 250); // aika kulkee, vaikka selain ei piirtäisi (toinen välilehti päällä)
 function tick(now) { if (S.phase !== 'play') return; aikaKuluu(now); requestAnimationFrame(tick); }
 function aikaKuluu(now) {
-  const el = (now - S.t0) / 1000 * SP, left = TIME - el, I = S.item; setRing(left);
+  const el = (now - S.t0) / 1000 * SP, left = TIME - el, I = S.item; setRing(left); kiireKello(el);
+  if (kaikkiValmiina(el, left)) { I.shown = I.specs.length; drawSpecs(); return closeVotes(); }
   while (I.shown < I.specs.length && el >= specAt(I.shown)) { I.shown++; drawSpecs(); }
   if (left <= 0) { // aika loppui: odotetaan striimin viiveen verran myöhässä tulevia vastauksia
     I.shown = I.specs.length; drawSpecs();
@@ -171,38 +181,42 @@ function aikaKuluu(now) {
   }
 }
 function closeVotes() {
-  S.phase = 'tally'; setRing(0); $('ring').classList.add('off');
+  S.phase = 'tally'; clearTimeout(flash.t); $('flash').className = ''; /* "Viimeiset vastaukset" pois, vaikka viivevara loppui etuajassa */ merkitseVali(); drawKassa(); setRing(0); $('ring').classList.add('off');
   const A = [...S.ans.values()].sort((a, b) => a.t - b.t);
   $('vTitle').textContent = 'Kuka arvasi mitä?'; $('vlist').classList.add('hidden'); $('play').classList.add('closed'); // vastausohje pois, ryhmille tilaa
   const g = $('groups'); g.classList.remove('hidden');
-  g.innerHTML = [0, 1, 2, 3].map(i => `<div class="grp" data-i="${i}"><div class="L">${LET[i]}</div><div class="names"></div></div>`).join('');
+  const RYH = [0, 1, 2, 3].map(i => A.filter(a => a.pick === i));
+  g.innerHTML = RYH.map((all, i) => `<div class="grp" data-i="${i}"><div class="L">${LET[i]}</div><div class="names">${all.map(a => `<span class="odota${a.host ? ' host' : ''}">${a.host ? '👑 ' : ''}${esc(a.name)}</span>`).join('') || '<i>ei ketään</i>'}</div></div>`).join('');
+  fitGroups(innerHeight <= 820 ? 185 : 215); // tila tulosriville ja nopeimmille varataan heti, ettei nimiä katoa kesken katselun
   let t = 200;
   for (let i = 0; i < 4; i++) {
-    const el = g.querySelector(`[data-i="${i}"]`), all = A.filter(a => a.pick === i), MAXN = 8, names = all.slice(0, all.length > MAXN ? MAXN - 1 : MAXN); // isoissa ryhmissä loput "+N"-merkintänä, ettei A–D leikkaannu
-    later(() => { el.classList.add('on'); if (!names.length) el.querySelector('.names').innerHTML = '<i>ei ketään</i>'; const o = $('opts').children[i], p = A.length ? Math.round(100 * all.length / A.length) : 0; o.querySelector('.pct').textContent = p + ' %'; o.querySelector('.fill').style.width = p + '%'; }, t); t += 220;
+    const el = g.querySelector(`[data-i="${i}"]`), names = [...el.querySelectorAll('.odota')];
+    later(() => { el.classList.add('on'); const o = $('opts').children[i], p = A.length ? Math.round(100 * RYH[i].length / A.length) : 0; o.querySelector('.pct').textContent = p + ' %'; o.querySelector('.fill').style.width = p + '%'; }, t); t += 220;
     const step = clamp(700 / (names.length || 1), 35, 140);
-    names.forEach(a => { later(() => { const s = document.createElement('span'); if (a.host) s.className = 'host'; s.textContent = (a.host ? '👑 ' : '') + a.name; el.querySelector('.names').append(s); }, t); t += step; });
-    if (all.length > names.length) { const more = all.length - names.length; later(() => { const s = document.createElement('i'); s.className = 'more'; s.dataset.n = more; s.textContent = `+${more} muuta`; el.querySelector('.names').append(s); }, t); t += step; }
+    names.forEach(s => { later(() => s.classList.remove('odota'), t); t += step; });
     t += 100;
   }
   later(reveal, t + 700);
 }
-function fitGroups() { // pienellä näytöllä nimiä karsitaan "+N muuta" -merkinnäksi, ettei A–D-ryhmiä tai nopeimpia leikkaannu
+function fitGroups(vara = 0) { // nimiä karsitaan "+N muuta" -merkinnäksi vain sen verran, että A–D-ryhmät ja nopeimmat mahtuvat; vara = tila, joka jätetään vielä tulossa oleville riveille
   const v = $('votes'), G = [...document.querySelectorAll('#groups .grp')], F = $('fast').children;
-  const over = () => $('fast').getBoundingClientRect().bottom > v.getBoundingClientRect().bottom - 4; // layoutin mitta (animaatioiden siirrot eivät vaikuta)
+  const over = () => $('fast').getBoundingClientRect().bottom + vara > v.getBoundingClientRect().bottom - 4; // layoutin mitta (animaatioiden siirrot eivät vaikuta)
   const trim = () => { // vain monirivisistä ryhmistä
     const g = G.map(x => [x, x.querySelectorAll('.names span')]).filter(([x, l]) => l.length && x.querySelector('.names').offsetHeight > x.querySelector('.L').offsetHeight + 4).sort((a, b) => b[1].length - a[1].length)[0]; if (!g) return false;
     const nm = g[0].querySelector('.names'), m = nm.querySelector('i.more') || Object.assign(document.createElement('i'), { className: 'more' }), n = (+m.dataset.n || 0) + 1;
     g[1][g[1].length - 1].remove(); m.dataset.n = n; m.textContent = g[1].length > 1 ? `+${n} muuta` : `${n} ${n === 1 ? 'vastaaja' : 'vastaajaa'}`; nm.append(m); return true;
   };
-  for (let k = 0; k < 300 && over() && trim(); k++); // 1) ryhmät yksirivisiksi
-  while (over() && F.length > 2) F[F.length - 1].remove(); // 2) nopeimpien lista lyhyemmäksi
-  if (over()) $('fast').innerHTML = ''; // 3) ei tilaa: nopein lukee myös tulosrivillä (yksirivisten ryhmien nimien karsinta ei toisi tilaa)
+  while (over() && F.length > 3) F[F.length - 1].remove(); // 1) kaksi nopeinta riittää, nimet ovat tärkeämpiä
+  for (let k = 0; k < 300 && over() && trim(); k++); // 2) ryhmät lyhyemmiksi
+  while (over() && F.length > 2) F[F.length - 1].remove(); // 3) vain nopein
+  if (over()) $('fast').innerHTML = ''; // 4) ei tilaa: nopein lukee myös tulosrivillä (yksirivisten ryhmien nimien karsinta ei toisi tilaa)
 }
 function reveal() {
+  if (S.item.er) return revealErik();
   S.phase = 'reveal'; const I = S.item, p = I.price;
   const box = document.createElement('div'); box.id = 'bigPrice'; box.innerHTML = `${ico('hintalappu', 'tag')}<small>Oikea hinta</small><b>${fmtP(0, I.int)}</b><span>${esc(CATS[I.cat].src)}${globalThis.HINTA_PVM ? ' · ' + HINTA_PVM : ''}</span>`; $('prodWrap').append(box);
-  const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP;
-  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) { requestAnimationFrame(roll); } else { verdict(); } };
-  requestAnimationFrame(roll);
+  const b = box.querySelector('b'), t0 = performance.now(), dur = 1300 / SP; let ohi = false;
+  const valmis = () => { if (ohi || S.phase !== 'reveal') return; ohi = true; b.textContent = fmtP(p, I.int); verdict(); };
+  const roll = now => { const k = clamp((now - t0) / dur, 0, 1), e = 1 - Math.pow(1 - k, 3); const v = k >= 1 ? p : (Number.isInteger(p) && (p >= 20 || I.int) ? Math.round(p * e) : Math.round(p * e * 100) / 100); b.textContent = fmtP(v, I.int); if (k < 1) requestAnimationFrame(roll); else valmis(); };
+  requestAnimationFrame(roll); later(valmis, 1500); // ajastin varmistaa: piilossa oleva välilehti ei piirrä, ja peli jäisi paljastukseen
 }

@@ -31,14 +31,17 @@ function begin(genre) {
   if (S.prevId) S.queue = [...S.queue.filter(s => s.id !== S.prevId), ...S.queue.filter(s => s.id === S.prevId)]; // esikuunneltu biisi ei tule heti kysymykseksi
   S.total = Math.min(S.total, S.queue.length);
   JomaEsittaja.uusiPeli(); if (MODE === 'esittaja' && genre !== FILM) S.queue = artistQueue(S.queue, S.total); // sama esittäjä vain kerran pelissä
-  S.qi++; loadSong();
+  eriAlku(); S.qi++; loadSong();
 }
 function loadSong() {
   cancelWait(); clearLater();
   const s = S.queue.shift(); if (!s) return end();
   if (S.qi > 0 && S.qi % 4 === 0) setTimeout(freeTip, 2500); // välillä vapaa hetki: muistutus
   S.ask = null; S.song = s; S.phase = 'intro'; drawLong(); setScene(S.playGenre === MIX ? s.g : S.playGenre); S.listened = 0; S.lastCt = 0; S.durOk = false; S.odotti = 0; S.votes = new Map(); S.host = null;
-  const right = isArt() ? mainA(s.a) : disp(s); const opts = shuffle([right, ...(isFilm(s) ? filmDecoys(s) : isArt() ? artistDecoys(s) : pickDecoys(s))]); S.opts = opts; S.correct = opts.indexOf(right); S.shown = 0; S.voteStart = null; S.hostT = null;
+  soittonopeus(1); S.valmiit = false; eriValitse(s); // erikoiskierros (9-erikoiset.js)
+  const eri = eriVaihtoehdot(s); if (!eri && ['vuosi', 'toinen'].includes(S.eri?.k)) S.eri = null;
+  if (eri && MODE === 'esittaja') JomaEsittaja.merkitse([mainA(s.a)]); // sama esittäjä ei tule myöhemmin vaihtoehdoksi
+  const right = eri ? eri[0] : isArt() ? mainA(s.a) : disp(s); const opts = eri ? eri[1] : shuffle([right, ...(isFilm(s) ? filmDecoys(s) : isArt() ? artistDecoys(s) : pickDecoys(s))]); S.opts = opts; S.correct = opts.indexOf(right); S.shown = 0; S.voteStart = null; S.hostT = null;
   const d = db(); const c = chanDb(d); c.played = [...new Set([...c.played, s.id])].slice(-3000); dbSave(d);
   const final = S.qi + 1 === S.total;
   const p2 = n => String(n).padStart(2, '0');
@@ -46,13 +49,13 @@ function loadSong() {
   $('qbar').innerHTML = Array.from({ length: S.total }, (_, i) => `<i class="${i <= S.qi ? (i === S.total - 1 ? 'on fin' : 'on') : ''}"></i>`).join('');
   $('gname').textContent = S.playGenre === MIX ? MIX + ' · ' + s.g : S.playGenre;
   tvOff(); showVideo(false); $('vinyl').src = 'kuvat/vinyyli.webp'; JomaVaihto.lukitut($('opts')); $('timer').textContent = ''; $('vtimer').className = 'hidden';
-  if (isFilm(s)) setP('Kuuntele', filmQ(s), '');
-  else setP('Kuuntele', isArt() ? 'Kuka esittää?' : 'Tunnistatko biisin?', 'Vaihtoehdot tulevat esiin biisin aikana. Vastaa heti kun tiedät: nopeampi oikea vastaus = enemmän pisteitä.');
+  if (isFilm(s) || S.eri) setP('Kuuntele', kysymys('Tunnistatko biisin?'), '');
+  else setP('Kuuntele', kysymys('Tunnistatko biisin?'), 'Vaihtoehdot tulevat esiin biisin aikana. Vastaa heti kun tiedät: nopeampi oikea vastaus = enemmän pisteitä.');
   $('vcount').textContent = ''; $('voters').innerHTML = ''; $('lock').textContent = ''; $('lock').classList.remove('on');
   $('heard').innerHTML = '0:00<br>kuunneltu'; $('ring').style.setProperty('--ring', 0); $('ring').classList.remove('ready'); $('pos').textContent = ''; $('wave').style.setProperty('--prog', '0%'); drawWave(s);
   $('skipBtn').classList.add('invis'); $('stopBtn').classList.add('hidden'); $('hint').textContent = ''; $('idleBtn').textContent = 'Odota…';
-  showOv('intro', `<img class="hp" src="kuvat/kuulokkeet.webp" alt=""><div class="kick">${esc($('gname').textContent)}${isArt() ? ' · Arvaa esittäjä' : ''}</div><h2 class="${final ? 'fin' : ''}">${final ? 'Finaali!' : 'Kysymys ' + (S.qi + 1)}</h2><div class="sub">${final ? 'Väärin vastanneet juovat tuplasti' : (S.qi + 1) + ' / ' + S.total}</div>${S.qi === 0 && PREFS.own ? '<div class="tip">Valitse oma juomasi chatissa kirjoittamalla <b>!juoma</b> ja juoman nimi. Esim. <b>!juoma lonkero</b></div>' : ''}`);
-  visSong(s); play(s.id); // latautuu taustalla äänettömänä
+  showOv('intro', `<img class="hp" src="kuvat/kuulokkeet.webp" alt=""><div class="kick">${S.eri ? `Erikoiskierros · ${S.qi + 1} / ${S.total}` : esc($('gname').textContent)}${isArt() && !eri ? ' · Arvaa esittäjä' : ''}</div><h2 class="${final ? 'fin' : ''}">${S.eri ? esc(S.eri.nimi) : final ? 'Finaali!' : 'Kysymys ' + (S.qi + 1)}</h2><div class="sub">${S.eri ? esc(S.eri.saanto) + ' Oikea vastaus vie yhden huikan pois.' : final ? 'Väärästä vastauksesta kaksi huikkaa' : (S.qi + 1) + ' / ' + S.total}</div>${S.qi === 0 && PREFS.own ? '<div class="tip">Valitse oma juomasi chatissa kirjoittamalla <b>!juoma</b> ja juoman nimi. Esim. <b>!juoma lonkero</b></div>' : ''}`);
+  visSong(s); V.bpm *= S.eri?.nopeus || 1; play(s.id); // latautuu taustalla äänettömänä
   wait(6, aloita, 'Aloita biisi');
 }
 function aloita() { // biisi ei ole vielä alkanut soida: intro jatkuu hetken, jottei laskentaa seuraa hiljaisuus. Napin painallus ohittaa odotuksen.
@@ -65,14 +68,15 @@ function countdown() {
   if (Mainos.on()) $('idleBtn').textContent = 'Mainos…'; else show();
   clearInterval(S.cdIv); const iv = S.cdIv = setInterval(() => { if (S.phase !== 'countdown') return clearInterval(iv); if (Mainos.on()) { n = 4; $('idleBtn').textContent = 'Mainos…'; return; } /* mainos loppuun, sitten 3-2-1 */ n--; $('idleBtn').textContent = 'Odota…'; if (n > 0) return show(); clearInterval(iv); hideOv();
     S.phase = 'listen'; S.lastCt = 0; S.listened = 0; S.stopAt = AUTO_STOP; drawLong();
-    try { player.setVolume(0); player.unMute?.(); player.seekTo(0, true); player.playVideo(); } catch {}
-    fade(0, 100, 1.5); $('skipBtn').classList.remove('invis'); }, 1000);
+    try { player.setVolume(0); player.unMute?.(); player.seekTo(eriAlkukohta(), true); player.playVideo(); } catch {}
+    soittonopeus(S.eri?.nopeus || 1);
+    fade(0, 100, nousu()); $('skipBtn').classList.toggle('invis', onLyhyt()); }, 1000);
 }
 function showOpts() { // kaikki vaihtoehdot näkyviin yhtä aikaa; tästä alkaa vastausaika ja nopeuslaskenta
   if (S.shown) return;
   S.voteStart = performance.now(); bots('vote');
   $('lock').textContent = 'Juontaja: vastaa chattiin a–d (tai näppäimet 1–4)'; $('lock').classList.remove('on');
-  if (S.phase === 'listen') setP('Vastaa nyt', isFilm(S.song) ? filmQ(S.song) : isArt() ? 'Kuka esittää?' : 'Mikä biisi soi?', 'Vastaa chattiin a, b, c tai d heti kun tiedät. Mitä nopeammin oikein, sitä enemmän pisteitä!');
+  if (S.phase === 'listen') setP('Vastaa nyt', kysymys('Mikä biisi soi?'), 'Vastaa chattiin a, b, c tai d heti kun tiedät. Mitä nopeammin oikein, sitä enemmän pisteitä!');
   S.shown = S.opts.length;
   JomaVaihto.nayta($('opts'), S.opts, { kesto: S.phase === 'listen' ? REVEAL_S : 0 }); // biisin aikana hidas paljastus, STOPin jälkeen heti
   drawVoters();
@@ -88,16 +92,17 @@ function stop(ended) {
   fade(player.getVolume?.() ?? 100, BG_VOL, FADE_S, after); // ei pysäytystä: jää soimaan hiljaa
 }
 $('stopBtn').onclick = () => stop(false);
-function vote() {
+function vote(aika = VOTE_S, ohje = 'Viimeiset hetket vastata: a, b, c tai d.') {
   S.phase = 'vote'; showOpts();
-  setP('Äänestys käynnissä', isFilm(S.song) ? filmQ(S.song) : isArt() ? 'Kuka esitti?' : 'Tunnistitko biisin?', 'Viimeiset hetket vastata: a, b, c tai d.');
+  setP('Äänestys käynnissä', kysymys('Tunnistitko biisin?', 'Kuka esitti?'), ohje);
   drawVoters();
-  let left = VOTE_S; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / VOTE_S; $('vtimer').classList.toggle('low', left <= 5); };
+  const loppuu = performance.now() + aika * 1000; let left = aika; const vt = () => { $('timer').textContent = Math.max(0, left); $('vtArc').style.strokeDashoffset = 100 - 100 * Math.max(0, left) / aika; $('vtimer').classList.toggle('low', left <= 5); };
   $('vtimer').className = ''; vt();
-  const iv = setInterval(() => { if (S.phase !== 'vote') return clearInterval(iv); left--; vt();
+  const iv = setInterval(() => { if (S.phase !== 'vote') return clearInterval(iv); if (kaikkiVastanneet()) { clearInterval(iv); return kaikkiValmiit(); } left = Math.round((loppuu - performance.now()) / 1000); vt(); // kellosta, ei askelista
     if (left > 0) return; clearInterval(iv);
     S.phase = 'grace'; $('vtimer').className = 'hidden'; setP('Striimiviive', 'Viimeiset vastaukset…', 'Odotetaan, että viiveellä tulevat vastaukset ehtivät mukaan.');
-    later(() => { setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, JomaPisteet.vara(streamDelay()) * 1000);
+    later(() => { if (S.valmiit || S.phase !== 'grace') return; setP('Laskenta', 'Lasketaan ääniä…', ''); showTally(); }, JomaPisteet.vara(streamDelay()) * 1000);
+    const gv = setInterval(() => { if (S.phase !== 'grace' || S.valmiit) return clearInterval(gv); if (kaikkiVastanneet()) { clearInterval(gv); kaikkiValmiit(); } }, 500); S.timers.push(gv);
   }, 1000); S.timers.push(iv);
 }
 function hostLock(i) {
@@ -147,7 +152,7 @@ function showTally() {
   showOv('tally', `<div class="thead"><div><div class="kick">Äänten laskenta</div><h2>Kuka vastasi mitä?</h2><div class="sub" id="tsub">Nimet tulevat yksi kerrallaan…</div></div><div class="tvslot" id="tvSlot"></div></div>
     <div class="tcols c${S.opts.length}" style="--tc:${S.opts.length}">${S.opts.map((o, i) => `<div class="tcol" data-i="${i}"><div class="th"><div class="l">${'ABCD'[i]}</div><span>${esc(o)}</span><span class="n">0</span></div><div class="stamp">OIKEIN ✓</div><div class="chips"></div></div>`).join('')}</div>`);
   const total = cols.reduce((n, c) => n + c.length, 0);
-  const step = total ? Math.max(170, Math.min(450, 8000 / total)) : 0;
+  const step = total ? Math.max(80, Math.min(400, 5000 / total)) : 0;
   let t = 900;
   cols.forEach((c, i) => {
     later(() => document.querySelectorAll('.tcol').forEach((el, k) => el.classList.toggle('on', k === i)), t); t += 350;
@@ -164,17 +169,17 @@ function results() {
   const counts = S.opts.map(() => 0); S.votes.forEach(v => counts[v.i]++);
   const n = S.votes.size, right = counts[S.correct];
   const rows = [], wrong = [];
-  S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: ok ? 0 : mult, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); });
+  S.votes.forEach((v, u) => { const ok = v.i === S.correct; rows.push({ name: v.name, p: ok ? pts(v.t) : 0, d: 0, a: 1, c: ok ? 1 : 0 }); if (!ok) wrong.push({ u, name: v.name }); }); // huikat kerätään ja kirjataan juomatauolla (10-huikat.js)
   const hostOk = S.host === S.correct;
-  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: hostOk ? 0 : mult, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
-  let bonus = null;
-  if (hostOk && n > 0 && right / n < .2 && wrong.length) { bonus = shuffle(wrong)[0].name; rows.push({ name: bonus, p: 0, d: 1, a: 0 }); }
+  rows.push({ name: hostName(), p: hostOk ? pts(S.hostT, true) : 0, d: 0, a: S.host === null ? 0 : 1, c: hostOk ? 1 : 0 });
+  if (hostOk && n > 0 && right / n < .2 && wrong.length) S.bonusArpa = wrong.map(w => w.u); // bonushuikka arvotaan pöydässä
   record(rows);
   const fast = [...S.votes.values()].filter(v => v.i === S.correct).map(v => ({ name: v.name, t: omaAika(v.t), p: pts(v.t), raaka: v.t }));
   if (hostOk && S.hostT != null) fast.push({ name: hostName(), t: S.hostT, p: pts(S.hostT, true), raaka: S.hostT });
   fast.sort((a, b) => a.t - b.t || a.raaka - b.raaka); S.fast = fast.slice(0, 3);
-  S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus, final };
-  return { counts, n, hostOk };
+  S.drinkers = { wrong, host: !hostOk, hostNone: S.host === null, bonus: null, final };
+  const pois = kirjaaHuikat([...[...S.votes.entries()].map(([u, v]) => ({ u, id: v.id, name: v.name, ok: v.i === S.correct })), { u: '__host', name: hostName(), ok: hostOk, host: true }], mult); eriKuluu();
+  return { counts, n, hostOk, mult, pois };
 }
 function revealTally() {
   S.phase = 'reveal'; const R = results();
@@ -184,20 +189,27 @@ function revealTally() {
   later(() => {
     colEl(S.correct).classList.add('right'); Nirmo.result();
     S.opts.forEach((_, i) => { const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; colEl(i).querySelector('.n').innerHTML = `${R.counts[i]} <span class="pc">${p} %</span>`; });
-    $('tsub').innerHTML = `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>${isFilm(S.song) ? `<div class="filmsong">${esc(filmSong(S.song))}</div>` : ''}`;
-    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ Nopeimmat oikein: ${S.fast.map((f, k) => `<b>${esc(f.name)}</b> ${fmtT(f.t)} <span>${JomaNum.html('+' + f.p, { koko: '1.5em', efekti: 'pomppu', viive: .2 + k * .25 })} p</span>`).join(' · ')}</div>`);
-    if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, { el: $('tsub') }, { vari: 'kulta' }); // nopeimman pisteet lentävät ruudulle
-    revealStage(R); later(() => tvTo($('tvSlot')), 300);
-    const D = S.drinkers, nd = D.wrong.length + (D.host ? 1 : 0);
-    if (!nd) $('tsub').insertAdjacentHTML('beforeend', '<div style="color:var(--ok);font-weight:800;margin-top:6px">Kaikki osasivat! Kukaan ei juo tällä kierroksella.</div>');
-    wait(10, nd ? toTable : () => next(), nd ? 'Juojat pöytään' : nextLbl());
+    $('tsub').closest('.thead').classList.add('paljas'); // laskennan otsikko pois: tulosrivit mahtuvat sen tilalle eivätkä sarakkeet siirry alas
+    $('tsub').innerHTML = S.eri?.k === 'toinen' ? `<span id="tsong">${esc(mainA(S.song.a) + ' – ' + S.eri.toinen.t)}</span><div class="filmsong">Soi: ${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</div>` // vihreällä oikea vastaus, ei soinut biisi
+      : `<span id="tsong">${esc(disp(S.song))}${S.song.y ? ' (' + S.song.y + ')' : ''}</span>${isFilm(S.song) ? `<div class="filmsong">${esc(filmSong(S.song))}</div>` : ''}`;
+    if (S.fast?.length) $('tsub').insertAdjacentHTML('beforeend', `<div class="fastest">⚡ ${S.fast.length > 1 ? 'Nopeimmat' : 'Nopein'} oikein: ${S.fast.map((f, k) => `<span class="nop"><b>${esc(f.name)}</b> ${fmtT(f.t)} <span>${JomaNum.html('+' + f.p, { koko: '1.5em', efekti: 'pomppu', viive: .2 + k * .25 })} p</span></span>`).join(' ')}</div>`);
+    if (S.fast?.length) JomaNum.lenna('+' + S.fast[0].p, ...lentoPaikka()); // nopeimman pisteet lentävät ruudulle
+    $('tsub').insertAdjacentHTML('beforeend', putkiRivi(R.pois) + huikkaRivi(S.drinkers, R.mult));
+    revealStage(R); otteluKierros(R.hostOk); later(() => tvTo($('tvSlot')), 300);
+    const tauko = onTauko(); wait(tauko ? 10 : 8, tauko ? toTable : () => next(), tauko ? 'Juomatauko' : nextLbl());
   }, 2200 + wrongIdx.length * 1200 + 700);
+}
+function lentoPaikka() { // lentävä luku ei saa peittää biisin nimeä eikä nimilappuja: oikean sarakkeen alle tai, jos sarake on pitkä, tyhjään tilaan juontajan palkin viereen
+  const r = colEl(S.correct).getBoundingClientRect(), h = Math.max(48, Math.min(110, innerWidth * .07)), y = r.bottom + h * 1.3;
+  return y + h * .6 < $('host').getBoundingClientRect().top ? [{ x: r.left + r.width / 2, y }, { vari: 'kulta' }] : [{ x: innerWidth * .42, y: innerHeight - h * .6 }, { vari: 'kulta', koko: Math.round(h * .6) + 'px' }];
 }
 function revealStage(R) {
   const els = [...$('opts').children];
   els.forEach((el, i) => { el.classList.add(i === S.correct ? 'right' : 'wrong'); const p = R.n ? Math.round(100 * R.counts[i] / R.n) : 0; el.querySelector('.pct').textContent = p + ' %'; el.querySelector('.fill').style.width = p + '%';
     if (S.host === i) el.querySelector('.wt').insertAdjacentHTML('beforeend', '<span class="tag">JUONTAJA</span>'); });
-  if (isFilm(S.song)) setP('Oikea vastaus', S.song.n + ' (' + S.song.y + ')', filmSong(S.song));
+  const eri = eriPaljastus(); soittonopeus(1);
+  if (eri) setP('Oikea vastaus', eri[0], eri[1] + ' · oikea vastaus oli ' + 'ABCD'[S.correct] + '.');
+  else if (isFilm(S.song)) setP('Oikea vastaus', S.song.n + ' (' + S.song.y + ')', filmSong(S.song));
   else setP('Oikea vastaus', isArt() ? S.song.a.split(' ft. ')[0] : S.song.t, (isArt() ? S.song.t : S.song.a.split(' ft. ')[0]) + (S.song.y ? ' · ' + S.song.y : '') + ' · oikea vastaus oli ' + 'ABCD'[S.correct] + '.');
   $('vinyl').src = 'kuvat/vastauslevy.webp'; showVideo(true); try { player.unMute?.(); player.playVideo(); } catch {} fade(Math.min(player?.getVolume?.() ?? 0, 70), 70, 3);
   $('lock').textContent = S.host === null ? 'Juontaja ei vastannut' : R.hostOk ? 'Juontaja oikein' : 'Juontaja väärin'; $('lock').classList.toggle('on', R.hostOk);

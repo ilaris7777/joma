@@ -6,9 +6,10 @@
     const r = three(f[1], W.maat.filter(x => x[2] === c[2] || Math.random() < .25).slice(0, 90).map(x => x[0])); if (!r) return null;
     return { text: `Mistä maasta ${f[0]} on kotoisin?`, ...r, ans: f[1], fact: `${cap(f[0])}: ${f[1]}.`, q: f[4], wiki: f[0], img2: img(f[3]) };
   });
+  const JUOTAVA = /^(ayran|lassi)$/; // juomia ruokien pankissa
   add('ruoka kuva', ['Ruoka ja juoma'], 1.5, () => {
-    const f = wqRnd(wqTop(W.ruoat.filter(f => f[3]), 50));
-    const r = three(f[0], W.ruoat.filter(x => x[1] !== f[1]).map(x => x[0])); if (!r) return null; // saman maan ruoat voivat näyttää samalta
+    const f = wqRnd(wqTop(W.ruoat.filter(f => f[3] && !JUOTAVA.test(f[0])), 50));
+    const r = three(f[0], W.ruoat.filter(x => x[1] !== f[1] && !JUOTAVA.test(x[0])).map(x => x[0])); if (!r) return null; // saman maan ruoat voivat näyttää samalta
     return { text: 'Mikä ruoka kuvassa on?', ...r, ans: f[0], img: img(f[3]), fact: `Kuvassa on ${f[0]} (${f[1]}).`, q: f[4], wiki: f[0] };
   });
   add('juoma maa', ['Ruoka ja juoma'], 2, () => {
@@ -66,6 +67,7 @@
     ['Missä sijaitsee lihas, joka kiinnittyy kantaluuhun akillesjänteellä?', 'pohkeessa', ['reidessä', 'olkavarressa', 'selässä']], ['Mikä on polven edessä olevan luun nimi?', 'polvilumpio', ['pohjeluu', 'sääriluu', 'kantaluu']],
   ];
   const KEHO_S = ["Aikuisella ihmisellä on % luuta.", "Ihmisen suurin elin on %.", "Ihmiskehon pisin luu on %.", "Ihmiskehon pienin luu on %.", "Insuliinia tuottaa %.", "Ihmisen suurin sisäelin on %.", "Aikuisella on viisaudenhampaat mukaan lukien % hammasta.", "Ihmisen solussa on normaalisti % kromosomia.", "Kehon suurin lihas on %.", "Kilpirauhanen sijaitsee %.", "Verta suodattavat ja virtsaa tuottavat %.", "Silmän värillinen osa on %.", "Kallon ainoa liikkuva luu on %.", "Ihmisellä on yleensä % kylkiluuparia.", "Ihmisen kaularangassa on % nikamaa.", "Happea kuljettavat veressä %.", "Tasapainosta ja liikkeiden koordinaatiosta vastaavat %.", "Iho muodostaa auringonvalossa %.", "Sappinestettä varastoi %.", "Aikuisessa on verta noin %.", "Luuston ja hampaiden tärkein rakennusaine on %.", "Unta säätelee hormoni %.", "Ihmisen sydämessä on % lokeroa.", "Keuhkorakkulat ovat %.", "Aikuisen tavallinen leposyke on %.", "Ihmisen normaali ruumiinlämpö on %.", "Vasara, alasin ja jalustin ovat %.", "Ihmisen pisin hermo on %.", "Punasolujen yleisluovuttajan veriryhmä on %.", "Vanhoja punasoluja verenkierrosta poistaa %.", "Ihmisen kädessä on ranne mukaan lukien % luuta.", "Kynnet ovat pääosin %.", "Suun ja mahalaukun välinen putki on %.", "Sappea tuottaa %.", "Lihas, joka kiinnittyy kantaluuhun akillesjänteellä, on %.", "Polven edessä oleva luu on %."];
+  for (const [q, a, v, s] of W.keho2 || []) { KEHO.push([q, a, v]); KEHO_S.push(s || null); } // data/wiki/uusi-keho.js
   add('keho', ['Ihmiskeho'], 4, () => {
     const k = wqRnd(KEHO); const r = three(k[1], k[2]); if (!r) return null;
     return { text: k[0], ...r, ans: k[1], fact: `${k[0]} ${cap(k[1])}.`, wiki: '' };
@@ -154,7 +156,7 @@
     return { text: `Minkä teoksen kirjoitti ${b[1]}?`, ...r, ans: b[0], fact: `${b[0]} (${ys(b[2])}), kirjoittaja ${b[1]}.`, q: b[4], wiki: b[0] };
   });
   add('kirjailija syntymä', ['Kirjat'], 1, () => {
-    const p = wqRnd(people(p => p[8][0] === 'kirjailija' && p[12] && p[1] > 1500, 60)); if (!p) return null;
+    const p = wqRnd(people(p => p[8][0] === 'kirjailija' && p[12] && p[1] > 1500 && varmaSynty(p), 60)); if (!p) return null;
     const r = years(p[1], 15); if (!r) return null;
     return { text: `Minä vuonna kirjailija ${p[0]} syntyi?`, ...r, ans: String(p[1]), y: p[1], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
@@ -186,7 +188,7 @@
   add('hallitsija maa', ['Kuninkaalliset ja presidentit'], 2.5, () => {
     const k = wqRnd(wqTop(W.kuninkaalliset.filter(k => k[3]), 80));
     const r = three(k[3], [...new Set(W.kuninkaalliset.map(x => x[3]).filter(Boolean))]); if (!r) return null;
-    return { text: `Minkä maan tai valtakunnan hallitsija ${k[2] ? 'oli' : 'on ollut'} ${k[0]}?`, ...r, ans: k[3], fact: `${k[0]} (${ys(k[1])}–${k[2] ? ys(k[2]) : ''}): ${k[3]}.`, q: k[6], wiki: k[0], img2: img(k[5]) };
+    return { text: `Minkä maan tai valtakunnan hallitsija ${k[2] ? 'oli' : 'on ollut'} ${k[0]}?`, ...r, ans: k[3], fact: `${k[0]} (${k[1] ? ys(k[1]) : ''}–${k[2] ? ys(k[2]) : ''}): ${k[3]}.`, q: k[6], wiki: k[0], img2: img(k[5]) };
   });
   add('hallitsija kuva', ['Kuninkaalliset ja presidentit'], 1.5, () => {
     const k = wqRnd(wqTop(W.kuninkaalliset.filter(k => k[5]), 60));

@@ -15,7 +15,7 @@ let viat = 0; const ok = (n, v, x = '') => { if (!v) viat++; console.log((v ? 'O
     $('channel').value = 'ilaris'; connect(); window.N = Array.from({ length: 20 }, (_, i) => 'Kat' + i);
     window.loki = { vaiheet: [], tauot: [], odotus: [], owe: [], samanaika: [] }; let ed = '', t0 = 0;
     window.pelaaja = setInterval(() => { // chat elää pelin vaiheiden mukaan
-      const ph = S.phase; if (ph === ed) return; const el = performance.now() - t0; if (ed === 'grace') loki.odotus.push(el * SP / 1000); if (ed === 'play') loki.samanaika.push(el * SP / 1000); t0 = performance.now(); ed = ph; loki.vaiheet.push(ph + S.round);
+      const ph = S.phase; if (ph === ed) return; if (ph === 'play' && !kysymysAuki()) return; /* muistikierros: vastataan vasta, kun kysymys näkyy */ const el = performance.now() - t0; if (ed === 'grace') loki.odotus.push(el * SP / 1000); if (ed === 'play') loki.samanaika.push(el * SP / 1000); t0 = performance.now(); ed = ph; loki.vaiheet.push(ph + S.round);
       if (ph === 'play') { // 0–2 hiljaa, 3–12 oikein, loput väärin; juontaja joka toinen kierros
         N.slice(3).forEach((n, i) => LB.chat(n, 'abcd'[i < 10 ? S.R.correct : (S.R.correct + 1) % 4])); if (S.round % 2) LB.chat('ilaris', 'abcd'[S.R.correct]);
       }

@@ -10,10 +10,12 @@
 <script src="js/yhteiset/lataaja.js"></script>
 <script src="js/yhteiset/chat.js"></script>
 <script src="js/yhteiset/pisteet.js"></script>
+<script src="js/yhteiset/vastakkain.js"></script>
 <script src="js/yhteiset/kausi.js"></script>
 <script src="js/yhteiset/hiiri.js"></script>
 <script src="js/yhteiset/aanestys.js"></script>
 <script src="js/yhteiset/vaihtoehdot.js"></script>
+<script src="data/kaksintaistelu.js"></script>
 <script src="js/yhteiset/valitus.js"></script>
 <script src="js/yhteiset/kooste.js"></script>
 <script src="js/yhteiset/juomat.js"></script>
@@ -89,6 +91,8 @@
         <div id="pimg"><span class="src" id="psrc"></span></div>
         <div id="pinfo"><div id="hintNo"></div><h3 id="pname"></h3><ul id="specs"></ul></div>
       </div>
+      <div id="erik" class="hidden"></div>
+      <div id="kassa" class="hidden"></div>
       <div id="flash"></div>
     </div>
     <aside>
@@ -114,8 +118,8 @@
 </section>
 
 <section id="end" class="stage hidden">
-  <div class="kick">Peli päättyi · tulostaulu</div>
-  <div id="winner"></div>
+  <div class="kick" id="endKick">Peli päättyi</div>
+  <div class="karki"><div id="winner"></div><div id="yllatysPaikka"></div></div>
   <div class="endGrid" id="awards"></div>
   <div class="boards four" id="boards"></div>
 </section>
@@ -144,5 +148,7 @@
 <script src="js/hinta/1-tila-ja-chat.js"></script>
 <script src="js/hinta/2-kierros.js"></script>
 <script src="js/hinta/3-tulos-ja-juomat.js"></script>
+<script src="js/hinta/4-erikoiskierrokset.js"></script>
+<script src="js/hinta/5-chatin-valta.js"></script>
 </body>
 </html>

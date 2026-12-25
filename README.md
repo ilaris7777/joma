@@ -20,12 +20,16 @@ Peliä vaihdettaessa viimeksi käytetty kanava muistetaan 16 tuntia (`joma_kanav
 
 ## Biisivisa
 
-Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet siirtyvät baaripöytään omien juomiensa kanssa.
+Musavisa, jossa kuullaan vain ääni. Chat arvaa A/B/C/D, ja väärin vastanneet keräävät huikkia, jotka juodaan yhdessä baaripöydässä pelin puolivälissä ja lopussa.
 
 - 6 145 biisiä ja 827 elokuvan tai sarjan tunnusmusiikkia: noin 100 biisiä jokaisessa 14 yleisgenressä, Suomi-kategoria (537 suomalaista) sekä Trance, 303, Hardstyle ja Hardcore vuosittain. Lisäksi Sekoitus ja Chat äänestää.
 - Elokuvat ja Sarjat: 610 elokuvaa ja 217 sarjaa vuodesta 1970 alkaen. Musiikki soi ja arvataan, mistä elokuvasta tai sarjasta se on; paljastus näyttää nimen, vuoden, biisin ja esittäjän. 300 tunnetuinta elokuvaa arvotaan useammin, lyhyet tunnarit soivat uudelleen alusta. Ei mukana Sekoituksessa.
 - Aina neljä vaihtoehtoa. Jokaisella biisillä on ovelat harhautusvaihtoehdot (noin 30 eri harhautustapaa). Vaihtoehtojen rakenne ei paljasta oikeaa: joskus kaikki neljä ovat samalta artistilta, joskus kaksi harhautusta on samalta vieraalta artistilta tai jakaa saman nimen, ja oikea on yhtä usein missä tahansa roolissa (`tyokalut/harhautus4.js`).
-- **Vastaa jo biisin soidessa:** kaikki neljä vaihtoehtoa tulevat näkyviin yhtä aikaa 5 s kuuntelun jälkeen, ja niiden teksti paljastuu hiljalleen vasemmalta oikealle (8 s). Oikeasta vastauksesta 200 p + nopeusbonus enintään 100 p, joka hupenee 45 sekunnissa (ks. *Reilu pisteytys*). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika (oletus 5 s) on viimeinen tilaisuus. 
+- **Vastaa jo biisin soidessa:** kaikki neljä vaihtoehtoa tulevat näkyviin yhtä aikaa 5 s kuuntelun jälkeen, ja niiden teksti paljastuu hiljalleen vasemmalta oikealle (8 s). Oikeasta vastauksesta 200 p + nopeusbonus enintään 100 p, joka hupenee 45 sekunnissa (ks. *Reilu pisteytys*). Laskennassa näkyy jokaisen vastausaika ja paljastuksessa kolme nopeinta. STOPin jälkeen vastausaika (oletus 5 s) on viimeinen tilaisuus. Jos juontaja ja kaikki edellisellä kierroksella vastanneet ovat vastanneet, loppuaikaa ei odoteta (vaihtoehdot ovat silti olleet esillä vähintään viive + 7 s).
+- **Erikoiskierrokset** (`js/biisivisa/9-erikoiset.js`): noin joka kolmas biisi, ei koskaan ensimmäinen eikä finaali, eikä sama laji kahdesti peräkkäin. Minä vuonna? (vain genreistä, joiden julkaisuvuodet on käyty läpi, sekä elokuvat ja sarjat), Vain 5 sekuntia, Hidastettu tai Pikakelaus ja Sama esittäjä. Oikea vastaus vie yhden kerätyn huikan pois.
+- **Kerätyt huikat ja juomatauot** (`js/biisivisa/10-huikat.js`): väärästä vastauksesta huikka, finaalissa kaksi. Ne juodaan yhteisillä juomatauoilla (10 biisissä 5. ja 10. biisin jälkeen), ja viimeksi arvattu biisi soi taustalla. Kolme oikein putkeen vie yhden huikan pois. Putket näkyvät paljastuksessa.
+- **Chat vastaan juontaja:** chat saa pisteen, kun enemmistö osuu oikeaan, ja juontaja omastaan. Jos juontaja häviää, hän juo yhden lisää. Jos chat häviää, finaalin osanneetkin juovat yhden.
+- Testi: `tyokalut/biisivisa/sisalto_testi.cjs`.
 - **Arvataan: Biisi / Vain esittäjä** (aloitusruudulla, muistetaan): esittäjämoodissa vaihtoehdot ovat neljä esittäjää. Harhautukset ovat oikeita artisteja samasta skenestä ja aikakaudelta, samalla äänityypillä ja yhtä tunnettuja (`data/esittajat.js` + `esittajat-2.js`, kootaan `node tyokalut/esittajat/rakenna.cjs`). Sama artisti ei ole kahdesti samassa kysymyksessä (ei myöskään eri kirjoitusasuna, yhteiskappaleena tai yhtyeen jäsenenä), eikä pelissä toistu niin kauan kuin genressä riittää artisteja. Valinta ja biisijono: `js/biisivisa/6-esittaja.js`.
 - 19 genreteemaa, modulaarinen baaripöytä 70 juomakuvalla, erityismaininnat ja kaikkien aikojen tilastot.
 - Chat luetaan anonyymisti ilman kirjautumista: syötä kanava (pikanapit ilaris, omaquu, nirmo). Testitilaa ei näytetä pelissä; automaattitestit avaavat sen piilotetulla osoiteparametrilla `?testi` (esim. `biisivisa.html?testi`).
@@ -75,26 +79,36 @@ Kultamaskinen joulupukki, joka selostaa peliä ja kuittailee baaripöydässä v�
 
 ## Wiki-visa
 
-Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärin vastanneet juovat samassa baaripöydässä kuin Biisivisassa.
+Tietovisa, jonka kysymykset syntyvät Wikidatan faktoista joka pelissä uusina. Chat vastaa chattiin, juontaja lukitsee oman vastauksensa näppäimillä, ja väärästä vastauksesta kertyy huikka. Huikat juodaan yhteisillä juomatauoilla samassa baaripöydässä kuin Biisivisassa.
 
 - Faktapankki: maat, kaupungit, Suomen kunnat, vuoret, joet, järvet, meret, tunnetut ihmiset, elokuvat, bändit, euroviisut, urheilu, sodat, hallitsijat, yritykset, alkuaineet, keksinnöt, planeetat ja avaruuslennot, ruoat ja juomat, liput ja vaakunat, kielet, automerkit ja -mallit, video- ja lautapelit, kirjat, eläimet.
-- 22 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat. Lisäksi Chat äänestää (chat valitsee aiheen kirjoittamalla 1, 2 tai 3 viiden kysymyksen välein).
+- 26 aihetta: Sekalainen, Maantiede, Suomi, Musiikki, Elokuvat, Urheilu, Historia, Eläimet, Tiede, Kulttuuri, Keksinnöt, Avaruus, Ruoka ja juoma, Liput ja vaakunat, Ihmiskeho, Kielet, Autot, Pelit, Kirjat, Euroviisut, Kuninkaalliset ja presidentit, Suomen kunnat, Suomalainen arki, Pelit ja striimit, Uudet Euroviisut, Suomen historia. Lisäksi Chat äänestää (chat valitsee aiheen kirjoittamalla 1, 2 tai 3 juomataukojen jälkeen).
 - Vertailut molempiin suuntiin (pisin/lyhin, vanhin/nuorin, suurin, korkein, nopein, painavin, kuumin, syvin, lipputulot, kallein, kauimpana…) neljällä vaihtoehdolla.
 - Aina neljä vaihtoehtoa A–D. Harhautukset valitaan oveliksi (samannäköiset nimet, saman alueen ja aikakauden kohteet), vuosikysymyksissä oikean vuoden paikka järjestyksessä arvotaan ja joukossa voi olla numeroiden vaihto (1987 ↔ 1978).
+- Käsin kootut pankit ovat tiedostoissa `data/wiki/uusi-*.js` (lähteet tiedoston alussa) ja niiden kysymystyypit tiedostossa `js/wikivisa/kysymykset-6.js`.
+- Viimeiset 300 kysymystä jäävät selaimen muistiin (`wikivisa_muisti`), joten saman illan pelit eivät toista toisiaan. Jos aihe loppuu kesken, otetaan kauimmin sitten kysytty.
+- Helpolla vaikeudella kysytään vain tunnetuista kohteista: raja on Wikipedian kieliversioiden määrä (`SUOSIO`, `kysymykset-1.js`).
+- Erikoiskierros pysyy valitussa aiheessa silloin, kun aiheesta on siihen sopivaa tietoa.
+- Kysymysten testi: `node tyokalut/wikivisa/kysymykset_testi.cjs` (yli 20 000 kysymystä, noin 30 s).
 - Jokaisessa kysymyksessä on "Vastaa chattiin" -laatikko, jossa näkyy vastausmuoto esimerkin kanssa.
 - Erikoiskierros joka 3., 4. tai 5. kysymys (asetuksista):
-  - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset. Lähin voittaa, ja rajan yli (näkyy kysymyksessä) menneet juovat, paitsi chatin lähin.
+  - **Vuosilukuarvaus** (`1987`) ja **Lähimmäs** (pelkkä luku, esim. korkeus metreinä): aikajana näyttää kaikkien arvaukset. Lähin voittaa, ja rajan yli (näkyy kysymyksessä) menneet keräävät huikan, paitsi chatin lähin.
   - **Kuka olen?**: vihjeet paljastuvat vähitellen.
   - **Suosiotaisto**: mikä on tunnetuin maailmalla.
   - **Mihin lause kuuluu?**: lause Wikipedia-artikkelista, nimi peitettynä.
   - **Järjestä** (`bdac`): neljä asiaa oikeaan järjestykseen, neljä kuudesta parista oikein päin pelastaa.
   - **Valhe joukossa**: kolme väitettä totta, yksi keksitty.
-  - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle.
+  - **Kartta-arvaus**: mikä kaupunki on merkitty kartalle. Kartta lähenee maanosaan, ja paljastuksessa näkyvät kaikki neljä kaupunkia.
   - **Kuvan zoomaus**: kuva loitontuu vähitellen.
   - **Yhteinen nimittäjä**: mikä yhdistää kolme asiaa.
-  - **Arvaa artikkeli**: Wikipedian johdanto paljastuu lause kerrallaan, chat arvaa nimen vapaasti (kirjoitusvirheet sallitaan).
-  - **Wiki-kilpajuoksu**: chat äänestää numerolla 1–3, mitä linkkiä pitkin edetään kohdeartikkeliin. Jos maaliin ei päästä kuudessa askeleessa, juontaja juo.
-- **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (seuraavassa väärin vastanneet juovat tuplasti), `!piilota` (yksi vaihtoehto piiloon juontajalta) tai `!kiire` (juontajalla 6 s aikaa).
+  - **Arvaa artikkeli**: Wikipedian johdanto paljastuu lause kerrallaan, chat arvaa nimen vapaasti (kirjoitusvirheet sallitaan). Lähelle osuneesta arvauksesta näkyy "Lämpenee" tai "Polttaa" ja arvaajan nimi, ei itse arvausta.
+  - **Wiki-kilpajuoksu**: chat äänestää numerolla 1–3, mitä linkkiä pitkin edetään kohdeartikkeliin. Askelia on viisi. Maaliin pääsystä juontaja kerää huikan, muuten huikan keräävät ne, joiden äänestämä linkki hävisi viimeisellä askeleella.
+  - **Totta vai valhe** (`tvt`): kolme väitettä ja yksi viesti, kaksi oikein pelastaa.
+  - **Aikajana**: mihin väliin neljäs tapaus kuuluu (A–D).
+- **Chatin sabotaasi**: oikeat vastaukset kerryttävät chatin pankkia. Kun tarpeeksi moni katsoja kirjoittaa saman komennon, chat voi ostaa `!tuplaa` (juontaja kerää seuraavassa väärästä vastauksesta kaksi huikkaa), `!piilota` (yksi vaihtoehto piiloon juontajalta) `!kiire` (juontajalla 6 s aikaa), `!laske` (juontajan pitää ratkaista lasku ennen vastaamista) tai `!sekoita` (juontajan kirjaimet A–D tarkoittavat eri vaihtoehtoja, avain näkyy ruudulla). Katsojien vastaamiseen sabotaasit eivät vaikuta.
+- **Juomatauot:** 5 kysymyksessä 1, 10:ssä 2, 15:ssä ja 20:ssä 3, viimeinen aina lopussa. Kaksi oikein putkeen vie yhden kerätyn huikan pois. Bonushuikat arvotaan tauolla.
+- **Chat vastaan juontaja:** joka kysymyksestä piste chatille (enemmistö tai yhteinen arvio), juontajalle tai molemmille. Häviäjäpuoli ottaa viimeisellä tauolla yhden lisää.
+- **Eteneminen:** kun kaikki mukana olevat katsojat ja juontaja ovat vastanneet, äänestys sulkeutuu heti (vaihtoehdot ovat silti ehtineet näkyä viiveellä katsoville).
 - Paljastuksessa Wikipedia-kortti: kuva ja suomenkielisen artikkelin alku haetaan suoraan Wikipediasta (vaatii nettiyhteyden, samoin Arvaa artikkeli ja kilpajuoksu).
 - Pisteet: jokaisessa kierrostyypissä enintään 150 (A–D ja vapaa arvaus 100 + nopeus 50, vuosi ja luku tarkkuuden mukaan, järjestys oikein päin olevien parien mukaan, kilpajuoksu äänestettyjen askelten mukaan). Finaalissa juomat tuplana, pistetaulu, erityismaininnat ja yhteiset juomatilastot Biisivisan kanssa.
 
@@ -115,6 +129,13 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - Lauta 20×20, viisi suoraan voittaa. Vuorossa oleva pelaaja kirjoittaa ruudun chattiin, esim. `j10` (sarake a–t, rivi 1–20). Ajat: ks. Shakkikello.
 - Häviäjä juo ja väärin veikanneet juovat, `!juotu` kun lasi on tyhjä.
 - Varoitukset: turnauksen pelaajan on veikattava muiden otteluita, ja väliin jäänyt veikkaus tai siirto antaa varoituksen. Kaksi menee, kolmas pudottaa turnauksesta (vastustaja etenee).
+- **Ottelun kesto:** shakkikello rajaa ajan, ja viiden suora ratkaisee yleensä ensin: oletusajoilla ottelu on tyypillisesti 5–6 min (joka kymmenes yli 11 min) ja turnaus 8 pelaajalla noin 1 h, 20 pelaajalla 1 h 50 min, 40 pelaajalla reilut 3 h (`node tyokalut/ristinolla/kesto_simulointi.cjs`). Kummallakin rinnakkaisottelulla on omat kellot, ja finaalin jokainen erä alkaa täydellä ajalla. Jos lauta täyttyy, pisin suora ratkaisee (tasan: kummalla niitä on enemmän, lopuksi arpa).
+- **Iso turnaus (11+ pelaajaa):** alkukierrosten ottelut pelataan kaksi rinnakkain, veikkausnumerot `1/2` ja `3/4` (myös samassa viestissä `1 3`). Välierät ja finaali pelataan yksitellen, finaali on paras kolmesta.
+- **Erikoisottelut:** välierissä ja joka kolmannessa ottelussa chat valitsee säännön: Pikaottelu (vuoroaika enintään 10 s), Valmis alku tai Tuplavastaus. Lauta ja viiden suora eivät muutu.
+- **Poissaolijat:** `!luovuta` luovuttaa ottelun. Juontajalle tulee *Ohita vuoro* -nappi (tai välilyönti), kun vuorossa oleva on ollut hiljaa viiveen + 10 s. Väliin jääneen vuoron jälkeen seuraava vuoro on enintään 10 s. Jos molemmat jättävät vuoron väliin, kellot seisovat ja ensimmäinen siirto jatkaa ottelua. Muuten voittaa se, jolla on enemmän aikaa jäljellä (tasan: arpa).
+- **Yleisö ottelun aikana:** veikkausnumero siirtää voittajamittaria, ja ruutu (esim. `j10`) veikkaa seuraavaa siirtoa. Yleisön suosikki näkyy haamuna vasta siirron ja viiveen jälkeen. Näistä ei juoda.
+- **Seuraava turnaus:** `!pelaa1` kesken turnauksen vie jonoon, ja aula täyttyy siitä. Turnaus on selaimen muistissa (`ristinolla_kesken`): F5 jatkaa samasta asemasta ja samoista kelloajoista, muuten alkuruudussa on Jatka-nappi 3 tunnin ajan.
+- Koodi `js/ristinolla/`: `1-saannot.js` (säännöt ilman ruutua), `2-ottelu.js` (laudat, vuorot, kellot), `3-yleiso.js` (mittari ja siirtoveikkaus), `4-muisti.js` (F5), `peli.js` (aula, kaavio, veikkaus, tulos). Testi: `node tyokalut/ristinolla/sisalto_testi.cjs`.
 - Asetuksissa vuoroaika, kokonaisaika, veikkausaika ja voiko väärästä veikkauksesta juoda. Juomatilastot ovat yhteiset muiden pelien kanssa.
 
 ### Shakkikello (Turnaus ja Megaruksi)
@@ -130,8 +151,10 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 
 `labyrintti.html` (https://ilaris7777.github.io/joma/labyrintti.html). 15 kierrosta, joka kierroksella uusi arvottu kartta, neljä reittiä A–D ja vähän vastausaikaa (oletus 25 s, säädettävä 15–60 s aloitusruudulla). Vain yksi reitti on oikea. Aika ei riitä tarkistamiseen, joten välillä on pakko arvata.
 
-- **Kierrostyypit (12):** Umpikuja (mikä pääsee maaliin), Nopein reitti, Kilpajuoksu (eri nopeudet), Ansat, Keräily, Yksisuuntaiset, Siirtyvät seinät, Sumu, Avain ja ovi, Portaalit, Langat ja Käännetty reitti.
-- **Kartat:** ruudukko, kuusikulmiot tai ympyrä, seininä tai putkina. Vaikeus kasvaa: kierrokset 1–3 lämmittelyä, 4–9 kovia, 10–15 lähes mahdottomia. Viimeinen kierros on tuplafinaali.
+- **Kierrostyypit (17):** Umpikuja (mikä pääsee maaliin), Nopein reitti, Kilpajuoksu (eri nopeudet), Ansat, Keräily, Yksisuuntaiset, Siirtyvät seinät, Sumu, Avain ja ovi, Portaalit, Langat, Käännetty reitti, Lasersäteet, Liukas jää, Muisti, Vartijat ja viimeisen kierroksen Suuri finaali.
+- **Uudet tyypit (12/2026):** *Lasersäteet*: peilit kääntävät säteitä, yksi osuu maaliin. *Liukas jää*: neljä nuolisarjaa, joka siirrolla liu'utaan esteeseen asti; mikään väärä sarja ei edes ylitä maalia. *Muisti*: neljä värireittiä kulkee kuvien kautta 8–9 s, reitit katoavat ja vasta sitten kysytään yhtä kuvaa (aikaisempia vastauksia ei lasketa, nopeus lasketaan kysymyksestä). *Vartijat*: partioalue näkyy vain vartijan liikkeestä (lämmittelyssä myös pisteinä). *Suuri finaali*: ansat, vartijat ja nuolet yhtä aikaa, jokainen väärä reitti kaatuu eri esteeseen.
+- **Kartat:** ruudukko, kuusikulmiot tai ympyrä, seininä tai putkina. Vaikeus kasvaa: kierrokset 1–4 lämmittelyä, 5–10 kovia, 11–15 lähes mahdottomia.
+- **Kaari:** juomatauot jakavat pelin kolmeen osaan. Osa 1 helpot säännöt ja yksi uusi tyyppi, osa 2 esteet ja muisti, osa 3 vaikeimmat, kierros 15 on aina Suuri finaali (pisteet ja huikat tuplana). Jokaisessa pelissä on kaikki neljä uutta tyyppiä, sama tyyppi ei toistu eikä kahta samantapaista tule peräkkäin (`makePlan`).
 - **Teemat (8):** neon, baari, viemäri, avaruus, joulu, ruutuvihko, farao ja sienimetsä. Teema arvotaan ja vaihtuu kahden kierroksen välein.
 - **Vastaaminen:** `a`–`d` tai numero. Numerot 1–4 ja 5–8 kelpaavat aina (Twitch estää saman viestin kahdesti). Juontaja vastaa omassa chatissaan kuten muut tai painaa näppäimiä 1–4 (myös A–D käy); näppäimellä annettu vastaus kirjautuu kanavan nimellä. Juontajasta näkyy vain, että hän vastasi, ei mitä.
 - **Maali:** kierroksen alussa kultaiset renkaat supistuvat maaliin ja muu kartta himmenee hetkeksi, sen jälkeen maalin ympärillä sykkii rengas. Portaaleissa rengas näyttää lähdön ja Langoissa lamput.
@@ -139,10 +162,13 @@ Näppäimet: 1 / 2 / 3 juontajan vastaus, Järjestä-kierroksessa 1–4 järjest
 - **Ratkaisu:** jokainen reitti näytetään vuorotellen, ja matka, aika tai saalis näkyy reitin vieressä, kun sillä on merkitystä.
 - **Juominen:** väärin vastanneet keräävät huikan (finaalissa kaksi), samoin mukana olleet, jotka eivät ehtineet vastata. Huikat juodaan yhdessä juomatauoilla 5., 10. ja 15. kierroksen jälkeen (ks. Juomisen kesto). Juontaja saa jakaa bonushuikan, jos on itse oikeassa ja alle viidesosa katsojista osui. `!juoma lonkero` valitsee oman juoman (yhteinen kaikille peleille).
 - **Ei turhaa odottelua:** kun kaikki edellisellä kierroksella vastanneet ovat vastanneet, vastausaika päättyy 3 s kuluttua (aikaisintaan 8 s + striimin viive; siirtyvissä seinissä vasta viimeisen asennon aikana). Sama koskee ajan loputtua odotettavaa viivevaraa: juontajaa ei silloin enää odoteta, koska hänen aikansa on jo ohi.
-- **Chatin sabotaasi:** kun kolme katsojaa kirjoittaa `!sumu`, seuraava kartta peittyy sumuun (kerran pelissä). Jos kaksi kierrosta peräkkäin menee huonosti, peli poistaa yhden väärän reitin kesken kierroksen.
-- **Juontaja:** välilyönti etenee. Pisteet 100 + nopeusbonus enintään 50 (siirtyvissä seinissä viimeisestä asennosta), finaali tuplana, Labyrintin tietäjälista on oma, juomatilastot yhteiset.
+- **Chatin sabotaasit:** tarjolla yksi kerrallaan, vaihtuu juomataukojen kohdalla (järjestys arvotaan): `!sumu` peittää kartan sumuun, `!peili` kääntää kartan vasen oikealle kahdesti kesken kierroksen ja `!pimeys` sammuttaa valot, jolloin kaksi valokeilaa kiertää. Kolme katsojaa riittää (alle kuudella pelaajalla kaksi). Jos seuraava kierros ei sovi sabotaasiin, se odottaa sopivaa. Finaalia ei voi sabotoida.
+- **Putki:** kaksi oikein peräkkäin pyyhkii yhden kerätyn huikan.
+- **Chat vastaan juontaja:** chatin enemmistön vastaus vastaan juontajan vastaus joka kierroksella. Häviäjäpuoli saa huikan viimeiselle juomatauolle, tasapelissä ei kukaan.
+- **Vihje:** Jos kaksi kierrosta peräkkäin menee huonosti, peli poistaa yhden väärän reitin kesken kierroksen.
+- **Juontaja:** välilyönti etenee. Pisteet 100 + nopeusbonus enintään 50 (siirtyvissä seinissä viimeisestä asennosta, muistissa kysymyksestä), finaali tuplana, Labyrintin tietäjälista on oma, juomatilastot yhteiset.
 
-Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttageneraattorit, puhdas logiikka ilman DOMia), `1-tila-ja-kierros.js`, `2-piirto.js` ja `3-tulos-ja-juomat.js`; tyylit `css/labyrintti.css`. Muokkaa tiedostoja suoraan, koontivaihetta ei ole. `node tyokalut/labyrintti/gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa generoidussa kierroksessa on täsmälleen yksi oikea vaihtoehto.
+Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` ja `generaattorit-uudet.js` (karttageneraattorit, puhdas logiikka ilman DOMia), `1-tila-ja-kierros.js`, `1b-kaari.js` (kaari, sabotaasit, putki, ottelu), `2-piirto.js`, `2b-uudet-kierrokset.js` (uusien tyyppien säännöt ja piirto) ja `3-tulos-ja-juomat.js`; tyylit `css/labyrintti.css`. Muokkaa tiedostoja suoraan, koontivaihetta ei ole. `node tyokalut/labyrintti/gen_test.cjs 60` tarkistaa riippumattomalla ratkaisijalla, että jokaisessa generoidussa kierroksessa on täsmälleen yksi oikea vaihtoehto (valinnaisesti vain tietyt tyypit: `gen_test.cjs 2000 laser,ice`). `node tyokalut/labyrintti/sisalto_testi.cjs` pelaa uudet tyypit, sabotaasit ja koko pelin selaimessa.
 
 ## Zoomikuva
 
@@ -150,20 +176,29 @@ Labyrintin koodi on kansiossa `js/labyrintti/`: `generaattorit.js` (karttagenera
 
 - **Sarja:** 5, 10 (oletus), 15 tai 20 kuvaa, aikaa 20–90 s kuvaa kohden (oletus 40 s) ja striimin viive. Aihe: Sekoitus tai yksi aihe, valitaan aulassa ennen jokaista sarjaa (eläimet, ruoka ja juoma, esineet, kulkuneuvot, nähtävyydet, Suomi, kasvit ja sienet, liput, logot, julkkikset). Sama kuva ei toistu, ennen kuin suurin osa on nähty (`zoomikuva_nahdyt`).
 - **Pisteet:** oikeasta 6 000 ja nopeudesta enintään 4 000 lisää. Ensimmäisen oikean jälkeen nopeuslisä säilyy 5 s ja pienenee sitten enintään puoleen, eikä katsojan aika voi olla juontajan jo kirjoittamaa oikeaa parempi. Väärä arvaus −500 saman kuvan pisteistä (ei alle nollan), putki +250 kuvaa kohden, enintään +1 000.
-- **Kesken kuvan** näkyy vain, ketkä ovat arvanneet, ei sitä menikö oikein. Kuva kestää aina koko ajan (juontaja voi lopettaa välilyönnillä).
-- **Kuvan jälkeen:** oikea vastaus, nopein arvaaja ja pisteet näkyvät kuvan päällä. Arvanneet mutta väärin vastanneet juovat (juomapöytä, `!juotu`), sitten 5 s:n laskuri seuraavaan kuvaan. Jos kukaan ei juo, laskuri alkaa heti.
+- **Paljastustavat** (`js/zoomikuva/3-paljastustavat.js`): noin joka kolmas kuva avautuu muuten kuin loitontumalla: pikselit, laatat, valokeila tai pyörre (sisäkkäiset kehät kiertyvät paikoilleen). Tavan nimi näkyy kuvan alussa. Liput aina loitontuvat. Kaikissa tavoissa koko kuva näkyy viimeiset 15 % ajasta. Vaikeus katsottiin silmin seitsemästä vaiheesta kuvaa kohden (tunnistettavissa noin 35–60 %:n kohdalla) ja mitattiin koneella 36 kuvasta (`tyokalut/zoomikuva/vaikeus.cjs`, MobileNet v2, mediaani: loitontuminen 60, laatat 75, pyörre 80, pikselit 85, valokeila 90 %). Kone on ihmistä heikompi peitetyissä ja karkeissa kuvissa, joten luku on yläraja; valokeilaa helpotettiin mittauksen jälkeen. Testissä tavan voi pakottaa: `&tapa=laatat,kehat`.
+- **Hudit ja "Matti on lähellä"** (`js/zoomikuva/4-arvaukset.js`, sanat `data/zoomikuva/lisat.js`): viisi viimeisintä väärää arvausta kuvan vieressä. Katsojan omaa tekstiä ei näytetä koskaan, vain sanapankin sana. Henkilöt, liput ja logot näkyvät vain oman aiheensa kuvissa. Oikean nimen osia ja kirjoitusvirheitä ei näytetä. Puolet vääristäkin sanoista jää arvalla näyttämättä, joten puuttuva sana ei kerro oikeasta. Liian yleinen sana (kotka merikotkasta) tuo rivin "Matti on lähellä" ilman sanaa, eikä pelkästä yleisestä sanasta kerry huikkaa.
+- **Chat vastaan juontaja:** chat saa pisteen, kun vähintään puolet arvanneista katsojista osui. Tilanne näkyy yläpalkissa paljastuksesta alkaen. Viimeisellä tauolla hävinnyt juontaja juo yhden huikan lisää, hävinneestä chatista jokainen vähintään yhden.
+- **Kesken kuvan** näkyy muuten vain, ketkä ovat arvanneet, ei sitä menikö oikein. Kuva kestää aina koko ajan (juontaja voi lopettaa välilyönnillä).
+- **Kuvan jälkeen:** oikea vastaus, nopein arvaaja ja pisteet näkyvät kuvan päällä. Arvanneet mutta väärin vastanneet keräävät huikan, ja 5 s:n laskuri seuraavaan kuvaan alkaa heti.
+- **Juomatauko** joka viidennen ja viimeisen kuvan jälkeen (10 kuvassa kaksi): kerätyt huikat juodaan yhdessä (`!juotu`), tauolla enintään 2 katsojaa kohden. Tauon jälkeen näkyy hetken sarjan kärki.
 - **Loppu:** tulostaulu (pisteet, oikein x/N, väärät, paras putki, nopein arvaus), erityismaininnat ja kaikkien aikojen listat.
 - **Vastaussäännöt** (`js/zoomikuva/1-tunnistus.js`): isot kirjaimet, välilyönnit, väliviivat ja ääkköset eivät merkitse (`eiffeltorni`, `eiffel torni`). Kirjoitusvirheitä sallitaan nimen pituuden mukaan: 1–4 kirjainta 0, 5–7 kirjainta 1, 8–12 kirjainta 2, pidemmissä 3 (`eifeltorni` käy). Pelkkä osa ei käy (`torni`), eikä toisen kohteen nimi tai sitä lähempänä oleva arvaus (`merikotka` ei käy maakotkaksi). Julkkiksista riittää sukunimi, lipuista maan nimi tai "X:n lippu". Tavallinen juttelu ei ole arvaus. Arvausten välisellä tauolla kirjoitettu nimi tarkistetaan tauon jälkeen.
-- **Kuvat:** Wikidatan pääkuvat (P18) Wikimedia Commonsista, ladataan valmiiksi aulasta alkaen (ks. Lataukset). Kohdelista on `tyokalut/zoomikuva/kohteet.txt` (`aihe|vastaus;muut nimet|tiedosto|leveys|korkeus`); muokkauksen jälkeen `python3 tyokalut/zoomikuva/kohteet.py` kirjoittaa `data/zoomikuva/kohteet.js`:n.
-- **Testit:** `node tyokalut/zoomikuva/match_test.cjs` (vastaussäännöt), `node tyokalut/zoomikuva/piste_testi.cjs` (pisteet ja se, ettei oikea paljastu kesken kuvan), `node tyokalut/zoomikuva/kulku_testi.cjs` (vaiheiden kulku) ja `node tyokalut/zoomikuva/smoke.cjs` (3 kuvan sarja nopeutettuna). Testiparametrit: `?testi&nopea=4&kohde=Eiffel-torni,kissa`.
+- **Kuvat:** Wikidatan pääkuvat (P18) Wikimedia Commonsista, ladataan valmiiksi aulasta alkaen (ks. Lataukset). Kohdelista on `tyokalut/zoomikuva/kohteet.txt` (`aihe|vastaus;muut nimet|tiedosto|leveys|korkeus`); muokkauksen jälkeen `python3 tyokalut/zoomikuva/kohteet.py` kirjoittaa `data/zoomikuva/kohteet.js`:n. Pelkkää tekstiä olevat logot ovat listassa `ZK_KARSITUT` (`lisat.js`), eikä niitä arvota.
+- **Testit:** `node tyokalut/zoomikuva/match_test.cjs` (vastaussäännöt), `node tyokalut/zoomikuva/piste_testi.cjs` (pisteet ja se, ettei oikea paljastu kesken kuvan), `node tyokalut/zoomikuva/kulku_testi.cjs` (vaiheiden kulku), `node tyokalut/zoomikuva/sisalto_testi.cjs [katsojia] [leveys] [korkeus]` (paljastustavat, hudit, tauot, ottelu) ja `node tyokalut/zoomikuva/smoke.cjs` (3 kuvan sarja nopeutettuna). Testiparametrit: `?testi&nopea=4&kohde=Eiffel-torni,kissa`.
 
-Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu) ja `2-peli.js`, tyylit `css/zoomikuva.css`.
+Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu), `3-paljastustavat.js`, `4-arvaukset.js` ja `2-peli.js` (ladataan viimeisenä), tyylit `css/zoomikuva.css`.
 
 ## Hinta oikein
 
 `hinta.html` (https://ilaris7777.github.io/joma/hinta.html). Kymmenen oikeaa tuotetta kuvineen. Kuva ja nimi näkyvät heti, ja speksejä paljastuu tasaisesti arvausajan kuluessa (oletus 20 s, säädettävä 15–60 s). Chat valitsee neljästä hinnasta A–D. Lopuksi tulostaulu näyttää voittajan nimimerkillä.
 
-- **Kategoriat:** Alko, Ruokakauppa (S-kaupat), Elektroniikka (Verkkokauppa.com), IKEA, Steam-pelit (normaalihinta) ja Tori.fi (myyjän pyytämä hinta). Lisäksi **Sekoitus**, jossa joka tuote tulee eri kategoriasta, ja **Chat äänestää**: pelin alussa jokainen katsoja äänestää omaa kategoriaansa numerolla 1–7 tai nimellä (myös Sekoitus käy), 15 s + striimin viive. Kymmenen tuotetta jaetaan äänten suhteessa: 10 % äänistä = 1 tuote, jäljelle jäävät paikat saavat ne, jotka ovat lähimpänä seuraavaa tuotetta (tasatilanteessa arvotaan). Juontaja äänestää näppäimillä 1–7, välilyönti sulkee kellon ja toinen painallus näyttää tuloksen.
+- **Kategoriat:** Alko, Ruokakauppa (S-kaupat), Elektroniikka (Verkkokauppa.com), IKEA, Steam-pelit (normaalihinta) ja Tori.fi (myyjän pyytämä hinta). Lisäksi **Sekoitus**, jossa kategoriat jaetaan tasaisesti pakasta, ja **Chat äänestää**: pelin alussa jokainen katsoja äänestää omaa kategoriaansa numerolla 1–7 tai nimellä (myös Sekoitus käy), 15 s + striimin viive. Kymmenen tuotetta jaetaan äänten suhteessa: 10 % äänistä = 1 tuote, jäljelle jäävät paikat saavat ne, jotka ovat lähimpänä seuraavaa tuotetta (tasatilanteessa arvotaan). Juontaja äänestää näppäimillä 1–7, välilyönti sulkee kellon ja toinen painallus näyttää tuloksen.
+- **Erikoiskierrokset (3 pelissä):** tuotteet 2–3, 5–6 ja 8–9, ei koskaan kahta peräkkäin eikä samaa tyyppiä kahdesti. Joka pelissä **Ostoskori** (kolmen tuotteen yhteishinta) ja **Kallein** (neljä tuotekuvaa, hinnat paljastuvat halvimmasta alkaen). Kolmantena vuorottelevat **Hintaluokka** (kolme maksaa esim. 25–35 €, mikä ei) ja **Hintaketju** (onko seuraava tuote kalliimpi vai halvempi, kaksi kertaa). Sekoituksessa tuotteet tulevat eri kategorioista. Mukaan kelpaa vain tuote, jonka pakkauskoko näkyy nimessä. Testeissä `?erikois=kori|kallein|outo|ketju`.
+- **Chatin kassa:** jokainen katsojan oikea vastaus tuo euron. Kun rahaa on tarpeeksi ja 1–3 katsojaa pyytää samaa, seuraava tuote osuu juontajaan: `!kiire` (juontajalla vain 10 s) tai `!lasku` (juontaja juo huikan, jos ei osu). Katsojien aikaan tai pisteisiin ne eivät vaikuta.
+- **Chat vastaan juontaja:** tilanne yläpalkissa. Viimeisestä tuotteesta ei kerätä huikkia, vaan ottelun hävinnyt puoli juo: juontaja yhden huikan lisää, katsojista ne, joilla ei vielä ole huikkaa.
+- **Kaikki vastanneet:** kun kaikki kahden viime tuotteen aikana mukana olleet ja juontaja ovat vastanneet (aikaisintaan 8 s + viive), kierros loppuu 3 s:n päästä.
+- **Loppuruutu:** "Illan yllättävin hinta" on hinta, johon harvin osui.
 - **Pisteet:** oikea vastaus 200 + nopeusbonus enintään 100, joka pienenee tasaisesti arvausajan kuluessa. Vastausta saa vaihtaa, viimeisimmän aika ratkaisee. Paljastuksessa näkyvät kolme nopeinta oikein vastannutta.
 - **Hinnat:** oikean hinnan sija 1–4 arvotaan tasaisesti, vaihtoehdot ovat halvimmasta kalleimpaan. Kaikki neljä ovat saman kategorian oikeita tuotehintoja, joten hinnan loppuosa ei paljasta vastausta (`node tyokalut/hinta/vaihtoehdot_testi.cjs`).
 - **Juominen:** vain **kauimmas arvanneet** (väärä vaihtoehto, joka on suhteessa kauimpana oikeasta hinnasta) keräävät huikan. Huikat juodaan yhdessä juomatauoilla 5. ja 10. tuotteen jälkeen (baaripöytä, 5-4-3-2-1-KIPPIS!, `!juotu`).
@@ -172,16 +207,16 @@ Koodi: `js/zoomikuva/1-tunnistus.js` (nimien vertailu) ja `2-peli.js`, tyylit `c
 - **Kuvat:** Ilarin tekemät kuvat ovat kansiossa `kuvat/hinta/` (kategoriakuvakkeet, tausta, logo, hintalappu, pokaali ja jalusta). Autot- ja Asunnot-kuvakkeet odottavat dataa (autot.tori.fi ja Oikotie eivät ole vielä mukana).
 - **Tuotteet:** sama tuote ei toistu peräkkäisissä peleissä (muisti selaimessa). Jos tuotteen kuva ei lataudu, peli vaihtaa toiseen tuotteeseen.
 
-Koodi `js/hinta/` (`1-tila-ja-chat.js`, `2-kierros.js`, `3-tulos-ja-juomat.js`), tyylit `css/hinta.css`, tuotteet `data/hinta/<kategoria>-<n>.js` (`[nimi, hinta, kuva, [[otsikko, arvo], ...]]`) ja `data/hinta/hinnat.js` (kuvaosoitteiden alku, keruupäivä). Tuotteiden päivitys: `python3 tyokalut/hinta/keraa.py <lähde>` (ikea, skaupat, verkkokauppa, tori + tori_tiedot, steam) kirjoittaa `out/`-kansioon; Alkon lista `tyokalut/hinta/alko.tsv` haetaan selaimessa Alkon tuotehausta. Sen jälkeen `python3 tyokalut/hinta/rakenna_data.py <keruukansio>` kirjoittaa data-tiedostot ja päivittää skriptilistan `hinta.html`-sivulle. `rakenna_data.py --siivoa` siivoaa nykyisen datan ilman uutta keruuta. Testit: `node tyokalut/hinta/kierros_testi.cjs` ja `node tyokalut/hinta/testi.cjs mix` (jälkimmäinen vaatii palvelimen portissa 8650).
+Koodi `js/hinta/` (`1-tila-ja-chat.js`, `2-kierros.js`, `3-tulos-ja-juomat.js`, `4-erikoiskierrokset.js`, `5-chatin-valta.js`), tyylit `css/hinta.css`, tuotteet `data/hinta/<kategoria>-<n>.js` (`[nimi, hinta, kuva, [[otsikko, arvo], ...]]`) ja `data/hinta/hinnat.js` (kuvaosoitteiden alku, keruupäivä). Tuotteiden päivitys: `python3 tyokalut/hinta/keraa.py <lähde>` (ikea, skaupat, verkkokauppa, tori + tori_tiedot, steam) kirjoittaa `out/`-kansioon; Alkon lista `tyokalut/hinta/alko.tsv` haetaan selaimessa Alkon tuotehausta. Sen jälkeen `python3 tyokalut/hinta/rakenna_data.py <keruukansio>` kirjoittaa data-tiedostot ja päivittää skriptilistan `hinta.html`-sivulle. `rakenna_data.py --siivoa` siivoaa nykyisen datan ilman uutta keruuta. Testit: `node tyokalut/hinta/kierros_testi.cjs`, `node tyokalut/hinta/testi.cjs mix` (palvelin portissa 8650), koko peli ja erikoiskierrokset: `node tyokalut/hinta/sisalto_testi.cjs`.
 
 ## Jouheva eteneminen (ei ylimääräisiä painalluksia)
 
 Kaikki pelit etenevät vaiheesta toiseen itsestään rauhallisella ajastimella. Juontaja voi silti viedä peliä heti eteenpäin isolla napilla tai välilyönnillä, ja Biisivisassa ja Wiki-visassa P pysäyttää ajastimen puhumisen ajaksi.
 
 - Biisivisa ja Wiki-visa: asetus "Etene itsestään" on poistettu, eteneminen on aina päällä. Biisivisassa STOP tulee itsestään, kun biisiä on kuunneltu 60 s (juontaja voi painaa STOPia jo 30 s:n jälkeen).
-- Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai juoma-ajan jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
+- Ristinolla: kaavio avaa veikkauksen 9 s:n jälkeen (sääntöäänestyksessä viive + 9 s). Veikkaus päättyy etuajassa, kun turnauslaiset ja viimeksi veikanneet ovat veikanneet. Tulosnäkymä palaa kaavioon, kun kaikki juojat ovat kuitanneet `!juotu` (4 s) tai juoma-ajan jälkeen, ja jos kukaan ei juo, 8 s:n jälkeen.
 - Megaruksi: tulos siirtyy aulaan samoin, ja aulasta seuraava matsi alkaa 15 s:n jälkeen, kun molemmissa tiimeissä on pelaaja. Illan ensimmäinen matsi aloitetaan napilla.
-- Labyrintti: tulos siirtyy 7 s:n jälkeen aina eteenpäin. Juomatauko on joka viidennen kierroksen jälkeen ja jatkuu itsestään juoma-ajan jälkeen.
+- Labyrintti: tulos siirtyy 5,5 s:n jälkeen (ennen juomataukoa 7 s) aina eteenpäin. Juomatauko on joka viidennen kierroksen jälkeen ja jatkuu itsestään juoma-ajan jälkeen.
 - Napilla aloitetaan edelleen: pelin aloitus, ensimmäinen turnaus- tai matsiaula ja uusi peli lopputulosten jälkeen.
 - Muutokset teki aikanaan `tyokalut/arkisto/yhteiset/apply_jouheva.py`; nyt ne ovat suoraan pelien moduuleissa.
 
@@ -201,7 +236,7 @@ Twitch-striimissä chat näkee kuvan viiveellä, joten kaikissa peleissä on rei
 
 - **Biisivisa ja Wiki-visa:** asetuksissa *Vastausaika* (Biisivisassa 5–90 s, oletus 5 s, koska vastata voi jo biisin aikana ja tämä on STOPin jälkeinen loppuaika; Wiki-visassa 10–90 s, oletus 20 s) ja *Striimin viive* (0–20 s, oletus 8 s). Viiveen ajan vastauksia otetaan vielä vastaan ajastimen jälkeen. Wiki-visan erikoiskierrokset saavat oman lisäaikansa tämän päälle.
 - **Labyrintti:** aloitusruudulla *Vastausaika* (15–60 s, oletus 25 s) ja *Striimin viive* (oletus 8 s).
-- **Ristinolla ja Megaruksi:** vuoroaika ja kokonaisaika (ks. Shakkikello), veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat ja chatin äänestykset kestävät 15–20 s.
+- **Ristinolla ja Megaruksi:** vuoroaika ja kokonaisaika (ks. Shakkikello), veikkausaika 10–60 s, oletus 25 s. Megaruksin tiimivalinnat kestävät 15–20 s ja chatin äänestys 22 s.
 - **Juomisen kesto (kaikki pelit):** 5 s valmistautuminen ja 10 s juoma-aika. Sen jälkeen peli odottaa vielä striimin viiveen verran viimeisiä kuittauksia, tai jatkaa heti, kun kaikki ovat kuitanneet. Ajat: `JomaBaari.VALMIS` ja `AIKA` (`js/yhteiset/baaripoyta.js`), visoissa `JUO_VALMIS` ja `JUO_AIKA` (`js/visa/yhteiset.js`).
 - **Juomakuittaus:** `!juotu` / `kippis` lasketaan kaikissa peleissä vasta, kun juomisen ajastin on käynnistynyt (ei juojien esittelyn tai lähtölaskennan aikana, eikä alle 2 s ajastimen alusta). Juomisaika mitataan ajastimen alusta.
 - Striimin viive on yhteinen kaikille peleille (`joma_viive`), vastausaika pelikohtainen (`joma_aika_<peli>`).
@@ -220,8 +255,9 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 **Yhteiset kaikille peleille** (`js/yhteiset/`)
 - `valikkonappi.js` – Valikko-nappi ja kanavan muistaminen pelien välillä (`JomaNav`)
 - `chat.js` – Twitch-, Kick- ja YouTube-chat, chat-tilit, chat-loki ja viestien siivous (`JomaChat`)
-- `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`)
+- `valitus.js` – `!valitus`-kaksintaistelu juontajaa vastaan (`JomaDuel`); arvauskysymykset lähteineen `data/kaksintaistelu.js` (105 kpl, sama kysymys palaa vasta kun kaikki on käyty läpi)
 - `pisteet.js` – yhteinen pistesääntö (`JomaPisteet`): nopeuslisä, viiveen vähennys, viivevara
+- `vastakkain.js` – chat vastaan juontaja -ottelu (`JomaVastakkain`): piste sille, kumpi osui; tilanne yläpalkissa, häviäjäpuoli juo huikan viimeisellä tauolla
 - `kausi.js` – kausi ja liigataulukko (`JomaKausi`): kuukauden liigapisteet kaikista peleistä, `!sija` ja `!liiga` chatissa. Koko taulukko `liiga.html`
 - `hiiri.js` – juontajan hiirivastaus (`JomaHiiri`): klikkaus = juontajan chattiviesti (`JomaChat.host`)
 - `aanestys.js` + `css/aanestys.css` – chat äänestää (`JomaAani`): Biisivisan genre, Wiki-visan aihe ja kilpajuoksu, Hinta oikein -pelin kategoriat ja alkuvalikon peli. Samat säännöt kaikissa: viimeisin ääni on voimassa, ääneksi käy numero tai nimi, kello näyttää vain äänestysajan ja sen jälkeen odotetaan striimin viive luvut piilossa, tasatilanne arvotaan näkyvästi. Välilyönti sulkee kellon, toinen painallus näyttää tuloksen. Testi: `node tyokalut/yhteiset/aanestys_testi.cjs`
@@ -233,10 +269,10 @@ Skriptit ladataan sivun järjestyksessä ja niillä on yhteinen globaali näkyvy
 - `ylapalkki.js` – Biisivisan ja Wiki-visan yläpalkki: pelinvalinta ja äänenvoimakkuus
 
 **Biisivisa ja Wiki-visa** (`js/visa/yhteiset.js`, `css/visa-1…3.css`): visojen yhteiset funktiot (teemat, tilastot ja ennätykset, chat-yhteys, ajastin, baaripöydän jako, `!juotu`-kuittaus, `!juoma`-komento, juomamaininnat, taustakierto …) ja yhteinen ulkoasu. Pelin omat osat:
-- `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit); tyylit `css/biisivisa.css`
-- `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`
+- `js/biisivisa/`: `1-alku.js` (asetukset, chat, YouTube, ajastin), `2-kierros.js` (genreäänestys, kysymys, äänestys, pisteet, paljastus), `3-baari.js` (juomapöytä ja `!juotu`), `4-tilastot-ja-visut.js` (taustakierto, `!juoma`-maininnat, BPM-visualisointi), `5-nirmo.js` (Nirmo AI -juontaja, äänet, käynnistys), `8-elokuvat.js` (Elokuvat ja Sarjat: jono, harhautukset, kysymystekstit), `9-erikoiset.js` (erikoiskierrokset), `10-huikat.js` (kerätyt huikat, juomatauot, putket, ottelu); tyylit `css/biisivisa.css`
+- `js/wikivisa/`: `kysymykset-1…5.js` (kysymysgeneraattori `WQ`), `1-alku.js`, `2-kierros.js`, `3-wikipedia.js`, `4-erikoiskierrokset.js`, `4b-tauot.js` (huikat, tauot, ottelu), `4c-sabotaasit.js`, `4d-lisakierrokset.js`, `5-baari.js`, `6-tilastot-ja-visut.js`, `7-nirmo.js`; tyylit `css/wikivisa.css`; testi `node tyokalut/wikivisa/sisalto_testi.cjs`
 
-**Muut pelit:** `js/ristinolla/peli.js`, `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/` (`0-tausta.js` valotehosteet yhdellä kankaalla, 20 ruutua/s, `1-areena.js` kortit ja näppäimet, `2-studio.js` Studio ja chat, `4-aanestys.js` pelin äänestys, `3-halli.js` Hall of Fame), tyylit `css/valikko.css` ja `css/valikko-efektit.css`.
+**Muut pelit:** `js/ristinolla/` (ks. Ristinolla), `js/megaruksi/1-tila-ja-aula.js`, `2-siirrot-ja-kyvyt.js`, `3-juomat-ja-loppu.js`, `4-ruudut.js`, `5-chat-ja-teemat.js`, `js/labyrintti/` (ks. Labyrintti) ja tyylit `css/<peli>.css`. Alkuvalikko: `js/valikko/` (`0-tausta.js` valotehosteet yhdellä kankaalla, 20 ruutua/s, `1-areena.js` kortit ja näppäimet, `2-studio.js` Studio ja chat, `4-aanestys.js` pelin äänestys, `3-halli.js` Hall of Fame), tyylit `css/valikko.css` ja `css/valikko-efektit.css`.
 
 **Data** (`data/`)
 - `data/artistialiakset.js` – saman tekijän eri nimet (`ARTISTI_ALIAS`): eivät koskaan harhautuksia toisilleen
@@ -262,7 +298,15 @@ Biisit soitetaan YouTuben upotetulla soittimella; repossa ei ole musiikkitiedost
 
 ## Megaruksi
 
-`megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Joka 10. vuoron jälkeen katsojat äänestävät tapahtuman, ja `!tsemppaa 1/2` täyttää tiimin mittaria. Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+`megaruksi.html` on Ristinollan toinen tila (tilavalinta ristinolla.html:ssä). 2 vs 2: `!pelaa1` Ristit, `!pelaa2` Nollat, kaksi pelaa ja muut jonoon. 20×20-lauta, viisi suoraan voittaa. Lauta arvotaan säännöillä joka matsiin (peilisymmetrinen; 1×2- ja L-palat, neljään jaetut ruudut `c4a`–`c4d`, kivet). Jokaisessa ruudussa on erikoisuus (voima, taika tai onni), joka tapahtuu heti vallattaessa; jos kohdetta ei ole, tiimi saa XP:tä. Vallatut ruudut antavat tiimin hahmolle XP:tä; tasolla 2 (3 XP) tiimi valitsee luokan (Ritari, Velho, Varas, Rakentaja), ja jokainen taso antaa lautaa muuttavan kyvyn (`kyky h7`). Esineet repussa (`pommi d5` jne.). Valintojen numerot vuorottelevat (1/2 ↔ 3/4, 1–4 ↔ 5–8), koska Twitch estää saman viestin kahdesti. Häviäjät, väärin veikanneet, baaritiski ja kirottu ruutu juottavat. Voittajat jatkavat, häviäjät jonon perälle. Juontaja: välilyönti etenee, L lopettaa illan. Testi: `megaruksi.html?testi` (window.MR.chat).
+
+- **Vaikutus näkyy:** iso rivi laudan alla (`vaikutus()`), kehys osumaruuduissa ja katkoviiva ruudusta kohteeseen. Kuvakkeet `KUVAKE` (`4-ruudut.js`).
+- **Uudet ruudut:** Magneetti (vetää kaukaisemman oman merkin viereen), Pyörre (viereiset merkit kiertävät myötäpäivään), Siemen (nuolen ruutu kasvaa omaksi 3 vuorossa, ellei vastustaja valtaa sitä) ja Aikapommi (3 vuoron päästä viereiset vastustajat pois).
+- **Chatin tapahtumat:** katsojat äänestävät laudan alla kolmesta tapahtumasta, eikä peli pysähdy. Ensimmäinen äänestys 3. vuoron jälkeen, sitten joka 8. vuoro (`TAPAHTUMAT`). Vaikutus tapahtuu äänestyksen ja viivevaran jälkeen vuorojen välissä.
+- **`!tsemppaa 1/2`:** kerran 4 vuorossa. Täysi mittari antaa tiimille chatin merkin, joka jatkaa kahden suoran kolmeksi. XP:ssä jäljessä olevan tiimin tsemppi lasketaan tuplana.
+- **Matsin teema:** ensimmäinen matsi on Klassikko, sitten kahdeksan teemaa vuorotellen (`TEEMAT`). Lause näkyy veikkauksessa ja matsin alussa.
+- **Aloittaja** vaihtuu joka matsissa. Toisena aloittava saa chatin merkin valmiiksi ja 2 XP:tä.
+- **Testit:** `node tyokalut/megaruksi/sisalto_testi.cjs` ja tasapainosimulaatio `node tyokalut/megaruksi/simu.cjs 600 [teema]` (botit pelaavat oikealla koodilla ilman selainta).
 
 ## Lataukset: peli ei pysähdy
 
@@ -282,7 +326,12 @@ Yhteinen lataaja `js/yhteiset/lataaja.js` (JomaLataa) hoitaa pelien kuvat:
 
 - Vastaus: nimi chattiin tai vaihtoehto (`a`, `!a`, `a?`, `vastaus a`, `1`–`4`), kun vaihtoehdot tulevat 40 %:n kohdalla. Vain ensimmäinen vastaus lasketaan.
 - Pisteet: oikea 12 000 + nopeus enintään 8 000. Nimi ennen vaihtoehtoja +25 %, kirjain puolet, viimeinen kuva tuplana.
-- Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan.
+- Väärä nimi lukitaan, kun se on jokin vaihtoehdoista, saman aiheen kohde tai muu kuvapankin nimi. Tavallinen jutustelu (`PUHE`-lista) ohitetaan. Vastanneet-listalla näkyy kesken kuvan jokainen nimeltä näyttävä viesti, myös tuntematon, jotta lista ei paljasta oikeaa (`nayta`).
 - `!valitus`-kaksintaistelu odottaa kuvan loppuun: peli asettaa `JomaDuel.esta`-funktion, ja `JomaDuel.auki()` pysäyttää automaattisen etenemisen.
+- Huikat: väärästä vastauksesta kertyy huikka. Ne juodaan yhdessä joka viidennen kuvan jälkeen ja lopussa, enintään 3 tauolla (`kerryta`, `isBreak`).
+- Chat vastaan juontaja (`otteluKierros`): chatin vastaus on yleisin valinta. Häviäjä saa viimeiselle tauolle yhden huikan lisää, samaan 3 huikan kattoon.
+- Erikoiskuvat (`1-erikoiset.js`), 3 kymmenestä, ei ensimmäinen eikä viimeinen: Kaksoiskuva, Silmät kiinni, Väärin päin, Baarin peili, Tuopin pohja. Liput eivät koskaan ole väärin päin tai peilattuina. Kaksoiskuvassa pelkkä toinen kohde ei ole vastaus, molempien nimeäminen kelpaa. Testi: `?testi&erikois=peili` (0 = ei yhtään).
+- `!huikka` (`1-huikkamittari.js`): kerran katsojaa ja kuvaa kohden. Mittari täyttyy, kun noin kolmannes katsojista osallistuu, ja kuva humaltuu 5 sekunniksi, enintään kahdesti kuvaa kohden. Viiveen takia myöhästyneet huikat siirtyvät seuraavaan kuvaan.
 - Kuvapankki: `tyokalut/humalazoom/kohteet.txt` → `python3 tyokalut/humalazoom/kohteet.py` → `data/humalazoom/kohteet.js`. Ei alastomuutta (striimialustat).
-- Testit: `node tyokalut/humalazoom/smoke.cjs` ja `node tyokalut/humalazoom/korjaus_testi.cjs`.
+- Silmällä tarkistettavat tarkennuskohdat: `tyokalut/humalazoom/tarkista.txt`.
+- Testit: `smoke.cjs`, `korjaus_testi.cjs` ja `sisalto_testi.cjs` kansiossa `tyokalut/humalazoom/`.

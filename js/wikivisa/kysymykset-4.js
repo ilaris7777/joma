@@ -22,7 +22,7 @@
     ['suomibändi', 'vanhin', ['Suomi', 'Musiikki'], () => wqTop(W.sbandit, 50), b => b[1], 0, 4, 3, yrF, 3, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä yhtyeistä on ${s}?`, c => `Kumpi yhtye on ${c}?`, 1],
     ['albumi', 'vanhin', ['Musiikki'], () => wqTop(W.albumit, 60), a => a[2], 0, 4, -1, yrF, 3, ['uusin', 'vanhin', 'uudempi', 'vanhempi'], s => `Mikä näistä albumeista on ${s}?`, c => `Kumpi albumi on ${c}?`, 1],
     ['yritys', 'vanhin', ['Tiede', 'Historia'], () => wqTop(W.yritykset.filter(y => y[1]), 60), y => y[1], 0, 5, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä yrityksistä on ${s}?`, c => `Kumpi yritys on ${c}?`, 1],
-    ['suomiyritys', 'vanhin', ['Suomi'], () => wqTop(W.syritykset.filter(y => y[1]), 40), y => y[1], 0, 3, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä suomalaisista yrityksistä on ${s}?`, c => `Kumpi yritys on ${c}?`, 1],
+    ['suomiyritys', 'vanhin', ['Suomi', 'Suomalainen arki'], () => wqTop(W.syritykset.filter(y => y[1]), 40), y => y[1], 0, 3, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä suomalaisista yrityksistä on ${s}?`, c => `Kumpi yritys on ${c}?`, 1],
     ['seura', 'vanhin', ['Urheilu'], () => wqTop(W.seurat.filter(s => s[3]), 80), s => s[3], 0, 6, -1, yrF, 5, ['nuorin', 'vanhin', 'nuorempi', 'vanhempi'], s => `Mikä näistä seuroista on ${s}?`, c => `Kumpi seura on ${c}?`, 1],
     ['kirja', 'vanhin', ['Kulttuuri', 'Kirjat'], () => wqTop(W.kirjat, 60), k => k[2], 0, 4, -1, yrF, 8, ['uusin', 'vanhin', 'uudempi', 'vanhempi'], s => `Mikä näistä kirjoista on ${s}?`, c => `Kumpi kirja on ${c}?`, 1],
     ['keksintö', 'vanhin', ['Tiede', 'Historia', 'Keksinnöt'], () => wqTop(W.keksinnot.filter(k => k[2]), 60), k => k[2], 0, 4, -1, yrF, 8, ['viimeisenä', 'ensimmäisenä', 'myöhemmin', 'ensin'], s => `Mikä näistä keksittiin tai löydettiin ${s}?`, c => `Kumpi keksittiin ${c}?`, 1],
@@ -66,7 +66,7 @@
     }
     return null;
   }
-  for (const m of M) {
+  const lisaaVrt = m => {
     const [id, cat, topics, pool, val, ni, qi, ii, fmt, gap, w, t3, t2, isYear] = m;
     for (const n of [4]) add('vrt ' + id, topics, 1, (topic) => { // aina neljä (Ilari 2026-12-18), Kumpi?-muoto pois
       const p = pickCmp(pool(topic), val, n, gap, isYear); if (!p) return null;
@@ -76,7 +76,8 @@
       return { cmp: cat, cmpName: CMP[cat], text: n >= 3 ? t3(word) : t2(word), sub: n === 2 ? `${opts[0]} vai ${opts[1]}?` : '', opts, correct: opts.indexOf(best[ni]), ans: best[ni],
         facts: p.map(x => [x[ni], fmt(val(x), x)]), q: best[qi], wiki: best[ni], img2: ii >= 0 ? img(best[ii]) : '' };
     });
-  }
+  };
+  M.forEach(lisaaVrt);
   // vanhat yhden suunnan vertailut korvautuvat yllä olevilla
   for (const t of T) if (['asukkaat eniten', 'asukkaat vähiten', 'pinta-ala suurin', 'pinta-ala pienin', 'kaupunki asukkaat', 'vuori', 'joki pisin', 'joki lyhyin', 'järvi', 'saari', 'kunta asukkaat', 'kunta pinta-ala', 'suomen järvi', 'kuka vanhin', 'vanhin elokuva', 'ensin tapahtui'].includes(t.id)) t.w = 0;
 
@@ -84,13 +85,14 @@
 
   /* ===== ERIKOISKIERROKSET ===== */
   // Suosiotaisto: mistä on kirjoitettu eniten eri kielillä (Wikipedian kieliversiot)
-  const POPS = [['kunnat', 0, 4, 5, 'kunnista'], ['planeetat', 0, 7, 9, 'taivaankappaleista'], ['ruoat', 0, 2, 4, 'ruoista'], ['automerkit', 0, 6, 7, 'automerkeistä'], ['videopelit', 0, 4, 5, 'peleistä'], ['kielet', 0, 4, 5, 'kielistä'], ['kuninkaalliset', 0, 4, 6, 'hallitsijoista'], ['kirjat', 0, 3, 4, 'kirjoista'], ['keksinnot', 0, 3, 4, 'keksinnöistä'], ['maat', 0, 8, 9, 'maista'], ['kaupungit', 0, 3, 5, 'kaupungeista'], ['ihmiset', 0, 9, 11, 'henkilöistä'], ['elokuvat', 0, 4, 5, 'elokuvista'], ['bandit', 0, 3, 5, 'yhtyeistä'], ['elaimet', 0, 5, 6, 'eläimistä'], ['seurat', 0, 5, 6, 'seuroista'], ['yritykset', 0, 4, 5, 'yrityksistä'], ['vuoret', 0, 3, 5, 'vuorista']];
+  const POPS = [['kunnat', 0, 4, 5, 'kunnista'], ['planeetat', 0, 7, 9, 'taivaankappaleista'], ['ruoat', 0, 2, 4, 'ruoista'], ['automerkit', 0, 6, 7, 'automerkeistä'], ['videopelit', 0, 4, 5, 'peleistä'], ['kielet', 0, 4, 5, 'kielistä'], ['kuninkaalliset', 0, 4, 6, 'hallitsijoista'], ['kirjat', 0, 3, 4, 'kirjoista'], ['keksinnot', 0, 3, 4, 'keksinnöistä'], ['maat', 0, 8, 9, 'maista'], ['kaupungit', 0, 3, 5, 'kaupungeista'], ['ihmiset', 0, 9, 11, 'henkilöistä'], ['elokuvat', 0, 4, 5, 'elokuvista'], ['bandit', 0, 3, 5, 'yhtyeistä'], ['elaimet', 0, 5, 6, 'eläimistä'], ['seurat', 0, 5, 6, 'seuroista'], ['yritykset', 0, 4, 5, 'yrityksistä'], ['vuoret', 0, 3, 5, 'vuorista'], ['syritykset', 0, 2, 3, 'suomalaisista yrityksistä'], ['pelit2', 0, 4, 3, 'peleistä']];
   add('suosio', ['Sekalainen'], 0, (topic) => {
-    const fit = { Maantiede: ['maat', 'kaupungit', 'vuoret'], Musiikki: ['bandit', 'ihmiset'], Elokuvat: ['elokuvat'], Urheilu: ['seurat'], Eläimet: ['elaimet'], Historia: ['ihmiset'], Tiede: ['yritykset'], Kulttuuri: ['ihmiset'], Suomi: ['ihmiset'], Avaruus: ['planeetat'], 'Ruoka ja juoma': ['ruoat'], Autot: ['automerkit'], Pelit: ['videopelit'], Kielet: ['kielet'], 'Kuninkaalliset ja presidentit': ['kuninkaalliset'], Kirjat: ['kirjat'], Keksinnöt: ['keksinnot'], 'Liput ja vaakunat': ['maat'], 'Suomen kunnat': ['kunnat'] }[topic];
-    const def = wqRnd(fit ? POPS.filter(p => fit.includes(p[0])) : POPS);
-    let pool = wqTop(W[def[0]], 60);
-    if (def[0] === 'ihmiset') pool = pool.filter(p => topic === 'Suomi' ? p[10] : topic === 'Musiikki' ? p[8].some(o => /laulaja|muusikko/.test(o)) : true);
-    const p = compare(pool, x => x[def[2]], 1.18); if (!p) return null;
+    const fit = { Maantiede: ['maat', 'kaupungit', 'vuoret'], Musiikki: ['bandit', 'ihmiset'], Elokuvat: ['elokuvat'], Urheilu: ['seurat'], Eläimet: ['elaimet'], Historia: ['ihmiset'], Tiede: ['yritykset'], Kulttuuri: ['ihmiset'], Suomi: ['ihmiset'], Avaruus: ['planeetat'], 'Ruoka ja juoma': ['ruoat'], Autot: ['automerkit'], Pelit: ['videopelit'], Kielet: ['kielet'], 'Kuninkaalliset ja presidentit': ['kuninkaalliset'], Kirjat: ['kirjat'], Keksinnöt: ['keksinnot'], 'Liput ja vaakunat': ['maat'], 'Suomen kunnat': ['kunnat'], 'Suomalainen arki': ['syritykset'], 'Pelit ja striimit': ['pelit2'] }[topic];
+    const def = wqRnd(POPS.filter(p => fit ? fit.includes(p[0]) : !/syritykset|pelit2/.test(p[0])));
+    // näiden kielimäärä pankissa on väärästä Wikidata-kohteesta (Tanskan kuningaskunta, Alankomaiden kuningaskunta, flaamin kieli)
+    const sopii = def[0] !== 'ihmiset' ? r => !['Tanska', 'Alankomaat', 'hollanti'].includes(r[0]) : topic === 'Suomi' ? p => p[10] : topic === 'Musiikki' ? p => p[8].some(o => /laulaja|muusikko/.test(o)) : () => true;
+    const pool = wqTop(W[def[0]].filter(sopii), def[0] === 'maat' ? 120 : 60); // ensin aiheen mukaan, sitten tunnetuimmat
+    const p = compare(pool, x => x[def[2]], 1.18) || compare(pool, x => x[def[2]], 1.1) || compare(pool, x => x[def[2]], 1.04); /* tunnetuimpien, varsinkin maiden, erot ovat pieniä */ if (!p) return null;
     const best = p.slice().sort((a, b) => b[def[2]] - a[def[2]])[0], opts = p.map(x => x[0]);
     return { special: 'suosio', text: `Mistä näistä ${def[4]} on kirjoitettu Wikipediaan useimmalla kielellä?`, sub: 'Suosiotaisto: mikä on maailmalla tunnetuin?', opts, correct: opts.indexOf(best[0]), ans: best[0], facts: p.map(x => [x[0], x[def[2]] + ' kieltä']), q: best[def[3]], wiki: best[0] };
   });
@@ -98,8 +100,10 @@
   const paaAmmatit = p => p[8].slice(0, Math.max(1, Math.min(2, p[12])));
   const ammattiTxt = p => { const a = paaAmmatit(p).join(', '); return a + (p[7] && !nz(a).includes(nz(p[7]).slice(0, 6)) ? ` (${p[7]})` : ''); };
   // Kuka olen? Vihjeet paljastuvat yksi kerrallaan äänestyksen aikana
+  const KUKA = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri/.test(o)), Elokuvat: p => p[8].some(o => /näyttelijä|ohjaaja/.test(o)), Urheilu: p => !!p[7], Historia: p => p[8].some(o => /poliitikko|tutkimusmatkailija/.test(o)), Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|filosofi|säveltäjä/.test(o)), Tiede: p => p[8].some(o => /fyysikko|kemisti|matemaatikko|keksijä|astronautti/.test(o)), Suomi: p => p[10] && p[6] === 'Suomi', Maantiede: p => p[8].some(o => /tutkimusmatkailija|astronautti|poliitikko/.test(o)),
+    Keksinnöt: p => p[8].some(o => /keksijä|insinööri|fyysikko/.test(o)), Avaruus: p => p[8].some(o => /astronautti|kosmonautti|tähtitieteilijä/.test(o)), Kirjat: p => p[8].some(o => /kirjailija|runoilija/.test(o)), 'Kuninkaalliset ja presidentit': p => p[8].some(o => /poliitikko|monarkki|hallitsija/.test(o)), Autot: p => /autourheilu|ralli/.test(p[7] || ''), 'Suomalainen arki': p => p[10] && p[6] === 'Suomi' && p[1] > 1930, 'Suomen historia': p => p[10] && p[6] === 'Suomi' && p[1] < 1930 };
   add('kuka olen', ['Sekalainen'], 0, (topic) => {
-    const f = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri/.test(o)), Elokuvat: p => p[8].some(o => /näyttelijä|ohjaaja/.test(o)), Urheilu: p => !!p[7], Historia: p => p[8].some(o => /poliitikko|tutkimusmatkailija/.test(o)), Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|filosofi|säveltäjä/.test(o)), Tiede: p => p[8].some(o => /fyysikko|kemisti|matemaatikko|keksijä|astronautti/.test(o)), Suomi: p => p[10] && p[6] === 'Suomi', Maantiede: p => p[8].some(o => /tutkimusmatkailija|astronautti|poliitikko/.test(o)) }[topic] || (() => true);
+    const f = KUKA[topic] || (() => true);
     const p = wqRnd(people(p => f(p) && p[6] && p[8].length && p[1] > 0, 60));
     if (!p) return null;
     const he = p[3] === 'f' ? 'Olen nainen' : p[3] === 'm' ? 'Olen mies' : 'Olen ihminen';
@@ -111,6 +115,7 @@
     const r = three(p[0], (same.length >= 4 ? same : W.ihmiset.filter(x => x !== p && f(x) && x[3] === p[3] && Math.abs(x[1] - p[1]) < 25)).slice(0, 80).map(x => x[0]), sopii); if (!r) return null;
     return { special: 'kuka', text: 'Kuka olen?', sub: 'Vihjeet paljastuvat yksi kerrallaan. Mitä aiemmin vastaat, sitä enemmän pisteitä.', clues, ...r, ans: p[0], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });
+  const LISAVUODET = []; // [aihe, () => rivit], täytetään tiedostossa kysymykset-6.js
   // Vuosilukuarvaus: chat kirjoittaa vuoden, lähin voittaa
   add('vuosiluku', ['Sekalainen'], 0, (topic) => {
     const src = [];
@@ -131,8 +136,9 @@
     if (want('Euroviisut')) W.euroviisut.filter(e => e[0] >= 1960).forEach(e => src.push([`Minä vuonna ${e[2]} voitti Euroviisut (${e[1]}, ${e[3]})?`, e[0], e[1], '', `${e[1]}: ${e[2]} (${e[3]}) voitti ${e[0]}.`]));
     if (want('Kuninkaalliset ja presidentit')) wqTop(W.kuninkaalliset.filter(k => k[1] > 1000), 60).forEach(k => src.push([`Minä vuonna ${k[0]} syntyi?`, k[1], k[0], k[6], `${k[0]} syntyi ${k[1]}.`]));
     if (want('Autot')) W.automerkit.filter(a => a[2] && !hasYearIn(a[0], a[2])).forEach(a => src.push([`Minä vuonna automerkki ${a[0]} perustettiin?`, a[2], a[0], a[7], `${a[0]} perustettiin ${a[2]}.`]));
+    for (const [t, f] of LISAVUODET) if (want(t)) src.push(...f());
     if (!src.length || T2 === 'Maantiede' || T2 === 'Eläimet') wqTop(W.tapahtumat, 50).filter(t => !digits(t[0]) && t[1] > 1500).forEach(t => src.push([`Minä vuonna tämä alkoi: ${t[0]}?`, t[1], t[0], t[4], `${t[0]}: ${t[1]}.`]));
     const s = wqRnd(src); if (!s) return null;
     const tol = s[1] >= 1900 ? 3 : s[1] >= 1700 ? 10 : 25;
-    return { special: 'vuosi', text: s[0], sub: `Kirjoita vuosiluku chattiin. Lähin voittaa, yli ${tol} vuotta pieleen mennyt juo.`, opts: [], correct: -1, y: s[1], tol, ans: String(s[1]), fact: s[4], q: s[3], wiki: s[2] };
+    return { special: 'vuosi', text: s[0], sub: `Kirjoita vuosiluku chattiin. Lähin voittaa, yli ${tol} vuotta pieleen mennyt kerää huikan.`, opts: [], correct: -1, y: s[1], tol, ans: String(s[1]), fact: s[4], q: s[3], wiki: s[2] };
   }, 'year');

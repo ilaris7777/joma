@@ -7,7 +7,17 @@
   const km2 = n => fmtN(n) + ' km²';
   let DIFF = 2; // 1 helppo, 2 normaali, 3 vaikea
   // pankin kärki vaikeuden mukaan: pankit on järjestetty tunnettuuden mukaan
-  const wqTop = (arr, min = 24) => { const f = [0, .3, .6, 1][DIFF]; return arr.slice(0, Math.max(min, Math.round(arr.length * f))); };
+  const wqTop = (arr, min = 24) => { const f = [0, .3, .6, 1][DIFF], a = arr.slice(0, Math.max(min, Math.round(arr.length * f)));
+    if (DIFF > 1) return a; const t = a.filter(tunnettu); return t.length >= 12 ? t : a; };
+  // Helpolla tasolla kysytään vain tunnetuista kohteista. Mittari on Wikipedian kieliversioiden määrä, raja pankeittain: [indeksi, qid-indeksi, raja]
+  const SUOSIO = { seurat: [5, 6, 55], kielet: [4, 5, 100], avaruuslennot: [3, 4, 32], keksinnot: [3, 4, 70], yritykset: [4, 5, 60], kirjat: [3, 4, 50], elokuvat: [4, 5, 65], bandit: [3, 5, 60], ihmiset: [9, 11, 75], elaimet: [5, 6, 85], joet: [3, 5, 60], vuoret: [3, 5, 55], jarvet: [3, 5, 55], saaret: [3, 4, 75], tapahtumat: [3, 4, 65], kuninkaalliset: [4, 6, 90], automallit: [4, 6, 28], syritykset: [2, 3, 15], salbumit: [3, 4, 8], sbandit: [2, 4, 14], albumit: [3, 4, 25], pelit2: [4, 3, 40] };
+  let vieraat = null; // tuntemattomat rivit ja niiden qid:t
+  function vierasLista() {
+    if (vieraat) return vieraat; vieraat = new Set();
+    for (const [k, [si, qi, raja]] of Object.entries(SUOSIO)) for (const r of W[k] || []) { const suomi = k === 'ihmiset' && r[10]; if ((r[si] || 0) < (suomi ? 25 : raja)) { vieraat.add(r); if (r[qi]) vieraat.add(r[qi]); } }
+    return vieraat;
+  }
+  const tunnettu = r => !vierasLista().has(r);
   const hasYearIn = (name, y) => y && String(name).includes(String(Math.abs(y)));
   const digits = s => /\d{3,4}/.test(s);
   // neljä vaihtoehtoa (Ilari 2026-12-18): oikea + kolme harhautusta. Ovelat harhautukset: suositaan näköisiä
@@ -126,7 +136,7 @@
     const k = wqRnd(wqTop(W.kaupungit, 80).filter(k => !W.maat.some(c => c[1] === k[0])));
     const c = W.maat.find(c => c[0] === k[1]); if (!c) return null;
     const r = three(k[1], W.maat.filter(x => x[2] === c[2] && x[3] > 4e6).map(x => x[0])); if (!r) return null;
-    return { text: `Missä maassa sijaitsee kaupunki ${k[0]}?`, ...r, ans: k[1], fact: `${k[0]} sijaitsee maassa ${k[1]}.`, q: k[5], wiki: k[0], img2: img(k[4]) };
+    return { text: `Missä maassa sijaitsee kaupunki ${k[0]}?`, ...r, ans: k[1], fact: `${k[0]}: ${k[1]}.`, q: k[5], wiki: k[0], img2: img(k[4]) };
   });
   add('kaupunki asukkaat', ['Maantiede'], 1, () => {
     const p = compare(wqTop(W.kaupungit, 120), k => k[2], 1.15); if (!p) return null;
@@ -142,7 +152,7 @@
     const v = wqRnd(wqTop(W.vuoret, 50).filter(v => v[6].length === 1)); // rajavuorista (Everest, Mont Blanc) ei kysytä yhtä maata
     const c = W.maat.find(c => c[0] === v[2]); if (!c) return null;
     const r = three(v[2], W.maat.filter(x => x[2] === c[2] && x[3] > 2e6).map(x => x[0])); if (!r) return null;
-    return { text: `Missä maassa sijaitsee ${vuori(v[0])}?`, ...r, ans: v[2], fact: `${v[0]} (${fmtN(v[1])} m) sijaitsee maassa ${v[2]}.`, q: v[5], wiki: v[0], img2: img(v[4]) };
+    return { text: `Missä maassa sijaitsee ${vuori(v[0])}?`, ...r, ans: v[2], fact: `${v[0]} (${fmtN(v[1])} m): ${v[2]}.`, q: v[5], wiki: v[0], img2: img(v[4]) };
   });
   for (const [most, word] of [[1, 'pisin'], [0, 'lyhyin']]) add('joki ' + word, ['Maantiede'], 1, () => {
     const p = compare(wqTop(W.joet, 60), j => j[1], 1.15); if (!p) return null;
@@ -245,10 +255,12 @@
 
   /* ===== IHMISET (yleinen) ===== */
   const people = (f = () => true, min = 80) => wqTop(W.ihmiset.filter(f), min);
+  // syntymävuosi on kiistanalainen, jos kuvauksen elinvuodet ovat toiset kuin pankin: silloin vuotta ei kysytä
+  const varmaSynty = p => { const m = /\(n?\.? ?(\d{3,4})–(\d{3,4})\)$/.exec(p[5] || ''); return !m || +m[2] !== p[2] || +m[1] === p[1]; };
   const cap = s => s ? s[0].toUpperCase() + s.slice(1) : s;
   add('syntymävuosi', ['Historia', 'Musiikki', 'Elokuvat', 'Kulttuuri'], 1.5, (topic) => {
     const f = { Musiikki: p => p[8].some(o => /laulaja|muusikko|räppäri|säveltäjä/.test(o)), Elokuvat: p => p[8].some(o => /näyttelijä|elokuvaohjaaja/.test(o)), Kulttuuri: p => p[8].some(o => /kirjailija|taidemaalari|filosofi|säveltäjä/.test(o)), Historia: p => p[8].some(o => /poliitikko|tutkimusmatkailija|filosofi|keksijä/.test(o)) }[topic] || (() => true);
-    const p = wqRnd(people(f));
+    const p = wqRnd(people(p => f(p) && varmaSynty(p)));
     const r = years(p[1]); if (!r) return null;
     return { text: `Minä vuonna ${p[0]} syntyi?`, ...r, ans: ys(p[1]), y: p[1], fact: cap(p[5] || ''), q: p[11], wiki: p[0], img2: img(p[4]) };
   });

@@ -88,7 +88,7 @@ Israel|Israelin||uusi sekeli|Aasia|israelilainen
 Palestiina|Palestiinan|||Aasia|palestiinalainen
 Jordania|Jordanian|Amman|dinaari|Aasia|jordanialainen
 Saudi-Arabia|Saudi-Arabian|Riad|rial|Aasia|saudiarabialainen
-Jemen|Jemenin|Sanaa|rial|Aasia|jemeniläinen
+Jemen|Jemenin||rial|Aasia|jemeniläinen
 Oman|Omanin|Masqat|rial|Aasia|omanilainen
 Yhdistyneet arabiemiraatit|Yhdistyneiden arabiemiraattien|Abu Dhabi|dirhami|Aasia|
 Qatar|Qatarin|Doha|rial|Aasia|qatarilainen

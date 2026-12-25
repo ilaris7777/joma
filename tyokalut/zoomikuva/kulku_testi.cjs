@@ -12,7 +12,7 @@ const LIPPU = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600">
   pg.on('pageerror', e => errs.push(e.message));
   const kuva = n => pg.screenshot({ path: `/tmp/zoomikuva/kulku_${W}_${n}.png` }), S = (f, a) => pg.evaluate(f, a), ph = () => S(() => ZK.S.phase), uni = ms => pg.waitForTimeout(ms), ok = m => console.log('ok', m);
   await pg.addInitScript(() => { if (!sessionStorage.x) { sessionStorage.x = 1; localStorage.setItem('zoomikuva_nahdyt', '{"a":1}'); localStorage.setItem('zoomikuva_aihe', 'liput'); } });
-  await pg.goto(url + '?testi&aika=40&kohde=Kolmen valtakunnan rajapyykki,Japani,kissa'); await uni(500); await kuva('yhdista');
+  await pg.goto(url + '?testi&aika=40&tauko=1&kohde=Kolmen valtakunnan rajapyykki,Japani,kissa'); await uni(500); await kuva('yhdista');
 
   // aihe: pikanappi vie aulaan, mutta sarja ei ala ennen juontajan valintaa
   await pg.click('#streamers .stream'); assert.equal(await ph(), 'lobby');
@@ -29,6 +29,12 @@ const LIPPU = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600">
   const ruutu = () => S(() => document.querySelector('#votes').innerHTML);
   const arvaa = async t => { await S(t => { ZK.S.guess = new Map(); ZK.S.right = []; ZK.S.tries = 0; for (const m of t) ZK.chat('Nopea', m); }, t); return ruutu(); };
   assert.equal(await arvaa(['rajapyykki', 'rajapyykki', 'joku muu']), await arvaa(['zzz', 'yyy', 'joku muu'])); assert.equal(await arvaa(['rajapyykki']), await arvaa(['zzz'])); ok('oikea ja väärä näyttävät samalta myös jatkoviestien jälkeen');
+  // jo oikein arvanneen hudit näkyvät täsmälleen kuten muiden, eikä melkein oikeaa nimeä ilmoiteta läheiseksi
+  const sivu = () => S(() => document.querySelector('#play aside').innerText);
+  const jatko = async eka => { await S(eka => { ZArvaukset.uusiKuva(); ZArvaukset.suola = 'x'; ZK.S.guess = new Map(); ZK.S.right = []; ZK.S.tries = 0; ZK.chat('Nopea', eka); for (const s of ['koira', 'hamsteri', 'traktori', 'omena', 'kitara']) { ZK.S.guess.get('nopea').last = -1e9; ZK.chat('Nopea', s); } }, eka); return sivu(); };
+  const a1 = await jatko('rajapyykki'), a2 = await jatko('zzz'); assert(/VIIMEISIMMÄT HUDIT/i.test(a1), a1); assert.equal(a1, a2);
+  const viive = async eka => S(eka => { ZArvaukset.uusiKuva(); ZArvaukset.suola = 'x'; ZK.S.guess = new Map(); ZK.S.right = []; ZK.chat('Nopea', eka); for (const s of ['koira', 'hamsteri', 'traktori', 'omena', 'kitara']) ZK.chat('Nopea', s); return ZArvaukset.lista.length; }, eka); assert.equal(await viive('rajapyykki'), 0); assert.equal(await viive('zzz'), 0);
+  await S(() => { ZArvaukset.uusiKuva(); ZK.S.guess = new Map(); ZK.chat('Lahes', 'rajapykk'); ZK.chat('Osa', 'valtakunnan'); }); assert(await pg.locator('#lahella').isHidden()); ok('hudit ja lähellä eivät kerro osumasta'); await S(() => ZArvaukset.uusiKuva());
   await S(() => { ZK.S.guess = new Map(); ZK.S.right = []; ZK.S.tries = 0; ZK.chat('Nopea', 'zzz'); ZK.chat('Nopea', 'rajapyykki'); ZK.chat('Vaara', 'zzz'); });
   assert.equal(await S(() => ZK.S.right.length), 0); await uni(2200); assert.deepEqual(await S(() => ZK.S.right.map(r => [r.name, r.miinus])), [['Nopea', 500]]); ok('oikea heti väärän jälkeen lasketaan');
   await S(() => { ZK.S.t0 = performance.now() - 29000; }); await uni(500); await kuva('vihje');
@@ -46,7 +52,7 @@ const LIPPU = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="600">
 
   // lippu: valkoinen reuna erottuu; toisessa sarjassa aihe valitaan uudelleen
   await S(() => { ZK.advance(); }); await uni(900); await kuva('lippu');
-  await S(() => { ZK.S.drinkers = []; ZK.S.players.forEach(p => p.drinks = Math.min(1, p.drinks)); ZK.toEnd(); }); await uni(900); await kuva('loppu'); assert(/1 juoma(?!a)/.test(await pg.textContent('#awards')));
+  await S(() => { ZK.S.drinkers = []; ZK.S.players.forEach(p => p.drinks = Math.min(1, p.drinks)); ZK.toEnd(); }); await uni(900); await kuva('loppu'); assert(/1 huikka(?!a)/.test(await pg.textContent('#awards')));
   await pg.keyboard.press(' '); assert.equal(await ph(), 'lobby'); assert.equal(await pg.locator('#aiheet .on').count(), 0); assert(await pg.locator('#next').isHidden()); await pg.click('#aiheet .cat[data-k=""]'); assert(await pg.locator('#next').isVisible()); ok('uudessa sarjassa aihe valitaan uudelleen');
   assert.deepEqual(errs, []); console.log('kaikki kunnossa, ei JS-virheitä');
   await b.close(); srv.close();

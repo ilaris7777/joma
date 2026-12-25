@@ -247,3 +247,24 @@ aside{display:flex;flex-direction:column;gap:10px;min-height:0}
   #end .score th{padding:2px 8px}
   #end .score td{padding:2px 8px}
 }
+/* muut paljastustavat (js/zoomikuva/3-paljastustavat.js): kangas kuvan paikalla, häipyy paljastuksessa */
+#zkan{position:absolute;opacity:0;pointer-events:none;transition:opacity .45s}
+#zkan.on{opacity:1;transition:none}
+#ph.kangas #zimg{visibility:hidden}
+#flash.tapa{background:rgba(66,243,255,.95);color:#04121c;box-shadow:0 8px 30px rgba(66,243,255,.4);font-size:clamp(20px,2.1vw,32px)}
+/* hudit ja "on lähellä" (js/zoomikuva/4-arvaukset.js) */
+#lahella{padding:8px 14px;border-radius:12px;background:rgba(255,201,74,.16);border:1px solid var(--gold);color:var(--gold);font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:anywhere;flex:none}
+#lahella.pop{animation:pop .35s both}
+#hudit{flex:none;padding:10px 14px;border-radius:16px;background:var(--panel);border:1px solid var(--line)}
+#hudit h3{margin:0 0 6px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--mute)}
+#hudit ol{margin:0;padding:0;list-style:none;display:grid;gap:3px}
+#hudit li{display:flex;align-items:baseline;gap:8px;min-width:0}
+#hudit li.uusi{animation:pop .35s both}
+#hudit b{font-size:17px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;color:#ffd0d6}
+#hudit span{margin-left:auto;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:0 1 auto;max-width:50%}
+#votes.kesken #vlist{flex-direction:row;gap:5px}
+#votes.kesken #vlist li{width:auto;max-width:100%;padding:3px 9px;font-size:13.5px} /* arvanneet tiiviisti, jotta hudit mahtuvat */
+#endVs{margin-top:-6px;font-weight:800;font-size:clamp(16px,1.5vw,22px);color:#ffe7b8;text-align:center}
+#endVs:empty{display:none}
+#votes.karki{margin-bottom:64px}#votes.karki .vico{display:none} /* Seuraava kuva -nappi jää listan alle */
+@media (max-height:820px){.fmt p{display:none}#hintBox code{font-size:16px;letter-spacing:.04em}#lahella{padding:6px 12px;font-size:14px}#hudit b{font-size:15px}#hudit li{line-height:1.25}}

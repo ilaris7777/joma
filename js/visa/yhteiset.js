@@ -25,10 +25,10 @@ const db = () => JomaKausi.lue();
 const dbSave = d => { try { localStorage.setItem(KEY, JSON.stringify(d)); } catch {} };
 const night = () => { const d = new Date(Date.now() - 6 * 3600e3); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
 const chKey = () => S.channel || 'testi';
-function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: {} }; return c; }
+function chanDb(d) { const c = JomaKausi.kanava(d, chKey()); c.games[GAME_ID] ??= { all: Object.create(null) }; return c; }
 function record(rows) { // rows: [{name,p,d,a,c}] – juomat yhteiset kaikille peleille, tietäjät pelikohtaisesti
   koosteKierros(rows);
-  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {}; const gm = c.games[GAME_ID].all;
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= Object.create(null); const gm = c.games[GAME_ID].all;
   for (const r of rows) {
     for (const b of [S.game, c.all, n]) { const x = b[r.name] ??= { p: 0, d: 0, a: 0 }; x.p += r.p; x.d += r.d; x.a += r.a; x.c = (x.c || 0) + (r.c || 0); }
     if (r.a) { const y = gm[r.name] ??= { p: 0, c: 0, a: 0 }; y.p += r.p; y.c += r.c || 0; y.a += r.a; }
@@ -53,7 +53,7 @@ function koosteVisa() {
 }
 // kippis-kuittaus: k = kuittauksia, f = nopein aika sekunteina (yhteinen kaikille peleille)
 function recordKip(name, f) {
-  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= {};
+  const d = db(); const c = chanDb(d); const n = c.nights[night()] ??= Object.create(null);
   const best = Math.min(...Object.values(c.all).map(v => v.f || Infinity)), pb = c.all[name]?.f || Infinity;
   for (const b of [S.game, c.all, n]) { const x = b[name] ??= { p: 0, d: 0, a: 0 }; x.k = (x.k || 0) + 1; if (f != null && (!x.f || f < x.f)) x.f = f; }
   dbSave(d);
@@ -279,7 +279,7 @@ function mentions() {
   const add = (r, o) => { used.add(r.name); list.push(Object.assign({ n: r.name }, o)); };
   const conf = rows.filter(r => r.n > 0);
   const fast = conf.filter(r => r.fast < Infinity).sort((a, b) => a.fast - b.fast);
-  if (fast.length) { const r = fast[0]; add(r, { ic: '⚡', t: 'Nopein party drinker', s: `kippis ${fmtS(r.fast)} juomisen alusta`, q: r.quote }); }
+  if (fast.length) { const r = fast[0]; add(r, { ic: '⚡', t: 'Nopein juoja', s: `kippis ${fmtS(r.fast)} juomisen alusta`, q: r.quote }); }
   const most = conf.slice().sort((a, b) => b.n - a.n || a.fast - b.fast);
   if (most.length) { const r = best(most); add(r, { ic: '🍻', t: 'Kippis-mestari', s: `${r.n}/${r.owed} ${r.owed === 1 ? 'juoma' : 'juomaa'} kuitattu chatissa`, q: r.quote }); }
   const st = conf.filter(r => r.maxStreak >= 3).sort((a, b) => b.maxStreak - a.maxStreak);

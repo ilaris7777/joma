@@ -15,10 +15,18 @@ window.JomaVol = (() => {
       if (!this.__jm) { const real = d.get.call(this); this.__jm = this.createGain(); this.__jm.gain.value = f(); this.__jm.connect(real); ctxs.add(this); H.classList.remove('jb-aaneton'); }
       return this.__jm; } });
   } catch {}
+  // alaraja 1: hiljainen taustamusiikki ei pyöristy nollaan pienellä voimakkuudella
   const wrapYT = p => { if (!p || p.__jw) return; p.__jw = 1; const rs = p.setVolume.bind(p); p.__lv = 100;
-    p.setVolume = x => { p.__lv = +x; rs(Math.round(+x * f())); }; p.getVolume = () => p.__lv; yts.add(p); };
+    p.setVolume = x => { p.__lv = +x; const o = +x * f() * vaim; rs(o > 0 ? Math.max(1, Math.round(o)) : 0); }; p.getVolume = () => p.__lv; yts.add(p); };
   const apply = () => { ctxs.forEach(c => { try { c.__jm.gain.setTargetAtTime(f(), c.currentTime, .03); } catch {} }); yts.forEach(p => { try { p.setVolume(p.__lv); } catch {} });
     document.querySelectorAll('.jvol').forEach(el => { const r = el.querySelector('input'); if (+r.value !== v) r.value = v; el.querySelector('b').textContent = muted ? 'Mykistetty' : v + ' %'; el.classList.toggle('muted', muted || !v); r.style.setProperty('--p', v + '%'); }); };
+  // Musiikki väistyy puheen alta (Nirmo): alas 0,25 s, takaisin 0,8 s. Pelin omat häivytykset toimivat samaan aikaan normaalisti.
+  let vaim = 1, vaimKohde = 1, vaimIv = 0;
+  function vaimenna(on) {
+    const k = on ? .4 : 1; if (k === vaimKohde) return; vaimKohde = k;
+    clearInterval(vaimIv); const a = vaim, t0 = performance.now(), ms = on ? 250 : 800;
+    vaimIv = setInterval(() => { const p = Math.min(1, (performance.now() - t0) / ms); vaim = a + (k - a) * p; if (p >= 1) clearInterval(vaimIv); yts.forEach(y => { try { y.setVolume(y.__lv); } catch {} }); }, 50);
+  }
   const set = (x, m = muted) => { v = Math.min(100, Math.max(0, Math.round(x))); muted = m; tallenna(KEY, v); tallenna(KEY + '_mute', muted ? '1' : '0'); apply(); };
   const GAMES = [['index.html', 'Valikko'], ['biisivisa.html', 'Biisivisa'], ['wikivisa.html', 'Wiki-visa'], ['ristinolla.html', 'Ristinolla'],
     ['labyrintti.html', 'Labyrintti'], ['zoomikuva.html', 'Zoomikuva'], ['hinta.html', 'Hinta oikein'], ['nirmopelit.html', 'Nirmopelit'], ['liiga.html', 'Liiga']]; // Liiga = kauden liigataulukko (liiga.html) // Valikko = alkuvalikko (index.html)
@@ -55,5 +63,5 @@ window.JomaVol = (() => {
     document.querySelectorAll('.jtop:not([data-done])').forEach(el => { el.dataset.done = 1; el.hidden = true; }); // vanhat paikat: korvattu #jbar:lla
     wireVol(document); apply(); }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount();
-  return { wrapYT, mount, get: () => f(), set };
+  return { wrapYT, vaimenna, mount, get: () => f(), set };
 })();
