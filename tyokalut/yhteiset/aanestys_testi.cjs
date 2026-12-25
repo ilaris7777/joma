@@ -47,7 +47,7 @@ ${['pistenumerot', 'chat', 'pisteet', 'hiiri', 'aanestys'].map(f => `<script src
       return { kpl: N.length, kolmikot, viat: viat.slice(0, 12), vieraat: [...vieraat] };
     }, [f.toString(), lisat]);
     check(`${nimi}: ${r.kpl} oikeaa nimeä kelpaa ääneksi kaikissa muodoissa (${r.kolmikot} kolmikkoa)`, r.kpl >= 20 && !r.viat.length, r.viat);
-    check(`${nimi}: ruudulta puuttuva nimi ei osu toiseen vaihtoehtoon`, r.vieraat.every(x => x === 'Suomi → Suomirock 80–90'), r.vieraat); // "suomi" on Suomirockin yksiselitteinen alku, kun Suomi ei ole tarjolla
+    check(`${nimi}: ruudulta puuttuva nimi ei osu toiseen vaihtoehtoon`, r.vieraat.every(x => ['Suomi → Suomirock 80–90', 'Pelit → Pelit ja striimit'].includes(x)), r.vieraat); // "suomi" on Suomirockin yksiselitteinen alku, kun Suomi ei ole tarjolla, samoin "pelit" ja Pelit ja striimit
     await pg.context().close();
   }));
 
