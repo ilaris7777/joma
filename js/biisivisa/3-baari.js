@@ -45,7 +45,7 @@ function bestPart() {
     }, 50); S.timers.push(iv);
   });
 }
-function partOut() { fade(player?.getVolume?.() ?? 100, 0, .8, () => { try { player.pauseVideo(); } catch {} }); }
+function partOut() { fade(player?.getVolume?.() ?? 100, 35, 1.2); } // juoma-aika loppui: musiikki jatkuu hiljaa seuraavaan biisiin asti (Ilari 2026-12-25), next2() ja end() häivyttävät sen pois
 const R = {
   cheer: ['Kippis, {n}!', 'Hyvin juotu, {n}!', '{n} hoiti homman!', 'Skål, {n}!', '{n} on tänään vauhdissa!', 'Lasi tyhjä, {n}. Kunnioitusta.'],
   no: ['Ei selityksiä, {n}. Juoma alas!', '{n}, säännöt ovat säännöt.', 'Valitus kirjattu, {n}. Juoma silti.'],
